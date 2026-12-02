@@ -5,9 +5,18 @@ starting with punctuation (Alex, 2026-10-09). Proposal to confirm: it's a
 separate app, not a Reading game, because placing marks is a writing skill.
 The alternative is a punctuation game inside Reading, taught as fluency.
 **When (Alex, 2026-10-19):** after Phase 7 (progress and rewards).
+**In question (2026-11-30):** the teacher put grammar and writing games in
+3rd & 4th, saying K–2 can't do them (GAME epic). Alex keeps this epic for
+later, and WRT-4 asks her first.
+
+### WRT-4 · Ask the teacher: does K–2 want a Writing app?
+Task · P2 · S · needs: —
+- **Why:** her answers of 2026-11-30 put grammar and writing in 3rd & 4th, and this epic plans them for K–2: end marks in Kindergarten, list commas in 1st, letter commas and apostrophes in 2nd (WRT-2). Alex: keep it for later, as something to ask her.
+- **How:** Alex asks her whether K–2 should practise end marks and commas at all, and if so, as a Writing app or as games inside Reading. Show her WRT-2's table by grade.
+- **Complete when:** her answer is in this epic, and WRT-1 and WRT-2 are kept, rewritten or dropped to match it.
 
 ### WRT-1 · Writing app on the home screen
-Story · P1 · M · needs: —
+Story · P1 · M · needs: WRT-4
 - **Why:** a home for the punctuation game and later writing and grammar games.
 - **How:**
   - Register a Writing app in `apps/registry.ts`, built from the DES kit and tokens.

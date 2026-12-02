@@ -169,6 +169,13 @@ says why.
 - **Leftovers:** a section left behind mid-deletion, a `needs:` pointing at a
   deleted ticket, or an epic file that isn't linked doesn't block. The agenda
   hook lists it as "Backlog needs tidying" until it's fixed.
+- **Removing a board row** (2026-11-30, twice in one day): don't remove it by
+  matching a leading newline plus the row (`"\n| OPS-15 …|"` → `""`). The
+  rows around it can end up on one line, and the guard then reads the row
+  after it as gone, closing it as Done if any changelog line names it with
+  "Done". It also refuses to put that row back, as a reused ID. Match the row
+  together with the whole row after it, and replace that with just the row
+  after it. If rows do merge, Alex splits the line by hand.
 
 Never work around a refusal: fix what it names, or ask Alex.
 

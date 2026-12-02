@@ -79,6 +79,16 @@ Story · P1 · M · needs: —
   - Run `layout-audit sizes=big` and `library-fit-check sizes=big` first, all three grades, to get the list of what breaks.
   - Fix within the two breakpoints where possible. A big screen shows the app at a size the room can read, not small in a corner (luna-design; a new token or breakpoint needs Alex's OK).
   - The iPads stay as they are (`ui:shots --diff`).
+- **Blocked (2026-11-30, away mode): waits for Alex's pick below.** Nothing in `src` changed. What breaks today, measured at Kindergarten:
+  - 1366×650: the library opens scrolled 233–349px down (`Hub.tsx` scrolls the next lesson into view), so Luna and Luna's Pick are off the top and the header overlaps the skill cards; 15 of 20 lessons' first questions scroll inside the stage; Treasure Path's stones and True/False are clipped by the stage, which `layout-audit` misses (it only measures against the screen's edges).
+  - 1536×730: the library opens scrolled too, and 2nd grade's Play Shelf starts 252px down (the limit is 243).
+  - 1920×970: every check passes, but the app is drawn at iPad size, small in the middle of the board.
+  - It can't be fixed within the two breakpoints: 650 and 730 are both `short` (≤799 tall), like the 1024×768 iPad, and every size is a px token, so nothing makes the whiteboard bigger.
+- **Decide here** (review sheets: `screenshots/review/des32c-library.png`, `-lesson.png`, `-treasure-path.png`, `-muddled-cards.png`, `-words-off-the-page.png`; before, then A in light and dark, at the three sizes; A's prototype, a Vite config outside `src`, is kept on the Mac in `screenshots/review/des32c/proto/`, not in git):
+  - **A (recommended): scale a wide window, like phones (DES-32a).** A window wider than 1180 and wider in shape than an iPad is laid out at the older iPad's 768 height and scaled to fit: ×0.85 at 1366×650, ×0.95 at 1536×730, ×1.26 on the whiteboard (reading text 28px, letters 96px). The four iPads and the iPad Pro don't change. Tried on a prototype outside `src`: no scrolling, cut-offs or overlaps at any size, the library opens at the top at every grade. Its costs: laptop targets are 15% smaller (48px → 41px at 1366×650), `library-fit-check` and `layout-audit` must learn the zoom, and CSS zoom doesn't scale `vh`, so the full-height rules divide by the zoom.
+  - B: a third breakpoint for low windows (≤759 tall), with compact rules for the shell, the perch, the listen cue, the library and Treasure Path. Type stays the same size, but the whiteboard still needs A's scaling, and there are more layouts to keep checked.
+  - C: compact rules under `short`. This changes the teacher's 1024×768 iPad, so not recommended.
+  - With any of them, `layout-audit` should also fail a target clipped by its stage, not only by the screen (Treasure Path at 1366×650).
 - **Complete when:** `layout-audit` (each grade) and `library-fit-check` pass at the three `big` sizes; the four iPad sizes show no change the ticket didn't mean; shots at each size in light and dark; build and lint pass; Alex OKs it, on the whiteboard if he can.
 
 ### DES-28 · Works on a Chromebook
@@ -90,3 +100,9 @@ Story · P1 · M · needs: —
   - Their page sizes join `layout-audit`, `fit-check` and `ui:shots`; whatever doesn't fit is fixed within the two breakpoints (DES-10) where possible.
   - Mouse and trackpad: every target works with a click, the grown-up gate's 1.5s hold works as a held click, nothing stays stuck in a hover look, and Luna's voice starts on the first click.
 - **Complete when:** `layout-audit` and `fit-check` pass at the Chromebook sizes; `gate-check` passes with a mouse; a browser check with no touch plays each game and a lesson by clicks alone; Alex or the teacher has tried it on a real Chromebook.
+
+### DES-36 · On the older iPad, "Luna's Muddled Cards" is cut short in its header
+Story · P2 · S · needs: — · confirmed
+- **Why:** found by DES-35's `header-title-check` (2026-12-01): at 1024×768, 1st and 2nd grade, the header shows "Luna's Muddled Ca…", 7px short, since DES-34's full-screen button took room beside the countdown. Kindergarten (no countdown) and the other seven names fit. DES-35 covers only the portrait iPads, where Library and Again are now icons; the landscape iPads keep their words, as on the round 2 Round board. Review sheet: `screenshots/review/des35-headers.png` (its 1024 row).
+- **How:** the cheapest room is the "Round 1 of 20" words beside the rounds bar, which the portrait iPads already hide (`AppHeader.module.scss`, `.roundText` under `bp(narrow)`; the bar keeps its label for screen readers). **Recommended:** hide them under `bp(short)` too, so the 1024 iPad matches the portrait ones and Library and Again keep their words as on the board. The other ways: Library and Again icon-only at `short` as well, or accept the 7px.
+- **Complete when:** `header-title-check` lists no cut name at 1024×768, at any grade; the 1180 iPad keeps "Round 1 of 20"; before and after shots in light and dark; build and lint pass; Alex OKs it.

@@ -34,6 +34,45 @@ the order of things.
    `docs/design-system/`, a skill), stale notes fixed, the voice queue.
 6. **Log what you find** on the way as new tickets, never extra building.
 
+## Subagents: a long run on less context
+
+Alex (2026-11-30): use subagents where they save context, tokens or money,
+so a run lasts longer. Run 11 worked this way:
+
+- **One background subagent per ticket** builds it, start to finish: before
+  shots, the build, the checks (`layout-audit` in the background), after
+  shots, review sheets, and a short report with its `git add` and message.
+  Its brief names the ticket's section, its own port (5198, then 5197; never
+  5173 or 5199), a time budget, the files another subagent is in, and the
+  rules: no git writes, nothing in `kanban/` or `HANDOVER*.md`.
+- **The main chat stays light:** it reads the report, looks at the review
+  sheets, reruns the ticket's checks on 5199 (`npm run check -- <names>`),
+  then does the board, the ticket's notes, the handover and know-how.
+- **Two at once** only when their files don't overlap. When two tickets
+  must touch the same files, they share one commit (DES-33 and BUG-37).
+- **A small ticket that only touches a check** is quicker done in the main
+  chat while a subagent runs (BUG-36). A proof that needs `src` changed goes
+  through a Vite config outside the repo (know-how, `checking.md`), so the
+  subagent's server never sees it.
+- **Several tickets that share files at once** (the 3rd & 4th grade and its
+  three games, 2026-12-01):
+  - One builder owns each shared piece. GAME-13a built the start-screen
+    choice and the level save for all three games.
+  - The others build in their own folders, then wait for its note.
+  - A file every builder adds to (`games/index.ts`, `luna.ts`, the voice
+    inventory and audit, `check.mjs`) takes one Edit from each, re-read and
+    retried if it changed.
+  - A browser check can fail on another builder's half-saved file. Rerun it
+    before believing the failure.
+- **A usage limit stops them mid-ticket.** Their work and their Vites stay,
+  and one may still be serving a broken copy for a "can it fail" proof.
+  - Stop the leftover Vites first (`lsof -iTCP:<port> -sTCP:LISTEN` on their
+    ports).
+  - Then resume each with SendMessage, not a new agent, saying what to check
+    and rerun.
+  - Until it reports, the handover's top block says its files are
+    half-built.
+
 ## When he checks in
 
 - Finish the current step, note where the ticket stands, then give **one

@@ -12,6 +12,7 @@ on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 | What to work on, and how a ticket is done, closed and committed | the `backlog` skill and `kanban/` (`README.md` has Now/Next and the board) |
 | Anything visual | the `luna-design` skill, then `docs/design-system/` |
 | A problem that may have been solved before | the `know-how` skill |
+| Checking a change: `npm run check` runs only what it touches (`--all` before a push) | the `know-how` skill, `checking.md` |
 | Where a learning, preference or decision goes; the end of a session | the `wrap-up` skill |
 | Whether a request fits the agenda | the `focus` skill |
 | Luna's lines waiting to be rendered on the Mac | the `voice-queue` skill |
@@ -33,8 +34,8 @@ edit. Never work around a refusal: fix what it names, or ask Alex.
 4. Take the "before" shots (light and dark) before touching `src`.
 5. Build only what it asks, from the kit and the roles. Extra ideas become
    new tickets.
-6. Take the "after" shots, run its Complete when as a ✅/❌ checklist with
-   evidence, and send a review sheet: before, after in light and dark, any
+6. Run `npm run check` and take the "after" shots. Run its Complete when as a
+   ✅/❌ checklist with evidence, and send a review sheet: before, after in light and dark, any
    state the shots don't reach, and the board beside ours. Say what still
    looks old and which ticket restyles it. Stop for Alex's OK.
 7. On his OK, close it out (the backlog skill), then end with the stage's

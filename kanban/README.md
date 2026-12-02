@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-01
 
 ## How to read this
 
@@ -72,8 +72,8 @@ be pulled into Phase 1 for a break from styling.
 
 ### Now / Next
 
-- **Now:** the letter sounds and letter names are Luna's generated ones again (VOX-11, done and live 2026-11-25), since Alex's recordings (VOX-7, VOX-8, VOX-9) didn't work as well for the teacher. The recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Waiting on the teacher's test, all pushed and in `screenshots/review/HANDOVER.md`: run 10's tickets (CUR-20 to CUR-28 and BUG-34, `f579bc8`) and CUR-29 (the countdown in every game, `4556edb`); they close out once she has tried them. VOX-6 (Luna "like a demon" on her classroom whiteboard) is Blocked on her ear there; its engine and hardening are live (`921ddad`). Still to ask her: which list goes on to 250.
-- **Next:** DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). On the voice: VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Then CUR-13 (every lesson holds 20, split by grade), content for Alex to review. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
+- **Now:** the letter sounds and letter names are Luna's generated ones again (VOX-11, done and live 2026-11-25), since Alex's recordings (VOX-7, VOX-8, VOX-9) didn't work as well for the teacher. The recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Waiting on the teacher's test, all pushed and in `screenshots/review/HANDOVER-run10.md`: run 10's tickets (CUR-20 to CUR-28 and BUG-34, `f579bc8`) and CUR-29 (the countdown in every game, `4556edb`); they close out once she has tried them. VOX-6 (Luna "like a demon" on her classroom whiteboard) is Blocked on her ear there; its engine and hardening are live (`921ddad`). Still to ask her: which list goes on to 250.
+- **Next:** the 3rd & 4th grade (GAME-11) and the first part of each of her picked games, River Race (GAME-10a), Word Trail (GAME-12a) and Comma Café (GAME-13a), were built on 2026-12-02 for her look that day. They are Blocked on Alex's OK and hers, and are committed and pushed together (`screenshots/review/HANDOVER.md`). Their later parts (GAME-10b, 12b, 12c, 13b) come after her look. Then DES-36 (the 1024 iPad's cut-short "Luna's Muddled Cards"; his pick first: hiding the round words there is recommended), DES-32c (laptops and the classroom's big screen; Blocked on Alex's pick of how, 2026-11-30: A, scale a wide window like a phone, is recommended), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). Alex's call on when: CLS-1 to CLS-3 (class games on the whiteboard, after DES-32c; which grades is still to ask her). On the voice: VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Then CUR-13 (every lesson holds 20, split by grade), content for Alex to review. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
 
 ## Epics
 
@@ -85,6 +85,8 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 - [SAY — Reading aloud, checked by ear](epics/SAY.md) · not in the roadmap yet: a test first
 - [DES — Design system & layout](epics/DES.md) · Phase 1
 - [BUG — Bugs](epics/BUG.md) · P0/P1 in Phase 2, P2 anytime
+- [GAME — 3rd & 4th grade: the teacher's picks](epics/GAME.md) · not in the roadmap yet: from her picks and answers, 2026-11-30, Alex's call on when
+- [CLS — Class games: the group on one big screen](epics/CLS.md) · not in the roadmap yet: after DES-32c, Alex's call on when
 - [LVL — Difficulty](epics/LVL.md) · Phase 4
 - [WRT — Writing & grammar app](epics/WRT.md) · Phase 8
 - [OPS — Housekeeping](epics/OPS.md) · anytime
@@ -118,15 +120,32 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | **SAY** | **Reading aloud, checked by ear** | Epic | **P1** | | |
 | SAY-1 | Can a machine tell a right sound from a wrong one? A test on Alex's recordings | Task | P1 | M | Todo |
 | **DES** | **Design system & layout** | Epic | **P0** | | |
-| DES-32c | Laptops and the classroom's big screen | Story | P1 | M | Todo |
+| DES-32c | Laptops and the classroom's big screen | Story | P1 | M | Blocked |
 | DES-32b | Phones turned sideways | Story | P2 | S | Todo |
 | DES-28 | Works on a Chromebook | Story | P1 | M | Todo |
+| DES-36 | On the older iPad, "Luna's Muddled Cards" is cut short in its header | Story | P2 | S | Todo |
 | **BUG** | **Bugs** | | | | |
 | BUG-34 | Story Corner's found word runs into the next word | Bug | P1 | S | Blocked |
+| BUG-38 | Luna's sight-word opening line shows the first word | Bug | P1 | S | Todo |
+| BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
+| **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
+| GAME-11 | A 3rd & 4th grade with its own shelf of games | Story | P1 | M | Blocked |
+| GAME-13a | Commas in a list: pick the right sentence, then add the commas | Story | P1 | M | Blocked |
+| GAME-10a | The main idea race: boats, players and the first two questions | Story | P1 | M | Blocked |
+| GAME-12a | Kinds of words: the path of worlds, nouns and verbs, then adjectives | Story | P1 | M | Blocked |
+| GAME-10b | The main idea race: the details that support it, and the sentence that doesn't belong | Story | P1 | M | Todo |
+| GAME-12b | Kinds of words: adverbs, pronouns and prepositions | Story | P1 | M | Todo |
+| GAME-13b | Commas in a list: longer items, lists of two, and fixing a sentence | Story | P1 | M | Todo |
+| GAME-12c | Kinds of words: conjunctions and interjections | Story | P1 | M | Todo |
+| **CLS** | **Class games: the group on one big screen** | Epic | **P1** | | |
+| CLS-1 | A class mode on the big screen | Story | P1 | M | Todo |
+| CLS-2 | Spin and claim: a prize game for the group | Story | P1 | M | Todo |
+| CLS-3 | A game-show board for teams | Story | P2 | L | Todo |
 | **LVL** | **Difficulty** | Epic | **P0** | | |
 | LVL-3 | Adaptive difficulty from skill mastery | Story | P2 | L | Todo |
 | **WRT** | **Writing & grammar app** | Epic | **P1** | | |
+| WRT-4 | Ask the teacher: does K–2 want a Writing app? | Task | P2 | S | Todo |
 | WRT-1 | Writing app on the home screen | Story | P1 | M | Todo |
 | WRT-2 | Punctuation game: where does the mark go? | Story | P1 | L | Todo |
-| **OPS** | **Housekeeping** | Epic | **P2** | | |
-| OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
+| **OPS** | **Housekeeping** | Epic | **P2** | | || OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
+| OPS-16 | The know-how skill as a short index and topic files | Task | P2 | M | Todo |
