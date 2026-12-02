@@ -3,9 +3,10 @@
 // that loaded, the font the game letters use, and anything it tried to fetch
 // from outside. Writes a crop of two letter tiles set to "I" and "l".
 //
-//   node --input-type=module -e "$(cat .claude/skills/know-how/offline-check.mjs)" <out.png>
+//   node --input-type=module -e "$(cat .claude/skills/know-how/offline-check.mjs)" <out.png> [port]
 //
-// Run from the repo root (it starts its own Vite). Under -e the first argument
+// Run from the repo root (it starts its own Vite, or uses the one on [port]:
+// `npm run check` passes its 5199, OPS-15). Under -e the first argument
 // is process.argv[1].
 
 import { createRequire } from 'node:module';
@@ -15,9 +16,10 @@ import { createServer } from 'vite';
 // Under -e there's no file to be relative to, so the helper is found from the repo root
 const { chromePath } = createRequire(join(process.cwd(), 'package.json'))('./scripts/chrome-path.cjs');
 const out = process.argv[1];
-const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { open: false } });
-await server.listen();
-const url = server.resolvedUrls.local[0];
+const port = process.argv[2];
+const server = port ? null : await createServer({ root: process.cwd(), logLevel: 'error', server: { open: false } });
+await server?.listen();
+const url = port ? `http://localhost:${port}/` : server.resolvedUrls.local[0];
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 820 });
@@ -50,4 +52,4 @@ const box = await page.evaluate(() => {
 if (box) await page.screenshot({ path: out, clip: box });
 console.log('loaded font faces:', (await fontsOf()).join(', '));
 console.log('blocked requests:', blocked.length ? blocked.join(' ') : 'none');
-await browser.close(); await server.close(); process.exit(0);
+await browser.close(); await server?.close(); process.exit(0);

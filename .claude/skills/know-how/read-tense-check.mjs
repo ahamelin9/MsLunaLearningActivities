@@ -45,8 +45,10 @@ walk(content);
 walk(READING_CURRICULUM);
 
 // someone did the reading: a person or pronoun right before "read" (but not
-// "what you read", which is the present)
-const PAST = /(?<!\bwhat\s)\b(I|you|he|she|we|they|Luna|Pip|[A-Z][a-z]+)\s+read\b(?!\s+(?:it|this|the word|me)\b[^.]*\?)/;
+// "what you read", which is the present, nor a habit: "I read a book every
+// night" is the present too, and its round offers "red" as a wrong answer; nor
+// an answer starting "To read", BUG-35)
+const PAST = /(?<!\bwhat\s)\b(?!To\b)(I|you|he|she|we|they|Luna|Pip|[A-Z][a-z]+)\s+read\b(?!\s+(?:it|this|the word|me)\b[^.]*\?)(?![^.]*\bevery\b)/;
 let failed = false;
 for (const line of lines) {
   const said = (await phonemize(line, 'en-us')).join(' | ');

@@ -141,6 +141,31 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
       { text: 'That’s exactly what happened.', mood: 'happy' }
     ],
     missFirst: [{ text: 'Peek back at the story. The answer is in there.', mood: 'think' }]
+  },
+  'word-trail': {
+    correct: [
+      { text: 'One more step along the trail!', mood: 'cheer' },
+      { text: 'That’s its job! On we go.', mood: 'happy' }
+    ],
+    missFirst: [{ text: 'Hmm. What job does that word do?', mood: 'think' }]
+  },
+  // River Race (GAME-10a): a right answer that isn't the last; a miss is
+  // always the game's own hint, by what was wrong with the choice
+  'river-race': {
+    correct: [
+      { text: 'Yes! Your boat moves ahead.', mood: 'cheer' },
+      { text: 'That’s the main idea! Your boat glides along.', mood: 'happy' },
+      { text: 'Right! Your sail fills with wind.', mood: 'cheer' }
+    ]
+  },
+  // Comma Café (GAME-13a): every order is a list, and its commas are right
+  'comma-cafe': {
+    correct: [
+      { text: 'Order up! Every comma is in its place.', mood: 'cheer' },
+      { text: 'Just right, like a warm cup of cocoa.', mood: 'happy' }
+    ],
+    missFirst: [{ text: 'Hmm, not quite. Where would you take a little breath?', mood: 'think' }],
+    finish: [{ text: 'The café is closing. What a lot of lists you fixed!', mood: 'cheer' }]
   }
 };
 

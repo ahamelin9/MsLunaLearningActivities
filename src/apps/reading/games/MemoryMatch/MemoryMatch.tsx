@@ -261,7 +261,9 @@ export const memoryMatch: GameDef<Round> = {
   title: 'Luna’s Muddled Cards',
   emoji: '🃏',
   tagline: 'Flip two cards. Do they belong together?',
-  objective: 'Pairs, from memory: matches a big letter with its little one, or a picture with its word.',
+  objective: 'Matches from memory: a big letter with its little one, or a picture with its word.',
+  tag: 'Matching pairs',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'vocabulary',
   mission: 'I dropped my card box. Find the pairs before I panic!',
   // 4 boards of 4 to 6 pairs, 20 pairs a play (CUR-15, CUR-20)

@@ -43,6 +43,7 @@ export { LETTER_PHONICS, TEAM_PHONICS } from '../src/utils/phonics';
 export { GAMES } from '../src/apps/reading/games';
 export { lessonsFor } from '../src/apps/reading/engine/lessons';
 export { SHELF_LINES, SQUISHY_KINDS } from '../src/apps/reading/engine/squishies';
+export { WORLDS as WORD_TRAIL_WORLDS } from '../src/data/grade34/kindsOfWords';
 TS`]);
 bundle(ENTRY, '_audit-entry.mjs');
 
@@ -148,6 +149,15 @@ for (const st of content.MINI_STORIES) {
     }
   }
 }
+// Word Trail (GAME-12a), every world, not only the first a play deals from:
+// "Read it to me" reads a sentence whole, and a word is said when it's tapped
+// or asked about
+for (const world of mod.WORD_TRAIL_WORLDS) {
+  for (const s of world.sentences) {
+    push(s.text, o => pronunciation.speakSentence(s.text, o));
+    for (const w of s.words) push(w.word, o => pronunciation.speakSequence([{ word: w.word }], o));
+  }
+}
 // Luna's own dialogue, walked generically so a new bank is covered for free
 const lunaLines = [];
 const walk = v => {
@@ -224,11 +234,21 @@ const partLists = (node, out) => {
 };
 const roundParts = new Map();
 for (const game of GAMES) {
-  for (const grade of ['kindergarten', 'grade1', 'grade2']) {
+  // a start-screen choice (GAME-13a): Luna asks its question after the
+  // mission and says an option's name when it's tapped; every option is
+  // played, not only the one a fresh save starts on
+  const options = game.startChoice ? game.startChoice.options() : [undefined];
+  if (game.startChoice) {
+    for (const line of [game.startChoice.label, ...options.map(o => o.said)]) push(line, o => pronunciation.speakText(line, o));
+  }
+  // each game at its own grades (GAME-11)
+  for (const grade of game.grades) {
     for (const difficulty of [1, 2, 3]) {
-      for (let play = 0; play < 25; play += 1) {
-        for (const parts of partLists(game.makeRounds({ grade, difficulty, count: game.roundsPerPlay }), [])) {
-          roundParts.set(JSON.stringify(parts), { game: game.id, parts });
+      for (const option of options) {
+        for (let play = 0; play < 25; play += 1) {
+          for (const parts of partLists(game.makeRounds({ grade, difficulty, count: game.roundsPerPlay, choice: option?.value }), [])) {
+            roundParts.set(JSON.stringify(parts), { game: game.id, parts });
+          }
         }
       }
     }

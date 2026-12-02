@@ -218,7 +218,9 @@ export const buildSentence: GameDef<Round> = {
   title: 'Words Off the Page',
   emoji: '🪶',
   tagline: 'The words fell out of order. Line them back up.',
-  objective: 'Word order: puts a sentence’s words back in the right order.',
+  objective: 'Puts a sentence’s words back in the right order.',
+  tag: 'Word order',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'reading',
   mission: 'Oh no, the words slid right off the page. Put them back!',
   // about 20 a play, as a lesson (CUR-15)

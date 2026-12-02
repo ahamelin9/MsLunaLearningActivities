@@ -1,6 +1,6 @@
 ---
 name: know-how
-description: Ms. Luna's solved problems and how-tos, so they never need troubleshooting twice. Read it before troubleshooting anything here, especially when Luna sounds like the robot/browser voice, a clip is missing, speech overlaps or is cut off, or a fix has to be proven in a real browser (silent checks that log every clip). Add an entry after solving anything that took troubleshooting; the know-how hook reminds you when a ticket closes.
+description: Ms. Luna's solved problems and how-tos, so they never need troubleshooting twice. Read it before troubleshooting anything here, especially when Luna sounds like the robot/browser voice, a clip is missing, speech overlaps or is cut off, or a fix has to be proven in a real browser (silent checks that log every clip), and for how to check a change (`npm run check`). Add an entry after solving anything that took troubleshooting; the know-how hook reminds you when a ticket closes.
 ---
 
 # Ms. Luna know-how
@@ -8,6 +8,14 @@ description: Ms. Luna's solved problems and how-tos, so they never need troubles
 Problems we have already beaten, and how. **Check here before troubleshooting.**
 If the answer is here, use it. If it isn't, and solving it took real
 troubleshooting, add an entry when you're done.
+
+## Topic files
+
+Most entries are below in this file. These have their own file next to it:
+
+| Symptom or task | Entry |
+|---|---|
+| Check a change: what to run, which checks a path wakes, quiet output, timing, adding a check | [`npm run check`: the one command](checking.md#npm-run-check-the-one-command) |
 
 ## Adding an entry
 
@@ -21,7 +29,8 @@ build, or a tool that misbehaved. Skip routine fixes.
   commands. Add the date and the ticket ID if there is one.
 - Rewrite an entry that turns out wrong; don't add a second one beside it.
 - Reusable scripts go in this folder next to this file, not in the scratchpad,
-  which is deleted after the session.
+  which is deleted after the session. A new check also gets its row in
+  `scripts/check.mjs` ([checking.md](checking.md)).
 
 ---
 
@@ -860,6 +869,12 @@ Pitfalls that cost time:
   a table cell, so stack a cell's lines in a `<span>` inside it. Auditing a window
   over a dimmed screen, pass `within` to `audit()`, or the buttons behind the dim
   count as overlaps.
+- **Shots of it** (*DES-33*): `ui:shots` doesn't reach it, behind the gate.
+  `node .claude/skills/know-how/cheatsheet-shot.mjs <outDir> [port] [sizes]`
+  opens it past the gate and shoots its games table in light and dark.
+- **A game's skill tag** (*DES-33*): `tag` in each game's `GameDef` (required),
+  shown on its tile and in the sheet. A game that practises a library skill
+  uses the skill's exact name. `game-tag-check.mjs` holds every game to it.
 
 ## Does Luna say a skill's name when its card is tapped? (CUR-10)
 
@@ -1353,6 +1368,15 @@ Pitfalls that cost time:
   not the screen or the card. A measure against the screen can't see that, so
   compare a piece with what holds it (`shelf-check` does, kind against plank,
   at the four sizes), and look at the 1024 shot, the tightest width.
+- **Pitfall, a name ending in "…" passes** (*2026-12-01, DES-35*): the header
+  cuts a long game name short with an ellipsis by design, so nothing overflows
+  and the audit can't see it. `header-title-check.mjs [port] [grade=]
+  [sizes=] [shots=<dir>]` opens every game into its first round (its fullest
+  header) at the four iPads and each grade, and compares the title's
+  `scrollWidth` with its box: it fails a cut name at 744 and 820 and lists
+  one at 1024 and 1180. About 7 minutes; `shots=` also saves each header, for
+  a review sheet. Four pages at once beside two layout audits timed out, so
+  it goes one page at a time.
 - **Pitfall, the moon counts as a Luna** (*2026-11-06*): the milestone moon has
   `data-mood` too, so "two owls: 2 Lunas" on a done screen was her visit. The
   audit skips anything inside `[data-shot="moon-visit"]`. A real one, an owl
@@ -1416,8 +1440,9 @@ Pitfalls that cost time:
   ran out of its Play Shelf tile, and the longest prompt pill off the page.
   The layout audit listed the pill only as a "(stage)" line, so read those
   too after a type change; the chip it never saw (its overflow was inside
-  the tile). TimeChip's `shortOnPhone` and a phone-only wrap for the prompt
-  fixed them; `kit-check.mjs` has both at a phone's width.
+  the tile). TimeChip's `shortOnPhone` (`shortWhenNarrow` since BUG-37, and
+  the audit now sees it) and a phone-only wrap for the prompt fixed them;
+  `kit-check.mjs` has both at a phone's width.
 - **Pitfall, the audit takes an hour:** it plays each grade's Lesson 1 to its
   done screen (20 questions since CUR-12), about 7 minutes a size, and it
   prints a size only once it's done (a clean screen prints nothing). Run the
@@ -1679,6 +1704,35 @@ the old version either proves nothing.
   themselves, not the round's flag, so the old code fails every play (2.5 of
   20 by chance). To prove the "sound before letter" line, a scratch copy that
   picks by the letter first fails it.
+
+## A new game fails checks it never touched ("no adapter", unrendered lines)
+
+*2026-12-02 · GAME-11, GAME-10a, GAME-12a, GAME-13a (the 3rd & 4th grade)*
+
+- **Symptom:** a new game works in the browser, but `deck-check` or
+  `distractor-check` says "no adapter", `voice:audit` lists lines that were
+  never rendered, or its tile looks just like another game's.
+- **Cause:** a game is more than its folder. Several shared places list
+  every game by hand.
+- **Fix:** a new game needs all of these:
+  - its `GameDef` with `grades` (GAME-11), registered in `games/index.ts`;
+  - its own lines in `PER_GAME` (`engine/luna.ts`);
+  - its data imported in `scripts/voice/inventory.ts`;
+  - in `scripts/voice/audit.mjs`, a way to reach every level. The audit walks
+    every `startChoice` option, but rounds that hold no speech parts must be
+    walked directly (Word Trail's worlds).
+  - an adapter in `deck-check.mjs` and in `distractor-check.mjs`;
+  - its own `shape`: a GamePicture drawing and tint. River Race and Comma
+    Café first shared Words Off the Page's "The cat is" cards, and the 3rd &
+    4th shelf showed two tiles alike.
+  - its own content check and browser check, each with a row in
+    `scripts/check.mjs`. 3rd & 4th's: `main-idea-check` and
+    `river-race-check` (`river-race-shot` for its review shots),
+    `kinds-of-words-check` (its word list is in `kinds-of-words-lexicon.mjs`)
+    and `word-trail-check`, `commas-check` and `comma-cafe-check`.
+    `grade-shelf-check` keeps each grade's games on its own shelf.
+- **Check:** `npm run check -- --all` passes. Then `npm run voice:render` and
+  `voice:audit`.
 
 ## A page of raw code pops up in Alex's browser
 

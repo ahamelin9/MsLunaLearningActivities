@@ -77,6 +77,18 @@
   stroke: var(--illo-stem);
 }
 
+// River Race's waves and Comma Café's steam
+.wave {
+  fill: none;
+  stroke: var(--illo-tile-toffee);
+}
+
+// a boat's mast and a cup's handle
+.rope {
+  fill: none;
+  stroke: var(--illo-tile-brown);
+}
+
 // a letter or word drawn in the reading font
 .letter {
   font-family: var(--font-read);

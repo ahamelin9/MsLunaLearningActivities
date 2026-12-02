@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GradeLevel } from '@/types/reading';
 import type { PartWay, UserProgress } from '@/types/user';
-import type { AnyGameDef, GameApi, GameContext } from '../types';
+import type { AnyGameDef, GameApi, GameContext, StartOption } from '../types';
 import type { Difficulty } from '../content';
 import { lunaSay, moonSay, type LunaMood, type Milestone } from '../luna';
 import { lessonNumbers, lessonStates, skillLessons } from '../lessons';
@@ -66,6 +66,20 @@ const DIFFICULTY_LABELS: { value: Difficulty; label: string }[] = [
 ];
 
 /**
+ * What a game's own start choice opens on (GAME-13a): its pick, or the first
+ * option that isn't locked. None for a game without one.
+ */
+function initialChoice(game: AnyGameDef): number | undefined {
+  const choice = game.startChoice;
+  if (!choice) return undefined;
+  const options = choice.options();
+  return choice.initial?.() ?? (options.find(o => !o.locked) ?? options[0])?.value;
+}
+
+/** What Luna says after a locked option's name, when it's tapped (GAME-13a). */
+const LOCKED_LINE: SpeechPart = { text: 'It opens when you finish the one before it.' };
+
+/**
  * The squishy a finished play puts on the shelf (PRG-5a): its signature kind
  * first, the colour by the odds. One already on the shelf brings nothing new.
  */
@@ -112,6 +126,8 @@ export const GameShell: React.FC<GameShellProps> = ({
 }) => {
   const [phase, setPhase] = useState<Phase>(autoStart ? 'play' : 'intro');
   const [difficulty, setDifficulty] = useState<Difficulty>(startDifficulty);
+  // a game's own choice in place of "how tricky": a level, a world, how many players (GAME-13a)
+  const [choice, setChoice] = useState<number | undefined>(() => initialChoice(game));
   const [roundIndex, setRoundIndex] = useState(0);
   // where this play began, so a lesson can say its instruction once (CUR-14)
   const [firstRound, setFirstRound] = useState(0);
@@ -141,7 +157,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   // dealt as a play starts, not as its start screen opens: a deal uses up what
   // it deals (GAME-8), and the dial may still change. Luna's Pick starts at once
   const [rounds, setRounds] = useState<unknown[]>(() =>
-    autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.roundsPerPlay }) : []
+    autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.roundsPerPlay, choice: initialChoice(game) }) : []
   );
 
   const timers = useRef<number[]>([]);
@@ -237,10 +253,38 @@ export const GameShell: React.FC<GameShellProps> = ({
   // play began, it was cut off a moment later by the first round's own cue.
   useEffect(() => {
     if (phase !== 'intro') return;
-    const id = window.setTimeout(() => speak(game.mission, 'happy'), 320);
+    // a game's own start choice is asked after it ("Pick a level", GAME-13a)
+    const ask = game.startChoice ? [{ text: game.startChoice.label }] : [];
+    const id = window.setTimeout(() => speak(game.mission, 'happy', ask), 320);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+
+  // the start choice's options, read as the start screen opens: a play may
+  // have opened a level since (GAME-13a)
+  const startOptions = useMemo(() => (phase === 'intro' ? game.startChoice?.options() ?? [] : []), [game, phase]);
+
+  /** An option of the start choice tapped: Luna says its name; a locked one says why it can't be picked. */
+  const pickOption = (option: StartOption) => {
+    soundManager.playLetterTap();
+    if (option.locked) {
+      setBubble(LOCKED_LINE.text ?? '');
+      setMood('think');
+      pronunciation.speakSequence([{ text: option.said }, LOCKED_LINE]);
+      return;
+    }
+    setChoice(option.value);
+    pronunciation.speakSequence([{ text: option.said }]);
+  };
+
+  /** "Play again" on a game with a start choice goes back to it, picking afresh (GAME-13a). */
+  const backToStart = () => {
+    soundManager.playPop();
+    setChoice(initialChoice(game));
+    setAward(null);
+    setMoon(null);
+    setPhase('intro');
+  };
 
   const startPlay = (level: Difficulty) => {
     soundManager.playPop();
@@ -252,7 +296,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     const won = from?.won ?? 0;
     setRounds([
       ...Array<unknown>(won).fill(undefined),
-      ...game.makeRounds({ grade, difficulty: level, count: game.roundsPerPlay - won })
+      ...game.makeRounds({ grade, difficulty: level, count: game.roundsPerPlay - won, choice })
     ]);
     answeredRef.current = false;
     setAsked(false);
@@ -509,8 +553,8 @@ export const GameShell: React.FC<GameShellProps> = ({
   }, [game, rounds, roundsWon, roundIndex, stepsDone]);
 
   const ctx: GameContext = useMemo(
-    () => ({ grade, difficulty, roundIndex, totalRounds: game.roundsPerPlay, firstRound }),
-    [grade, difficulty, roundIndex, game.roundsPerPlay, firstRound]
+    () => ({ grade, difficulty, roundIndex, totalRounds: game.roundsPerPlay, firstRound, choice }),
+    [grade, difficulty, roundIndex, game.roundsPerPlay, firstRound, choice]
   );
 
   const api: GameApi = useMemo(
@@ -631,7 +675,8 @@ export const GameShell: React.FC<GameShellProps> = ({
       {inPlay && (
         <ChunkyButton
           icon="replay"
-          iconOnlyOnPhone
+          // the icon alone on a phone and a portrait iPad (DES-32a, DES-35)
+          iconOnlyWhenNarrow
           onClick={() => {
             soundManager.playLetterTap();
             pronunciation.replayLast();
@@ -672,7 +717,8 @@ export const GameShell: React.FC<GameShellProps> = ({
           game={game}
           award={award}
           path={path}
-          onPlayAgain={() => startPlay(difficulty)}
+          // a game with its own start choice goes back to it, so a level just opened shows
+          onPlayAgain={() => (game.startChoice ? backToStart() : startPlay(difficulty))}
           onPlayAnother={onPlayAnother}
           playAnotherLabel={playAnotherLabel}
           onSeeShelf={onSeeShelf}
@@ -747,8 +793,31 @@ export const GameShell: React.FC<GameShellProps> = ({
                 )}
               </span>
 
+              {/* a game's own choice in place of "how tricky" (GAME-13a): a
+                  locked option is dashed with a lock, and a tap on it says why */}
+              {game.startChoice && (
+                <div className={styles.choice}>
+                  <p className={styles.choiceLabel}>{game.startChoice.label}</p>
+                  <div className={styles.levels} role="group" aria-label={game.startChoice.label} data-shot="start-choice">
+                    {startOptions.map(option => (
+                      <ChunkyButton
+                        key={option.value}
+                        data-shot="start-option"
+                        variant={option.locked ? 'quiet' : 'secondary'}
+                        icon={option.locked ? 'lock' : undefined}
+                        aria-pressed={option.locked ? undefined : choice === option.value}
+                        aria-disabled={option.locked || undefined}
+                        onClick={() => pickOption(option)}
+                      >
+                        {option.label}
+                      </ChunkyButton>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* a lesson's questions are fixed, so there is nothing to choose */}
-              {!game.lesson && (
+              {!game.lesson && !game.startChoice && (
                 <div className={styles.levels} role="group" aria-label="Choose how tricky">
                   {DIFFICULTY_LABELS.map(level => (
                     <ChunkyButton

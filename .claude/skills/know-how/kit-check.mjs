@@ -36,13 +36,19 @@
 // DES-32a: iconOnlyOnPhone, a square with the icon alone on a phone page,
 // still named for a screen reader; the longest prompt wrapping on a phone;
 // a Tile's time fitting a Play Shelf tile on a phone ("3 min").
-// Start Vite on 5199 first, then from the repo root:
-//   node .claude/skills/know-how/kit-check.mjs
+// DES-33: Chip's skill tag (no fill, a ring, the tag's corners) wrapping in a
+// narrow box, and a Tile's tag under its name, above its time, inside the
+// tile, wrapping on a phone.
+// BUG-37: a Tile's time drops "about" (still read out) wherever its words
+// are too narrow for it, as on the iPad mini's Play Shelf, not only on a phone.
+// Start Vite on 5199 first (or name another port), then from the repo root:
+//   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 
-const URL = 'http://localhost:5199/?kit&tab=components&mode=light';
+const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
+const URL = `http://localhost:${port}/?kit&tab=components&mode=light`;
 const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`); };
 
@@ -834,7 +840,7 @@ const phoneButton = async shot => {
     const r = b.getBoundingClientRect();
     // a clip-path hides without shrinking the box, so read the clip, and
     // where the icon sits: in the middle once the words are out of the flow
-    const words = [...b.querySelectorAll('span')].find(s => s.textContent.trim() === 'Home');
+    const words = [...b.querySelectorAll('span')].find(s => s.textContent.trim() === b.textContent.trim());
     const ws = words ? getComputedStyle(words) : null;
     const icon = b.querySelector('svg').getBoundingClientRect();
     return {
@@ -851,6 +857,17 @@ const phoneBtn = await phoneButton('kit-phone-on');
 ok('iconOnlyOnPhone off a phone: the icon and the words show', ipadBtn.w > ipadBtn.h && !ipadBtn.wordsHidden && ipadBtn.name === 'Home', JSON.stringify(ipadBtn));
 ok('… on a phone: a square with the icon alone, in the middle', phoneBtn.w === phoneBtn.h && phoneBtn.wordsHidden && phoneBtn.iconOffCentre <= 1, JSON.stringify(phoneBtn));
 ok('… and a screen reader still hears "Home"', phoneBtn.name === 'Home', phoneBtn.name);
+// … and iconOnlyWhenNarrow (DES-35): the same on a portrait iPad (bp(narrow)),
+// the words kept on a landscape one. A breakpoint reads the window, so the
+// page is set to 820×1180 and back
+const wideBtn = await phoneButton('kit-narrow');
+await page.setViewport({ width: 820, height: 1180 });
+await new Promise(r => setTimeout(r, 300));
+const narrowBtn = await phoneButton('kit-narrow');
+await page.setViewport({ width: 1180, height: 820 });
+await new Promise(r => setTimeout(r, 300));
+ok('iconOnlyWhenNarrow on a landscape iPad: the icon and the words show', wideBtn.w > wideBtn.h && !wideBtn.wordsHidden && wideBtn.name === 'Library', JSON.stringify(wideBtn));
+ok('… on a portrait iPad: a square with the icon alone, still named "Library"', narrowBtn.w === narrowBtn.h && narrowBtn.wordsHidden && narrowBtn.iconOffCentre <= 1 && narrowBtn.name === 'Library', JSON.stringify(narrowBtn));
 // the longest prompt, 1.3× on a phone, wraps inside its box instead of running off it
 const phonePrompt = await page.$eval('[data-shot="kit-phone-prompt"]', b => {
   const r = b.getBoundingClientRect();
@@ -867,6 +884,71 @@ const phoneTile = await page.$eval('[data-shot="kit-phone-tile"]', t => {
   return { inside: c.right <= room.right + 1 && t.getBoundingClientRect().right <= room.right + 1, chip: Math.round(c.width), room: Math.round(room.width), words: chip.textContent.trim() };
 });
 ok('a Tile\'s time on a phone fits the tile, "about" kept for screen readers', phoneTile.inside && phoneTile.words === 'about 3 min', JSON.stringify(phoneTile));
+// BUG-37: an iPad mini's Play Shelf tile, on no phone page: its words are
+// too narrow for "about 13 min", so "about" is clipped (still read out) and
+// "13 min" sits inside the tile, inside its column (a tile grows past its
+// column to fit a chip that won't); a wide tile keeps "about"
+const miniTime = await page.evaluate(() => {
+  const look = t => {
+    const chip = t.querySelector('[data-variant="time"]');
+    const about = [...chip.querySelectorAll('span')].find(s => s.textContent === 'about ');
+    const c = chip.getBoundingClientRect();
+    const b = t.getBoundingClientRect();
+    const room = t.parentElement.getBoundingClientRect();
+    return {
+      words: chip.textContent.trim(),
+      clipped: about ? getComputedStyle(about).clipPath !== 'none' : null,
+      inside: c.right <= b.right - t.clientLeft + 1 && b.right <= room.right + 1,
+      phone: !!t.closest('[data-device="phone"]')
+    };
+  };
+  const wide = [...document.querySelectorAll('button[data-tint]')].find(t => t.textContent.includes('about 4 min'));
+  return { mini: look(document.querySelector('[data-shot="kit-mini-tile"]')), wide: look(wide) };
+});
+ok('a Tile too narrow for "about" on no phone (the iPad mini): "13 min" inside it, "about" still read out; a wide one keeps "about"',
+  miniTime.mini.clipped === true && miniTime.mini.inside && miniTime.mini.words === 'about 13 min' && !miniTime.mini.phone && miniTime.wide.clipped === false,
+  JSON.stringify(miniTime));
+
+// ── a game's skill tag (DES-33): Chip's skill variant, and a Tile's tag ──
+// a label, not a button: no fill, a ring and the tag's corners, no ledge;
+// in a narrow box it wraps onto more lines instead of running out of it
+const skillChip = await page.evaluate(() => {
+  const look = c => {
+    const s = getComputedStyle(c);
+    return { bg: s.backgroundColor, ring: s.boxShadow, radius: s.borderTopLeftRadius, wrap: s.whiteSpace, h: Math.round(c.getBoundingClientRect().height) };
+  };
+  const one = [...document.querySelectorAll('[data-variant="skill"]')].find(c => c.textContent.trim() === 'Big and little letters' && !c.closest('button, [data-shot="kit-skill-wrap"]'));
+  const box = document.querySelector('[data-shot="kit-skill-wrap"]');
+  const wrapped = box.querySelector('[data-variant="skill"]');
+  const time = [...document.querySelectorAll('[data-variant="time"]')].find(c => c.textContent.trim() === 'about 5 min');
+  const r = wrapped.getBoundingClientRect(), b = box.getBoundingClientRect();
+  return { one: look(one), wrapped: { ...look(wrapped), inside: r.right <= b.right + 1 }, time: look(time) };
+});
+ok('a skill Chip: no fill, a ring, the tag\'s corners (not the pill\'s), no ledge',
+  skillChip.one.bg === 'rgba(0, 0, 0, 0)' && /^rgb\(\d+, \d+, \d+\) 0px 0px 0px 2px$/.test(skillChip.one.ring) && skillChip.one.radius === '8px' && skillChip.one.radius !== skillChip.time.radius,
+  JSON.stringify(skillChip.one));
+ok('… in a narrow box it wraps onto a second line, inside the box; a time chip stays on one',
+  skillChip.wrapped.wrap === 'normal' && skillChip.wrapped.h > skillChip.one.h * 1.5 && skillChip.wrapped.inside && skillChip.time.wrap === 'nowrap',
+  JSON.stringify({ wrapped: skillChip.wrapped, one: skillChip.one.h }));
+// a Tile with a tag: under its name, above its time, inside the tile; on a
+// phone's narrow tile, the same, wrapped
+const tagTile = shot => page.$eval(`[data-shot="${shot}"]`, t => {
+  const name = t.querySelector('[data-shot="tile-title"]').getBoundingClientRect();
+  const tag = t.querySelector('[data-variant="skill"]');
+  const c = tag?.getBoundingClientRect();
+  const time = t.querySelector('[data-variant="time"]').getBoundingClientRect();
+  const box = t.getBoundingClientRect();
+  return c && {
+    tag: tag.textContent.trim(), h: Math.round(c.height),
+    placed: c.top >= name.bottom - 1 && c.bottom <= time.top + 1 && c.right <= box.right - 1 && c.bottom <= box.bottom
+  };
+});
+const ipadTag = await tagTile('kit-tag-tile');
+const phoneTag = await tagTile('kit-phone-tag-tile');
+ok('a Tile with a tag shows it under its name, above its time, inside the tile',
+  ipadTag?.tag === 'Big and little letters' && ipadTag.placed, JSON.stringify(ipadTag));
+ok('… on a phone\'s Play Shelf tile it wraps and stays inside',
+  phoneTag?.placed && phoneTag.h > ipadTag?.h * 1.5, JSON.stringify(phoneTag));
 
 // ── CountdownPie (CUR-16) ──────────────────────────────────────────────────
 // five specimens of 15 seconds: 15, 11.5, 7.5, 3.2 and 0.4 left (the phone's is apart)
@@ -968,7 +1050,7 @@ await page.evaluate(() => document.documentElement.removeAttribute('data-reduced
 // corner's square but outside its curve lands on what's behind. With the old
 // 999px tops the bottom corners shrank to ~2px and that point hit the arch.
 for (const mode of ['light', 'dark']) {
-  await page.goto(`http://localhost:5199/?kit&tab=tokens&mode=${mode}`, { waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/?kit&tab=tokens&mode=${mode}`, { waitUntil: 'networkidle0' });
   const arches = await page.$$eval('[data-shot="kit-arch"]', els => els.map(el => {
     el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect();

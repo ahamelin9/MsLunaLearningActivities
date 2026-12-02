@@ -1,19 +1,22 @@
 // Close-ups of kit components: each named section of the Kit page's
 // Components tab, in light and dark, with one-off animations at their end
-// (DES-7b). Start Vite on 5199 first, then from the repo root:
-//   node .claude/skills/know-how/kit-sections.mjs <outDir> <Name> [<Name>…]
+// (DES-7b). Start Vite on 5199 first (or name another port), then from the
+// repo root:
+//   node .claude/skills/know-how/kit-sections.mjs <outDir> <Name> [<Name>…] [port]
 // e.g. screenshots/des7b/sections Choice ListenCue → Choice-light.png, …
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { mkdirSync } from 'node:fs';
 
-const [outDir, ...names] = process.argv.slice(2);
+const [outDir, ...rest] = process.argv.slice(2);
+const port = rest.find(a => /^\d+$/.test(a)) ?? '5199';
+const names = rest.filter(a => !/^\d+$/.test(a));
 mkdirSync(outDir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true });
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 900 });
 for (const mode of ['light', 'dark']) {
-  await page.goto(`http://localhost:5199/?kit&tab=components&mode=${mode}`, { waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/?kit&tab=components&mode=${mode}`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => document.fonts.ready);
   await new Promise(r => setTimeout(r, 1500));
   await page.evaluate(() => { for (const a of document.getAnimations()) { const { iterations, endTime } = a.effect.getComputedTiming(); if (iterations !== Infinity) a.currentTime = endTime; } });

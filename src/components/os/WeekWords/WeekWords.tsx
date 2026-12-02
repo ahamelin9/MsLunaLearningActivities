@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { UserProgress } from '@/types/user';
-import { tierFor, type CategoryId, type Difficulty } from '@/apps/reading/engine/content';
+import { DIFFICULTY_TABLE, tierFor, type CategoryId, type Difficulty } from '@/apps/reading/engine/content';
 import { PICKABLE_WORDS, WEEK_WORDS_MAX } from '@/apps/reading/engine/weekWords';
 import { GRADES } from '@/data/readingCurriculum';
 import { storageService } from '@/utils/storage';
@@ -26,8 +26,15 @@ const KINDS: { id: CategoryId; name: string; tint: 1 | 2 | 3 | 4 | 5 }[] = [
   { id: 'toy', name: 'Toys', tint: 2 }
 ];
 
-/** Each grade's own words: the tier its "Just right" plays (DIFFICULTY_TABLE). */
-const SETS = GRADES.map(grade => ({ id: grade.id, title: grade.title, tier: tierFor(grade.id, 2) }));
+/**
+ * Each grade's own words: the tier its "Just right" plays (DIFFICULTY_TABLE).
+ * Not 3rd & 4th's (GAME-11): its games deal none of the bank's words.
+ */
+const SETS = GRADES.filter(grade => DIFFICULTY_TABLE[grade.id]).map(grade => ({
+  id: grade.id,
+  title: grade.title,
+  tier: tierFor(grade.id, 2)
+}));
 
 const byWord = new Map(PICKABLE_WORDS.map(w => [w.word, w]));
 

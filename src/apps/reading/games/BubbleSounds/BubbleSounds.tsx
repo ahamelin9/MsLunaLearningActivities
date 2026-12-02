@@ -304,7 +304,10 @@ export const bubbleSounds: GameDef<Round> = {
   title: 'Bubble Sounds',
   emoji: '🫧',
   tagline: 'Pop only the bubbles that make the right sound.',
-  objective: 'Letter sounds, quickly: hears a sound and pops the bubbles with its letter before they float away.',
+  objective: 'Hears a sound and quickly pops the bubbles with its letter before they float away.',
+  // the library's skill, by its exact name (DES-33)
+  tag: 'Letter sounds',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'phonics',
   mission: 'Quick! Pop the bubbles with that sound before they float away!',
   // about 20 a play, as a lesson (CUR-15): a sound to pop is one question

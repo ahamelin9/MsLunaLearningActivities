@@ -156,7 +156,7 @@ const checks = [
   ['from home: her greeting, with its clip(s)', home.greeting.length >= 1 && home.greeting.length === home.said.filter(t => norm(t)).length && home.clips >= 1],
   ['tap Luna: the same greeting again, with its clip(s)', once(tap.said) === once(home.said) && tap.clips >= 1],
   ['back from a game: no greeting', game.greeting.length === 0],
-  [`the header's grade opens Grade Select with Kindergarten picked (${JSON.stringify(picked)})`, JSON.stringify(picked) === '["true","false","false"]'],
+  [`the header's grade opens Grade Select with Kindergarten picked (${JSON.stringify(picked)})`, picked?.length >= 3 && picked[0] === 'true' && picked.slice(1).every(p => p === 'false')],
   [`picking 1st returns to the library on 1st ("${nowShows}"), "Let’s start First Grade!" said, no greeting`, nowShows === '1st Grade' && change.greeting.length === 0 && change.said.some(t => /start First Grade/.test(t))],
   [`a quick tap on the mute leaves her voice on (SET-2)`, tapLeftOn],
   [`a 1.5s hold mutes her: she stops talking (talking before: ${talkingBefore}, after: ${talkingAfter}) and it becomes "${mutedLabel}"`, talkingBefore && !talkingAfter && mutedLabel === 'Unmute Ms. Luna'],

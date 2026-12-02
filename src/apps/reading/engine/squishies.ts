@@ -132,6 +132,10 @@ export const SIGNATURE_KIND: Record<string, SquishyKind> = {
   lamp: 'moon',
   chest: 'peach',
   book: 'cloud',
+  // Word Trail (GAME-12a): a big tree could grow from it, like its Reading Tree
+  compass: 'acorn',
+  // River Race (GAME-10a): a frog, at home on the river
+  boat: 'frog',
   headphones: 'bunny',
   magnifier: 'cat'
 };

@@ -27,6 +27,7 @@ Screens are where the kit, the roles and the content meet.
 src/
   components/os/<Name>/            the tablet shell: HomeScreen, StatusBar, AppWindow,
                                    AppHeader (the one header inside an app, DES-8),
+                                   FullscreenButton (in both headers, DES-34),
                                    SettingsModal (the Teacher’s corner, DES-29),
                                    CheatSheet (CUR-8), WeekWords (CUR-9),
                                    TrophyModal…

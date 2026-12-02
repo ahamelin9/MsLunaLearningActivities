@@ -1,0 +1,55 @@
+// Word Trail's trail (GAME-12a): a dashed panel on the stage, as Treasure
+// Path's stones, holding the map: the road, a step for each round and the
+// landmark (Landmark.module.scss). Roles through classes on the SVG.
+
+// the world's trail: a dashed panel on the stage, as Treasure Path's stones
+.trail {
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-regular) dashed var(--soil);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+// the map scales to the panel's width, keeping its shape
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.road {
+  fill: none;
+  stroke: var(--soil-deep);
+}
+
+// a step still to walk
+.step {
+  fill: var(--well);
+  stroke: var(--edge);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--dur-quick) var(--ease-standard), stroke var(--dur-quick) var(--ease-standard);
+
+  // walked: in the right colours
+  &[data-state~='passed'] {
+    fill: var(--right);
+    stroke: var(--right-edge);
+  }
+
+  // just walked: the shared pop
+  &[data-state~='won'] {
+    animation: var(--motion-pop);
+  }
+
+  // where the child stands: bigger, ringed like the thing to do next
+  &[data-state~='current'] {
+    fill: var(--card);
+    stroke: var(--action);
+  }
+}
+
+// the glow round the step the child stands on
+.halo {
+  fill: var(--action-glow);
+}

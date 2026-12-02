@@ -4,10 +4,11 @@
 // about, and fails if anything comes back before its whole pool has been dealt.
 // Words Off the Page, Treasure Path and Story Corner hold two plays of their
 // own, so the next play is all new (CUR-17a–c).
-// Then every lesson (CUR-12): 20 rounds a play (a story lesson 2), every
-// question once before any comes again, never the same one twice in a row, a
-// question missed back in the next play, and "about 7 min" (a story's "about
-// 3 min") before any play is timed.
+// Then every lesson (CUR-12): 20 rounds a play (a story lesson 5 stories of 4
+// questions, CUR-22a), every question once before any comes again, never the
+// same one twice in a row, a question missed back in the next play, and "about
+// 7 min" (a story lesson's "about 13 min": 5 stories at 150 s, CUR-22a) before
+// any play is timed.
 //
 //   node .claude/skills/know-how/deck-check.mjs            # this tree
 //   node .claude/skills/know-how/deck-check.mjs <src-root> # another copy
@@ -67,9 +68,16 @@ const TARGETS = {
   // each stone asks two questions about one passage (CUR-15): the passage
   // counts once, on its first question
   'treasure-read': r => (r.kind === 'truefalse' ? [r.passage.id] : []),
-  'story-time': r => [r.story.id]
+  'story-time': r => [r.story.id],
+  // a play walks one world (a fresh save's first); each round a sentence of it
+  'word-trail': r => [r.sentence.text],
+  // a race is one round; it asks about its first 20 questions, a passage each
+  'river-race': r => r.turns.slice(0, 20).map(t => t.passage.id),
+  // a play is one level's (a fresh save's: level 1); each round a sentence of
+  // it. Every level's deal is played by commas-check
+  'comma-cafe': r => [r.sentence.id]
 };
-const GRADES = ['kindergarten', 'grade1', 'grade2'];
+const GRADES =['kindergarten', 'grade1', 'grade2'];
 const PLAYS = 60;
 let failed = false;
 
@@ -79,7 +87,9 @@ let failed = false;
  */
 const ANSWERS = {
   'memory-match': r => r.pairCount,
-  'story-time': () => 2
+  'story-time': () => 2,
+  // a race: about 20 questions, however many play (GAME-10a)
+  'river-race': () => 20
 };
 const ABOUT_20 = [16, 24];
 /**
@@ -96,7 +106,8 @@ for (const game of GAMES) {
     failed = true;
     continue;
   }
-  for (const grade of GRADES) {
+  // each game at its own grades (GAME-11: 3rd & 4th's never at K–2)
+  for (const grade of game.grades) {
     for (const difficulty of [1, 2, 3]) {
       // each setting from a fresh save; what another dial dealt would count
       // as seen and look like a short first cycle here
@@ -152,7 +163,8 @@ for (const grade of GRADES) {
   for (const lesson of lessonsFor(grade)) {
     forgetDecks();
     const story = lesson.makeRounds({ count: 1 })[0]?.type === 'story-read';
-    const want = story ? 2 : 20;
+    // a story lesson deals 5 stories, each asking 4 questions: 20 (CUR-22a)
+    const want = story ? 5 : 20;
     const pool = new Set(Array.from({ length: 10 }, () => lesson.makeRounds({ count: 50 }).map(q => q.id)).flat()).size;
     forgetDecks();
     const plays = [];
@@ -181,7 +193,7 @@ for (const grade of GRADES) {
       return firstTwice !== -1 && firstTwice < Math.min(pool, p.length);
     }).length;
     const minutes = estimateMinutes(lesson);
-    const ok = lesson.roundsPerPlay === want && sizes.size === 1 && sizes.has(want) && inARow === 0 && early === 0 && missedBack && !sharedIds && minutes === (story ? 3 : 7);
+    const ok = lesson.roundsPerPlay === want && sizes.size === 1 && sizes.has(want) && inARow === 0 && early === 0 && missedBack && !sharedIds && minutes === (story ? 13 : 7);
     if (!ok) failed = true;
     console.log(
       `${ok ? '✅' : '❌'} lesson ${lesson.id}: pool ${pool}, ${[...sizes].join('/')} a play (want ${want}), about ${minutes} min` +

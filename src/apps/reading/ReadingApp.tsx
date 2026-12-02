@@ -12,7 +12,7 @@ import { Hub } from './pages/Hub/Hub';
 import { Shelf } from './pages/Shelf/Shelf';
 import { GameShell } from './engine/GameShell/GameShell';
 import { lessonNumbers, lessonsFor, lessonStates, nextInSkill, type LessonState } from './engine/lessons';
-import { surprisePick } from './games';
+import { gamesFor, surprisePick } from './games';
 
 interface ReadingAppProps {
   progress: UserProgress;
@@ -60,8 +60,12 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     setActiveGame(active);
   };
 
+  // Luna's Pick, from this grade's games (GAME-11); a grade with none to pick
+  // shows no Luna's Pick, so nothing calls this there
   const handleSurprise = (excludeId?: string) => {
-    const game = surprisePick(progress.gamePlays || {}, excludeId);
+    if (!currentGrade) return;
+    const game = surprisePick(progress.gamePlays || {}, currentGrade, excludeId);
+    if (!game) return;
     const roll = Math.random();
     const difficulty: Difficulty = roll < 0.25 ? 1 : roll > 0.85 ? 3 : 2;
 
@@ -91,6 +95,8 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     const next = game.lesson ? nextInSkill(lessons, at) : -1;
     const nextOpen = next >= 0 && lessonStates(lessons, progress.completedLessons)[next] !== 'locked';
     const nextLesson = nextOpen ? lessons[next] : undefined;
+    // "Another game" only when the grade has another game to pick (GAME-11)
+    const anotherGame = gamesFor(currentGrade).some(g => g.id !== game.id);
     return (
       <GameShell
         key={`${game.id}-${activeGame.autoStart}-${activeGame.difficulty}`}
@@ -110,7 +116,7 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
           setOnShelf(true);
         }}
         onPlayAnother={
-          game.lesson ? (nextLesson ? () => play(nextLesson) : undefined) : () => handleSurprise(game.id)
+          game.lesson ? (nextLesson ? () => play(nextLesson) : undefined) : anotherGame ? () => handleSurprise(game.id) : undefined
         }
         playAnotherLabel={game.lesson ? 'Next lesson' : 'Another game'}
       />

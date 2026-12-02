@@ -95,10 +95,10 @@
   --button-pad: 0;
 }
 
-// on a phone (DES-32a; index.html marks the page): a header button with an
-// icon shows only that, as a square, so the title has room. The words are
-// clipped away, not removed, so a screen reader still says them
-[data-device='phone'] .root[data-phone='icon'] {
+// a header button with an icon shows only that, as a square, so the title has
+// room. The words are clipped away, not removed, so a screen reader still
+// says them
+@mixin icon-alone {
   --button-pad: 0;
   padding: 0;
 
@@ -107,6 +107,19 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+// on a phone (DES-32a; index.html marks the page)
+[data-device='phone'] .root[data-phone='icon'] {
+  @include icon-alone;
+}
+
+// on a portrait iPad too (DES-35): the header's Library and Again, so a
+// game's name has room beside the full-screen button (DES-34)
+@include bp(narrow) {
+  .root[data-narrow='icon'] {
+    @include icon-alone;
   }
 }
 

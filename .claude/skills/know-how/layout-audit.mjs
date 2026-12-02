@@ -17,11 +17,18 @@
 //     an answer, `data-shot="lesson-choice"`), or sit in the 16px band at the
 //     screen's sides and bottom. The header's buttons are left out: they sit
 //     8px from the top, as on the boards. So is the bottom band on the
-//     library, which scrolls: a card at the fold isn't hugging the edge.
+//     library, which scrolls: a card at the fold isn't hugging the edge;
+//   - a pressable card that clips what runs past it (a kit Tile: the Play
+//     Shelf, Grade Select, this week's words) with words or a chip running
+//     past its edge, so cut off (BUG-37: "about 15 min" on the iPad mini).
+//     Its picture is left out (aria-hidden): a drawing may be cropped on
+//     purpose. So is anything clipped away for a screen reader alone.
 // Lessons open in order (PRG-7), so before the lessons it marks every lesson
-// of the grade done, which keeps them all open.
+// of the grade done, which keeps them all open. 3rd & 4th (grade 3, GAME-11)
+// has no lessons: no next lesson to find, and no lesson or done screen; and
+// while it has no games yet, no Luna's Pick either.
 //
-//   node .claude/skills/know-how/layout-audit.mjs [port=5199] [grade=0|1|2]
+//   node .claude/skills/know-how/layout-audit.mjs [port=5199] [grade=0|1|2|3]
 //
 // It needs Vite already running on the port (5199 is Claude's; 5173 is Alex's).
 // Exits 1 on any problem outside a game's stage, or anything that scrolls
@@ -40,6 +47,9 @@ import { allLessonCards, lessonCard, lessonCount } from './library.mjs';
 const positional = process.argv.slice(2).filter(a => !a.includes('='));
 const port = positional[0] ?? '5199';
 const grade = Number(positional[1] ?? 0);
+const GRADE_IDS = ['kindergarten', 'grade1', 'grade2', 'grade34'];
+const GRADE_NAMES = ['K', '1st', '2nd', '3rd & 4th'];
+if (!GRADE_IDS[grade]) throw new Error(`grade ${positional[1]}: use 0 (K), 1, 2 or 3 (3rd & 4th)`);
 const url = `http://localhost:${port}/`;
 const SIZES = sizesFrom(process.argv);
 const at = n => `[data-shot="${n}"]`;
@@ -121,6 +131,41 @@ function audit({ screen, midRound, scrolls = false, within = null, must = null, 
         add(taps[i], `overlapping: ${name(taps[i])} × ${name(taps[j])}`);
     }
 
+  // BUG-37: a card that clips (a Tile) cuts off whatever runs past its edge,
+  // and nothing above catches it: the card itself is on screen. Every card on
+  // the page counts, not only what's in view, since the library scrolls. One
+  // line per card for the outermost piece past its edge (a chip, not also its
+  // words), named by the card's first line of words.
+  const words = el => (el.getAttribute('aria-label') || el.innerText.trim().split('\n')[0] || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 28);
+  const cards = [...(within ? document.querySelector(within) : document).querySelectorAll('button, [role="button"]')].filter(el => {
+    const b = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && /(hidden|clip)/.test(s.overflowX + s.overflowY);
+  });
+  for (const card of cards) {
+    const b = card.getBoundingClientRect();
+    // inside its border: the edge a child is cut off at
+    const left = b.left + card.clientLeft;
+    const top = b.top + card.clientTop;
+    const right = left + card.clientWidth;
+    const bottom = top + card.clientHeight;
+    const past = [];
+    for (const el of card.querySelectorAll('*')) {
+      if (el.closest('[aria-hidden="true"]') || past.some(p => p.contains(el))) continue;
+      // clipped away for a screen reader alone (a phone's "about", DES-32a)
+      let hidden = false;
+      for (let up = el; up && up !== card && !hidden; up = up.parentElement) hidden = getComputedStyle(up).clipPath !== 'none';
+      if (hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const by = Math.max(left - r.left, r.right - right, top - r.top, r.bottom - bottom);
+      if (by > 1) {
+        past.push(el);
+        add(el, `past its card's edge: "${words(el)}" by ${Math.round(by)}px in "${words(card)}"`);
+      }
+    }
+  }
+
   // one Luna per screen (DES-12): the kit's Luna (her root carries data-mood),
   // and any owl emoji, which a child reads as her too. The milestone moon also
   // has moods, and her visit is meant to share the screen with Luna.
@@ -183,6 +228,12 @@ for (const size of SIZES) {
 
   results.push(await page.evaluate(audit, { screen: 'library', midRound: false, scrolls: true }));
   const lib = await page.evaluate(library);
+  // what the grade has (GAME-11: 3rd & 4th has no lessons, and no games yet)
+  const has = await page.evaluate(async g => {
+    const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
+    const { gamesFor } = await import('/src/apps/reading/games/index.ts');
+    return { lessons: lessonsFor(g).length, games: gamesFor(g).length };
+  }, GRADE_IDS[grade]);
 
   // the teacher's cheat sheet (CUR-8), past the grown-up gate: its own buttons,
   // and at each grade, nothing wider than its window (it scrolls down: it's
@@ -197,7 +248,7 @@ for (const size of SIZES) {
   await page.waitForSelector(at('teaches'));
   await wait(500);
   const sheet = await page.evaluate(audit, { screen: 'cheat sheet', midRound: false, scrolls: true, within: at('teaches') });
-  for (const id of ['kindergarten', 'grade1', 'grade2']) {
+  for (const id of GRADE_IDS) {
     await page.click(at(`sheet-grade-${id}`));
     await wait(300);
     const wide = await page.$eval(at('teaches'), el => el.scrollWidth - el.clientWidth);
@@ -256,9 +307,9 @@ for (const size of SIZES) {
     const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
     const key = 'ms_luna_learning_progress_v1';
     const saved = JSON.parse(localStorage.getItem(key));
-    saved.completedLessons = lessonsFor(['kindergarten', 'grade1', 'grade2'][g]).map(l => l.lesson.id);
+    saved.completedLessons = lessonsFor(g).map(l => l.lesson.id);
     localStorage.setItem(key, JSON.stringify(saved));
-  }, grade);
+  }, GRADE_IDS[grade]);
   await page.reload({ waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
@@ -276,41 +327,49 @@ for (const size of SIZES) {
   }
 
   // the done screen (DES-22d): Lesson 1 played through, each choice tried in
-  // turn until the round moves on (as lesson-order-check.mjs does)
-  await openCard(await lessonCard(page, 0));
-  await play();
-  const shownNow = sel => page.evaluate(q => !!document.querySelector(q), sel);
-  const round = () => page.evaluate(() => document.querySelector('[data-shot="round-pips"]')?.getAttribute('aria-label') ?? null);
-  for (let guard = 0; guard < 40 && !(await shownNow(at('shell-reward'))); guard++) {
-    const now = await round();
-    const count = (await page.$$(at('lesson-choice'))).length;
-    let moved = false;
-    for (let c = 0; c < count && !moved; c++) {
-      const choice = (await page.$$(at('lesson-choice')))[c];
-      if (!choice) break;
-      await choice.click().catch(() => {});
-      for (let t = 0; t < 40 && !moved; t++) {
-        await wait(200);
-        moved = (await shownNow(`${at('win-garden')}, ${at('shell-reward')}`)) || (await round()) !== now;
+  // turn until the round moves on (as lesson-order-check.mjs does); a grade
+  // with no lessons has none (GAME-11)
+  if (lessons > 0) {
+    await openCard(await lessonCard(page, 0));
+    await play();
+    const shownNow = sel => page.evaluate(q => !!document.querySelector(q), sel);
+    const round = () => page.evaluate(() => document.querySelector('[data-shot="round-pips"]')?.getAttribute('aria-label') ?? null);
+    for (let guard = 0; guard < 40 && !(await shownNow(at('shell-reward'))); guard++) {
+      const now = await round();
+      const count = (await page.$$(at('lesson-choice'))).length;
+      let moved = false;
+      for (let c = 0; c < count && !moved; c++) {
+        const choice = (await page.$$(at('lesson-choice')))[c];
+        if (!choice) break;
+        await choice.click().catch(() => {});
+        for (let t = 0; t < 40 && !moved; t++) {
+          await wait(200);
+          moved = (await shownNow(`${at('win-garden')}, ${at('shell-reward')}`)) || (await round()) !== now;
+        }
       }
+      for (let t = 0; t < 60 && !(await shownNow(at('shell-reward'))) && (await round()) === now; t++) await wait(200);
     }
-    for (let t = 0; t < 60 && !(await shownNow(at('shell-reward'))) && (await round()) === now; t++) await wait(200);
+    await wait(1500);
+    results.push(
+      (await shownNow(at('shell-reward')))
+        ? await page.evaluate(audit, { screen: 'Lesson 1, done screen', midRound: true, mayScroll, must: `${at('shell-reward')} button` })
+        : { screen: 'Lesson 1, done screen', problems: [{ text: 'never reached it', stage: false }] }
+    );
   }
-  await wait(1500);
-  results.push(
-    (await shownNow(at('shell-reward')))
-      ? await page.evaluate(audit, { screen: 'Lesson 1, done screen', midRound: true, mayScroll, must: `${at('shell-reward')} button` })
-      : { screen: 'Lesson 1, done screen', problems: [{ text: 'never reached it', stage: false }] }
-  );
+  if (lessons !== has.lessons) results.push({ screen: 'library', problems: [{ text: `${lessons} lessons on it, ${has.lessons} in lessonsFor`, stage: false }] });
 
-  console.log(`\n=== ${width}×${height}, grade ${['K', '1st', '2nd'][grade]}`);
+  console.log(`\n=== ${width}×${height}, grade ${GRADE_NAMES[grade]}`);
+  // a grade with no lessons has no next lesson, and one with no games no
+  // Luna's Pick (GAME-11); either that shows anyway is a problem
   const libraryProblems = [
-    lib.nextLesson && `next lesson ${lib.nextLesson}`,
-    lib.lunasPick && `Luna's Pick ${lib.lunasPick}`,
+    has.lessons ? lib.nextLesson && `next lesson ${lib.nextLesson}` : lib.nextLesson !== 'missing' && 'a next lesson at a grade with none',
+    has.games ? lib.lunasPick && `Luna's Pick ${lib.lunasPick}` : lib.lunasPick !== 'missing' && "Luna's Pick at a grade with no games",
     lib.rug.length && `Play Shelf titles on their pictures: ${lib.rug.join(', ')}`
   ].filter(Boolean);
   failing += libraryProblems.length;
-  console.log(`${libraryProblems.length ? '❌' : '✅'} library: ${libraryProblems.join('; ') || "the next lesson and Luna's Pick show without scrolling"}`);
+  const fine = has.lessons ? "the next lesson and Luna's Pick show without scrolling"
+    : has.games ? "no lessons, and Luna's Pick shows without scrolling" : "no lessons or games yet, so no next lesson or Luna's Pick";
+  console.log(`${libraryProblems.length ? '❌' : '✅'} library: ${libraryProblems.join('; ') || fine}`);
   for (const r of results) {
     const hard = r.problems.filter(p => !p.stage);
     const soft = r.problems.filter(p => p.stage);
@@ -327,6 +386,6 @@ await browser.close();
 console.log(
   failing
     ? `\n❌ ${failing} problem(s) outside the games' stages, or something scrolls mid-round.`
-    : '\n✅ Outside the stages: no scrolling mid-round, no overlaps, no small or edge-hugging targets, and one Luna per screen. (stage) lines are for DES-22b/c, DES-23 and GAME-3.'
+    : '\n✅ Outside the stages: no scrolling mid-round, no overlaps, no small or edge-hugging targets, nothing past its card\'s edge, and one Luna per screen. (stage) lines are for DES-22b/c, DES-23 and GAME-3.'
 );
 process.exit(failing ? 1 : 0);

@@ -213,3 +213,16 @@ $breakpoints: (
   narrow: '(max-width: 899px)',  // portrait iPads: 820 and 744 wide
   short: '(max-height: 799px)',  // the 1024×768 iPad in landscape
 );
+
+// ── Container widths (BUG-37) ──────────────────────────────────────────────
+// For a kit piece that changes with the box it sits in, not the screen. A
+// container query can't read custom properties either, so these are used only
+// through the cq() mixin (tokens/_breakpoints.scss), and ask the nearest box
+// made a size container (container-type: inline-size).
+$container-widths: (
+  // a time chip's row too narrow for "about 15 min" (150px at the iPad's type;
+  // it may reach a little into its tile's side padding, never to the edge):
+  // a Play Shelf tile's words on the iPad mini (126px) show "15 min", the
+  // portrait iPad's (145px) keep "about"
+  time-short: '(width < 140px)',
+);

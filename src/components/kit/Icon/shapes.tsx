@@ -41,6 +41,10 @@ export const SHAPES = {
   moon: <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" />,
   // the Teacher's corner, where the gear was (DES-29): a teacher's apple
   apple: <path d="M12 7.6c-1.2-1-2.6-1.4-4-1.1C5.5 7 4 9.6 4.5 12.9c.5 3.6 2.9 7.1 5.2 7.1.9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.3 0 4.7-3.5 5.2-7.1.5-3.3-1-5.9-3.5-6.4-1.4-.3-2.8.1-4 1.1zM12 7.6c0-1.6.3-2.9 1-4M12.9 5c.8-1.7 2.4-2.4 4.3-2.1-.3 1.8-1.9 2.9-4.3 2.1z" />,
+  // the header's full-screen button (DES-34): four corners pointing out fill
+  // the screen, pointing in leave it
+  expand: <path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3" />,
+  shrink: <path d="M9 4v3a2 2 0 0 1-2 2H4M20 9h-3a2 2 0 0 1-2-2V4M15 20v-3a2 2 0 0 1 2-2h3M4 15h3a2 2 0 0 1 2 2v3" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof SHAPES;

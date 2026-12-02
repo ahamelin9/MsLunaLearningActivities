@@ -219,7 +219,8 @@ What the moments look like:
   and turns the header's Home, Library and Again into icons alone. It decides
   "phone" once, from the screen's short side (under 744) and a page that fits
   that screen, so a narrow window on a computer stays as it is. There a
-  Play Shelf tile's time drops its "about", a prompt pill may wrap, and taps
+  Play Shelf tile's time drops its "about" (as on the iPad mini, BUG-37:
+  see Container widths), a prompt pill may wrap, and taps
   skip the double-tap-zoom wait (`touch-action: manipulation`, in
   `base/_reset.scss`): a page wider than its screen made Safari hold each tap,
   and drop it if the piece under the finger moved. Sideways phones are
@@ -228,8 +229,22 @@ What the moments look like:
   899px wide) and `short` (the 1024×768 iPad, up to 799px tall). They're
   written once in the tokens and used only through the breakpoint mixin:
   `@use 'styles/mixins' as *;` then `@include bp(narrow) { … }`. Any other
-  `@media` fails `npm run lint`. Reduced motion needs none: `[data-reduced-motion]`
-  covers both the Settings switch and the iPad's setting.
+  `@media`, or an `@container` outside `cq()`, fails `npm run lint`.
+  Reduced motion needs none: `[data-reduced-motion]` covers both the
+  Settings switch and the iPad's setting.
+- **Container widths** (BUG-37): a kit piece that changes with the box it
+  sits in, not the screen, asks its nearest size container
+  (`container-type: inline-size`) through the container mixin, `@include
+  cq(<name>) { … }`, beside `bp()`. The widths live in the tokens with the
+  breakpoints, since a container query can't read a custom property either.
+  One so far: `time-short`, a time chip's row too narrow for "about 15 min"
+  (under 140px): a Play Shelf tile's words on the iPad mini and phones (126px)
+  show "15 min", the portrait iPad's (145px) keeps "about".
+  Contain the smallest box that needs it: an `inline-size` container stops
+  its content from sizing its parent, so containing a tile's whole words box
+  collapsed fixed-width tiles. And a `<button>` grows to fit what's in it,
+  so a tile pushed past its column instead of clipping: measure a tile's
+  overflow against its column, not the tile.
 - **Checking a layout:** `node .claude/skills/know-how/layout-audit.mjs 5199 <grade>`,
   with Vite on 5199, visits the library, every game and every lesson of a
   grade at the four sizes. It fails on anything that scrolls or is cut off

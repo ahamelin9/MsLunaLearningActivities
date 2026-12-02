@@ -1,7 +1,8 @@
 // The one partial a module may @use (DES-3). It outputs no CSS.
 //   @use 'styles/mixins' as *;
-// bp(name): every media query goes through it (tokens/_breakpoints.scss).
-@forward 'tokens/breakpoints' show bp;
+// bp(name): every media query goes through it (tokens/_breakpoints.scss), and
+// cq(name) every container query (BUG-37).
+@forward 'tokens/breakpoints' show bp, cq;
 
 // The keyboard focus ring, the same on everything a child or grown-up can tab to.
 @mixin focus-ring {

@@ -13,12 +13,13 @@ const WELCOME: SpeechPart = { text: 'Hi! Which grade are you in?' };
 const GRADE_LINES: Record<GradeLevel, SpeechPart> = {
   kindergarten: { text: 'Let’s start Kindergarten!' },
   grade1: { text: 'Let’s start First Grade!' },
-  grade2: { text: 'Let’s start Second Grade!' }
+  grade2: { text: 'Let’s start Second Grade!' },
+  grade34: { text: 'Let’s start Third and Fourth Grade!' }
 };
 
 /** What a child can read on each card: a letter or a number, not "1st Grade". */
-const MARKS: Record<GradeLevel, string> = { kindergarten: 'K', grade1: '1', grade2: '2' };
-const TINTS: Record<GradeLevel, 1 | 2 | 3> = { kindergarten: 1, grade1: 2, grade2: 3 };
+const MARKS: Record<GradeLevel, string> = { kindergarten: 'K', grade1: '1', grade2: '2', grade34: '3 & 4' };
+const TINTS: Record<GradeLevel, 1 | 2 | 3 | 4> = { kindergarten: 1, grade1: 2, grade2: 3, grade34: 4 };
 
 interface GradeSelectProps {
   onSelectGrade: (grade: GradeLevel) => void;
@@ -26,8 +27,9 @@ interface GradeSelectProps {
 }
 
 /**
- * Pick a grade (DES-9c): Luna asks, and the three grades are kit Tiles, the
- * current one picked. No board shows it; it's built from the kit and roles.
+ * Pick a grade (DES-9c): Luna asks, and the grades are kit Tiles, the current
+ * one picked: four since 3rd & 4th came (GAME-11), in a row, or two by two
+ * where four won't fit. No board shows it; it's built from the kit and roles.
  */
 export const GradeSelect: React.FC<GradeSelectProps> = ({ onSelectGrade, currentGrade }) => {
   // it always opens from a tap (the home icon, or the library's grade sign)
@@ -62,6 +64,7 @@ export const GradeSelect: React.FC<GradeSelectProps> = ({ onSelectGrade, current
             picture={<span className={styles.mark}>{MARKS[grade.id]}</span>}
             aria-pressed={currentGrade === grade.id}
             data-shot="grade-card"
+            data-grade={grade.id}
             onClick={() => handleGradeClick(grade.id)}
           />
         ))}

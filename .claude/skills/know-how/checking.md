@@ -1,0 +1,149 @@
+# Know-how: checking your work
+
+Part of the `know-how` skill. The index is at the top of `SKILL.md`.
+
+## `npm run check`: the one command
+
+*2026-11-30 · OPS-15*
+
+```bash
+npm run check                         # types and lint, plus the checks for what git diff shows
+npm run check -- --all                # every check: before a push
+npm run check -- gate perch           # the quick checks plus these (part of a name will do)
+npm run check -- src/components/kit/Luna   # the quick checks plus what that path wakes
+npm run check -- --which              # which checks this change would run, without running them
+npm run check -- --fast               # types and lint only
+npm run check -- --shots              # also every screen at the four iPads (ui:shots, label "check")
+npm run check -- --list               # every check, what wakes it, and how to run it by hand
+npm run check -- --port 5198          # a second chat at the same time
+```
+
+It lives in `scripts/check.mjs`, beside the other npm scripts. The checks it
+runs stay where they are, next to their skills. How it stays lean:
+
+- **Only what changed.** The checks come from `git diff` and untracked
+  files, through the table `CHECKS` at the top of `scripts/check.mjs`: each
+  row lists the path starts that wake it. A check's own script wakes it, and
+  so does a helper it imports (`library.mjs`, `sizes.mjs`,
+  `chrome-path.cjs`). A doc or a backlog edit wakes none. `--list` prints
+  the table; the table is the one home for it.
+- **Always:** types (`tsc -b`) and lint (`npm run lint`: ESLint, the design
+  check, contrast and spelling). There are no unit tests. The checks that
+  need no browser (deck, distractor, passage, story…) take seconds, and wake
+  with their paths like the rest.
+- **Slow checks wait.** A row marked `slow` (`layout-audit`, `practice-check`:
+  15 minutes or more) isn't run for a change; the summary names it as "left
+  for --all". `--all` or its name runs it.
+- **Side by side.** The quick checks, the no-browser checks and four browser
+  checks run at once. The browser checks share one Vite on 5199, started for
+  the run and stopped after. Never 5173, Alex's. If something already
+  answers on 5199, it stops and says so: wait, stop that server, or pass
+  `--port 5198`.
+- **Quiet.** One summary line. Only a failure prints more: its ❌ lines (or
+  the tail of its output) and the path of its full log. `--all` also names
+  the log folder, whose `timings.txt` has each check's time.
+- **The build goes first** when `password-check` runs: `vite build` writes
+  `dist/*.html`, and a new `.html` anywhere in the repo reloads every page
+  Vite serves.
+- **Screenshots only with `--shots`:** ui:shots into `screenshots/check/`,
+  after the checks, on the same port. It doesn't replace a ticket's before
+  and after shots (`CLAUDE.md`, **How a ticket goes**).
+- **After a subagent ran it**, don't rerun it all: `npm run check -- <name
+  or path>` is the quick checks plus that area.
+
+Every check still runs on its own (`--list` prints each command). Some
+take options the runner leaves at their defaults: `layout-audit.mjs 5199 2`
+(2nd grade, over 10 minutes), `treasure-check.cjs` with `GRADE=1` or `2`,
+`audio-engine-check.mjs 5199 browser=firefox`, `reveal-check.mjs --only`,
+and `fit-check.mjs`'s sizes. Run those by hand when a change needs them.
+
+Not run by it: `speech-check.cjs` (a template to copy), the `*-shot.mjs`
+scripts and other helpers here, the Python list checks (they read a drafted
+list), and the luna-board mod's test (`claude plugin test
+.claude/mods/luna-board`).
+
+**Adding a check:** write it in this folder, one ✅ or ❌ line per step,
+exit 1 on any ❌, and take the port as a bare number (default 5199). Add its
+row to `CHECKS`, then `npm run check -- <its name>`.
+
+Headless Chrome runs the Fullscreen API, with `page.click` as the tap it
+needs (DES-34, `fullscreen-check.mjs`). To stand in for an older iPad's
+Safari, take away the unprefixed API and its event before the page loads,
+leaving the `webkit` forms. A `ui:shots` run with `--port` holds that port,
+so stop your own Vite on it first.
+
+A check with 5199 written into it ignores `--port`: run from a second chat
+on 5198, it quietly tests the first chat's Vite instead. `kit-check`,
+`kit-sections` and `treasure-check` had it until DES-33 (2026-11-30). Before
+trusting a `--port` run, `grep -n 5199` the checks it ran.
+
+**Timing** (2026-11-30, partly estimated). `--fast` takes about 6 s. One
+at a time (`--all --serial`), the first 37 checks took 69 min: types and
+lint 8 s, the no-browser checks 15 s, `voice:audit` 5½ min, and 24 browser
+checks. Two of those are marked `slow`: `layout-audit` (28 min) and
+`practice-check` (15 min). The other 22 took 2 s to 3½ min, 55 s on
+average. The run was stopped there.
+
+**`--all` side by side: 98 min** (2026-12-02, 74 checks, before the 3rd &
+4th grade's push). `fit-check` alone took 69 min of it, so it sets the
+pace; then `layout-audit` 28½, `moon-check` 18, `practice-check` 15,
+`stars-check` 10½, `voice-audit` 7 min. Start it in the background as soon
+as the code is done.
+
+**A failure in `--all` that its own check doesn't show alone.** Rerun it
+by name before believing it. Two kinds came up (2026-12-02):
+- *A fixed wait under load.* With four browser checks at once, Luna's next
+  line can start seconds late: `comma-cafe-check` waited 400 ms for the
+  locked level's line and heard only "Level 2". Wait for the line itself
+  (`page.waitForFunction` on the logged lines, with a timeout).
+- *Chance.* A step that needs a wrong answer, or a certain word first, fails
+  when the deal goes the other way: `timer-check` fed the first cookie and
+  it was the right one. Pick the answer from the round's data, or try again
+  on the next round; `--runs 20` (where a check has it) shows a 1-in-10
+  failure.
+
+A change to one area is quick (2026-11-30, measured): a kit component
+(`Chip`) 34 s; a lesson (`RhymeMatch`) 16 s; a game (`WhatsMissing`) about
+5½ min, nearly all of it `voice:audit` and `missing-lines-check`.
+
+`fit-check` is slow too (2026-11-30): 68 min on its own, since it opens
+every round of every lesson at four sizes and three grades, so it's marked
+`slow` and waits for `--all` like `layout-audit`. With 12 checks side by
+side it once failed with "the library has no card for lesson …": the
+skill hadn't opened within 150 ms. `library.mjs` now waits for the skill to
+open. A check's whole name picks just that check (`fit-check` no longer runs
+`library-fit-check` too); part of a name still picks every match.
+
+Other sizes cost more (DES-32c, 2026-11-30): `layout-audit` for one grade
+at the three `big` sizes takes 18½–19½ min, since it plays Lesson 1 through
+its 20 rounds at each size. Give it one grade per run, or run it in the
+background. At the iPads or the phones it took 20–27 min a grade (DES-33);
+two grades side by side, on 5198 and 5199, save time.
+
+**Trying a layout idea without touching `src`** (DES-32c): serve the app on
+5198 from a Vite config kept outside the repo that layers the idea on top,
+and run the unchanged checks against it with port 5198. Its imports must be
+absolute paths into the repo's `node_modules`, because bare imports don't
+resolve from outside the repo. The same way proves a check fails while
+another chat's Vite serves the tree (BUG-36): a plugin with `enforce: 'pre'`
+and a `transform` that edits one file's source as it's served, and its own
+`cacheDir`. A temporary edit in `src` would reach the other chat's Vite too.
+
+**A rule changes, and the checks that count go stale** (BUG-35,
+2026-11-30). Run 10 made every play 20, and three checks failed on main for
+a week without anyone noticing: `deck-check` still wanted 2 stories a play,
+and `bubble-letters-check` wanted no letter twice in a play of 20 from 14
+letters. When a ticket changes how many rounds a play deals, or how much
+content there is, run `npm run check -- --all` before the push, and update
+each check that fails to the new rule, naming the ticket. The fair rule for
+a small pool: nothing comes back before the whole pool has been dealt
+(deck-check's `early`). `read-tense-check` flags a person before "read", so
+a new sentence with "read" in it may need rewording ("Mom reads to us"), or
+an exception if it's really the present ("I read a book every night").
+
+The same again a week later (BUG-36, 2026-12-01): `bubble-check` caps React
+commits during play, and the round countdown (CUR-29) added 200 of its own
+in 20 s at 1st and 2nd grade. To tell which part a commit redrew, read an
+element's `__reactProps…` key after each commit (a devtools-hook stub's
+`onCommitFiberRoot`): React gives a redrawn element a new props object.
+Leave a known part out by name, never by raising the limit.

@@ -242,7 +242,7 @@ export const G2_DOLCH: SightRow[][] = [
     ['these', ['those', 'three'], [['These shoes are new.', '👟'], ['Are these your crayons?', '🖍️']]],
     ['those', ['these', 'hose'], [['Those clouds look like sheep.', '☁️'], ['Look at those big trucks!', '🚚']]],
     ['upon', ['open', 'upper'], [['Once upon a time, there was a king.', '👑'], ['The cat sat upon a pillow.', '🛋️']]],
-    ['us', ['use', 'up'], [['Come with us!', '👋'], ['Mom read to us.', '📖']]],
+    ['us', ['use', 'up'], [['Come with us!', '👋'], ['Mom reads to us.', '📖']]],
     ['use', ['us', 'used'], [['Use a pencil to write.', '✏️'], ['We use soap to wash.', '🧼']]]
   ],
   // lesson 8: very, wash, which, why, wish, work, would, write, your, about

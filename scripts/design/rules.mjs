@@ -13,8 +13,9 @@
 // Broken rules:
 //   primitives an @use/@forward/@import of the primitives outside src/styles/tokens/
 //   kit-page   a kit folder with no <Name>.kit.tsx
-//   media      an @media outside src/styles/tokens/_breakpoints.scss: breakpoints
-//              go through bp(), and reduced motion through data-reduced-motion (DES-10)
+//   media      an @media or @container outside src/styles/tokens/_breakpoints.scss:
+//              breakpoints go through bp(), container widths through cq() (BUG-37),
+//              and reduced motion through data-reduced-motion (DES-10)
 //   marker     a design-exception(ID) whose ID is neither on the board nor in
 //              the changelog, or that gives no reason
 //
@@ -37,7 +38,7 @@ export const HINTS = {
   keyframes: '@keyframes live only in src/styles/motion/: use a shared animation (animation: var(--motion-pop)), or add one there with Alex\'s OK. See docs/design-system/foundations.md, Motion',
   primitives: 'only src/styles/tokens/ may use the primitives: read a role instead. See docs/design-system/colour.md',
   'kit-page': 'every kit component needs <Name>.kit.tsx showing its states. See docs/design-system/components.md',
-  media: 'media queries go only through the breakpoint mixin: @include bp(narrow) { … } or bp(short), from styles/mixins. Reduced motion needs none: [data-reduced-motion] covers it (base/_reduced-motion.scss). See docs/design-system/foundations.md, Layout',
+  media: 'media and container queries go only through their mixins: @include bp(narrow) { … } or bp(short), and cq(time-short) { … }, from styles/mixins. Reduced motion needs none: [data-reduced-motion] covers it (base/_reduced-motion.scss). See docs/design-system/foundations.md, Layout',
   marker: 'design-exception(ID): why — the ID must be on the board or in kanban/CHANGELOG.md, and the reason must be there. See docs/design-system/fitting-in.md'
 };
 
@@ -71,7 +72,7 @@ const DURATION = /(?<![\w.$#-])-?(\d*\.?\d+)(ms|s)(?![\w-])/gi;
 const EASING = /(?<![\w-])(?:cubic-bezier\(|steps\(|linear\(|(?:ease(?:-in-out|-in|-out)?|step-start|step-end|linear)(?![\w(-]))/gi;
 const KEYFRAMES = /@(?:-webkit-)?keyframes\b/gi;
 const PRIMITIVES = /@(?:use|forward|import)\s+['"][^'"]*primitives['"]/gi;
-const MEDIA = /@media\b/gi;
+const MEDIA = /@(?:media|container)\b/gi;
 const MARKER = /design-exception\(([^)]*)\)\s*(?::\s*(\S.*?))?\s*(?:\*\/|\}|$)/g;
 
 const isZero = n => Number(n) === 0;

@@ -26,6 +26,9 @@
  *         icon only on a phone (DES-32a): with iconOnlyOnPhone and an icon,
  *         a page marked data-device="phone" shows the icon alone in a square
  *         button; the words stay, hidden, for screen readers
+ *         icon only on a portrait iPad too (DES-35): with iconOnlyWhenNarrow,
+ *         the same under bp(narrow) (the portrait iPads, and so a phone): the
+ *         header's Library and Again, so a game's name has room
  * Tokens: --button-bg, --button-ink, --button-border, --button-border-style,
  *         --button-edge, --button-ledge, --button-height, --button-pad,
  *         --button-radius, --button-font, --hold-progress
@@ -61,6 +64,8 @@ interface ChunkyButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   holdNoteAt?: 'end' | 'start';
   /** On a phone (DES-32a), only the icon shows; the words stay for screen readers. Needs an icon. */
   iconOnlyOnPhone?: boolean;
+  /** On a portrait iPad too (under bp(narrow), DES-35), and so on a phone. Needs an icon. */
+  iconOnlyWhenNarrow?: boolean;
 }
 
 const HOLD_NOTE = 'Grown-ups: press and hold';
@@ -77,10 +82,11 @@ export function ChunkyButton({
   holdNote,
   holdNoteAt,
   iconOnlyOnPhone,
+  iconOnlyWhenNarrow,
   ...rest
 }: ChunkyButtonProps) {
   const edge = icon && !iconAfter ? 'start' : iconAfter && !icon ? 'end' : undefined;
-  const compact = iconOnlyOnPhone && (icon || iconAfter) ? true : undefined;
+  const compact = (iconOnlyOnPhone || iconOnlyWhenNarrow) && (icon || iconAfter) ? true : undefined;
   const props = {
     ...rest,
     type,
@@ -88,6 +94,7 @@ export function ChunkyButton({
     'data-size': size,
     'data-icon': variant === 'icon' ? undefined : edge,
     'data-phone': compact && 'icon',
+    'data-narrow': compact && iconOnlyWhenNarrow ? 'icon' : undefined,
     children: (
       <>
         {icon && <Icon name={icon} />}

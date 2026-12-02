@@ -4,9 +4,14 @@
  * Props:  name: the words under the picture · picture: what's drawn above
  *         (each game draws its own: games/shared/GamePicture, DES-21)
  *         · tint: 1–5, the picture area's
- *         soft colour (default 1) · minutes?: "about N min" under the name
- *         (a game's time, PRG-6; left out, none; "N min" on a phone, where
- *         the tile is too narrow for "about", DES-32a) · plus any <button>
+ *         soft colour (default 1) · tag?: a game's skill, a skill Chip
+ *         under the name (DES-33; a label in the tile, not a button of its
+ *         own: a tap anywhere still presses the tile) · minutes?: "about N
+ *         min" under the name and the tag
+ *         (a game's time, PRG-6; left out, none; "N min" where the tile is
+ *         too narrow for "about": on a phone, DES-32a, and on the iPad
+ *         mini's Play Shelf, BUG-37: the time's row is a size container,
+ *         which the chip asks) · plus any <button>
  *         attribute (onClick, data-shot); className is layout only
  * States: idle · pressed (:active, sinks onto its ledge) · picked:
  *         aria-pressed="true" takes the action look, for a pick-one set
@@ -19,30 +24,38 @@
  *         --picture-1 … --picture-5, --radius-card, --border-regular,
  *         --ledge-small, --press-depth, --text-label, --space-2, --space-3,
  *         --space-4, --space-16
- * Board:  Library, the Play Shelf's eight games; no board for Grade Select
- *         or this week's words
+ * Board:  Library, the Play Shelf's eight games (no tags on the board: DES-33
+ *         added them); no board for Grade Select or this week's words
  */
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '@/utils/cx';
-import { TimeChip } from '../Chip/Chip';
+import { Chip, TimeChip } from '../Chip/Chip';
 import styles from './Tile.module.scss';
 
 interface TileProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   name: string;
   picture: ReactNode;
   tint?: 1 | 2 | 3 | 4 | 5;
+  tag?: string;
   minutes?: number;
 }
 
-export function Tile({ name, picture, tint = 1, minutes, type = 'button', className, ...rest }: TileProps) {
+export function Tile({ name, picture, tint = 1, tag, minutes, type = 'button', className, ...rest }: TileProps) {
   return (
     <button {...rest} type={type} className={cx(styles.root, className)} data-tint={tint}>
       <span className={styles.picture} aria-hidden="true">{picture}</span>
       <span className={styles.words}>
         <span className={styles.name} data-shot="tile-title">{name}</span>
-        {/* a tile is narrow: on a phone its chip is "3 min" (DES-32a) */}
-        {minutes !== undefined && <TimeChip minutes={minutes} shortOnPhone />}
+        {/* what the game practises (DES-33): it wraps in a narrow tile */}
+        {tag && <Chip variant="skill">{tag}</Chip>}
+        {/* a narrow tile's chip is "3 min": on a phone (DES-32a), and wherever
+            its row is too narrow for "about", as on the iPad mini (BUG-37) */}
+        {minutes !== undefined && (
+          <span className={styles.time}>
+            <TimeChip minutes={minutes} shortWhenNarrow />
+          </span>
+        )}
       </span>
     </button>
   );

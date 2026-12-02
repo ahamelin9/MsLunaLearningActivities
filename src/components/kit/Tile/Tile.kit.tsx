@@ -1,6 +1,7 @@
 // Tile on the Kit page (DES-7a): the five tints, and pressed. The pictures are
 // stand-ins; the Play Shelf's drawings are the library's own
-// (games/shared/GamePicture, DES-21).
+// (games/shared/GamePicture, DES-21). A game's tile carries its skill tag and
+// its time (DES-33, PRG-6), "N min" in a narrow tile (DES-32a, BUG-37).
 
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
 import { Icon } from '../Icon/Icon';
@@ -43,6 +44,24 @@ export default function TileKit() {
           {/* index.html marks the whole page on a real phone; here one wrapper stands in */}
           <div data-device="phone" style={{ width: 'calc(var(--space-16) * 2.5)' }}>
             <Tile name="Bubble Sounds" tint={2} minutes={3} picture={<Icon name="ear" size={32} />} data-shot="kit-phone-tile" />
+          </div>
+        </Specimen>
+        <Specimen label="an iPad mini's Play Shelf tile, not a phone: too narrow for &quot;about&quot;, so &quot;13 min&quot;, still read out (BUG-37)">
+          <div style={{ width: 'calc(var(--space-16) * 2.5)' }}>
+            <Tile name="Treasure Path" tint={5} minutes={13} picture={<Icon name="sparkle" size={32} />} data-shot="kit-mini-tile" />
+          </div>
+        </Specimen>
+      </Specimens>
+      <Specimens title="with a tag: the game's skill, a label under its name (DES-33)">
+        <Specimen label="tag and minutes" wide>
+          <Tile name="Letter Cookies" tint={3} tag="Big and little letters" minutes={5} picture={<Icon name="star" size={32} />} style={{ flex: 1 }} data-shot="kit-tag-tile" />
+        </Specimen>
+        <Specimen label="no tag: none" wide>
+          <Tile name="Letter Cookies" tint={3} minutes={5} picture={<Icon name="star" size={32} />} style={{ flex: 1 }} />
+        </Specimen>
+        <Specimen label="on a phone, a Play Shelf tile's width: the tag wraps">
+          <div data-device="phone" style={{ width: 'calc(var(--space-16) * 2.5)' }}>
+            <Tile name="Letter Cookies" tint={3} tag="Big and little letters" minutes={5} picture={<Icon name="star" size={32} />} data-shot="kit-phone-tag-tile" />
           </div>
         </Specimen>
       </Specimens>

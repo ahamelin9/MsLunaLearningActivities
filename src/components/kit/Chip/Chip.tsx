@@ -3,26 +3,34 @@
  * "about N min" and "took N min".
  *
  * Props:  variant: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare'
- *         (default 'time') · icon?: IconName · children: the words
+ *         | 'skill' (default 'time') · icon?: IconName · children: the words
  *         shimmer?: a light sweep across it (a rarity tag on the done screen)
  *         ground: 'card' | 'well' (default 'card'), what it sits on: a time
  *         chip on a well (a locked lesson) turns card so it still shows
  *         className is layout only
  *         TimeChip: minutes · took? (default false) · highlight? (the accent
- *         look, for the lesson that's up next) · ground · shortOnPhone? (on a
- *         phone page, "about" is clipped but still read out; DES-32a)
- * States: none; the variant is its job. Shimmer sits on a ::after.
+ *         look, for the lesson that's up next) · ground · shortWhenNarrow?
+ *         ("about" is clipped but still read out where its row is too narrow
+ *         for it: on a phone page, DES-32a, and at any size in a size
+ *         container under the time-short width, BUG-37: a Tile's time row)
+ * States: none; the variant is its job. Shimmer sits on a ::after. skill is
+ *         a game's skill tag (DES-33): a label, not a button (no fill, a ring,
+ *         the tag's corners), and it wraps onto a second line when its box is
+ *         narrow
  * Tokens: --chip-bg, --chip-ink, --chip-ring, --chip-icon, --chip-font,
- *         --chip-pad; sets --icon-fill for a filled icon
+ *         --chip-pad, --chip-pad-start, --chip-radius, --chip-wrap; sets
+ *         --icon-fill for a filled icon
  * Reads:  --well, --card, --ink-soft, --right-soft, --right-text, --accent-soft,
  *         --accent-text, --accent, --accent-edge, --ink, --rare-soft,
  *         --rare-text, --rare-edge, --super-rare-soft, --super-rare-text,
  *         --super-rare-edge, --illo-spark-rare, --illo-spark-rare-deep,
  *         --illo-spark-super, --illo-spark-super-edge, --shine, --radius-chip,
- *         --border-regular, --text-label-small, --text-label, --motion-shimmer,
- *         --space-*
+ *         --radius-tag, --edge, --border-regular, --text-label-small,
+ *         --text-label, --motion-shimmer, --space-*; the time-short
+ *         container width, through cq() (BUG-37)
  * Board:  Look (the three time chips), Library (the stars count, "Up next",
- *         the lesson times), Done ("You took 4 minutes", "Rare colour: blush!")
+ *         the lesson times), Done ("You took 4 minutes", "Rare colour: blush!");
+ *         no board for the skill tag
  *
  * With shimmer it sets position: relative, only to hold the sweep; it never
  * places itself.
@@ -36,7 +44,7 @@ import styles from './Chip.module.scss';
 type Ground = 'card' | 'well';
 
 interface ChipProps {
-  variant?: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare';
+  variant?: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare' | 'skill';
   icon?: IconName;
   shimmer?: boolean;
   ground?: Ground;
@@ -61,15 +69,17 @@ export function Chip({ variant = 'time', icon, shimmer = false, ground = 'card',
 }
 
 /**
- * A lesson's time: "about 5 min" before it, "took 4 min" after. shortOnPhone
- * (DES-32a): on a page marked data-device="phone", "about" is clipped away
- * (a screen reader still says it), for a chip in a narrow tile.
+ * A lesson's time: "about 5 min" before it, "took 4 min" after.
+ * shortWhenNarrow: "about" is clipped away (a screen reader still says it)
+ * where the chip's row is too narrow for it: on a page marked
+ * data-device="phone" (DES-32a), and in a size container under the
+ * time-short width at any size (BUG-37), for a chip in a narrow tile.
  */
-export function TimeChip({ minutes, took = false, highlight = false, shortOnPhone = false, ground, className }: {
+export function TimeChip({ minutes, took = false, highlight = false, shortWhenNarrow = false, ground, className }: {
   minutes: number;
   took?: boolean;
   highlight?: boolean;
-  shortOnPhone?: boolean;
+  shortWhenNarrow?: boolean;
   ground?: Ground;
   className?: string;
 }) {
@@ -78,7 +88,7 @@ export function TimeChip({ minutes, took = false, highlight = false, shortOnPhon
   return (
     <Chip variant={highlight ? 'accent' : 'time'} icon="clock" ground={ground} className={className}>
       {/* one span, so the words stay one flex item and "about" keeps its space */}
-      {shortOnPhone ? <span><span className={styles.about}>about </span>{n} min</span> : <>about {n} min</>}
+      {shortWhenNarrow ? <span><span className={styles.about}>about </span>{n} min</span> : <>about {n} min</>}
     </Chip>
   );
 }

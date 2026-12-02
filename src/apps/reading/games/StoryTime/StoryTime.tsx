@@ -292,7 +292,9 @@ export const storyTime: GameDef<Round> = {
   title: 'Story Corner',
   emoji: '📗',
   tagline: 'Read a tiny story, hunt a word, answer one question.',
-  objective: 'Reading a story: reads a tiny story, finds a word in it, and answers one question about it.',
+  objective: 'Reads a tiny story, finds a word in it, and answers one question about it.',
+  tag: 'Reading a story',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'reading',
   mission: 'Snuggle in. This one is short, I promise.',
   // each story asks two things, a word to find and a question, so 10 stories

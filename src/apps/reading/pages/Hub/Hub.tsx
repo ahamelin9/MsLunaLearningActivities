@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { GradeLevel } from '@/types/reading';
 import type { UserProgress } from '@/types/user';
 import type { AnyGameDef } from '../../engine/types';
-import { GAMES } from '../../games';
+import { gamesFor } from '../../games';
 import { ChunkyButton, Icon, LessonCard, Luna, PaperCard, ProgressBar, SkillCard, Squishy, Tile } from '@/components/kit';
 import { greeting, lunaSay, type LunaLine, type LunaMood } from '../../engine/luna';
 import { SQUISHY_KINDS, kindDef, kindsFound, parseSquishy } from '../../engine/squishies';
@@ -42,7 +42,8 @@ const ON_THE_PLANK = 3;
  * Luna's Pick), the lessons in order on one
  * bar (DES-13: done, up next or locked, PRG-7), grouped by skill so the page
  * stays short (CUR-7: one SkillCard each, and the open skill's lessons), and
- * the Play Shelf, all from the kit.
+ * the Play Shelf, all from the kit. At 3rd & 4th (GAME-11) there are no
+ * lessons: Luna, the Squishy Shelf and Today, then the shelf of its own games.
  */
 export const Hub: React.FC<HubProps> = ({
   grade,
@@ -61,6 +62,8 @@ export const Hub: React.FC<HubProps> = ({
 
   // Get Luna's voice ready for this grade while the child is still choosing.
   useEffect(() => warmReadingVoice(grade), [grade]);
+  // this grade's own games (GAME-11): 3rd & 4th has its own, and no lessons
+  const games = gamesFor(grade);
 
   /** Luna says a line; her beak follows the clip by itself (the kit's Luna, DES-15). */
   const speak = (line: LunaLine) => soundManager.speak(line.text.replace(/[…]/g, '...'));
@@ -226,22 +229,26 @@ export const Hub: React.FC<HubProps> = ({
           )}
         </PaperCard>
 
-        <ChunkyButton
-          variant="accent"
-          size={64}
-          icon="dice"
-          className={styles.pick}
-          onClick={() => {
-            soundManager.playStarChime();
-            say(lunaSay('surprisePick'));
-            window.setTimeout(onSurprise, 500);
-          }}
-        >
-          <span className={styles.pickWords}>
-            <span>Luna’s Pick</span>
-            <span className={styles.pickSub}>she chooses, you play</span>
-          </span>
-        </ChunkyButton>
+        {/* she picks one of this grade's games, never a lesson; a grade with
+            no games yet has no Luna's Pick (GAME-11) */}
+        {games.length > 0 && (
+          <ChunkyButton
+            variant="accent"
+            size={64}
+            icon="dice"
+            className={styles.pick}
+            onClick={() => {
+              soundManager.playStarChime();
+              say(lunaSay('surprisePick'));
+              window.setTimeout(onSurprise, 500);
+            }}
+          >
+            <span className={styles.pickWords}>
+              <span>Luna’s Pick</span>
+              <span className={styles.pickSub}>she chooses, you play</span>
+            </span>
+          </ChunkyButton>
+        )}
       </div>
 
       {/* ---- the lessons come first, in order on one bar (DES-13) ---- */}
@@ -330,24 +337,35 @@ export const Hub: React.FC<HubProps> = ({
         </section>
       )}
 
-      {/* ---- the Play Shelf: every game the same size, each picture gently alive ---- */}
+      {/* ---- the Play Shelf: this grade's games, every one the same size, each
+          picture gently alive ---- */}
       <section className={styles.playShelf} data-shot="hub-rug">
         <h2 className={styles.heading}>
-          The Play Shelf <span className={styles.count}>{GAMES.length} games</span>
+          The Play Shelf{' '}
+          {games.length > 0 && <span className={styles.count}>{games.length === 1 ? '1 game' : `${games.length} games`}</span>}
         </h2>
-        <div className={styles.games}>
-          {GAMES.map(game => (
-            <Tile
-              key={game.id}
-              name={game.title}
-              tint={GAME_TINTS[game.shape]}
-              picture={<GamePicture shape={game.shape} />}
-              minutes={timeOf(game, false)}
-              data-shot="game-tile"
-              onClick={() => startGame(game)}
-            />
-          ))}
-        </div>
+        {/* a grade whose games are still to come (3rd & 4th before GAME-10):
+            a quiet note, never seen by a class, as its games ship with it */}
+        {games.length === 0 ? (
+          <PaperCard variant="flat" className={styles.empty} data-shot="play-shelf-empty">
+            New games are on their way.
+          </PaperCard>
+        ) : (
+          <div className={styles.games}>
+            {games.map(game => (
+              <Tile
+                key={game.id}
+                name={game.title}
+                tint={GAME_TINTS[game.shape]}
+                picture={<GamePicture shape={game.shape} />}
+                tag={game.tag}
+                minutes={timeOf(game, false)}
+                data-shot="game-tile"
+                onClick={() => startGame(game)}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -66,6 +66,12 @@ export interface UserProgress {
   gamePlays: Record<string, number>;
   /** the dial last picked on each game's start screen (LVL-2): 1 Warm up, 2 Just right, 3 Tricky */
   gameDifficulty: Record<string, 1 | 2 | 3>;
+  /**
+   * The highest level open in each game that has levels or worlds, picked on
+   * its start screen (GAME-13a): 1 until a play of it is finished, which opens
+   * the next. A game not in it has only its first open.
+   */
+  gameLevels: Record<string, number>;
   /** the most stars each game and lesson has earned in one play (PRG-1): a replay adds only above it */
   bestStars: Record<string, number>;
   /**

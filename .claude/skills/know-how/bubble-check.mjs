@@ -10,8 +10,14 @@
 //   - every bubble stays inside the water (none cut off at the bottom or top);
 //   - a bubble with the round's sound is on screen at every moment;
 //   - the bubbles move without a React update per frame: React commits only
-//     when a bubble comes or goes (under 120 in 20 s; counted by a stub of its
-//     devtools hook), while the bubbles themselves move every frame;
+//     when a bubble comes or goes (under 120 in 20 s), while the bubbles
+//     themselves move every frame. A stub of React's devtools hook sees each
+//     commit. The countdown pie (CUR-16, CUR-29: 1st and 2nd grade) redraws
+//     on its own every 100 ms by design, about 200 commits in 20 s, so a
+//     commit that redrew only the pie is left out, by name, never covered by
+//     a higher limit (BUG-36). React gives a redrawn element a new props
+//     object, so a commit that gave the pie new props and the tank none
+//     redrew only the pie;
 //   - (GAME-7) the answer is clearly fewer of the bubbles than the about half
 //     it was: at the default dial (tier 1 at K, aiming at 1 in 3; tier 3 at
 //     2nd, aiming at 1 in 5), no more than 12 points over the aim, the most
@@ -48,7 +54,7 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
         inject: () => 1,
         checkDCE: () => {},
         onScheduleFiberRoot: () => {},
-        onCommitFiberRoot: () => { window.__commits += 1; },
+        onCommitFiberRoot: () => { window.__commits += 1; window.__onCommit?.(); },
         onCommitFiberUnmount: () => {},
         onPostCommitFiberRoot: () => {}
       };
@@ -79,6 +85,19 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
       const where = new Map();
       const observer = new MutationObserver(list => { childChanges += list.filter(m => m.type === 'childList').length; });
       observer.observe(tank, { childList: true });
+      // which commits redrew the water, and which only the countdown pie (BUG-36):
+      // React hands a redrawn element a new props object
+      const propsOf = el => (el ? el[Object.keys(el).find(k => k.startsWith('__reactProps'))] : undefined);
+      const pieOf = () => document.querySelector('[data-shot="countdown-pie"]');
+      let waterProps = propsOf(tank), pieProps = propsOf(pieOf()), waterCommits = 0, pieCommits = 0;
+      window.__onCommit = () => {
+        const water = document.querySelector('[aria-label^="bubble "]')?.parentElement?.parentElement;
+        const w = propsOf(water), p = propsOf(pieOf());
+        if (w !== waterProps) waterCommits += 1;
+        else if (p !== pieProps) pieCommits += 1;
+        waterProps = w;
+        pieProps = p;
+      };
       const t0 = performance.now();
       const commits0 = window.__commits;
       const sample = () => {
@@ -101,7 +120,7 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
         seen += live.length;
         answers += live.filter(b => b.getAttribute('aria-label') === `bubble ${target}`).length;
         if (performance.now() - t0 < 20000) requestAnimationFrame(sample);
-        else { observer.disconnect(); done({ target, frames, overlaps, outside, noTarget, moves, childChanges, commits: window.__commits - commits0, seen, answers }); }
+        else { observer.disconnect(); window.__onCommit = null; done({ target, frames, overlaps, outside, noTarget, moves, childChanges, commits: window.__commits - commits0, waterCommits, pieCommits, seen, answers }); }
       };
       requestAnimationFrame(sample);
     }));
@@ -109,7 +128,8 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
     ok(`${where}: no two bubbles overlap`, r.overlaps === 0, `${r.overlaps} overlapping in ${r.frames} frames`);
     ok(`${where}: every bubble stays in the water`, r.outside === 0, `${r.outside} outside`);
     ok(`${where}: a "${r.target}" bubble is always on screen`, r.noTarget === 0, `${r.noTarget} frames without one`);
-    ok(`${where}: they move every frame, React only when one comes or goes`, r.moves > r.frames && r.commits < 120, `${r.moves} moves, ${r.commits} React commits in 20 s`);
+    // every commit counts but the countdown pie's own (BUG-36)
+    ok(`${where}: they move every frame, React only when one comes or goes`, r.moves > r.frames && r.commits - r.pieCommits < 120, `${r.moves} moves; ${r.commits} React commits in 20 s: ${r.waterCommits} redrew the water, ${r.pieCommits} only the countdown pie, ${r.commits - r.waterCommits - r.pieCommits} other`);
     const aim = grade === 0 ? 1 / 3 : 1 / 5;
     ok(`${where}: the answer is clearly fewer of the bubbles (GAME-7)`, r.answers / r.seen <= aim + 0.12, `${Math.round((r.answers / r.seen) * 100)}% of those on screen, aim ${Math.round(aim * 100)}%`);
     await page.close();

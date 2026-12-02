@@ -68,6 +68,11 @@ export function lessonGame(lesson: Lesson, skill: ReadingSkill): GameDef<LessonQ
     emoji: lesson.icon,
     tagline: lesson.description,
     objective: skill.description,
+    // its skill's name, the tag a game that practises it shares (DES-33);
+    // a lesson shows none, as it sits under its skill's card
+    tag: skill.name,
+    // a lesson is for its own grade alone (GAME-11)
+    grades: [lesson.grade],
     skill: SKILL_AREA[lesson.questions[0]?.type] ?? 'reading',
     mission: LUNA_LINES[skill.id] ?? lesson.description,
     // 20 a play (CUR-12), asking a lesson's questions again when it holds

@@ -328,6 +328,13 @@ $skill-columns-narrow: 3;
   color: var(--ink-soft);
 }
 
+// a grade whose games are still to come (GAME-11): a quiet note in a well
+.empty {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
 .games {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -126,10 +126,11 @@ await page.click(at('open-teaches'));
 await page.waitForSelector(at('teaches'));
 const teaches = await page.$eval(at('teaches'), el => el.textContent);
 const objectives = await page.evaluate(async () => {
-  const { GAMES } = await import('/src/apps/reading/games/index.ts');
+  const { gamesFor } = await import('/src/apps/reading/games/index.ts');
   const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
   const grade = JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1')).selectedGrade;
-  return [...GAMES, ...lessonsFor(grade)].map(x => x.objective);
+  // the grade's own games (GAME-11)
+  return [...gamesFor(grade), ...lessonsFor(grade)].map(x => x.objective);
 });
 const missing = objectives.filter(o => !teaches.includes(o));
 ok('past the gate, the cheat sheet says what every game and this grade\'s lessons teach (SET-5, CUR-8)', missing.length === 0, missing.join(' | '));

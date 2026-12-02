@@ -24,7 +24,8 @@ export type TimerKind = 'listen' | 'find' | 'read' | 'passage';
  * Seconds for a game's round, by grade; lessons have no countdown (CUR-24).
  * Kindergarten has none. The teacher (2026-11-21): "too fast, make 30
  * seconds", so every round has 30, and a Treasure Path passage keeps its 45
- * in 1st grade.
+ * in 1st grade. 3rd & 4th has none for now (GAME-11): a row for it here, with
+ * a game's `timer`, is how one of its games opts in.
  */
 export const ANSWER_SECONDS: Partial<Record<GradeLevel, Record<TimerKind, number>>> = {
   grade1: { listen: 30, find: 30, read: 30, passage: 45 },

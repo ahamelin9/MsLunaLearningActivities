@@ -12,6 +12,34 @@ export interface GameContext {
   totalRounds: number;
   /** the round this play began on: 0, or where a lesson left part-way picks up (PRG-8) */
   firstRound: number;
+  /** the value picked on a game's own start choice (a level, a world, how many players); else undefined */
+  choice?: number;
+}
+
+/** One option of a game's own start choice (GAME-13a). */
+export interface StartOption {
+  value: number;
+  /** the words on its button: "Level 2", "3 players" */
+  label: string;
+  /** what Luna says when it's tapped, a whole line: "Level 2" */
+  said: string;
+  /** not open yet: it looks locked (dashed, a lock), and a tap says so */
+  locked?: boolean;
+}
+
+/**
+ * A game's own choice on its start screen, in place of "how tricky"
+ * (GAME-13a): a level, a world, how many players. The value picked reaches
+ * `makeRounds` and the round (`ctx.choice`). "Play again" goes back to the
+ * start screen, so a level a play has just opened shows there.
+ */
+export interface StartChoice {
+  /** what Luna asks after the mission, written above the options: "Pick a level" */
+  label: string;
+  /** the options, read each time the start screen opens (a lock may have opened) */
+  options: () => StartOption[];
+  /** the value picked as the start screen opens; left out, the first option that isn't locked */
+  initial?: () => number;
 }
 
 /**
@@ -78,6 +106,8 @@ export type GameShape =
   | 'page'
   | 'desk'
   | 'map'
+  | 'boat'
+  | 'cup'
   | 'lesson';
 
 export type SkillArea = 'phonics' | 'letters' | 'vocabulary' | 'reading' | 'listening';
@@ -90,6 +120,21 @@ export interface GameDef<TRound = never> {
   tagline: string;
   /** the learning objective, stated plainly for grown-ups */
   objective: string;
+  /**
+   * The skill it practises in a few words, on its Play Shelf tile and in the
+   * cheat sheet (DES-33). A game that practises a library skill uses that
+   * skill's exact name ("Letter sounds"), so a lesson and a game pair up; a
+   * lesson's is its skill's name. It names a skill, never a target (no
+   * "Letter m"). game-tag-check.mjs (know-how) holds every game to this.
+   */
+  tag: string;
+  /**
+   * The grades it's for (GAME-11): only these show it on their Play Shelf, in
+   * Luna's Pick and in the cheat sheet. The K–2 games are for Kindergarten to
+   * 2nd grade; 3rd & 4th has only its own (the teacher, 2026-11-30). A lesson's
+   * is its own grade. grade-shelf-check.mjs (know-how) holds every grade to it.
+   */
+  grades: readonly GradeLevel[];
   skill: SkillArea;
   /** Luna's line on the start screen */
   mission: string;
@@ -129,8 +174,13 @@ export interface GameDef<TRound = never> {
   waitsToAsk?: boolean;
   /** its signature reward: the squishy kind it brings first (SIGNATURE_KIND in squishies.ts, PRG-5a) */
   sticker: string;
-  /** built once per play so rounds never repeat within a session */
-  makeRounds: (opts: { grade: GradeLevel; difficulty: Difficulty; count: number }) => TRound[];
+  /** its own choice on the start screen, in place of "how tricky" (GAME-13a) */
+  startChoice?: StartChoice;
+  /**
+   * Built once per play so rounds never repeat within a session. `choice` is
+   * the value picked on the game's start choice, when it has one.
+   */
+  makeRounds: (opts: { grade: GradeLevel; difficulty: Difficulty; count: number; choice?: number }) => TRound[];
   Play: React.FC<{ round: TRound; api: GameApi }>;
   /**
    * The word a round is about, when it is heard and never shown (a sight

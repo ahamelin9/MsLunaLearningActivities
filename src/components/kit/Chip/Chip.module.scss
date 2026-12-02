@@ -1,6 +1,8 @@
 // Chip (DES-7a, rarity tags DES-7c): component tokens first; the variants swap
 // only these.
 
+@use 'styles/mixins' as *;
+
 .root {
   --chip-bg: var(--well);
   --chip-ink: var(--ink-soft);
@@ -8,30 +10,46 @@
   --chip-icon: currentColor;
   --chip-font: var(--text-label-small);
   --chip-pad: var(--space-2);
+  --chip-pad-start: var(--space-2); // less before an icon
+  --chip-radius: var(--radius-chip);
+  --chip-wrap: nowrap;
 
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--chip-pad) var(--space-3) var(--chip-pad) var(--space-2);
-  border-radius: var(--radius-chip);
+  padding: var(--chip-pad) var(--space-3) var(--chip-pad) var(--chip-pad-start);
+  border-radius: var(--chip-radius);
   background: var(--chip-bg);
   box-shadow: 0 0 0 var(--border-regular) var(--chip-ring);
   color: var(--chip-ink);
   font: var(--chip-font);
-  white-space: nowrap;
+  white-space: var(--chip-wrap);
 }
 
 .icon {
   color: var(--chip-icon);
 }
 
-// a TimeChip's "about", on a phone (DES-32a; index.html marks the page):
-// clipped away for a narrow tile, not removed, so a screen reader still says it
-[data-device='phone'] .about {
+// a TimeChip's "about" (shortWhenNarrow), where its row is too narrow for it:
+// clipped away, not removed, so a screen reader still says it. On a phone
+// (DES-32a; index.html marks the page), whose type is 1.3×, and at any size
+// in a size container under the time-short width (BUG-37: a Tile's time row
+// on the iPad mini)
+@mixin clip-about {
   position: absolute;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[data-device='phone'] .about {
+  @include clip-about;
+}
+
+@include cq(time-short) {
+  .about {
+    @include clip-about;
+  }
 }
 
 // a time chip on a well (a locked lesson) sits on card, so it still shows
@@ -58,6 +76,17 @@
   --chip-font: var(--text-label);
   --chip-pad: var(--space-3);
   --icon-fill: var(--accent);
+}
+
+// a game's skill tag (DES-33): a label, not a button, so no fill and no
+// ledge, just a ring on the card; on the tag's corners, as it wraps onto a
+// second line in a narrow tile (iPad portrait and mini, a phone)
+.root[data-variant='skill'] {
+  --chip-bg: transparent;
+  --chip-ring: var(--edge);
+  --chip-pad-start: var(--space-3); // no icon
+  --chip-radius: var(--radius-tag);
+  --chip-wrap: normal;
 }
 
 // rarity tags: a squishy's rare or super-rare colour, with its sparkle

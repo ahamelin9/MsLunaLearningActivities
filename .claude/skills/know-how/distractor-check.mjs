@@ -160,7 +160,31 @@ const GAME_CHOICES = {
       target: text(r.story.answers.find(a => a.correct).text),
       wrong: r.story.answers.filter(a => !a.correct).map(a => text(a.text))
     }
-  ]
+  ],
+  // Word Trail (GAME-12a): a "what kind" round offers the kinds met so far; a
+  // "tap the" round's choices are its sentence's own words, so the answer is
+  // never one of them twice (kinds-of-words-check says which word is right)
+  'word-trail': ({ sentence, choices }) => {
+    const { ask, words } = sentence;
+    if (ask.type === 'what') {
+      const kind = words[ask.index].kind;
+      return [{ target: text(kind), wrong: choices.filter(c => c !== kind).map(text) }];
+    }
+    const i = words.findIndex(w => w.kind === ask.kind);
+    return [{ target: text(words[i].word), wrong: words.filter((_, j) => j !== i).map(w => text(w.word)) }];
+  },
+  // River Race (GAME-10a): a race is one round of every question it may ask,
+  // each with its four phrase choices (main-idea-check says which is right)
+  'river-race': ({ turns }) =>
+    turns.map(t => ({
+      target: text(t.choices.find(c => c.kind === 'right').text),
+      wrong: t.choices.filter(c => c.kind !== 'right').map(c => text(c.text))
+    })),
+  // Comma Café (GAME-13a): level 1 offers its sentence written three ways,
+  // right and with two wrong sets of commas (commas-check says which is
+  // right); level 2 taps the gaps and offers no choices
+  'comma-cafe': r =>
+    r.kind === 'pick' ? [{ target: text(r.list.said), wrong: r.options.filter(o => o !== r.list.said).map(text) }] : []
 };
 
 // ---- how each kind of lesson question shows its choices ----
@@ -221,7 +245,8 @@ for (const game of GAMES) {
     found.set(`${game.id} · no adapter`, { count: 1, examples: new Set(['add this game to GAME_CHOICES in the check']) });
     continue;
   }
-  for (const grade of GRADES) {
+  // each game at its own grades (GAME-11: 3rd & 4th's never at K–2)
+  for (const grade of game.grades) {
     for (const difficulty of DIFFICULTIES) {
       for (let play = 0; play < PLAYS; play++) {
         const rounds = game.makeRounds({ grade, difficulty, count: game.roundsPerPlay });

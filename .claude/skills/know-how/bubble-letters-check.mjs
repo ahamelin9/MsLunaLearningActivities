@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Bubble Sounds' targets (BUG-21): over many plays at every grade and dial,
-// is every letter in the tier's pool asked for, and never twice in one play?
+// is every letter in the tier's pool asked for, and none twice in one play
+// before the whole pool has been asked? A play is 20 (CUR-15), and a pool can
+// be smaller (14 letters at K and 1st, dials 1–2), so a play may go round the
+// pool a second time; the same rule as deck-check's lessons (BUG-35).
 //
 //   node .claude/skills/know-how/bubble-letters-check.mjs            # this tree
 //   node .claude/skills/know-how/bubble-letters-check.mjs <src-root> # another copy
@@ -50,12 +53,13 @@ for (const grade of ['kindergarten', 'grade1', 'grade2']) {
     for (let p = 0; p < PLAYS; p++) {
       const letters = game.makeRounds({ grade, difficulty, count: game.roundsPerPlay }).map(r => r.letter.letter);
       letters.forEach(l => asked.add(l));
-      if (new Set(letters).size !== letters.length) repeats += 1;
+      const firstTwice = letters.findIndex((l, i) => letters.indexOf(l) !== i);
+      if (firstTwice !== -1 && firstTwice < Math.min(pool.length, letters.length)) repeats += 1;
     }
     const never = pool.filter(l => !asked.has(l));
     const ok = never.length === 0 && repeats === 0;
     if (!ok) failed = true;
-    console.log(`${ok ? '✅' : '❌'} ${grade}, dial ${difficulty}: ${asked.size} of ${pool.length} letters asked${never.length ? `; never: ${never.join(' ')}` : ''}${repeats ? `; ${repeats} plays repeated a letter` : ''}`);
+    console.log(`${ok ? '✅' : '❌'} ${grade}, dial ${difficulty}: ${asked.size} of ${pool.length} letters asked${never.length ? `; never: ${never.join(' ')}` : ''}${repeats ? `; ${repeats} plays repeated a letter before the pool ran out` : ''}`);
   }
 }
 console.log(failed ? '\nSOME FAILED' : '\nALL PASS');

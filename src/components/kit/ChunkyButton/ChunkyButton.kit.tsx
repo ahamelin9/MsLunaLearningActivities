@@ -2,7 +2,8 @@
 // pressed (held with data-state) and disabled; the hold mode (SET-1) idle,
 // held part-way, with its note, and one to try; a header button with
 // iconOnlyOnPhone, on an iPad and on a phone, and a long prompt wrapping on a
-// phone (DES-32a).
+// phone (DES-32a); iconOnlyWhenNarrow, the icon alone on a portrait iPad too
+// (DES-35).
 
 import { useState, type CSSProperties } from 'react';
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
@@ -86,7 +87,7 @@ export default function ChunkyButtonKit() {
           </Specimen>
         ))}
       </Specimens>
-      <Specimens title="iconOnlyOnPhone: a header button, on an iPad and on a phone (DES-32a)">
+      <Specimens title="iconOnlyOnPhone and iconOnlyWhenNarrow: a header button, on an iPad and on a phone (DES-32a, DES-35)">
         <Specimen label="on an iPad: icon and words">
           <ChunkyButton icon="home" iconOnlyOnPhone data-shot="kit-phone-off">Home</ChunkyButton>
         </Specimen>
@@ -95,6 +96,9 @@ export default function ChunkyButtonKit() {
           <div data-device="phone">
             <ChunkyButton icon="home" iconOnlyOnPhone data-shot="kit-phone-on">Home</ChunkyButton>
           </div>
+        </Specimen>
+        <Specimen label="iconOnlyWhenNarrow: the icon alone on a portrait iPad too, words wider (DES-35)">
+          <ChunkyButton icon="arrow-left" iconOnlyWhenNarrow data-shot="kit-narrow">Library</ChunkyButton>
         </Specimen>
         <Specimen label="a prompt on a phone: the longest wraps (DES-32a)">
           <div data-device="phone" style={{ width: 'calc(var(--space-16) * 6)' }}>

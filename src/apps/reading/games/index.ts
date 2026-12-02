@@ -1,3 +1,4 @@
+import type { GradeLevel } from '../../../types/reading';
 import type { AnyGameDef } from '../engine/types';
 import { letterHunt } from './LetterHunt/LetterHunt';
 import { bubbleSounds } from './BubbleSounds/BubbleSounds';
@@ -7,6 +8,9 @@ import { buildSentence } from './BuildSentence/BuildSentence';
 import { whatsMissing } from './WhatsMissing/WhatsMissing';
 import { treasureRead } from './TreasureRead/TreasureRead';
 import { storyTime } from './StoryTime/StoryTime';
+import { wordTrail } from './WordTrail/WordTrail';
+import { commaCafe } from './CommaCafe/CommaCafe';
+import { riverRace } from './RiverRace/RiverRace';
 
 /**
  * Every mini-game in Luna's library. Adding a game is one import plus one
@@ -20,7 +24,10 @@ export const GAMES: AnyGameDef[] = [
   buildSentence,
   whatsMissing,
   treasureRead,
-  storyTime
+  storyTime,
+  wordTrail,
+  commaCafe,
+  riverRace
 ];
 
 export function getGame(id: string): AnyGameDef | undefined {
@@ -28,11 +35,21 @@ export function getGame(id: string): AnyGameDef | undefined {
 }
 
 /**
- * Luna's own pick: never the game you just played, and she leans towards
- * games you have played least.
+ * A grade's own games, in shelf order (GAME-11): each game's `grades` says
+ * which. The K–2 games never show at 3rd & 4th, nor its games at K–2.
  */
-export function surprisePick(gamePlays: Record<string, number>, excludeId?: string): AnyGameDef {
-  const candidates = GAMES.filter(g => g.id !== excludeId);
+export function gamesFor(grade: GradeLevel): AnyGameDef[] {
+  return GAMES.filter(g => g.grades.includes(grade));
+}
+
+/**
+ * Luna's own pick, from the grade's games: never the game you just played,
+ * and she leans towards games you have played least. None when the grade has
+ * no other game to pick (GAME-11: 3rd & 4th's shelf can be short).
+ */
+export function surprisePick(gamePlays: Record<string, number>, grade: GradeLevel, excludeId?: string): AnyGameDef | undefined {
+  const candidates = gamesFor(grade).filter(g => g.id !== excludeId);
+  if (candidates.length === 0) return undefined;
   const fewest = Math.min(...candidates.map(g => gamePlays[g.id] ?? 0));
   const freshest = candidates.filter(g => (gamePlays[g.id] ?? 0) === fewest);
   const pool = freshest.length > 0 ? freshest : candidates;

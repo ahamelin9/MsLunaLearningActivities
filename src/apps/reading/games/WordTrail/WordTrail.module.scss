@@ -1,0 +1,116 @@
+// Word Trail on the kit (GAME-12a): the question as a StagePrompt, the
+// sentence on a PaperCard with "Read it to me", and either the kit's Choices
+// (what kind of word) or the sentence's words as pieces to tap. The words are a game piece in the one answer
+// language (components.md), at least the answer size. The trail has its
+// own module (Trail.module.scss).
+
+@use 'styles/mixins' as *;
+
+// ---- the sentence ----
+
+// the sentence and "Read it to me", side by side, wrapping where it's narrow
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+  width: 100%;
+}
+
+// a "what kind" sentence: read as text, its word to name underlined
+.read {
+  font: var(--text-read);
+  font-weight: 700;
+  text-align: center;
+}
+
+.marked {
+  padding: 0 var(--space-1);
+  border-bottom: var(--border-thick) solid var(--action);
+  color: var(--accent-text);
+  transition: color var(--dur-quick) var(--ease-standard), border-color var(--dur-quick) var(--ease-standard);
+
+  // named: the right colours, popping
+  &[data-state='right'] {
+    display: inline-block;
+    border-color: var(--right);
+    color: var(--right-text);
+    animation: var(--motion-pop);
+  }
+}
+
+// a "tap the" sentence: every word a piece
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--target-gap);
+}
+
+// a word and the mark after it stay together
+.tile-slot {
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.tile {
+  @include press(var(--ledge-small), var(--edge));
+  min-height: var(--target-answer);
+  padding: 0 var(--space-4);
+  border: var(--border-thick) solid var(--edge);
+  border-radius: var(--radius-tile);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--text-read);
+  font-weight: 700;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // a wrong word: the try-again tint and the shared wobble
+  &[data-state~='wrong'] {
+    border-color: var(--try-again-edge);
+    background: var(--try-again-soft);
+    animation: var(--motion-wobble);
+  }
+
+  // the word of the kind: the right fill, a pop and the glow
+  &[data-state~='right'] {
+    border-color: var(--right);
+    background: var(--right);
+    color: var(--right-ink);
+    box-shadow: 0 var(--ledge-small) 0 var(--right-edge), var(--glow-ring);
+    animation: var(--motion-pop);
+  }
+
+  // "show me" (FB-2): the answer, still tapped by the child
+  &[data-state~='revealed'] {
+    border-style: dashed;
+    border-color: var(--accent-edge);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  // the rest, once it's found
+  &[data-state~='faded'] {
+    opacity: 0.4;
+  }
+}
+
+// the full stop or comma after a word
+.after {
+  font: var(--text-read);
+  font-weight: 700;
+}
+
+// ---- the answers ----
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap);
+}

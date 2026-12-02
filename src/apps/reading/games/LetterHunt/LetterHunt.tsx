@@ -244,7 +244,10 @@ export const letterHunt: GameDef<Round> = {
   title: 'The Letter Jar',
   emoji: '🫙',
   tagline: 'Letters escaped! Catch every single one.',
-  objective: 'Letter names: hears a letter’s name and finds it among letters that look alike.',
+  objective: 'Hears a letter’s name and finds it among letters that look alike.',
+  // the library's skill, by its exact name (DES-33; Alex, 2026-12-01)
+  tag: 'Letter shapes',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',
   mission: 'They wriggled out of the jar again. Catch them all!',
   // about 20 a play, as a lesson (CUR-15): a hunt is one question

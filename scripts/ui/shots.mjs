@@ -11,6 +11,9 @@
 //   npm run ui:shots -- --reduced-motion      -> the same run with Reduce Motion on; fails if anything still moves (DES-6)
 //   npm run ui:shots -- --theme dark --label after-dark
 //                                             -> the same run with the iPad set to dark, which the app follows (DES-16).
+//   npm run ui:shots -- --grade grade34 --label g34
+//                                             -> the same run at another grade than Kindergarten (GAME-11: 3rd & 4th,
+//                                                which has no lessons, so no lesson, reward or shelf shots).
 //
 // It starts its own Vite dev server and drives the Chrome already installed
 // on this machine (puppeteer-core downloads no browser of its own), found by
@@ -57,6 +60,10 @@ const SETTLE_MS = 900;
 const STEP_MS = 50;
 /** A right answer's explanation can run up to 7 s before it settles (useAnswer). */
 const ANSWER_MS = 8000;
+// `--port 5199` runs its Vite there (npm run check --shots, OPS-15); without it, Vite picks.
+const portAt = process.argv.indexOf('--port');
+const SERVER_PORT = portAt === -1 ? {} : { port: Number(process.argv[portAt + 1]), strictPort: true };
+
 /** Every run starts at the same moment: 9:41 AM on a Monday, in UTC. */
 const CLOCK_START = Date.UTC(2026, 9, 12, 9, 41);
 const RANDOM_SEED = 20261012;
@@ -71,6 +78,7 @@ function parseArgs(argv) {
         '       npm run ui:shots -- --kit [--label <name>]\n' +
         '       npm run ui:shots -- --reduced-motion [--label <name>]\n' +
         '       npm run ui:shots -- --theme light|dark [--label <name>]\n' +
+        '       npm run ui:shots -- --grade kindergarten|grade1|grade2|grade34 [--label <name>]\n' +
         '       npm run ui:shots -- --diff <label-a> <label-b>\n' +
         'Labels use letters, digits, . _ - only.'
     );
@@ -90,6 +98,10 @@ function parseArgs(argv) {
   const i = argv.indexOf('--label');
   const label = i === -1 ? (kit ? 'kit' : 'latest') : argv[i + 1];
   if (!label || !name.test(label)) usage();
+  // GAME-11: the grade whose card Grade Select picks; Kindergarten without it
+  const g = argv.indexOf('--grade');
+  const grade = g === -1 ? null : argv[g + 1];
+  if (grade !== null && !name.test(grade ?? '')) usage();
   let sizes;
   try {
     sizes = sizesFrom(argv);
@@ -97,7 +109,7 @@ function parseArgs(argv) {
     console.error(err.message);
     usage();
   }
-  return { mode: kit ? 'kit' : 'shoot', label, reduced, theme, sizes };
+  return { mode: kit ? 'kit' : 'shoot', label, reduced, theme, sizes, grade };
 }
 
 const slug = text =>
@@ -483,7 +495,7 @@ function driver(page) {
 }
 
 /** One run through the app at one size. */
-async function shootViewport(browser, url, viewport, outDir, reduced = false, theme = 'light') {
+async function shootViewport(browser, url, viewport, outDir, reduced = false, theme = 'light', grade = null) {
   const size = `${viewport.width}x${viewport.height}`;
   const dir = join(outDir, size);
   mkdirSync(dir, { recursive: true });
@@ -540,7 +552,10 @@ async function shootViewport(browser, url, viewport, outDir, reduced = false, th
     await until('grade-select');
     await shot('grade-select');
 
-    await click('grade-card'); // the first card: Kindergarten
+    // the first card, Kindergarten, unless --grade names another (GAME-11)
+    const card = grade ? await page.$$eval(at('grade-card'), (els, g) => els.findIndex(el => el.dataset.grade === g), grade) : 0;
+    if (card < 0) throw new Error(`Grade Select has no card for --grade ${grade}`);
+    await click('grade-card', card);
     await until('hub');
     await shot('hub-top');
     await scrollTo('hub-rug');
@@ -601,23 +616,28 @@ async function shootViewport(browser, url, viewport, outDir, reduced = false, th
     }
 
     // ---- the first lesson, played through to its reward ----
-    step = 'lesson';
-    await click('lesson-tile');
-    await until('shell-intro');
-    await shot('lesson-intro');
-    await click('play');
-    await until('shell-play');
-    await shot('lesson-play');
-    step = 'lesson-solve';
-    await solveLesson(page, drive);
-    await until('shell-reward');
-    await shot('reward');
-    // the shelf, from the done screen's "See my shelf", with the lesson's
-    // squishy on it (PRG-5a); last, so every earlier shot keeps its number
-    step = 'shelf';
-    await click('see-shelf');
-    await until('shelf');
-    await shot('shelf');
+    // (a grade with no lessons, 3rd & 4th, has none to play: GAME-11)
+    if (await page.$(at('lesson-tile'))) {
+      step = 'lesson';
+      await click('lesson-tile');
+      await until('shell-intro');
+      await shot('lesson-intro');
+      await click('play');
+      await until('shell-play');
+      await shot('lesson-play');
+      step = 'lesson-solve';
+      await solveLesson(page, drive);
+      await until('shell-reward');
+      await shot('reward');
+      // the shelf, from the done screen's "See my shelf", with the lesson's
+      // squishy on it (PRG-5a); last, so every earlier shot keeps its number
+      step = 'shelf';
+      await click('see-shelf');
+      await until('shelf');
+      await shot('shelf');
+    } else {
+      console.log(`  ${size}  no lessons at this grade: no lesson, reward or shelf shots`);
+    }
     step = 'reduced motion';
     if (moving.length) throw new Error(`still moving with reduced motion:\n  ${moving.join('\n  ')}`);
   } catch (err) {
@@ -651,11 +671,11 @@ async function solveLesson(page, { click, waitFor }) {
   throw new Error('the lesson never reached its reward screen');
 }
 
-async function shoot(label, reduced = false, theme = 'light', sizes = sizesFrom([])) {
+async function shoot(label, reduced = false, theme = 'light', sizes = sizesFrom([]), grade = null) {
   const outDir = join(ROOT, 'screenshots', label);
   rmSync(outDir, { recursive: true, force: true });
 
-  const server = await createServer({ root: ROOT, logLevel: 'error', server: { open: false } });
+  const server = await createServer({ root: ROOT, logLevel: 'error', server: { open: false, ...SERVER_PORT } });
   await server.listen();
   const url = server.resolvedUrls.local[0];
   const browser = await launchChrome();
@@ -663,7 +683,7 @@ async function shoot(label, reduced = false, theme = 'light', sizes = sizesFrom(
   // the sizes run side by side, each in its own fresh profile
   const started = Date.now();
   const results = await Promise.allSettled(
-    sizes.map(viewport => shootViewport(browser, url, viewport, outDir, reduced, theme))
+    sizes.map(viewport => shootViewport(browser, url, viewport, outDir, reduced, theme, grade))
   );
   await browser.close();
   await server.close();
@@ -690,7 +710,7 @@ async function shootKit(label) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
-  const server = await createServer({ root: ROOT, logLevel: 'error', server: { open: false } });
+  const server = await createServer({ root: ROOT, logLevel: 'error', server: { open: false, ...SERVER_PORT } });
   await server.listen();
   const url = server.resolvedUrls.local[0];
   const browser = await launchChrome();
@@ -793,7 +813,7 @@ async function main() {
   }
   if (args.mode === 'diff') await diff(args.a, args.b);
   else if (args.mode === 'kit') await shootKit(args.label);
-  else await shoot(args.label, args.reduced, args.theme, args.sizes);
+  else await shoot(args.label, args.reduced, args.theme, args.sizes, args.grade);
   // a puppeteer run can keep the process alive after it's done
   process.exit(0);
 }

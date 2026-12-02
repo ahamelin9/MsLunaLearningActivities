@@ -71,3 +71,13 @@
 .name {
   font: var(--text-label);
 }
+
+// the time's row (BUG-37): a size container as wide as the words, which the
+// time asks; too narrow for "about" (Chip's time-short), it shows "N min".
+// Only this row is contained, so the name and the tag still size a tile that
+// isn't given a width
+.time {
+  container-type: inline-size;
+  display: flex;
+  align-self: stretch;
+}

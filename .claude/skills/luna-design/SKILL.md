@@ -169,7 +169,8 @@ changed screens.
   `--sizes phone` (or `phone-landscape`, `big`); `layout-audit.mjs` and
   `library-fit-check.mjs` take `sizes=phone` the same way (DES-32a). A phone
   size is shot as a phone (touch, a mobile browser), so `index.html` scales
-  the page and marks it `data-device="phone"` as on a real one.
+  the page and marks it `data-device="phone"` as on a real one. ui:shots
+  plays at Kindergarten; `--grade grade34` shoots 3rd & 4th instead (GAME-11).
 - Does Luna's beak move only while a clip plays?
   `node .claude/skills/know-how/luna-talk-check.mjs 5199` (Vite on 5199;
   DES-15). Her moods and blink are in `kit-check.mjs`, and so are the
@@ -198,11 +199,12 @@ changed screens.
   `node .claude/skills/know-how/fit-check.mjs 5199`: every story, sentence and
   passage alone, at the four iPad sizes (about 45 minutes; `only=` and a size to
   try one fix).
-- Does a screen fit? `node .claude/skills/know-how/layout-audit.mjs 5199 <grade 0|1|2>`
+- Does a screen fit? `node .claude/skills/know-how/layout-audit.mjs 5199 <grade 0|1|2|3>`
   (Vite on 5199): nothing scrolls or is cut off mid-round, and no tap target
   outside a game's stage is small, overlapping or in the edge band (DES-10).
   It also fails a screen with more than one owl, the kit's Luna or an owl
-  emoji (DES-12), and covers Grade Select (DES-9c). Its "(stage)" lines are
+  emoji (DES-12), and covers Grade Select (DES-9c); grade 3 is 3rd & 4th
+  (GAME-11), with no lessons. Its "(stage)" lines are
   the games' and lessons' own pieces. Does the library stay short, the
   lesson up next and the Play Shelf within a screen at every point on the
   path? `library-fit-check.mjs` (CUR-7). Checks that open a lesson find

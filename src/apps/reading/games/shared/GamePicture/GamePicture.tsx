@@ -24,6 +24,10 @@ export const GAME_TINTS: Record<GameShape, 1 | 2 | 3 | 4 | 5> = {
   desk: 2,
   map: 1,
   book: 3,
+  // 3rd & 4th's shelf: Word Trail's map, River Race's boat and Comma Café's
+  // cup each take a tint of their own (GAME-10a, GAME-13a)
+  boat: 2,
+  cup: 4,
   // a lesson has no Tile; its stage takes the Round board's tint
   lesson: 2
 };
@@ -118,6 +122,30 @@ export function GamePicture({ shape, size = 'tile' }: { shape: GameShape; size?:
         <svg className={styles.picture} data-size={size} width={104} height={64} viewBox="0 0 120 74" aria-hidden="true">
           <path className={styles.page} d="M60 18c-12-8-28-9-44-6v50c16-3 32-2 44 6z" strokeWidth={3} />
           <path className={cx(styles.page, styles.float)} d="M60 18c12-8 28-9 44-6v50c-16-3-32-2-44 6z" strokeWidth={3} />
+        </svg>
+      );
+    case 'boat':
+      // River Race: a little sailboat rocking on the waves
+      return (
+        <svg className={styles.picture} data-size={size} width={120} height={68} viewBox="0 0 140 80" aria-hidden="true">
+          <path className={cx(styles.wave, styles.float)} d="M8 68c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" strokeWidth={3} strokeLinecap="round" />
+          <g className={styles.sway}>
+            <path className={styles.rope} d="M70 12v40" strokeWidth={3} strokeLinecap="round" />
+            <path className={styles.page} d="M74 14l28 34H74z" strokeWidth={3} strokeLinejoin="round" />
+            <path className={styles.cookie} d="M36 52h70l-10 12H46z" strokeWidth={3} strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+    case 'cup':
+      // Comma Café: a steaming cup with a big comma on it
+      return (
+        <svg className={styles.picture} data-size={size} width={104} height={68} viewBox="0 0 120 80" aria-hidden="true">
+          <path className={cx(styles.wave, styles.float)} d="M48 22c-5-5 5-9 0-15" strokeWidth={3} strokeLinecap="round" />
+          <path className={cx(styles.wave, styles.float, styles.later)} d="M64 22c-5-5 5-9 0-15" strokeWidth={3} strokeLinecap="round" />
+          <ellipse className={styles.toffee} cx={58} cy={72} rx={40} ry={6} />
+          <path className={styles.rope} d="M84 36c13 0 13 20 0 20" strokeWidth={3} strokeLinecap="round" />
+          <path className={styles.page} d="M30 28h56v20a20 20 0 0 1-20 20H50a20 20 0 0 1-20-20z" strokeWidth={3} />
+          <text className={cx(styles.letter, styles.line, styles.sway)} x={58} y={52} fontSize={34} textAnchor="middle">,</text>
         </svg>
       );
     case 'lesson':

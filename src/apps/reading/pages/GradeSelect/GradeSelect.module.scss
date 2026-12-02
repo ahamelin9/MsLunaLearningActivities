@@ -1,6 +1,8 @@
 // Grade Select (DES-9c): Luna asks, and the grades are kit Tiles. This lays
 // them out with roles and the space scale; the look is the kit's.
 
+@use 'styles/mixins' as *;
+
 .page {
   flex: 1;
   display: flex;
@@ -17,15 +19,22 @@
   gap: var(--space-4);
 }
 
+// four grades since 3rd & 4th (GAME-11): in a row, and two by two on a
+// portrait iPad and a phone, where four in a row would squeeze "Kindergarten"
 .grades {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
   width: 100%;
-  max-width: calc(var(--space-16) * 12);
+  max-width: calc(var(--space-16) * 14);
+
+  @include bp(narrow) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: calc(var(--space-16) * 10);
+  }
 }
 
-// the K, 1 or 2 in a Tile's picture band, in the reading font a child learns
+// the K, 1, 2 or 3 & 4 in a Tile's picture band, in the reading font a child learns
 .mark {
   font: var(--text-answer-word);
 }

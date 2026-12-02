@@ -4,7 +4,8 @@
 //
 // From the repo root, with your own vite on 5198 (node_modules/.bin/vite
 // --port 5198 --strictPort, in the background; pkill -f "vite --port 5198"
-// afterwards):  node .claude/skills/know-how/stale-index-check.cjs
+// afterwards):  node .claude/skills/know-how/stale-index-check.cjs [port=5198]
+// (`npm run check` passes its own 5199, OPS-15.)
 
 const { createRequire } = require('node:module');
 const { join } = require('node:path');
@@ -13,7 +14,7 @@ const puppeteer = createRequire(join(process.cwd(), 'package.json'))('puppeteer-
 // the one place every check finds Chrome: the Mac's, or a cloud session's Chromium (OPS-10)
 const { chromePath } = require(join(process.cwd(), 'scripts', 'chrome-path.cjs'));
 
-const URL_ = 'http://localhost:5198/';
+const URL_ = `http://localhost:${process.argv[2] ?? '5198'}/`;
 const CHROME = chromePath();
 const LINE = 'Which letter did Ms. Luna say?';
 const NEVER = 'Zorblax quibbles the purple teapot.'; // in neither index

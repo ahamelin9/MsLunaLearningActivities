@@ -311,7 +311,9 @@ export const feedLuna: GameDef<Round> = {
   title: 'Letter Cookies',
   emoji: '🍪',
   tagline: 'She only eats the letter she asked for.',
-  objective: 'Big and little letters: hears a letter’s name, its sound or a word, and finds that letter.',
+  objective: 'Hears a letter’s name, its sound or a word, and finds that letter.',
+  tag: 'Big and little letters',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',
   mission: 'I am SO hungry. Feed me the right letter cookie!',
   // about 20 a play, as a lesson (CUR-15)

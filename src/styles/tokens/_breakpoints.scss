@@ -16,3 +16,17 @@
     @content;
   }
 }
+
+// The container mixin (BUG-37): the same for a container query, which asks
+// the nearest box made a size container (container-type: inline-size) rather
+// than the screen. Its widths are $container-widths in _primitives.scss.
+//
+//   @include cq(time-short) { .about { … } }
+@mixin cq($name) {
+  @if not map.has-key(p.$container-widths, $name) {
+    @error 'No container width called #{$name}. There are: #{map.keys(p.$container-widths)}.';
+  }
+  @container #{map.get(p.$container-widths, $name)} {
+    @content;
+  }
+}

@@ -1,0 +1,303 @@
+// npm run check: the checks a change needs, quietly (OPS-15).
+//
+//   npm run check                         types and lint, plus the checks for the files changed (git diff)
+//   npm run check -- --all                every check (before a push)
+//   npm run check -- --fast               types and lint only
+//   npm run check -- gate perch           the quick checks plus these (part of a name will do)
+//   npm run check -- src/components/kit/Luna   the quick checks plus what that path wakes
+//   npm run check -- --shots              also every screen at the four iPads (ui:shots, label "check")
+//   npm run check -- --port 5198          a second chat's port (5199 is the default; 5173 is Alex's)
+//   npm run check -- --all --serial       one check at a time, as if run by hand (slower; for timing)
+//   npm run check -- --list               each check, what wakes it, and the command to run it by hand
+//   npm run check -- --which              which checks this change would run, without running them
+//
+// Everything runs side by side, the browser checks four at a time on one Vite
+// on 5199, started here and stopped after. The output is one summary line,
+// plus details for anything that failed; full logs are kept in a temp folder.
+// The know-how skill, checking.md, says how it works and how to add a check.
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir, availableParallelism } from 'node:os';
+
+const KNOW_HOW = '.claude/skills/know-how';
+const APP = 'src/apps/reading/';
+const GAMES = `${APP}games/`, LESSONS = `${APP}lessons/`, ENGINE = `${APP}engine/`, PAGES = `${APP}pages/`;
+const KIT = 'src/components/kit/', OS = 'src/components/os/', UTILS = 'src/utils/', DATA = 'src/data/';
+const SHELL = `${ENGINE}GameShell/`;
+
+// ---- The checks, and the paths that wake each one
+// `on` lists path starts (or regexes); a changed file wakes every check it
+// matches. A check's own script, or a helper it names (library.mjs,
+// sizes.mjs, chrome-path.cjs), wakes it too. `browser` checks share the
+// Vite; `cmd` uses PORT, LOG (the log folder) and WAV (a stand-in clip).
+// `slow` marks a check of many minutes: a change wakes it only under --all
+// or by name. Add a row here when you add a check.
+const node = (file, ...args) => ['node', file, ...args];
+const kh = (file, ...args) => node(`${KNOW_HOW}/${file}`, ...args);
+const CHECKS = [
+  // -- no browser
+  { name: 'distractor-check', cmd: kh('distractor-check.mjs'), on: [`${ENGINE}distractors.ts`, `${ENGINE}content.ts`, `${ENGINE}deck.ts`, DATA, GAMES, LESSONS] },
+  { name: 'deck-check', cmd: kh('deck-check.mjs'), on: [`${ENGINE}deck.ts`, `${ENGINE}practice.ts`, `${ENGINE}lessons.ts`, `${ENGINE}times.ts`, `${ENGINE}content.ts`, DATA, GAMES, LESSONS] },
+  { name: 'passage-check', cmd: kh('passage-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}TreasureRead/`] },
+  { name: 'story-check', cmd: kh('story-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}StoryTime/`] },
+  { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaCafe/`, `${ENGINE}deck.ts`] },
+  { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
+  { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`] },
+  { name: 'bubble-letters-check', cmd: kh('bubble-letters-check.mjs'), on: [`${GAMES}BubbleSounds/`, `${ENGINE}deck.ts`] },
+  { name: 'squishy-check', cmd: kh('squishy-check.mjs'), on: [`${ENGINE}squishies.ts`, `${ENGINE}stickers.ts`] },
+  { name: 'read-tense-check', cmd: kh('read-tense-check.mjs'), on: [`${ENGINE}content.ts`, `${ENGINE}luna.ts`, DATA] },
+  { name: 'module-refs-check', cmd: kh('module-refs-check.mjs', process.cwd(), 'src/components', 'src/apps', 'src/dev', 'src/App.tsx'), on: [/^src\/.*\.(tsx|module\.scss)$/] },
+  { name: 'guide-check', cmd: node('.claude/skills/luna-design/guide-check.mjs', process.cwd()), on: ['.claude/hooks/design-guide.mjs', 'docs/design-system/'] },
+  { name: 'guard-check', cmd: node('.claude/skills/backlog/guard-check.mjs', process.cwd()), on: ['.claude/hooks/backlog-guard.mjs', '.claude/hooks/backlog-lib.mjs'] },
+  { name: 'voice-audit', cmd: node('scripts/voice/audit.mjs'), on: ['scripts/voice/', 'public/voice/', `${UTILS}pronunciation.ts`, `${UTILS}phonics.ts`, `${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}speechParts.ts`, `${ENGINE}content.ts`, `${ENGINE}luna.ts`, `${ENGINE}lessons.ts`, `${ENGINE}squishies.ts`, DATA, GAMES] },
+  { name: 'password-check', build: true, cmd: kh('password-check.mjs'), on: ['worker/', 'gate.html', 'src/gate.tsx', 'wrangler.jsonc'] },
+  // -- in a browser, on the shared Vite
+  { name: 'kit-check', browser: true, cmd: kh('kit-check.mjs', 'PORT'), on: [KIT, 'src/dev/KitPage/', 'src/styles/tokens/'] },
+  { name: 'layout-audit', browser: true, slow: true, cmd: kh('layout-audit.mjs', 'PORT'), on: [PAGES, OS, SHELL, `${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${GAMES}shared/`, `${LESSONS}shared/`, 'src/styles/', 'src/App.', `${APP}ReadingApp.tsx`] },
+  { name: 'gate-check', browser: true, cmd: kh('gate-check.mjs', 'PORT'), on: [`${KIT}ChunkyButton/`, `${OS}HomeScreen/`, `${OS}AppHeader/`, `${OS}SettingsModal/`, `${OS}CheatSheet/`] },
+  { name: 'theme-check', browser: true, cmd: kh('theme-check.mjs', 'PORT'), on: [`${UTILS}theme.ts`, 'index.html', `${OS}HomeScreen/`, `${OS}StatusBar/`, 'src/styles/tokens/', 'src/styles/base/'] },
+  { name: 'fullscreen-check', browser: true, cmd: kh('fullscreen-check.mjs', 'PORT'), on: [`${UTILS}fullscreen.ts`, `${OS}FullscreenButton/`, `${OS}AppHeader/`, `${OS}StatusBar/`, `${KIT}Icon/shapes.tsx`] },
+  { name: 'header-title-check', browser: true, cmd: kh('header-title-check.mjs', 'PORT'), on: [`${OS}AppHeader/`, `${OS}FullscreenButton/`, `${KIT}ChunkyButton/`, `${KIT}CountdownPie/`, `${KIT}ProgressBar/`, SHELL, GAMES] },
+  { name: 'offline-check', browser: true, cmd: ['node', '--input-type=module', '-e', 'SOURCE:offline-check.mjs', 'LOG/offline-letters.png', 'PORT'], pass: out => /^blocked requests: none$/m.test(out), on: ['src/styles/base/_fonts.scss', 'public/fonts/', 'index.html'] },
+  { name: 'icon-check', browser: true, cmd: kh('icon-check.mjs', 'PORT'), on: ['index.html', 'gate.html', 'public/icon', 'public/apple-touch-icon', 'public/manifest.webmanifest'] },
+  { name: 'achievements-check', browser: true, cmd: kh('achievements-check.mjs', 'PORT'), on: [`${DATA}achievements.ts`, `${UTILS}storage.ts`, `${OS}TrophyModal/`] },
+  { name: 'streak-check', browser: true, cmd: kh('streak-check.mjs', 'PORT'), on: [`${UTILS}storage.ts`] },
+  { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`] },
+  { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
+  { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
+  { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
+  { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
+  { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
+  { name: 'greeting-check', browser: true, cmd: kh('greeting-check.mjs', 'PORT'), on: [`${PAGES}Hub/`, `${ENGINE}luna.ts`, `${APP}ReadingApp.tsx`] },
+  { name: 'skill-say-check', browser: true, cmd: kh('skill-say-check.mjs', 'PORT'), on: [`${KIT}SkillCard/`, `${PAGES}Hub/`, `${ENGINE}buckets.ts`] },
+  { name: 'library-fit-check', browser: true, cmd: kh('library-fit-check.mjs', 'PORT'), on: [`${PAGES}Hub/`, `${KIT}SkillCard/`, `${KIT}LessonCard/`, `${ENGINE}ShelfRows/`] },
+  { name: 'lesson-order-check', browser: true, cmd: kh('lesson-order-check.mjs', 'PORT'), on: [`${ENGINE}lessons.ts`, `${ENGINE}practice.ts`, `${KIT}LessonCard/`, `${PAGES}Hub/`, `${DATA}lessons/`, `${DATA}readingCurriculum.ts`] },
+  { name: 'cheatsheet-check', browser: true, cmd: kh('cheatsheet-check.mjs', 'PORT'), on: [`${OS}CheatSheet/`, `${ENGINE}lessons.ts`, `${ENGINE}buckets.ts`] },
+  { name: 'game-tag-check', browser: true, cmd: kh('game-tag-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${DATA}readingCurriculum.ts`, `${KIT}Chip/`, `${KIT}Tile/`, `${PAGES}Hub/`, `${OS}CheatSheet/`] },
+  { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, `${APP}ReadingApp.tsx`] },
+  { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`] },
+  { name: 'practice-check', browser: true, slow: true, cmd: kh('practice-check.mjs', 'PORT'), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${LESSONS}shared/`] },
+  { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
+  { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
+  { name: 'reveal-check', browser: true, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
+  { name: 'answer-check', browser: true, cmd: kh('answer-check.mjs', 'PORT'), on: [SHELL, `${GAMES}shared/`, `${GAMES}index.ts`] },
+  { name: 'difficulty-memory-check', browser: true, cmd: kh('difficulty-memory-check.mjs', 'PORT'), on: [SHELL, `${GAMES}LetterHunt/`] },
+  { name: 'timer-check', browser: true, cmd: kh('timer-check.mjs', 'PORT'), on: [`${ENGINE}timer.ts`, `${KIT}CountdownPie/`, SHELL] },
+  { name: 'time-check', browser: true, cmd: kh('time-check.mjs', 'PORT'), on: [`${ENGINE}times.ts`, `${KIT}LessonCard/`, `${KIT}Tile/`] },
+  { name: 'stars-check', browser: true, cmd: kh('stars-check.mjs', 'PORT'), on: [`${ENGINE}stars.ts`, `${KIT}StarRow/`, `${ENGINE}DoneScreen/`] },
+  { name: 'star-time-check', browser: true, cmd: kh('star-time-check.mjs', 'PORT'), on: [`${ENGINE}stars.ts`, `${ENGINE}times.ts`] },
+  { name: 'moon-check', browser: true, cmd: kh('moon-check.mjs', 'PORT'), on: [`${KIT}MilestoneMoon/`, `${ENGINE}milestones.ts`, `${ENGINE}DoneScreen/`] },
+  { name: 'shelf-check', browser: true, cmd: kh('shelf-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${KIT}Squishy/`, `${ENGINE}squishies.ts`] },
+  { name: 'squeeze-check', browser: true, cmd: kh('squeeze-check.mjs', 'PORT'), on: [`${KIT}Squishy/`, `${ENGINE}firstSqueeze.ts`, `${PAGES}Shelf/`] },
+  { name: 'trophy-check', browser: true, cmd: kh('trophy-check.mjs', 'PORT'), on: [`${OS}TrophyModal/`, `${ENGINE}squishies.ts`] },
+  { name: 'read-first-check', browser: true, cmd: kh('read-first-check.mjs', 'PORT'), on: [`${LESSONS}SentenceReader/`, `${LESSONS}StoryReader/`, `${LESSONS}ReadAndMatch/`, `${LESSONS}shared/`] },
+  { name: 'word-space-check', browser: true, cmd: kh('word-space-check.mjs', 'PORT'), on: [`${LESSONS}SentenceReader/`, `${LESSONS}StoryReader/`, `${LESSONS}shared/`] },
+  { name: 'story-lesson-check', browser: true, cmd: kh('story-lesson-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`] },
+  { name: 'story-speed-check', browser: true, cmd: kh('story-speed-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`, `${UTILS}voiceClips.ts`] },
+  { name: 'sight-check', browser: true, cmd: kh('sight-check.mjs', 'PORT'), on: [`${LESSONS}SightWordReader/`, `${DATA}lessons/dolch.ts`] },
+  { name: 'blend-gap-check', browser: true, cmd: kh('blend-gap-check.mjs', 'PORT'), on: [`${LESSONS}BlendAndRead/`, `${UTILS}phonics.ts`, `${UTILS}pronunciation.ts`] },
+  { name: 'fit-check', browser: true, slow: true, cmd: kh('fit-check.mjs', 'PORT'), on: [`${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${ENGINE}content.ts`] },
+  { name: 'cookie-check', browser: true, cmd: kh('cookie-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`, 'src/styles/tokens/_illustration.scss'] },
+  { name: 'feed-check', browser: true, cmd: kh('feed-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`] },
+  { name: 'bubble-check', browser: true, cmd: kh('bubble-check.mjs', 'PORT'), on: [`${GAMES}BubbleSounds/`] },
+  { name: 'muddled-check', browser: true, cmd: kh('muddled-check.mjs', 'PORT'), on: [`${GAMES}MemoryMatch/`] },
+  { name: 'muddled-twenty-check', browser: true, cmd: kh('muddled-twenty-check.mjs', 'PORT'), on: [`${GAMES}MemoryMatch/`] },
+  { name: 'missing-lines-check', browser: true, cmd: kh('missing-lines-check.mjs', 'PORT'), on: [`${GAMES}WhatsMissing/`] },
+  { name: 'story-answers-check', browser: true, cmd: kh('story-answers-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
+  { name: 'story-bar-check', browser: true, cmd: kh('story-bar-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
+  { name: 'story-found-space-check', browser: true, cmd: kh('story-found-space-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
+  { name: 'treasure-check', browser: true, cmd: kh('treasure-check.cjs', 'PORT'), pass: out => !/❌|"leak": true/.test(out), on: [`${GAMES}TreasureRead/`] },
+  // plays two whole worlds, about 7 minutes
+  { name: 'word-trail-check', browser: true, slow: true, cmd: kh('word-trail-check.mjs', 'PORT'), on: [`${GAMES}WordTrail/`, `${DATA}grade34/kindsOfWords.ts`] },
+  // plays a race alone and one with 3 players to the finish, about 3 minutes
+  { name: 'river-race-check', browser: true, cmd: kh('river-race-check.mjs', 'PORT'), on: [`${GAMES}RiverRace/`, `${DATA}grade34/mainIdea.ts`] },
+  // plays level 1 to its end, which opens level 2 (the start screen's locked
+  // level and the save), then level 2's misses and reveal, about 2 minutes
+  { name: 'comma-cafe-check', browser: true, cmd: kh('comma-cafe-check.mjs', 'PORT'), on: [`${GAMES}CommaCafe/`, `${DATA}grade34/commas.ts`, SHELL, `${UTILS}storage.ts`] },
+  { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV', 'PORT'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
+];
+// Not run here: speech-check.cjs (a template to copy), the *-shot.mjs and
+// other helpers, the Python list checks (they read a drafted list), and the
+// luna-board mod's test (`claude plugin test`).
+
+// ---- Arguments
+const args = process.argv.slice(2);
+const flag = f => args.includes(f);
+const portAt = args.indexOf('--port');
+const PORT = portAt === -1 ? '5199' : args[portAt + 1];
+if (PORT === '5173') { console.error('check: 5173 is Alex\'s dev server; use 5199, or 5198 for a second chat'); process.exit(2); }
+// skip the value after --port, only when --port is given (without the guard, -1 + 1 dropped the first name)
+const rest = args.filter((a, i) => !a.startsWith('--') && (portAt === -1 || i !== portAt + 1));
+const asPath = a => a.includes('/') || /\.\w+$/.test(a);
+const names = rest.filter(a => !asPath(a)), paths = rest.filter(asPath);
+const all = flag('--all'), fast = flag('--fast'), shots = flag('--shots'), serial = flag('--serial');
+const secs = ms => `${Math.round(ms / 1000)}s`;
+
+const wakes = (check, file) =>
+  check.on.some(p => (p instanceof RegExp ? p.test(file) : file.startsWith(p)))
+  || own(check, file);
+// a check's own script, or a helper it names, wakes it
+const sources = {};
+const sourceOf = check => (sources[check.name] ??= readFileSync(scriptOf(check), 'utf8'));
+const scriptOf = check => check.cmd.find(a => /\.(mjs|cjs)$/.test(a))?.replace(/^SOURCE:/, `${KNOW_HOW}/`);
+function own(check, file) {
+  if (file === scriptOf(check)) return true;
+  const helper = file.match(/^(?:\.claude\/skills\/know-how|scripts|scripts\/ui)\/([\w-]+\.(?:mjs|cjs))$/)?.[1];
+  if (!helper || CHECKS.some(c => scriptOf(c) === file)) return false;
+  const named = new RegExp(`[/'"]${helper.replace(/\./g, '\\.')}['"]`);
+  return sourceOf(check).split('\n').some(line => /\bimport\b|\bfrom\b|require/i.test(line) && named.test(line));
+}
+
+if (flag('--list')) {
+  for (const c of CHECKS) {
+    const on = c.on.map(p => (p instanceof RegExp ? String(p) : p)).join(' ');
+    console.log(`${c.name}${c.browser ? ' (browser)' : ''}\n  wakes on: ${on}\n  by hand:  ${handCommand(c)}`);
+  }
+  process.exit(0);
+}
+
+function handCommand(c) {
+  const cmd = c.cmd.map(a => a === 'PORT' ? PORT : a === 'WAV' ? '<stand-in.wav>' : a.replace(/^LOG\//, '<out>/'))
+    .map(a => (a === process.cwd() ? '"$PWD"' : a));
+  const i = cmd.findIndex(a => a.startsWith('SOURCE:'));
+  if (i !== -1) cmd[i] = `"$(cat ${KNOW_HOW}/${cmd[i].slice(7)})"`;
+  return `${c.build ? 'npm run build && ' : ''}${cmd.join(' ')}`;
+}
+
+// ---- Which checks
+const changedFiles = () => {
+  const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).split('\n').filter(Boolean);
+  return [...new Set([...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')])];
+};
+let picked = [];
+if (all) picked = CHECKS;
+else if (names.length || paths.length) {
+  // a check's whole name picks just that one ("fit-check" isn't "library-fit-check" too); part of a name picks every match
+  const byName = n => (CHECKS.some(c => c.name === n) ? CHECKS.filter(c => c.name === n) : CHECKS.filter(c => c.name.includes(n)));
+  const unknown = names.filter(n => !byName(n).length);
+  if (unknown.length) { console.error(`check: no check matches ${unknown.join(', ')} (npm run check -- --list)`); process.exit(2); }
+  picked = CHECKS.filter(c => names.some(n => byName(n).includes(c)) || paths.some(p => wakes(c, p)));
+} else if (!fast) {
+  const files = changedFiles();
+  picked = CHECKS.filter(c => files.some(f => wakes(c, f)));
+}
+// a slow check (`slow`, many minutes on its own) waits for --all, or its name
+const leftForAll = all || names.length ? [] : picked.filter(c => c.slow);
+picked = picked.filter(c => !leftForAll.includes(c));
+const browser = picked.filter(c => c.browser), plain = picked.filter(c => !c.browser);
+if (flag('--which')) {
+  const slow = leftForAll.length ? ` (slow, left for --all: ${leftForAll.map(c => c.name).join(' ')})` : '';
+  console.log(`${picked.map(c => c.name).join(' ') || 'only types and lint'}${slow}`);
+  process.exit(0);
+}
+
+// ---- One Vite on PORT, for the browser checks (and --shots)
+const APP_URL = `http://localhost:${PORT}/`;
+const listening = async () => { try { return (await fetch(APP_URL)).ok; } catch { return false; } };
+let vite;
+const stopVite = () => { if (vite) { try { process.kill(-vite.pid); } catch { /* gone */ } vite = null; } };
+async function startVite() {
+  if (await listening()) {
+    console.error(`check: something already answers on ${PORT} (another check?). Wait for it, stop it, or pass --port 5198.`);
+    process.exit(2);
+  }
+  vite = spawn('node_modules/.bin/vite', ['--port', PORT, '--strictPort'], { stdio: 'ignore', detached: true });
+  const end = Date.now() + 30000;
+  while (!(await listening())) {
+    if (Date.now() > end) { console.error(`check: Vite on ${PORT} never answered`); stopVite(); process.exit(2); }
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
+process.on('exit', stopVite);
+process.on('SIGINT', () => process.exit(130));
+process.on('SIGTERM', () => process.exit(143));
+
+// ---- Run it all side by side
+const logDir = mkdtempSync(join(tmpdir(), 'luna-check-'));
+const started = Date.now();
+
+/** Runs a command, its output to a log; resolves { label, ok, out, ms }. */
+const run = (label, cmd, pass) => new Promise(resolve => {
+  const t0 = Date.now();
+  const p = spawn(cmd[0], cmd.slice(1), { env: { ...process.env, FORCE_COLOR: '0' } });
+  let out = '';
+  p.stdout.on('data', d => { out += d; });
+  p.stderr.on('data', d => { out += d; });
+  p.on('close', code => {
+    writeFileSync(join(logDir, `${label}.log`), out);
+    resolve({ label, ok: pass ? code === 0 && pass(out) : code === 0, out, ms: Date.now() - t0 });
+  });
+});
+
+let wav;
+function standInWav() {
+  // a second of a quiet tone, for the recording page's stand-in microphone
+  if (!wav) {
+    wav = join(logDir, 'stand-in.wav');
+    execFileSync('node_modules/ffmpeg-static/ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=1.5', '-ac', '1', '-ar', '24000', wav]);
+  }
+  return wav;
+}
+const commandOf = c => c.cmd.map(a => {
+  if (a === 'PORT') return PORT;
+  if (a === 'WAV') return standInWav();
+  if (a.startsWith('LOG/')) return join(logDir, a.slice(4));
+  if (a.startsWith('SOURCE:')) return readFileSync(`${KNOW_HOW}/${a.slice(7)}`, 'utf8');
+  return a;
+});
+// The build goes first, before Vite starts: it writes dist/*.html, and a new
+// .html anywhere in the repo reloads every page Vite serves (know-how).
+let built;
+if (picked.some(c => c.build)) built = await run('build', ['node_modules/.bin/vite', 'build', '--logLevel', 'error']);
+const runCheck = c => (c.build && !built.ok ? { ...built, label: c.name } : run(c.name, commandOf(c), c.pass));
+
+if (browser.length) await startVite();
+const QUICK = [['types', ['node_modules/.bin/tsc', '-b']], ['lint', ['npm', 'run', 'lint', '--silent']]];
+let quickResults, plainResults;
+const browserResults = [];
+if (serial) {
+  // one at a time, as if each were run by hand: the baseline for timing
+  quickResults = []; plainResults = [];
+  for (const [label, cmd] of QUICK) quickResults.push(await run(label, cmd));
+  for (const c of plain) plainResults.push(await runCheck(c));
+  for (const c of browser) browserResults.push(await runCheck(c));
+} else {
+  const limit = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
+  const queue = [...browser];
+  const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+    while (queue.length) browserResults.push(await runCheck(queue.shift()));
+  });
+  [quickResults, plainResults] = await Promise.all([
+    Promise.all(QUICK.map(([label, cmd]) => run(label, cmd))), Promise.all(plain.map(runCheck)), ...workers
+  ]);
+}
+stopVite();
+writeFileSync(join(logDir, 'timings.txt'), [...quickResults, ...plainResults, ...browserResults]
+  .map(r => `${secs(r.ms).padStart(5)}  ${r.ok ? 'ok  ' : 'FAIL'}  ${r.label}`).join('\n') + '\n');
+let shotsResult;
+if (shots) shotsResult = await run('ui-shots', ['node', 'scripts/ui/shots.mjs', '--label', 'check', '--port', PORT]);
+
+// ---- Report: one line, then only what failed
+const results = [...quickResults, ...plainResults, ...browserResults, ...(shotsResult ? [shotsResult] : [])];
+const failed = results.filter(r => !r.ok);
+const checks = [...plainResults, ...browserResults];
+const steps = checks.reduce((n, r) => n + (r.out.match(/^\s*(✅|✓)/gm) ?? []).length, 0);
+const parts = [quickResults.every(r => r.ok) ? 'types, lint ok' : `${quickResults.filter(r => !r.ok).map(r => r.label).join(', ')} failed`];
+if (checks.length) {
+  const order = picked.map(c => c.name);
+  const named = [...checks].sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label)).map(r => r.label.replace(/-check$/, ''));
+  parts.push(`${checks.filter(r => r.ok).length}/${checks.length} checks ok (${named.join(', ')}: ${steps} steps)`);
+} else if (!fast) parts.push('no other checks needed');
+if (leftForAll.length) parts.push(`slow, left for --all: ${leftForAll.map(c => c.name).join(', ')}`);
+if (shotsResult) parts.push(shotsResult.ok ? 'screenshots in screenshots/check/' : 'ui:shots failed');
+const logs = all || serial ? ` (logs and timings: ${logDir})` : '';
+console.log(`check: ${failed.length ? 'FAILED' : 'ok'}: ${parts.join('; ')} in ${secs(Date.now() - started)}${logs}`);
+for (const r of failed) {
+  console.log(`\n✗ ${r.label} (${secs(r.ms)}), full log: ${join(logDir, `${r.label}.log`)}`);
+  const fails = r.out.split('\n').filter(l => /^\s*(❌|✗|FAIL\b)/.test(l));
+  const lines = fails.length ? fails : r.out.trim().split('\n').slice(-25);
+  console.log(lines.slice(0, 25).map(l => `  ${l.trim()}`).join('\n'));
+  if (lines.length > 25) console.log(`  … and ${lines.length - 25} more`);
+}
+process.exitCode = failed.length ? 1 : 0;

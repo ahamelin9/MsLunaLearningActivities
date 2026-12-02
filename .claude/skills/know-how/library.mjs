@@ -40,6 +40,9 @@ export async function lessonCard(page, which) {
   if (card) return card;
   for (const skill of await page.$$(SKILL)) {
     await skill.click();
+    // a busy machine (12 checks side by side) can take longer than 150 ms to
+    // open it, and the card then looked missing (2026-11-30)
+    await page.waitForFunction(el => el.getAttribute('aria-expanded') === 'true', { timeout: 3000 }, skill).catch(() => {});
     await wait(150);
     card = await shownLessonCard(page, which);
     if (card) return card;

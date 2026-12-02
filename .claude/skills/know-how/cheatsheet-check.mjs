@@ -13,7 +13,8 @@
 //     engine/buckets.ts), which is never empty;
 //   - each skill's row shows its name and line from the data, and a bar of its
 //     lessons learned in the save;
-//   - every game in GAMES is on it with its title and what it practices;
+//   - at each grade, every game for it (its `grades`, GAME-11) is on it with
+//     its title and what it practices, and no other game is;
 //   - "Back to settings" goes back to Settings.
 // Text is read with textContent, since the "Lesson 3" tags are uppercased by
 // CSS. It fails with a lesson or a game left off (watched with the sheet
@@ -72,7 +73,7 @@ const data = await page.evaluate(async () => {
       }))),
       skills: Object.values(Object.fromEntries(READING_CURRICULUM[g.id].map(s => [s.id, { id: s.id, name: s.name, line: s.description }])))
     })),
-    games: GAMES.map(g => ({ id: g.id, title: g.title, objective: g.objective }))
+    games: GAMES.map(g => ({ id: g.id, title: g.title, objective: g.objective, grades: g.grades }))
   };
 });
 
@@ -111,11 +112,13 @@ for (const grade of data.grades) {
   }).map(s => s.id);
   ok(`${grade.title}: its ${grade.skills.length} skills, each with its name, its line and a bar of lessons learned`,
     badSkills.length === 0 && rows.length === grade.skills.length, badSkills.join(', ') || `${rows.length} rows`);
-}
 
-const games = await page.$$eval(`${at('sheet-games')} tbody tr`, trs => trs.map(tr => ({ id: tr.dataset.game, text: tr.textContent })));
-const badGames = data.games.filter(g => !games.find(x => x.id === g.id && x.text.includes(g.title) && x.text.includes(g.objective))).map(g => g.id);
-ok(`all ${data.games.length} games, each with what it practices`, badGames.length === 0 && games.length === data.games.length, badGames.join(', ') || `${games.length} rows`);
+  // the grade's own games (GAME-11)
+  const mine = data.games.filter(g => g.grades.includes(grade.id));
+  const games = await page.$$eval(`${at('sheet-games')} tbody tr`, trs => trs.map(tr => ({ id: tr.dataset.game, text: tr.textContent })));
+  const badGames = mine.filter(g => !games.find(x => x.id === g.id && x.text.includes(g.title) && x.text.includes(g.objective))).map(g => g.id);
+  ok(`${grade.title}: all ${mine.length} of its games, each with what it practices`, badGames.length === 0 && games.length === mine.length, badGames.join(', ') || `${games.length} rows`);
+}
 
 await page.click(at('sheet-back'));
 await wait(300);

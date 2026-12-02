@@ -6,15 +6,20 @@
 import type { GradeLevel } from '../../../types/reading';
 import { pronunciation, type SpeechPart } from '../../../utils/pronunciation';
 import { LUNA_PHRASES } from './luna';
-import { lettersFor, tierFor, wordsUpTo } from './content';
+import { DIFFICULTY_TABLE, lettersFor, tierFor, wordsUpTo } from './content';
 
 export function warmReadingVoice(grade: GradeLevel) {
+  const lines: SpeechPart[] = LUNA_PHRASES.map(text => ({ text }));
+  // 3rd & 4th plays none of the K–2 letters and words (GAME-11): her lines only
+  if (!DIFFICULTY_TABLE[grade]) {
+    pronunciation.warm(lines);
+    return;
+  }
   const tier = tierFor(grade, 2);
 
   const sounds: SpeechPart[] = lettersFor(tier).map(l => ({ sound: l.letter }));
   const names: SpeechPart[] = lettersFor(tier).map(l => ({ name: l.letter }));
   const words: SpeechPart[] = wordsUpTo(tier).map(w => ({ word: w.word }));
-  const lines: SpeechPart[] = LUNA_PHRASES.map(text => ({ text }));
 
   // Order matters: the sounds and Luna's reactions are heard constantly,
   // so they are generated first.

@@ -2392,7 +2392,7 @@ export const MINI_STORIES: MiniStory[] = [
     answers: [
       { text: 'He splashed in the puddles', correct: true },
       { text: 'He went to sleep', correct: false },
-      { text: 'He read a book', correct: false }
+      { text: 'He stayed inside', correct: false }
     ]
   },
   {
@@ -2745,9 +2745,11 @@ export function sample<T>(items: T[], count: number): T[] {
  * rounding (grade + dial) / 2, which gave kindergarten's "Just right" 1st-grade
  * content. Every game reads it through tierFor, Luna's Pick included (it
  * rolls a dial, then reads the table like any game), and so does the voice
- * warm-up (warmup.ts, on "Just right").
+ * warm-up (warmup.ts, on "Just right"). 3rd & 4th has no row (GAME-11): none
+ * of the K–2 games, words or letters play there, and its own games keep their
+ * own levels, so this week's words and the warm-up leave it out too.
  */
-export const DIFFICULTY_TABLE: Record<GradeLevel, Record<Difficulty, Difficulty>> = {
+export const DIFFICULTY_TABLE: Partial<Record<GradeLevel, Record<Difficulty, Difficulty>>> = {
   //            Warm up, Just right, Tricky
   kindergarten: { 1: 1, 2: 1, 3: 2 },
   grade1: { 1: 1, 2: 2, 3: 3 },

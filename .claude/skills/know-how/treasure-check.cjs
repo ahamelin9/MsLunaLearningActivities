@@ -6,10 +6,10 @@
 // fill-in-the-blank's answer away. Ends with whether any line fell back to the
 // browser voice.
 //
-// From the repo root, with your own Vite running on 5199:
+// From the repo root, with your own Vite running on 5199 (or name another port):
 //
 //   node_modules/.bin/vite --port 5199 --strictPort   (in the background)
-//   GRADE=1 node .claude/skills/know-how/treasure-check.cjs   # 0 K, 1 1st, 2 2nd
+//   GRADE=1 node .claude/skills/know-how/treasure-check.cjs [port=5199]   # 0 K, 1 1st, 2 2nd
 //
 // Run the three grades side by side (one process each). A run takes a few
 // minutes, because Kindergarten's "Read it to me" is listened to in full. If it
@@ -23,7 +23,7 @@ const puppeteer = createRequire(join(process.cwd(), 'package.json'))('puppeteer-
 const { chromePath } = require(join(process.cwd(), 'scripts', 'chrome-path.cjs'));
 
 const CONFIG = {
-  url: 'http://localhost:5199/',
+  url: `http://localhost:${process.argv.find(a => /^\d+$/.test(a)) ?? '5199'}/`,
   chrome: chromePath(),
   grade: Number(process.env.GRADE ?? 0), // 0 Kindergarten, 1 1st grade, 2 2nd grade
   kind: 'game', // 'game' (the play rug) or 'lesson'

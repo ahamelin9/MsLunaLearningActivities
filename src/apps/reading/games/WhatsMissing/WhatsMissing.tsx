@@ -179,7 +179,9 @@ export const whatsMissing: GameDef<Round> = {
   title: 'What’s Missing?',
   emoji: '🔦',
   tagline: 'Memorize Luna’s desk. She takes one thing away.',
-  objective: 'New words: remembers the pictures on Luna’s desk with their words, then finds the one she took away.',
+  objective: 'Remembers the pictures on Luna’s desk with their words, then finds the one she took away.',
+  tag: 'New words',
+  grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'vocabulary',
   mission: 'Look hard at my desk… I am about to take something!',
   // about 20 a play, as a lesson (CUR-15)

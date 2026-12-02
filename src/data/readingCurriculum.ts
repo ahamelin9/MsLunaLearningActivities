@@ -17,7 +17,9 @@ import { K_DOLCH, sightLesson } from './lessons/dolch';
 export const GRADES: GradeInfo[] = [
   { id: 'kindergarten', title: 'Kindergarten' },
   { id: 'grade1', title: '1st Grade' },
-  { id: 'grade2', title: '2nd Grade' }
+  { id: 'grade2', title: '2nd Grade' },
+  // one choice for both, as the teacher said: only its own games, no lessons (GAME-11)
+  { id: 'grade34', title: '3rd & 4th' }
 ];
 
 const FIRST_LESSONS: Record<GradeLevel, ReadingSkill[]> = {
@@ -763,7 +765,9 @@ const FIRST_LESSONS: Record<GradeLevel, ReadingSkill[]> = {
         }
       ]
     }
-  ]
+  ],
+  // no lessons at 3rd & 4th for now, only its own games (the teacher, 2026-11-30; GAME-11)
+  grade34: []
 };
 
 /** Skills that begin with the lessons added in CUR-4. */
@@ -827,5 +831,7 @@ export const READING_CURRICULUM: Record<GradeLevel, ReadingSkill[]> = {
         [G2_SIGHT_1, G2_SIGHT_2, G2_SIGHT_3, ...G2_SIGHT_MORE]
       )
     ])
-  ]
+  ],
+  // its own games only, no lessons (GAME-11): the library shows just its shelf
+  grade34: []
 };

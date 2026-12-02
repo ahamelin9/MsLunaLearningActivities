@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "voice:render": "node scripts/voice/render.mjs",
     "voice:audit": "node scripts/voice/audit.mjs",
-    "ui:shots": "node scripts/ui/shots.mjs"
+    "ui:shots": "node scripts/ui/shots.mjs",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

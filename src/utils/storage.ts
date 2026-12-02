@@ -41,6 +41,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   stickers: [],
   gamePlays: {},
   gameDifficulty: {},
+  gameLevels: {},
   bestStars: {},
   times: {},
   partway: {},
@@ -110,6 +111,8 @@ class StorageService {
         stickers: Array.isArray(parsed.stickers) ? upgradeStickers(parsed.stickers) : [],
         gamePlays: parsed.gamePlays && typeof parsed.gamePlays === 'object' ? parsed.gamePlays : {},
         gameDifficulty: parsed.gameDifficulty && typeof parsed.gameDifficulty === 'object' ? parsed.gameDifficulty : {},
+        // an older save has no levels opened yet (GAME-13a)
+        gameLevels: parsed.gameLevels && typeof parsed.gameLevels === 'object' ? parsed.gameLevels : {},
         bestStars: bestStarsOf(parsed),
         // an older save has no times yet (PRG-6)
         times: parsed.times && typeof parsed.times === 'object' ? parsed.times : {},
@@ -380,6 +383,25 @@ class StorageService {
       gameDifficulty: { ...this.progress.gameDifficulty, [gameId]: difficulty }
     };
     this.persist();
+  }
+
+  /** The highest level (or world) open in a game with levels (GAME-13a): 1 until one is finished. */
+  public levelsOpen(gameId: string): number {
+    return this.progress.gameLevels[gameId] ?? 1;
+  }
+
+  /**
+   * Opens a game's level (GAME-13a), when a play of the one before is
+   * finished. True if it wasn't open before, so the game can say so.
+   */
+  public openLevel(gameId: string, level: number): boolean {
+    if (this.levelsOpen(gameId) >= level) return false;
+    this.progress = {
+      ...this.progress,
+      gameLevels: { ...this.progress.gameLevels, [gameId]: level }
+    };
+    this.persist();
+    return true;
   }
 
   /**

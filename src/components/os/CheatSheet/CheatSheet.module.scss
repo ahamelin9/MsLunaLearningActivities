@@ -126,3 +126,8 @@
 .bar {
   margin-top: var(--space-2);
 }
+
+// a game's tag (DES-33), under its name, as wide as its words
+.tag {
+  align-self: flex-start;
+}

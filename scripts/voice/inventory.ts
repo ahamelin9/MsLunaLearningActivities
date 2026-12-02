@@ -36,6 +36,10 @@ import * as luna from '../../src/apps/reading/engine/luna';
 import { SHELF_LINES, SQUISHY_KINDS } from '../../src/apps/reading/engine/squishies';
 import { GAMES } from '../../src/apps/reading/games';
 import { lessonsFor } from '../../src/apps/reading/engine/lessons';
+import { KINDS as WORD_TRAIL_KINDS, WORLDS as WORD_TRAIL_WORLDS } from '../../src/data/grade34/kindsOfWords';
+import { MAIN_IDEA_PASSAGES, MAIN_IDEA_QUESTIONS } from '../../src/data/grade34/mainIdea';
+import { COMMA_LEVELS } from '../../src/data/grade34/commas';
+import { parseList } from '../../src/apps/reading/games/CommaCafe/commaRules';
 
 export { RATE_BUCKETS, RATE_BUCKET_NAMES, keyOf, speedFor };
 export type { ClipKind, RateBucket };
@@ -375,6 +379,16 @@ export function buildInventory(): Clip[] {
   harvest(content.PASSAGES);
   for (const passage of content.PASSAGES)
     for (const blank of passage.blanks) for (const part of content.readWithGap(blank)) if (part.text) prose.add(part.text);
+  // Word Trail's sentences (GAME-12a): `text` is read to the child whole, and
+  // every `word` is said when tapped or asked about; its kinds' lines and its
+  // landmark lines are `{ text }` parts
+  harvest(WORD_TRAIL_WORLDS);
+  harvest(WORD_TRAIL_KINDS);
+  // River Race's passages (GAME-10a): each sentence and both questions are
+  // read on "Read it to me"; the choices are only read by the child, so not
+  // the whole passage (its `title` question would count as spoken)
+  for (const passage of MAIN_IDEA_PASSAGES) harvest(passage.lines);
+  harvest(MAIN_IDEA_QUESTIONS);
   harvest(content.MINI_STORIES);
   harvest(content.LETTERS);
   harvest(content.DIGRAPHS);
@@ -391,6 +405,16 @@ export function buildInventory(): Clip[] {
   // every game and lesson opens with Luna saying its mission
   for (const game of GAMES) prose.add(game.mission);
   for (const grade of GRADES) for (const lesson of lessonsFor(grade.id)) prose.add(lesson.mission);
+  // a start-screen choice (GAME-13a): Luna asks its question after the
+  // mission, and says an option's name when it's tapped
+  for (const game of GAMES) {
+    if (!game.startChoice) continue;
+    prose.add(game.startChoice.label);
+    for (const option of game.startChoice.options()) prose.add(option.said);
+  }
+  // Comma Café's sentences (GAME-13a), every level's: each is read whole with
+  // its commas, on "Read it to me", in a hint and on a win; its words never alone
+  for (const { sentences } of COMMA_LEVELS) for (const s of sentences) prose.add(parseList(s.marked).said);
 
   // every literal at a speak*() call site, read straight from the source
   harvestSourceLiterals(out);

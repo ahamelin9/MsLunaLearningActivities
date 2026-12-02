@@ -1,4 +1,8 @@
-export type GradeLevel = 'kindergarten' | 'grade1' | 'grade2';
+/**
+ * A grade choice. `grade34` is one choice for 3rd and 4th grade together (the
+ * teacher, 2026-11-30; GAME-11): its own shelf of games, and no lessons.
+ */
+export type GradeLevel = 'kindergarten' | 'grade1' | 'grade2' | 'grade34';
 
 export interface GradeInfo {
   id: GradeLevel;
