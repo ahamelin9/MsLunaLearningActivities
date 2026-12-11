@@ -84,12 +84,6 @@ Story · P1 · M · needs: —
   - the K–2 screens are unchanged (`ui:shots --diff`);
   - `layout-audit` passes for the new grade at every size; shots in light and dark; build and lint pass; Alex OKs it.
 
-### GAME-12e · Word Quest: My Explorers where the eye goes, not in the header
-Story · P1 · S · needs: —
-- **Why:** Alex (2026-12-11), on the start screen: "I didnt even realize we could change the 'adventurer'… we should not have that button in the nav bar… maybe above the map thing or something? … somewhere more on the page your eyes would go to." GAME-12d put My Explorers in the header, where nobody looks.
-- **How:** the button leaves the header (`wordQuest.Header`) and goes on the start screen's world picture, across from the world's name tag (top right), showing the explorer's own face, so it sits by the explorer on the trail. It opens the same My Explorers panel (Start over included). It's offered on the start screen only, as now (mid-trip it would leave a trip in a world that has just closed). If the header then has no game button, `GameDef.Header` stays for a game that needs one. Claude's pick of the spot, Alex left it open; show it on the review sheet with the header without it.
-- **Complete when:** no My Explorers in Word Quest's header, on any screen; the start screen's picture has the button with the explorer's face, and a tap opens My Explorers; picking a squishy there changes the face on the button and the explorer on the trail; it fits at the four iPads and the phones (`layout-audit`), light and dark; word-quest-check's My Explorers steps find it in its new place; build and lint pass; Alex OKs it.
-
 ### GAME-13a · Comma Train plays like hers: the start screen, 8-sentence rounds, tickets, and levels 1 and 2
 Story · P1 · M · needs: GAME-11
 - **Why:** her pick, Comma Express: commas in a list (L.3.2, L.4.2). Our first build wasn't close enough to hers (the teacher, through Alex, 2026-12-08): hers is a train game, and a café isn't trains. Alex and Claude played hers on 2026-12-08, and this is how it plays. GAME-13c adds the class train, and GAME-13b levels 3 and 4.
@@ -119,6 +113,14 @@ Story · P1 · M · needs: GAME-11
   - **The sentences:** each marks the things in its list and where its commas go, the comma before "and" or "or" included [ours: our own sentences, in the style of the first build]. For levels 1 and 2: at least 24 lists of one-word things, 10 lists of longer things and 8 sentences of two things.
   - [ours: Luna says the cheers, what's wrong, each sentence's "why" and the sentence on Read it to me, all rendered; hers uses the device's voice for the sentence only.]
 - **Decided (Alex, 2026-12-08):** the name is Comma Train. The comma before "and" is a toggle, Required at first, because her stance isn't known: she can try it with and without, then pick one, and the toggle may go (a ticket then).
+- **Calls before building (Claude, 2026-12-11), each with Claude's pick, for Alex:**
+  1. Levels 3 and 4 are GAME-13b, so four open cards would have two that can't be played yet. Pick: show levels 1 and 2 only until GAME-13b (a card that looks tappable must act), and the Complete when's "four level cards" becomes two until then.
+  2. Level 1's wrong sentences: made by the game from each marked sentence, one mistake each, from the kinds above, in place of the first build's hand-written pairs. Every sentence can then be asked at level 1, and with "Okay either way" a missing comma before "and" is never offered as wrong.
+  3. Each sentence's "why" is made from its items ("This list has three things: apples, bread, and milk. Each one gets a comma after it, except the last one."), one rendered line per sentence.
+  4. Level 2's first miss colours each thing in the list, as hers. The words are on screen already, and the commas are shown only at the third miss (FB-2). Pick: keep hers.
+  5. The toggle is two buttons in a row, the picked one pressed, as every pick on Boat Race's start screen.
+  6. The game's id becomes `comma-train` (an old save's Comma Café level is dropped: every level is open now), and comma-cafe-check becomes comma-train-check.
+  7. Content: the 40 one-word lists kept, plus 12 new lists of longer things and 10 sentences of two things, drafted in our own words (our level names too: Level 1 "Find the Train", Level 2 "Hook the Cars").
 - **Complete when:**
   - the start screen shows the rule box, the four level cards all open, the comma-before-"and" toggle and Start, and keeps the level and the toggle on the device;
   - a round is 8 sentences, mixed as above for each level, with the dots and the round's tickets;

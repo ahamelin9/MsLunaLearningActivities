@@ -576,3 +576,11 @@ only record of them. One line each: date, ID, title, and `Done` or
   |---|---|
   | every lesson, every game's levels and Word Quest's worlds open; every squishy in every colour, Pearl Moon and every badge show | the locks and the shelf come back as the save has them |
   | a play still counts for real: a level finished opens it, a lesson finished is done | nothing in the save but the setting has changed |
+- **2026-12-11** — OPS-18 Luna's clips served from R2, so the site deploys again — Done. The push of `8f60ff9f` was refused for having 21,390 static files, over Workers Free's 20,000. Alex picked R2 over Workers Paid after a speed test and a try of the app on R2, pushed as `f2300638`, and found the live site "sounds good" (2026-12-11). The Worker serves the clips from the bucket `luna-voice` with a copy at the nearby data center; a deploy is 23 files. A clip's first load near a school is about 0.2 s slower than from the files, and the same after that (know-how, "The deploy failed: … 20,000 static asset files"). What puts a clip in R2, since the live site can't play one that isn't there:
+
+  | When | What uploads it |
+  |---|---|
+  | `npm run voice:render` on the Mac | the render itself, at its end |
+  | a render whose upload failed, or a cloud session's (`--no-sync`) | `npm run voice:sync` on the Mac, before the push |
+  | the record `scripts/voice/.r2-synced.json` lost | `npm run voice:sync -- --all` (about an hour and a half) |
+- **2026-12-11** — GAME-12e Word Quest: My Explorers where the eye goes, not in the header — Done. Alex hadn't seen the button in the header, so it sits beside "Start the trip!" on the start screen, wearing the explorer's face (the kit's new `still` Squishy), and is gone from the header on every screen. The picture's corner was the first pick, but a portrait iPad keeps the landmark there. `GameDef.Header` stays, unused.
