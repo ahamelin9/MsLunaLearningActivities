@@ -119,15 +119,29 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
+  // the two buttons a target's gap apart (GAME-12e)
+  gap: var(--space-2) var(--target-gap);
 
   @include bp(narrow) {
     order: 1;
   }
 }
 
+// after the two buttons: under them beside a wide window's picture, and on a
+// portrait iPad on their line when it fits
 .count {
+  order: 1;
   font: var(--text-label);
+  flex-basis: 100%;
+
+  @include bp(narrow) {
+    flex-basis: auto;
+  }
+}
+
+// My Explorers (GAME-12e), straight after "Start the trip!"
+.explorers {
+  display: contents;
 }
 
 .note {

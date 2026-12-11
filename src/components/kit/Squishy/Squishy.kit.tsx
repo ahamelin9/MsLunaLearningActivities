@@ -90,6 +90,12 @@ export default function SquishyKit() {
         </Specimen>
         <Specimen label="fit: 96 in a 64 column" column><Squishy kind="toast" colour="caramel" fit /></Specimen>
       </Specimens>
+      <Specimens title="Still (GAME-12e): the drawing alone, for inside another control; no tap, no sparkle" on="card">
+        <Specimen label="still, 64"><Squishy kind="frog" colour="sage" size={64} still /></Specimen>
+        <Specimen label="still, super rare: its look, no sparkle"><Squishy kind="moon" colour="honey" size={64} still /></Specimen>
+        <Specimen label="still, a ghost"><Squishy kind="cat" state="ghost" size={64} still /></Specimen>
+        <Specimen label="still, fit in a 64 column" column><Squishy kind="ball" colour="toffee" still fit /></Specimen>
+      </Specimens>
     </>
   );
 }

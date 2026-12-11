@@ -232,7 +232,12 @@ export interface GameDef<TRound = never> {
   again?: { same: string; change: string; next?: (result: unknown) => { label: string; setup: unknown } | undefined };
   /** No rounds bar in the header: the game shows how far along it is itself (Boat Race's river) */
   noBar?: boolean;
-  /** its own button in the header, on every screen of it (GAME-12d: Word Quest's "My Explorers"); `atStart` on its start screen only */
+  /**
+   * its own button in the header, on every screen of it; `atStart` on its
+   * start screen only. GAME-12d built it for Word Quest's "My Explorers",
+   * which moved beside "Start the trip!" in GAME-12e, where a child looks; no
+   * game uses it now
+   */
   Header?: React.FC<{ atStart: boolean }>;
   /** the done screen's words over a new squishy, in place of "New squishy for your shelf" (GAME-12d) */
   squishyLabel?: string;

@@ -7,6 +7,7 @@ import { MOST_QUESTIONS, isOpen, pickWorld } from './quest';
 import { useQuest } from './useQuest';
 import { LOCKED, WORLD_SAID } from './lines';
 import { WorldMap } from './WorldMap';
+import { Explorers } from './Explorers';
 import styles from './QuestStart.module.scss';
 
 /** What a world's card says it asks, as hers: every kind in it, the newest last ("nouns, verbs, adjectives"). */
@@ -20,6 +21,8 @@ export const worldKinds = (i: number) => WORLDS[i].kinds.map(plural).join(', ');
  * the eight fit a 1024 iPad]. On the right, "Pick a world", a card for each
  * of the eight, two across, with every kind it asks and its best stars, and a
  * lock on those not open yet. The world picked is kept on the device.
+ * My Explorers sits beside "Start the trip!", wearing the explorer's face,
+ * where a child looks before a trip (GAME-12e; it was in the header).
  */
 export const QuestStart: React.FC<StartProps> = ({ onStart, say }) => {
   // the save as it is now: My Explorers' Start over shows here at once (GAME-12d)
@@ -61,6 +64,9 @@ export const QuestStart: React.FC<StartProps> = ({ onStart, say }) => {
           <p className={styles.count} data-shot="quest-count">
             {WORLDS[world].name}: {count} parts of speech
           </p>
+          <span className={styles.explorers}>
+            <Explorers />
+          </span>
         </div>
         <p className={styles.note}>
           Each right answer moves your explorer one stop. Reach the landmark in {MOST_QUESTIONS} questions or fewer to finish the

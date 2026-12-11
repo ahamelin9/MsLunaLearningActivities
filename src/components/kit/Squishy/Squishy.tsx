@@ -13,6 +13,10 @@
  *         find) or '?' (a rare one still to find) · label · picked?, onPick?,
  *         said?, held? (pickable, DES-37: each colour found a button, the one
  *         showing ringed) · Squishy's fit? shrinks it to its column (DES-37)
+ *         · still? (GAME-12e): the drawing alone, not a button and hidden
+ *         from screen readers, for a squishy shown inside another control
+ *         (Word Quest's My Explorers button wears the explorer's face); no
+ *         tap, no sparkle
  * States: found (its colours; a rare or super-rare one wears a twinkling
  *         sparkle) · super rare (swirl: caramel with cream waves; shimmer: honey
  *         with bands of light; glow: honey with a soft halo; a select few move,
@@ -71,6 +75,8 @@ interface SquishyProps {
   size?: 64 | 96 | 128;
   /** shrinks to the width it's given, up to its size; it sits in a size container (DES-37) */
   fit?: boolean;
+  /** the drawing alone, inside another control: not a button, hidden from screen readers, no sparkle (GAME-12e) */
+  still?: boolean;
   label?: string;
   onClick?: () => void;
   className?: string;
@@ -129,7 +135,7 @@ function Drawing({ kind, look, ghost }: { kind: SquishyKind; look?: SquishyLook;
   );
 }
 
-export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, fit = false, label, onClick, className }: SquishyProps) {
+export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, fit = false, still = false, label, onClick, className }: SquishyProps) {
   // each tap restarts the squish (or the wobble) on a fresh key
   const [bump, setBump] = useState(0);
   const cancel = useRef<() => void>(undefined);
@@ -147,6 +153,26 @@ export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, fit 
   const rarity = rarityOf(colour);
   const worn = found && rarity === 'super' ? SQUISHY_LOOKS[kind] : undefined;
   const said = label ?? (found ? `${name}, ${worn?.look ?? colour}` : state === 'ghost' ? `Not found yet: ${name}` : 'Not found yet: a mystery squishy');
+
+  // still (GAME-12e): the drawing alone, inside a control that says what it is
+  if (still) {
+    return (
+      <span
+        className={cx(styles.root, className)}
+        data-size={size}
+        data-fit={fit ? '' : undefined}
+        data-colour={found ? colour : undefined}
+        data-look={worn?.look}
+        data-moves={worn?.moves ? '' : undefined}
+        data-state={dataState(state, 'still')}
+        aria-hidden="true"
+      >
+        <span className={styles.art}>
+          {state === 'mystery' ? <span className={styles.slot}>?</span> : <Drawing kind={kind} look={worn?.look} ghost={state === 'ghost'} />}
+        </span>
+      </span>
+    );
+  }
 
   return (
     <button

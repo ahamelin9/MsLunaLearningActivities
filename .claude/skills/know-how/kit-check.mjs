@@ -5,7 +5,7 @@
 // landing. DES-7c: ProgressBar's count and fill, LessonCard's states (the
 // "Up next" tag centred even under reduced motion, a locked card wobbling),
 // Squishy's squish, ghost and colours, the shimmering tag (DES-37: its pickable
-// colour dots and `fit`). DES-15: Luna's 8
+// colour dots and `fit`; GAME-12e: a still one). DES-15: Luna's 8
 // moods all differ, her palette colours, the blink, the talk (held, and
 // following the voice), pop, wobble and float, the press, and reduced motion.
 // DES-9b: the Switch flips and slides its knob (at once under reduced motion),
@@ -399,6 +399,22 @@ ok('fit: a 96 squishy in a 64 column is 64 wide', await page.evaluate(() => {
   const toast = [...document.querySelectorAll('figure')].find(f => f.textContent.includes('fit: 96 in a 64 column')).querySelector('button');
   return Math.round(toast.getBoundingClientRect().width) === 64;
 }));
+
+// GAME-12e: a still squishy, the drawing alone, for inside another control (My Explorers' face)
+const stillOf = label => page.evaluate(l => {
+  const fig = [...document.querySelectorAll('figure')].find(f => f.querySelector('figcaption')?.textContent.trim() === l);
+  const sq = fig?.querySelector('[data-size]');
+  return sq && { tag: sq.tagName, hidden: sq.getAttribute('aria-hidden'), drawn: !!sq.querySelector('svg [class*="body"]'), badge: !!sq.querySelector('[class*="badge"]'), state: sq.dataset.state, width: Math.round(sq.getBoundingClientRect().width), buttons: fig.querySelectorAll('button').length };
+}, label);
+const still = await stillOf('still, 64');
+ok('still: the drawing alone, not a button, hidden from screen readers', still?.tag === 'SPAN' && still.hidden === 'true' && still.drawn && still.buttons === 0, JSON.stringify(still));
+const stillSuper = await stillOf('still, super rare: its look, no sparkle');
+ok('still: no sparkle, even super rare', stillSuper && !stillSuper.badge, JSON.stringify(stillSuper));
+const stillFit = await stillOf('still, fit in a 64 column');
+ok('still: fits its column too', stillFit?.width === 64, JSON.stringify(stillFit));
+await page.evaluate(() => [...document.querySelectorAll('figure')].find(f => f.querySelector('figcaption')?.textContent.trim() === 'still, 64').querySelector('[data-size]').click());
+await new Promise(r => setTimeout(r, 120));
+ok('still: a tap doesn\'t squish it', !/squish/.test((await stillOf('still, 64')).state ?? ''), (await stillOf('still, 64')).state);
 
 // PRG-5b: the board's 18 kinds, every colour's outline, the looks, Pearl Moon
 const allKinds = ['Squish Ball, oat', 'Mochi Cat, caramel', 'Butter Block, cream', 'Peach, oat', 'Frog, oat', 'Donut, caramel', 'Cloud, cream', 'Little Moon, oat', 'Bear, toffee', 'Bunny, cream', 'Mushroom, toffee', 'Toast, caramel', 'Dumpling, cream', 'Acorn, caramel', 'Hamster, oat', 'Heart, cocoa', 'Star, cream', 'Penguin, cocoa'];

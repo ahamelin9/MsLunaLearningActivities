@@ -37,7 +37,9 @@
 //   Escape, a tap outside and its close button close it. Start over asks
 //   first; Keep them keeps it all; Yes leaves world 1 only and no stars, at
 //   once on the start screen, and the shelf and the explorer as they were.
-//   Mid-trip and at a trip's end the panel has no Start over.
+// - My Explorers' place (GAME-12e): on the start screen only, beside "Start
+//   the trip!", never in the header, wearing the trail explorer's face, which
+//   changes with a pick; none mid-trip or at a trip's end.
 // - Worlds 4 to 8 (GAME-12b, 12c): world 3's landmark opens Willow River.
 //   From a save with them open, a perfect trip in each asks only its kinds,
 //   offers them all on "What part of speech?", and opens the next; world 8,
@@ -495,6 +497,37 @@ const openPanel = async () => {
 };
 const shut = () => until(async () => !(await page.$(at('quest-explorers-panel'))), 3000);
 const walker = () => page.$eval(`${at('quest-explorer')} button`, b => b.getAttribute('aria-label')).catch(() => '');
+/** Every My Explorers button on the page, and whether any is in the header (GAME-12e). */
+const explorersButtons = () =>
+  page.evaluate(() => ({
+    all: document.querySelectorAll('[data-shot="quest-explorers"]').length,
+    inHeader: document.querySelectorAll('header [data-shot="quest-explorers"]').length
+  }));
+/** Where My Explorers sits on the start screen, and its face beside the trail's explorer (GAME-12e). */
+const place = () =>
+  page.evaluate(() => {
+    const q = s => document.querySelector(`[data-shot="${s}"]`);
+    const b = q('quest-explorers');
+    const go = q('quest-go');
+    if (!b || !go) return null;
+    const r = b.getBoundingClientRect();
+    const g = go.getBoundingClientRect();
+    // a drawing's own ids differ between two of it: compare it without them
+    const drawn = el => el?.querySelector('svg')?.outerHTML.replace(/\s(id|href)="[^"]*"|url\(#[^)]*\)/g, '') ?? null;
+    const face = q('quest-explorers-face');
+    return {
+      inHeader: Boolean(b.closest('header')),
+      inRow: go.parentElement.contains(b),
+      sameLine: Math.abs(r.top + r.height / 2 - (g.top + g.height / 2)) <= 2,
+      after: r.left >= g.right,
+      face: drawn(face),
+      faceColour: face?.querySelector('[data-colour]')?.dataset.colour ?? null,
+      walker: drawn(q('quest-explorer')),
+      walkerColour: q('quest-explorer')?.querySelector('[data-colour]')?.dataset.colour ?? null,
+      faceHidden: face?.querySelector('[aria-hidden="true"]') !== null && !face?.querySelector('button'),
+      name: b.textContent.trim()
+    };
+  });
 
 // a trip that reaches the landmark in 11 questions: 1 star, and no squishy
 await page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Pick a world')).click());
@@ -506,16 +539,21 @@ await startTrip();
 const eleven = await trip('the landmark in 11 (world 3)', ['noun', 'verb', 'adjective'], i => (i % 3 === 2 ? 'shown' : 'right'));
 const end7 = await readEnd();
 ok('the landmark in 11 questions: 1 star, and 1 star wins no squishy, as hers', eleven.length === 11 && end7.stars === 1 && !end7.squishy, `${eleven.length} · ${end7.stars} · ${end7.squishy || 'no squishy'}`);
-await openPanel();
-const atEnd = await panel();
-ok('at a trip\'s end, My Explorers opens with no Start over (Try again would replay a world just closed)', atEnd && !atEnd.startOver, JSON.stringify(atEnd));
-await page.keyboard.press('Escape');
-await shut();
+const atEnd = await explorersButtons();
+ok('at a trip\'s end, no My Explorers, in the header or anywhere (Start over would leave a world just closed; GAME-12e)', atEnd.all === 0, JSON.stringify(atEnd));
 
 await page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Pick a world')).click());
 await page.waitForSelector(at('quest-start'));
 await wait(300);
 ok('the Squish Ball walks until a squishy is picked', /Squish Ball/.test(await walker()), await walker());
+// GAME-12e: out of the header, beside "Start the trip!", wearing the explorer's face
+const onStart = await explorersButtons();
+const at1 = await place();
+ok('on the start screen, one My Explorers and none in the header', onStart.all === 1 && onStart.inHeader === 0 && !at1.inHeader, JSON.stringify(onStart));
+ok('My Explorers sits beside "Start the trip!": in its row, on its line, after it', at1.inRow && at1.sameLine && at1.after, JSON.stringify({ ...at1, face: undefined, walker: undefined }));
+ok('it says "My Explorers" and wears the explorer\'s face: the trail\'s Squish Ball, drawn alone (no button, hidden from a screen reader)',
+  at1.name === 'My Explorers' && at1.face && at1.face === at1.walker && at1.faceColour === at1.walkerColour && at1.faceHidden,
+  `${at1.name} · same drawing ${at1.face === at1.walker} · ${at1.faceColour}/${at1.walkerColour} · hidden ${at1.faceHidden}`);
 await openPanel();
 const p1 = await panel();
 const onShelf = await shelfKinds();
@@ -532,6 +570,8 @@ ok(`a found one tapped becomes the explorer: ${pickedName} wears "Explorer"`, p2
 ok(`and walks the trail at once`, (await walker()).includes(pickedName), await walker());
 await page.keyboard.press('Escape');
 ok('Escape closes the panel', await shut());
+const at2 = await place();
+ok(`and My Explorers wears ${pickedName}'s face now, as the trail does`, at2.face && at2.face !== at1.face && at2.face === at2.walker && at2.faceColour === at2.walkerColour, `changed ${at2.face !== at1.face} · same as the trail ${at2.face === at2.walker} · ${at2.faceColour}/${at2.walkerColour}`);
 await openPanel();
 await page.mouse.click(5, 400);
 ok('a tap outside it closes it', await shut());
@@ -566,13 +606,10 @@ ok('Start over leaves the shelf and the explorer alone', p3.found.length === onS
 await page.keyboard.press('Escape');
 await shut();
 
-// mid-trip: the panel opens, with no Start over
+// mid-trip: no My Explorers, in the header or anywhere (GAME-12e: it's on the start screen)
 await startTrip();
-await openPanel();
-const p4 = await panel();
-ok('mid-trip, My Explorers opens with no Start over', p4 && !p4.startOver, JSON.stringify(p4));
-await page.keyboard.press('Escape');
-await shut();
+const mid = await explorersButtons();
+ok('mid-trip, no My Explorers, in the header or anywhere', mid.all === 0, JSON.stringify(mid));
 
 // ---- 8. worlds 4 to 8 (GAME-12b, GAME-12c): adverbs, pronouns, prepositions, conjunctions and
 // interjections, each world asking only its kinds

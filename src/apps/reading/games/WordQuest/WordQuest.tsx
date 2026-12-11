@@ -24,7 +24,6 @@ import {
 import { GOT_IT, MISS_WHICH, NOT_THIS_TIME, SO_CLOSE, WHICH_ASK, YES } from './lines';
 import { WorldMap } from './WorldMap';
 import { QuestStart } from './QuestStart';
-import { Explorers } from './Explorers';
 import { TripReview, TripSummary, nextWorld } from './QuestEnd';
 import styles from './WordQuest.module.scss';
 
@@ -390,8 +389,7 @@ export const wordQuest: GameDef<Round> = {
   Review: TripReview,
   again: { same: 'Try again', change: 'Pick a world', next: nextWorld },
   noBar: true,
-  // My Explorers in the header, and a squishy won joins the trip (GAME-12d, as hers)
-  Header: Explorers,
+  // a squishy won joins the trip (GAME-12d, as hers); My Explorers is on the start screen (GAME-12e)
   squishyLabel: 'A new squishy joined you!',
   makeRounds: ({ setup }) => makeTrip(setup),
   Play: WordQuestPlay

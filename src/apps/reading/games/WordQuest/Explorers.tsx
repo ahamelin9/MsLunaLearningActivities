@@ -1,20 +1,21 @@
 /**
  * Word Quest's "My Explorers" (GAME-12d), as hers, with the child's squishies
- * in place of her explorers (Alex, 2026-12-08): a button in the header opens
- * a panel, "My Explorers · 2 of 18" (the squishies on this device's shelf),
+ * in place of her explorers (Alex, 2026-12-08): a button beside "Start the
+ * trip!", wearing the explorer's face, opens a panel [it was in the header,
+ * where Alex didn't see it: GAME-12e, 2026-12-11], "My Explorers · 2 of 18" (the squishies on this device's shelf),
  * how to pick one and win more, and the shelf's planks, the ones found in
  * their colours and the rest as the shelf shows them still to find. Tapping a
  * found one makes it the explorer that walks the trail, kept on the device.
  * At the foot, that it's all kept here, and Start over: it asks first,
  * then puts Word Quest back as new, world 1 only and no stars; the squishies
- * stay [ours: hers takes the explorers too]. Offered on the start screen
- * only: mid-trip, or at a trip's end before Try again, it would leave a trip
- * in a world that has just closed.
- * Kit only: ChunkyButton, Modal, and the shelf's own ShelfRows.
+ * stay [ours: hers takes the explorers too]. It's on the start screen only:
+ * mid-trip, or at a trip's end before Try again, Start over would leave a
+ * trip in a world that has just closed.
+ * Kit only: ChunkyButton, Modal, a still Squishy, and the shelf's own ShelfRows.
  */
 
 import React, { useState } from 'react';
-import { ChunkyButton, Modal } from '@/components/kit';
+import { ChunkyButton, Modal, Squishy } from '@/components/kit';
 import { soundManager } from '@/utils/audio';
 import { ShelfRows } from '../../engine/ShelfRows/ShelfRows';
 import { SQUISHY_KINDS, kindsFound } from '../../engine/squishies';
@@ -22,7 +23,7 @@ import { FIRST_EXPLORER, pickExplorer, startOver } from './quest';
 import { useQuest } from './useQuest';
 import styles from './Explorers.module.scss';
 
-export const Explorers: React.FC<{ atStart: boolean }> = ({ atStart }) => {
+export const Explorers: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const { owned, chosen, explorer } = useQuest();
@@ -35,15 +36,17 @@ export const Explorers: React.FC<{ atStart: boolean }> = ({ atStart }) => {
   return (
     <>
       <ChunkyButton
-        icon="sparkle"
-        // the icon alone on a phone and a portrait iPad, as Again (DES-35)
-        iconOnlyWhenNarrow
+        className={styles.button}
         data-shot="quest-explorers"
         onClick={() => {
           soundManager.playLetterTap();
           setOpen(true);
         }}
       >
+        {/* the explorer's face, as it stands on the trail; the words say what the button is */}
+        <span className={styles.face} data-shot="quest-explorers-face">
+          <Squishy kind={explorer.kind} colour={explorer.colour} size={64} fit still />
+        </span>
         My Explorers
       </ChunkyButton>
       <Modal
@@ -100,11 +103,9 @@ export const Explorers: React.FC<{ atStart: boolean }> = ({ atStart }) => {
           ) : (
             <>
               <p className={styles.note}>Your squishies and stars are kept on this device.</p>
-              {atStart && (
-                <ChunkyButton variant="quiet" icon="replay" data-shot="quest-start-over-ask" onClick={() => setAsking(true)}>
-                  Start over
-                </ChunkyButton>
-              )}
+              <ChunkyButton variant="quiet" icon="replay" data-shot="quest-start-over-ask" onClick={() => setAsking(true)}>
+                Start over
+              </ChunkyButton>
             </>
           )}
         </div>

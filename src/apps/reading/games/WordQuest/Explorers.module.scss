@@ -2,6 +2,18 @@
 // for the shelf's six to a plank; the count, the note, the planks, and Start
 // over at the foot. Roles and the space scale only.
 
+// the button beside "Start the trip!" (GAME-12e): the explorer's face, then
+// the words; the face is a size container, so the still Squishy fits it
+.button {
+  padding-inline: var(--space-2) var(--space-4);
+}
+
+.face {
+  container-type: inline-size;
+  display: inline-flex;
+  width: var(--space-10);
+}
+
 // the Modal's width token, on its card (className is the card's width only)
 .panel {
   --modal-width: calc(var(--space-16) * 10);
