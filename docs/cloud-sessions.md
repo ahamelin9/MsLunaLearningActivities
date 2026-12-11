@@ -55,7 +55,7 @@ In the environment's settings on claude.ai/code:
 | Screenshots | `npm run ui:shots` | the same, but its pixels never match the Mac's: take a `--diff`'s "before" and "after" in the same session |
 | The boards | the pictures in `prototype/shots/`, or the canvas in the desktop app's browser | the pictures in `prototype/shots/` only |
 | Review sheets | sent with SendUserFile, shown in the app | SendUserFile where the session has it; otherwise published as a private Artifact and the link given |
-| New voice lines | `npm run voice:render` | the same if huggingface.co is reachable; otherwise logged in the `voice-queue` skill, the ticket left `Blocked`, and rendered on the Mac next |
+| New voice lines | `npm run voice:render`, which also uploads them to R2 for the live site | `npm run voice:render -- --no-sync` if huggingface.co is reachable (Wrangler isn't signed in here, so `npm run voice:sync` waits in the `voice-queue` skill for the Mac, before the push); otherwise the lines are logged there, the ticket left `Blocked`, and rendered on the Mac next |
 | Trying the app | `npm run dev`, open http://localhost:5173 | not possible; look at the review sheets, and pull on the Mac to try it |
 | The `/board` pane | yes | no: `kanban/README.md` and the agenda line instead |
 

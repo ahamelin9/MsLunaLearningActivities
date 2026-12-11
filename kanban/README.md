@@ -130,6 +130,7 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
 | GAME-11 | A 3rd & 4th grade with its own shelf of games | Story | P1 | M | Blocked |
+| GAME-12e | Word Quest: My Explorers where the eye goes, not in the header | Story | P1 | S | Todo |
 | GAME-13a | Comma Train plays like hers: the start screen, 8-sentence rounds, tickets, and levels 1 and 2 | Story | P1 | M | Todo |
 | GAME-13c | Comma Train: tickets and the class train | Story | P1 | M | Todo |
 | GAME-13b | Comma Train: levels 3 and 4, long cars and fixing the train | Story | P1 | M | Todo |
@@ -144,4 +145,5 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | WRT-1 | Writing app on the home screen | Story | P1 | M | Todo |
 | WRT-2 | Punctuation game: where does the mark go? | Story | P1 | L | Todo |
 | **OPS** | **Housekeeping** | Epic | **P2** | | || OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
+| OPS-18 | Luna's clips served from R2, so the site deploys again | Task | P0 | M | In progress |
 | OPS-16 | The know-how skill as a short index and topic files | Task | P2 | M | Todo |

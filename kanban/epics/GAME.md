@@ -84,6 +84,12 @@ Story · P1 · M · needs: —
   - the K–2 screens are unchanged (`ui:shots --diff`);
   - `layout-audit` passes for the new grade at every size; shots in light and dark; build and lint pass; Alex OKs it.
 
+### GAME-12e · Word Quest: My Explorers where the eye goes, not in the header
+Story · P1 · S · needs: —
+- **Why:** Alex (2026-12-11), on the start screen: "I didnt even realize we could change the 'adventurer'… we should not have that button in the nav bar… maybe above the map thing or something? … somewhere more on the page your eyes would go to." GAME-12d put My Explorers in the header, where nobody looks.
+- **How:** the button leaves the header (`wordQuest.Header`) and goes on the start screen's world picture, across from the world's name tag (top right), showing the explorer's own face, so it sits by the explorer on the trail. It opens the same My Explorers panel (Start over included). It's offered on the start screen only, as now (mid-trip it would leave a trip in a world that has just closed). If the header then has no game button, `GameDef.Header` stays for a game that needs one. Claude's pick of the spot, Alex left it open; show it on the review sheet with the header without it.
+- **Complete when:** no My Explorers in Word Quest's header, on any screen; the start screen's picture has the button with the explorer's face, and a tap opens My Explorers; picking a squishy there changes the face on the button and the explorer on the trail; it fits at the four iPads and the phones (`layout-audit`), light and dark; word-quest-check's My Explorers steps find it in its new place; build and lint pass; Alex OKs it.
+
 ### GAME-13a · Comma Train plays like hers: the start screen, 8-sentence rounds, tickets, and levels 1 and 2
 Story · P1 · M · needs: GAME-11
 - **Why:** her pick, Comma Express: commas in a list (L.3.2, L.4.2). Our first build wasn't close enough to hers (the teacher, through Alex, 2026-12-08): hers is a train game, and a café isn't trains. Alex and Claude played hers on 2026-12-08, and this is how it plays. GAME-13c adds the class train, and GAME-13b levels 3 and 4.

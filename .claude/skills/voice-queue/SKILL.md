@@ -39,7 +39,10 @@ are waiting with every message, so a Mac session sees them at once.
 1. Read `queue.md`. Empty: nothing to do.
 2. Make sure the tree is current (`git status`, and Alex pulls if needed),
    then `npm ci` if `package-lock.json` changed.
-3. `npm run voice:render`, then `npm run voice:audit` must pass. If the lines
+3. `npm run voice:render`, then `npm run voice:audit` must pass. The render
+   ends by uploading the new clips to R2, where the live site plays them
+   (OPS-18); if it says some failed, `npx wrangler whoami`, then
+   `npm run voice:sync`. If the lines
    came with moved files or new imports, run `distractor-check.mjs` and
    `passage-check.mjs` too (know-how, BUG-24).
 4. Tell Alex to reload any open tab before he listens (the `know-how` skill's

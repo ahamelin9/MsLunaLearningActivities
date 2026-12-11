@@ -2312,6 +2312,48 @@ the old version either proves nothing.
   `npm_config_onnxruntime_node_install_cuda=skip` (exit 0). Don't fake the
   arch for a whole `npm ci`: esbuild's own installer then fails on the
   arm64 Mac.
+- **Another cause (2026-12-11):** too many files; the next entry.
+
+## The deploy failed: "exceeds the Workers Free limit of 20,000 static asset files"
+
+*2026-12-11 · OPS-18*
+
+- **Symptom:** a push doesn't go live. Cloudflare's check fails, and its log
+  (Alex's paste) says "This deployment includes 21,390 static asset files,
+  which exceeds the Workers Free limit of 20,000 … [code: 10304]". A clean
+  build and `wrangler deploy --dry-run` both pass on the Mac: the limit is
+  checked only at upload.
+- **Cause:** every file in `dist/` is a static asset, and Luna's clips were
+  21,371 of them. Boat Race and Word Quest's lines took them past 20,000.
+- **Fix:** the clips live in the R2 bucket `luna-voice`, and the Worker serves
+  them (`worker/gate.ts`) with a copy kept at the nearby data center (the
+  Cache API, which works on workers.dev too). The build leaves them out of
+  `dist/` (`leaveClipsOut` in `vite.config.ts`), and `npm run voice:render`
+  uploads new ones at its end (`scripts/voice/r2-sync.mjs`, through Wrangler;
+  `npm run voice:sync` alone). `npm run dev` still plays them from
+  `public/`. The other way out was Workers Paid (100,000 files, $5 a month).
+  **The cost is a clip's first load near a school:** timed from the Mac, a
+  play's 50 fresh clips, 4 at a time, took 3.8–4.2 s from R2 against
+  0.8–1.4 s from the files (about 0.29 s a clip against 0.07 s; an earlier
+  round had the files at 2.5–3.0 s). After that, a clip comes from the
+  nearby copy as fast as from the files, and once it's on the iPad, from
+  neither. The copy is per data center: from the Mac, requests split between
+  two (the `cf-ray` header's last part), so a second load found only about
+  half there. Alex tried the app on R2 at its slowest and found it "feels
+  the same" (2026-12-11).
+- **Check:** after `npm run build`, `find dist -type f | wc -l` is a few
+  dozen, none `.m4a`. `password-check.mjs` covers the Worker's side: no clips
+  in the build, from the bucket then the copy, 404 for one missing.
+  `npm run voice:sync` says "every clip is in the bucket". If a render says
+  clips failed to upload, `npx wrangler whoami`, then `npm run voice:sync`.
+  The record of what's uploaded is `scripts/voice/.r2-synced.json`
+  (git-ignored); if it's lost, `npm run voice:sync -- --all` uploads every
+  clip again (about an hour and a half). `wrangler dev` can't start from
+  Claude's shell, but `wrangler deploy` and `wrangler r2 …` work.
+- **Pitfall:** for a few seconds after a `wrangler deploy`, requests still
+  reach the old version. A check of every clip run straight after one found
+  75 "missing" that were all there; wait a little before checking a fresh
+  deploy.
 
 ## Some recorded sounds sound like "a different bot entirely"
 
