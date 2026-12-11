@@ -1,0 +1,151 @@
+// Boat Race's start screen (GAME-10a to GAME-10d), as hers: the players and
+// their boats on the left; the reading level, the questions, the length, the
+// river's key and "Start the race!" on the right. One column on a portrait
+// iPad. Kit buttons, roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  width: 100%;
+  max-width: calc(var(--space-16) * 16);
+  font-family: var(--font-read);
+  color: var(--ink);
+
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  @include bp(short) {
+    gap: var(--space-3);
+  }
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+// in one column on a portrait iPad, a short pick's label sits beside its
+// buttons, its note under them: five players' boats and every choice fit the
+// iPad mini with "Start the race!" in view (measured)
+.inline {
+  @include bp(narrow) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+
+    .note {
+      flex-basis: 100%;
+    }
+  }
+}
+
+.label {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+// a pick with its line under it: a question's, a level's, a length's
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.note {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// a level's or a length's note inside its button: the button's own ink, picked or not
+.small {
+  font: var(--text-label-small);
+  font-weight: 400;
+}
+
+// the four kinds of question, two by two
+.asks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+// a player's row: their name in their boat's colour, then the six boats
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.boats {
+  display: flex;
+  gap: var(--space-2);
+}
+
+// a boat's name chip, in its colour (River.module.scss has the same six)
+.who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: calc(var(--space-16) + var(--space-6));
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  background: var(--picture-1);
+  font: var(--text-label);
+  color: var(--ink);
+
+  &[data-tint='0'] { background: var(--accent-soft); }
+  &[data-tint='2'] { background: var(--picture-2); }
+  &[data-tint='3'] { background: var(--picture-3); }
+  &[data-tint='4'] { background: var(--picture-4); }
+  &[data-tint='5'] { background: var(--picture-5); }
+  &[data-tint='6'] { background: var(--soil); }
+}
+
+.solo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+// what the river's spaces do: a short key, in a row that wraps
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  list-style: none;
+  font: var(--text-label-small);
+  color: var(--ink);
+}

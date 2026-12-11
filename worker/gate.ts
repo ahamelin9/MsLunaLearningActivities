@@ -9,10 +9,15 @@
 // password: the secret SITE_PASSWORD, set in Cloudflare and never in this
 // public repo. So changing the password signs every device out, and with no
 // secret set nobody gets in. How to set or change it: docs/site-password.md.
+//
+// It also checks the Teacher's corner's "Unlock all" password (OPS-17), the
+// secret UNLOCK_PASSWORD, for a device that has signed in: POST /unlock.
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   SITE_PASSWORD?: string;
+  /** "Unlock all" in the Teacher's corner (OPS-17) */
+  UNLOCK_PASSWORD?: string;
 }
 
 const COOKIE = 'luna_gate';
@@ -85,10 +90,29 @@ async function signIn(request: Request, env: Env): Promise<Response> {
   return goTo('/', { 'Set-Cookie': cookie });
 }
 
+/**
+ * "Unlock all" (OPS-17): the password typed in the Teacher's corner. 204 when
+ * it's the secret UNLOCK_PASSWORD; 403, a second later, when it isn't or when
+ * none is set. The app turns the switch on only after a 204.
+ */
+async function unlock(request: Request, env: Env): Promise<Response> {
+  const form = await request.formData().catch(() => null);
+  const tried = String(form?.get('password') ?? '');
+  const right = !!env.UNLOCK_PASSWORD && tried !== '' && sameText(await tokenFor(tried), await tokenFor(env.UNLOCK_PASSWORD));
+  if (!right) {
+    await new Promise(resolve => setTimeout(resolve, WRONG_WAIT_MS));
+    return new Response(null, { status: 403, headers: noStore });
+  }
+  return new Response(null, { status: 204, headers: noStore });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/sign-in' && request.method === 'POST') return signIn(request, env);
+    if (pathname === '/unlock' && request.method === 'POST') {
+      return (await signedIn(request, env)) ? unlock(request, env) : new Response('Sign in first.', { status: 401, headers: noStore });
+    }
     if (OPEN.some(path => path.test(pathname))) return env.ASSETS.fetch(request);
     if (await signedIn(request, env)) return env.ASSETS.fetch(request);
     const wantsPage = request.method === 'GET' && (request.headers.get('Accept') ?? '').includes('text/html');

@@ -161,25 +161,26 @@ const GAME_CHOICES = {
       wrong: r.story.answers.filter(a => !a.correct).map(a => text(a.text))
     }
   ],
-  // Word Trail (GAME-12a): a "what kind" round offers the kinds met so far; a
-  // "tap the" round's choices are its sentence's own words, so the answer is
-  // never one of them twice (kinds-of-words-check says which word is right)
-  'word-trail': ({ sentence, choices }) => {
-    const { ask, words } = sentence;
-    if (ask.type === 'what') {
-      const kind = words[ask.index].kind;
-      return [{ target: text(kind), wrong: choices.filter(c => c !== kind).map(text) }];
-    }
-    const i = words.findIndex(w => w.kind === ask.kind);
-    return [{ target: text(words[i].word), wrong: words.filter((_, j) => j !== i).map(w => text(w.word)) }];
-  },
-  // River Race (GAME-10a): a race is one round of every question it may ask,
-  // each with its four phrase choices (main-idea-check says which is right)
-  'river-race': ({ turns }) =>
-    turns.map(t => ({
-      target: text(t.choices.find(c => c.kind === 'right').text),
-      wrong: t.choices.filter(c => c.kind !== 'right').map(c => text(c.text))
-    })),
+  // Word Quest (GAME-12a): a trip is one round of 12 questions. "What part of
+  // speech" offers the world's kinds; "Tap the noun" offers its sentence's
+  // own words (kinds-of-words-check says the word is the only one of its kind)
+  'word-quest': ({ questions }) =>
+    questions.map(({ sentence, kind, mode, at, choices }) =>
+      mode === 'which'
+        ? { target: text(kind), wrong: choices.filter(c => c !== kind).map(text) }
+        : { target: text(sentence.words[at].word), wrong: sentence.words.filter((_, j) => j !== at).map(w => text(w.word)) }
+    ),
+  // Boat Race (GAME-10a): a race is one round of every question it may ask;
+  // Main idea and Best title have four phrase choices (main-idea-check says
+  // which is right). Supporting details and Off-topic pick sentences, which
+  // boat-race-check covers
+  'boat-race': ({ questions }) =>
+    questions
+      .filter(q => q.choices.length)
+      .map(q => ({
+        target: text(q.choices.find(c => c.kind === 'right').text),
+        wrong: q.choices.filter(c => c.kind !== 'right').map(c => text(c.text))
+      })),
   // Comma Café (GAME-13a): level 1 offers its sentence written three ways,
   // right and with two wrong sets of commas (commas-check says which is
   // right); level 2 taps the gaps and offers no choices

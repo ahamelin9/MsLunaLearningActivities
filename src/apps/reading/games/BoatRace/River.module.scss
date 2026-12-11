@@ -1,0 +1,234 @@
+// Boat Race's river (GAME-10a), as hers: one band of water winding through
+// three rows, GO to the flag, a round stop for each space on it, and the
+// boats riding above their stops; under it a chip for each boat. The water is
+// a path drawn behind the grid of stops (River.tsx); its widths stay put as
+// it stretches to the grid. The boats (Boat.tsx) ride on a layer of their
+// own and glide from stop to stop. `data-mini` is the card's map, the whole
+// river in miniature. Roles and the space scale only, and
+// the river's own drawn colours (`--illo-river-*`): water is scenery, so
+// it's an illustration colour (fitting-in.md).
+
+@use 'styles/mixins' as *;
+
+.river {
+  position: relative;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+}
+
+// the water: banks, the stream and its little waves
+.water {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  width: calc(100% - var(--space-3) * 2);
+  height: calc(100% - var(--space-2) * 2);
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.bank {
+  stroke: var(--illo-river-bank);
+  stroke-width: calc(var(--space-12) + var(--space-2));
+}
+
+.stream {
+  stroke: var(--illo-river-water);
+  stroke-width: var(--space-12);
+}
+
+// little waves on the water, between the stops
+.waves {
+  stroke: var(--illo-river-glint);
+  stroke-width: var(--border-thick);
+}
+
+// the stops, a cell each, the water's path through their centres
+.spaces {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), calc(var(--space-16) + var(--space-12)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.space {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+// a stop: its number, GO, the flag, or a special space's picture
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-10);
+  height: var(--space-10);
+  padding: 0 var(--space-2);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  background: var(--card);
+  font: var(--text-label-small);
+  color: var(--ink-soft);
+
+  .space:not([data-kind='plain']) & {
+    font: var(--text-label);
+    color: var(--ink);
+  }
+
+  .space[data-kind='go'] &,
+  .space[data-kind='finish'] & {
+    border-color: var(--accent-edge);
+    background: var(--accent-soft);
+  }
+}
+
+// the boats, on a layer over the stops at the water's own inset: each placed
+// at its stop's centre (River.tsx), riding just above it, side by side with
+// any other boat there. A move glides it from stop to stop.
+.fleet {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  bottom: var(--space-2);
+  left: var(--space-3);
+  pointer-events: none;
+}
+
+.boat {
+  --spread: var(--space-6);
+  --ride: calc(var(--space-3) * -1);
+
+  position: absolute;
+  translate: calc(-50% + var(--slot) * var(--spread)) calc(-100% + var(--ride));
+  transition:
+    left var(--dur-enter) var(--ease-in-out),
+    top var(--dur-enter) var(--ease-in-out),
+    translate var(--dur-quick) var(--ease-standard);
+
+  // whose turn it is rides in front
+  &[data-state~='current'],
+  &[data-state~='won'] {
+    z-index: var(--z-raised);
+  }
+}
+
+// ---------- the card's map: the whole river in miniature ----------
+// Alex (2026-12-08), of a straightened close-up: "I'm coming up on a turn…
+// how come in the mini view it does not show that?" The same three rows and
+// turns as the river, its rows closer together: the stops a size down with
+// their numbers and pictures, the banks and waves a size down, the boats
+// small. A lower row's sails reach just over the bank of the row above, and
+// the top row's into the stage's own padding: its rows as close as that
+// allows, since a 4th grade Main idea passage needs the room on the 1024
+// iPad (measured).
+.river[data-mini] {
+  --row: calc(var(--space-10) + var(--space-1));
+
+  padding: 0 var(--space-2);
+  // its box ends where the bottom row's bank does, so the space under the
+  // map is the question's one space, as between its other parts
+  margin-bottom: calc((var(--row) - var(--space-8)) / -2);
+
+  .water,
+  .fleet {
+    top: 0;
+    right: var(--space-2);
+    bottom: 0;
+    left: var(--space-2);
+  }
+
+  .water {
+    width: calc(100% - var(--space-2) * 2);
+    height: 100%;
+  }
+
+  .bank {
+    stroke-width: var(--space-8);
+  }
+
+  .stream {
+    stroke-width: var(--space-6);
+  }
+
+  .spaces {
+    grid-template-rows: repeat(var(--rows), var(--row));
+  }
+
+  // a stop: its number, GO, the flag or a special space's picture, a size down
+  .mark {
+    min-width: var(--space-6);
+    height: var(--space-6);
+    padding: 0 var(--space-1);
+    font: var(--text-tag);
+  }
+
+  .space:not([data-kind='plain']) .mark {
+    font: var(--text-tag);
+  }
+
+  .boat {
+    --spread: var(--space-4);
+    --ride: calc(var(--space-1) * -1);
+  }
+}
+
+// ---------- the boats' chips ----------
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  background: var(--picture-1);
+  font: var(--text-label-small);
+  color: var(--ink);
+  transition: border-color var(--dur-quick) var(--ease-standard), box-shadow var(--dur-quick) var(--ease-standard);
+
+  &[data-state~='current'] {
+    border-color: var(--action);
+    box-shadow: 0 0 0 var(--border-thick) var(--action-glow);
+  }
+
+  &[data-state~='won'] {
+    border-color: var(--right);
+    box-shadow: var(--glow-ring);
+  }
+}
+
+// a chip's colour: Luna's is the soft accent, the six boats' the picture tints and the soil
+.chip {
+  &[data-tint='0'] { background: var(--accent-soft); }
+  &[data-tint='2'] { background: var(--picture-2); }
+  &[data-tint='3'] { background: var(--picture-3); }
+  &[data-tint='4'] { background: var(--picture-4); }
+  &[data-tint='5'] { background: var(--picture-5); }
+  &[data-tint='6'] { background: var(--soil); }
+}
+
+// its flames, ×2 and shield (GAME-10c)
+.holds {
+  font: var(--text-label-small);
+  font-weight: 700;
+}

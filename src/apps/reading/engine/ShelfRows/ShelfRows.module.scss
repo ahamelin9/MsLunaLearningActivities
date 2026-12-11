@@ -16,21 +16,26 @@
   }
 }
 
-// no gap: six kinds only just fit a plank on a small iPad, and space-around
-// spreads them when there's room
+// six equal columns, no gap: six kinds only just fit a plank on a small iPad,
+// and each sits in the middle of its column when there's room. A column can
+// be narrower than its squishy (a narrow window, or a zoomed-in one), and the
+// squishy and its dots shrink to it (DES-37)
 .kinds {
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
 }
 
-// one kind: its squishy, its colour dots, and "New" on the latest
+// one kind: its squishy, its colour dots, and "New" on the latest. A size
+// container, so its squishy can fit its width (the kit's Squishy `fit`)
 .kind {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+  container-type: inline-size;
 }
 
 // a kind still to find shows no dots, as on the board; its plank stays where it is

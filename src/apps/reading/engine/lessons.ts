@@ -102,8 +102,12 @@ export function lessonsFor(grade: GradeLevel): AnyGameDef[] {
   return (READING_CURRICULUM[grade] ?? []).flatMap(skill => skill.lessons.map(lesson => lessonGame(lesson, skill)));
 }
 
-/** Where a lesson stands in its skill: done, up next (open, not done yet) or locked. */
-export type LessonState = 'done' | 'next' | 'locked';
+/**
+ * Where a lesson stands in its skill: done, up next (open, not done yet) or
+ * locked. With "Unlock all" on (OPS-17), a lesson that would be locked is
+ * open: playable, and not marked up next.
+ */
+export type LessonState = 'done' | 'next' | 'open' | 'locked';
 
 /** The skill a lesson belongs to (a game has none). */
 const skillOf = (l: AnyGameDef) => l.lesson?.skillId;
@@ -117,12 +121,16 @@ const skillOf = (l: AnyGameDef) => l.lesson?.skillId;
  * one not done; the rest wait for it. So each skill not finished has one
  * lesson up next. An old save with lessons done out of order keeps them done,
  * and only the first gap in each skill opens. Games are never locked.
+ *
+ * `unlockAll`: the Teacher's corner's "Unlock all" (OPS-17), for what a
+ * screen shows and lets a child start. What really opened (the done screen's
+ * "Lesson 3 is open", the library's pop) leaves it out.
  */
-export function lessonStates(lessons: AnyGameDef[], completed: string[]): LessonState[] {
+export function lessonStates(lessons: AnyGameDef[], completed: string[], unlockAll = false): LessonState[] {
   const nextFound = new Set<string | undefined>();
   return lessons.map(l => {
     if (l.lesson && completed.includes(l.lesson.id)) return 'done';
-    if (nextFound.has(skillOf(l))) return 'locked';
+    if (nextFound.has(skillOf(l))) return unlockAll ? 'open' : 'locked';
     nextFound.add(skillOf(l));
     return 'next';
   });

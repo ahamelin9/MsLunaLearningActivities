@@ -1,0 +1,142 @@
+// Word Quest's start screen (GAME-12a), as hers: the world's picture on the
+// left with "Start the trip!", its count and how a trip goes under it; "Pick
+// a world" and the eight worlds two across on the right. One column on a
+// portrait iPad, in hers' order: the picture a band, the cards, "Start the
+// trip!", the note. Kit buttons, roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-6);
+  width: 100%;
+  max-width: calc(var(--space-16) * 16);
+  height: 100%;
+  font-family: var(--font-read);
+  color: var(--ink);
+
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    height: auto;
+  }
+}
+
+// the picture over "Start the trip!" and the note; on a portrait iPad its
+// parts join the one column, the picture first, then the cards, then the rest
+.picture-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+
+  @include bp(narrow) {
+    display: contents;
+  }
+}
+
+.picture {
+  flex: 1;
+  min-height: calc(var(--space-16) * 3);
+
+  @include bp(narrow) {
+    order: -1;
+    height: calc(var(--space-16) * 2 + var(--space-8));
+    min-height: 0;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.label {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+// two across, as hers
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--target-gap);
+}
+
+// a world's card: its name and stars on top, every kind it asks under them
+.world {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  text-align: left;
+}
+
+.world-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.world-name {
+  font: var(--text-label);
+  white-space: normal;
+}
+
+.world-kinds {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: normal;
+
+  // on the picked card's fill, its own text colour
+  .world[aria-pressed='true'] & {
+    color: inherit;
+  }
+}
+
+.stars {
+  flex: none;
+
+  // on the picked card's fill, a star still to earn is an outline in the
+  // card's own text colour: the page's well is dark at night, and on that
+  // light fill it read as earned
+  .world[aria-pressed='true'] & {
+    --star-fill: transparent;
+    --star-edge: currentColor;
+  }
+}
+
+// "Start the trip!" with the world's count beside it
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+
+  @include bp(narrow) {
+    order: 1;
+  }
+}
+
+.count {
+  font: var(--text-label);
+}
+
+.note {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+
+  @include bp(narrow) {
+    order: 2;
+    text-align: center;
+  }
+}

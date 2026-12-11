@@ -1,6 +1,7 @@
 /**
  * TextField: a box to type in, for grown-ups (the site's password page,
- * OPS-14). Children never type: their answers are always Choice.
+ * OPS-14; Unlock all's password in the Teacher's corner, OPS-17). Children
+ * never type: their answers are always Choice.
  *
  * Props:  label: the words above the box · note?: a line under it (the
  *         message when it's wrong) · wrong: the try-again look, with the

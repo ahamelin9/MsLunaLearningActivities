@@ -4,7 +4,8 @@
 // reduced motion), ListenCue keeping its answer hidden and rippling, StarRow
 // landing. DES-7c: ProgressBar's count and fill, LessonCard's states (the
 // "Up next" tag centred even under reduced motion, a locked card wobbling),
-// Squishy's squish, ghost and colours, the shimmering tag. DES-15: Luna's 8
+// Squishy's squish, ghost and colours, the shimmering tag (DES-37: its pickable
+// colour dots and `fit`). DES-15: Luna's 8
 // moods all differ, her palette colours, the blink, the talk (held, and
 // following the voice), pop, wobble and float, the press, and reduced motion.
 // DES-9b: the Switch flips and slides its knob (at once under reduced motion),
@@ -123,7 +124,8 @@ await page.keyboard.press('Escape'); // close the light panel's modal
 await page.evaluate(() => document.body.focus());
 let ring = 'none';
 let tileRing = 'none';
-for (let i = 0; i < 80 && (ring === 'none' || tileRing === 'none'); i++) {
+// the Kit page's buttons come before the first Tile (DES-37 added 14 in Squishy)
+for (let i = 0; i < 160 && (ring === 'none' || tileRing === 'none'); i++) {
   await page.keyboard.press('Tab');
   const r = await page.evaluate(() => {
     const a = document.activeElement;
@@ -358,6 +360,44 @@ ok('a mystery squishy is a "?" slot', (await page.evaluate(() => document.queryS
 ok('rare and super-rare wear a sparkle, usual doesn\'t', await page.evaluate(() => {
   const badge = l => !!document.querySelector(`button[aria-label="${l}"] [data-variant]`);
   return badge('Bear, blush') && badge('Bear, glow') && !badge('Bear, toffee');
+}));
+
+// DES-37: the pickable colour dots, and a squishy that fits its column
+const picker = () => page.evaluate(() => {
+  const group = document.querySelector('[role="group"][aria-label="ball: its colours"]');
+  const dots = [...group.querySelectorAll('button')];
+  const fig = group.closest('figure');
+  return {
+    buttons: dots.length,
+    spans: group.querySelectorAll(':scope > span').length,
+    pressed: dots.map(d => d.getAttribute('aria-pressed')).join(','),
+    ring: getComputedStyle(dots.find(d => d.getAttribute('aria-pressed') === 'true').firstElementChild).outlineStyle,
+    plain: getComputedStyle(dots.find(d => d.getAttribute('aria-pressed') === 'false').firstElementChild).outlineStyle,
+    shown: fig.querySelector('button[aria-label^="Squish Ball"]').getAttribute('aria-label')
+  };
+});
+const before = await picker();
+ok('pickable dots: each colour found is a button, the one showing ringed', before.buttons === 3 && before.pressed === 'false,true,false' && before.ring === 'solid' && before.plain === 'none' && before.shown === 'Squish Ball, blush', JSON.stringify(before));
+ok('a colour still to find is a dot, not a button', await page.evaluate(() => {
+  const g = document.querySelector('[role="group"][aria-label="cat: its colours"]');
+  return g.querySelectorAll('button').length === 2 && g.textContent.includes('?');
+}));
+await page.evaluate(() => document.querySelector('[role="group"][aria-label="ball: its colours"] button[aria-label$="super rare"]').click());
+await sleep(80);
+const after = await picker();
+ok('a tap on a dot shows the squishy in it, and moves the ring', after.pressed === 'false,false,true' && after.shown === 'Squish Ball, swirl', JSON.stringify(after));
+const zone = await page.evaluate(() => {
+  const b = document.querySelector('[role="group"][aria-label="ball: its colours"] button').getBoundingClientRect();
+  return { w: b.width, ledge: getComputedStyle(document.querySelector('[role="group"][aria-label="ball: its colours"] button > span')).boxShadow };
+});
+ok('a dot stands on a ledge, its zone at most 32px wide', zone.w <= 32.5 && !zone.ledge.includes('none') && zone.ledge !== '', JSON.stringify(zone));
+ok('a held dot sinks onto its ledge', await page.evaluate(() => {
+  const held = document.querySelector('[role="group"][aria-label="Pressed"] button[data-state="pressed"] > span');
+  return held && getComputedStyle(held).transform !== 'none';
+}));
+ok('fit: a 96 squishy in a 64 column is 64 wide', await page.evaluate(() => {
+  const toast = [...document.querySelectorAll('figure')].find(f => f.textContent.includes('fit: 96 in a 64 column')).querySelector('button');
+  return Math.round(toast.getBoundingClientRect().width) === 64;
 }));
 
 // PRG-5b: the board's 18 kinds, every colour's outline, the looks, Pearl Moon
@@ -781,6 +821,23 @@ const phrase = await page.evaluate(() => {
   return { size: s.fontSize, weight: s.fontWeight, tall: c.offsetHeight };
 });
 ok('a phrase Choice is the reading type, bold, and an answer tall', phrase.size === '22px' && phrase.weight === '700' && phrase.tall >= 64 && phrase.tall < 88, JSON.stringify(phrase));
+
+// ── Choice's picked state (GAME-10b): picked before a Check, never revealed's dashed ring ──
+const picked = await page.evaluate(() => {
+  const c = document.querySelector('button[data-kind="phrase"][data-state~="picked"]');
+  if (!c) return null;
+  const s = getComputedStyle(c);
+  // the action colour where the Choice is: the kit's light panel, not the
+  // page, which turns dark at night (this failed only after dark)
+  const action = s.getPropertyValue('--action').trim();
+  const probe = document.createElement('i');
+  probe.style.color = action;
+  c.parentElement.append(probe);
+  const actionRgb = getComputedStyle(probe).color;
+  probe.remove();
+  return { border: s.borderTopColor, style: s.borderTopStyle, rings: s.boxShadow.split('rgb').length - 1, actionRgb, disabled: c.disabled };
+});
+ok('a picked Choice has the action edge, solid, with its glow ring, and can be tapped', !!picked && picked.border === picked.actionRgb && picked.style === 'solid' && picked.rings === 2 && !picked.disabled, JSON.stringify(picked));
 await page.evaluate(() => document.documentElement.removeAttribute('data-reduced-motion'));
 
 // ── ChunkyButton's hold mode (SET-1): the grown-up gate ──

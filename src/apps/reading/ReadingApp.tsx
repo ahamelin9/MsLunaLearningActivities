@@ -93,7 +93,7 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     // (PRG-7, CUR-11); a game to one Luna picks
     const at = lessons.findIndex(l => l.id === game.id);
     const next = game.lesson ? nextInSkill(lessons, at) : -1;
-    const nextOpen = next >= 0 && lessonStates(lessons, progress.completedLessons)[next] !== 'locked';
+    const nextOpen = next >= 0 && lessonStates(lessons, progress.completedLessons, progress.settings.unlockAll)[next] !== 'locked';
     const nextLesson = nextOpen ? lessons[next] : undefined;
     // "Another game" only when the grade has another game to pick (GAME-11)
     const anotherGame = gamesFor(currentGrade).some(g => g.id !== game.id);

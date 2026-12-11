@@ -43,7 +43,7 @@ export { LETTER_PHONICS, TEAM_PHONICS } from '../src/utils/phonics';
 export { GAMES } from '../src/apps/reading/games';
 export { lessonsFor } from '../src/apps/reading/engine/lessons';
 export { SHELF_LINES, SQUISHY_KINDS } from '../src/apps/reading/engine/squishies';
-export { WORLDS as WORD_TRAIL_WORLDS } from '../src/data/grade34/kindsOfWords';
+export { SENTENCES as WORD_QUEST_SENTENCES } from '../src/data/grade34/kindsOfWords';
 TS`]);
 bundle(ENTRY, '_audit-entry.mjs');
 
@@ -149,14 +149,12 @@ for (const st of content.MINI_STORIES) {
     }
   }
 }
-// Word Trail (GAME-12a), every world, not only the first a play deals from:
-// "Read it to me" reads a sentence whole, and a word is said when it's tapped
-// or asked about
-for (const world of mod.WORD_TRAIL_WORLDS) {
-  for (const s of world.sentences) {
-    push(s.text, o => pronunciation.speakSentence(s.text, o));
-    for (const w of s.words) push(w.word, o => pronunciation.speakSequence([{ word: w.word }], o));
-  }
+// Word Quest (GAME-12a), every sentence, not only those a trip deals: "Read
+// it to me" reads a sentence whole, and a word is said when it's tapped or
+// asked about
+for (const s of mod.WORD_QUEST_SENTENCES) {
+  push(s.text, o => pronunciation.speakSequence([{ text: s.text }], o));
+  for (const w of s.words) push(w.word, o => pronunciation.speakSequence([{ word: w.word }], o));
 }
 // Luna's own dialogue, walked generically so a new bank is covered for free
 const lunaLines = [];

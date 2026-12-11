@@ -113,7 +113,8 @@ const count1 = await page.$eval(at('shelf-count'), e => e.textContent.trim()).ca
 ok('"See my shelf" opens it at 1 of 18, with "New"', count1 === '1 of 18' && (await page.evaluate(() => [...document.querySelectorAll('[data-shot="shelf-kind"]')].some(k => k.textContent.includes('New')))), count1);
 const shelfKinds = await page.evaluate(() => [...document.querySelectorAll('[data-shot="shelf-kind"]')].map(k => ({
   found: !k.querySelector('[data-state~="ghost"], [data-state~="mystery"]'),
-  dots: getComputedStyle(k.querySelector('[role="img"]')).visibility === 'visible'
+  // a found kind's dots are buttons in a group (DES-37), a ghost's an image
+  dots: getComputedStyle(k.querySelector('[role="img"], [role="group"]')).visibility === 'visible'
 })));
 ok('as on the board, only a kind found shows its colour dots', shelfKinds.length === 18 && shelfKinds.every(k => k.dots === k.found), JSON.stringify(shelfKinds.filter(k => k.dots !== k.found)));
 const shelfKey = await page.$eval(at('shelf'), e => e.textContent);

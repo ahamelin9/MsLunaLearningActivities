@@ -47,6 +47,15 @@
     }
   }
 
+  // a narrow column, stacked, that's a size container (DES-37)
+  &[data-variant='column'] .sample {
+    flex-direction: column;
+    gap: var(--space-1);
+    width: var(--space-16);
+    padding: var(--space-3) 0;
+    container-type: inline-size;
+  }
+
   // a box of its own: the transform makes it the containing block for a fixed
   // overlay, so an open Modal fills this box, not the page
   &[data-variant='frame'] {

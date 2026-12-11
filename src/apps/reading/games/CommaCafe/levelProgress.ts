@@ -7,8 +7,11 @@ import { storageService } from '@/utils/storage';
 
 export const COMMA_CAFE_ID = 'comma-cafe';
 
-/** The highest level open. */
+/** The highest level open: every one while "Unlock all" is on (OPS-17). */
 export const levelsOpen = (): number => Math.min(storageService.levelsOpen(COMMA_CAFE_ID), COMMA_LEVELS.length);
+
+/** The highest level its plays have opened: where the start screen opens, with "Unlock all" on or off. */
+export const levelReached = (): number => Math.min(storageService.levelsReached(COMMA_CAFE_ID), COMMA_LEVELS.length);
 
 /** A play of `level` is finished: the next opens. True when that opened it. */
 export function finishLevel(level: number): boolean {

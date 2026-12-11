@@ -91,6 +91,11 @@ export function deal<T>(deck: string, pool: T[], count: number, keyOf: (item: T)
   return Array.from({ length: count }, (_, i) => dealt[i % dealt.length]);
 }
 
+/** The last `n` keys a deck dealt, newest last: what the play before took (Word Quest's trips, GAME-12a). */
+export function dealtLast(deck: string, n: number): string[] {
+  return (seen()[deck] ?? []).slice(-n);
+}
+
 /**
  * This week's words first (CUR-9): the items that use one of the words the
  * teacher picked (weekWords.ts) open the play, as many as it has room for,

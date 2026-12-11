@@ -6,7 +6,9 @@
 @use 'styles/mixins' as *;
 
 .root {
-  --sq-size: calc(var(--space-16) + var(--space-8));
+  // its size; with `fit` it takes the width it's given, up to that (DES-37)
+  --sq-full: calc(var(--space-16) + var(--space-8));
+  --sq-size: var(--sq-full);
   --sq-fill: var(--illo-squishy-oat);
   --sq-edge: var(--illo-squishy-oat-edge);
   --sq-top: var(--sq-fill);
@@ -26,8 +28,11 @@
   }
 }
 
-.root[data-size='64'] { --sq-size: var(--space-16); }
-.root[data-size='128'] { --sq-size: calc(var(--space-16) * 2); }
+.root[data-size='64'] { --sq-full: var(--space-16); }
+.root[data-size='128'] { --sq-full: calc(var(--space-16) * 2); }
+// shrinks to its column (a shelf in a narrow window, or zoomed in): the
+// column it sits in is a size container
+.root[data-fit] { --sq-size: min(var(--sq-full), 100cqi); }
 
 // ── its colour ─────────────────────────────────────────────────────────────
 .root[data-colour='caramel'] { --sq-fill: var(--illo-squishy-caramel); --sq-edge: var(--illo-squishy-caramel-edge); }
@@ -282,5 +287,83 @@
     border: var(--border-regular) dashed var(--soil);
     color: var(--ink-soft);
     font: var(--text-tag);
+  }
+}
+
+// ── the colour dots, pickable (DES-37) ─────────────────────────────────────
+// Under a squishy on the shelf: each colour found is a button that shows the
+// squishy in it, and a ring marks the one showing. Three share the squishy's
+// width, each up to 32px, so they shrink with a narrow shelf.
+.dots[data-pickable] {
+  --pick-dot: var(--space-6);
+  --pick-ledge: var(--ledge-small);
+  --pick-edge: var(--edge);
+  --pick-ring: var(--action);
+
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, var(--space-8));
+  gap: 0;
+  max-width: 100%;
+}
+
+// design-exception(DES-37): a dot's zone is at most 32px wide, under the
+// 48px chrome target, since three only fit under a squishy so (Alex OKed it,
+// 2026-12-10; decisions.md). It reaches down over the plank, about 40px tall.
+.pick,
+.pickSpace {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 0 var(--pick-ledge);
+
+  .dot {
+    width: min(var(--pick-dot), calc(100% - var(--space-1)));
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+.pick {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  // its zone, down over the plank
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--space-3) * -1);
+  }
+
+  // it stands on a ledge and sinks onto it when pressed, as the press mixin
+  // does, but on the dot: the button is the wider zone round it
+  .dot {
+    box-shadow: 0 var(--pick-ledge) 0 var(--pick-edge);
+    transition:
+      transform var(--dur-tap) var(--ease-standard),
+      box-shadow var(--dur-tap) var(--ease-standard);
+  }
+
+  &:active .dot,
+  &[data-state~='pressed'] .dot {
+    transform: translateY(var(--press-depth));
+    box-shadow: 0 var(--border-hair) 0 var(--pick-edge);
+  }
+
+  // the colour showing
+  &[aria-pressed='true'] .dot {
+    outline: var(--border-regular) solid var(--pick-ring);
+    outline-offset: var(--border-regular);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .dot {
+      @include focus-ring;
+    }
   }
 }

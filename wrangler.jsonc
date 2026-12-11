@@ -3,7 +3,8 @@
   "name": "mslunalearningactivities",
   "compatibility_date": "2026-09-17",
   // the password in front of the site (OPS-14): every request meets the Worker
-  // first; the password itself is the secret SITE_PASSWORD (docs/site-password.md)
+  // first; the password itself is the secret SITE_PASSWORD, and the Teacher's
+  // corner's "Unlock all" password the secret UNLOCK_PASSWORD (docs/site-password.md)
   "main": "worker/gate.ts",
   "assets": {
     "directory": "./dist",

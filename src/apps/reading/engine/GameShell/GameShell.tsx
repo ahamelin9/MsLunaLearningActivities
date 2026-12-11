@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GradeLevel } from '@/types/reading';
 import type { PartWay, UserProgress } from '@/types/user';
-import type { AnyGameDef, GameApi, GameContext, StartOption } from '../types';
+import type { AnyGameDef, GameApi, GameContext, Score, StartOption } from '../types';
 import type { Difficulty } from '../content';
 import { lunaSay, moonSay, type LunaMood, type Milestone } from '../luna';
 import { lessonNumbers, lessonStates, skillLessons } from '../lessons';
 import { gameMilestones, lessonMilestones, milestoneId } from '../milestones';
-import { SHELF_LINES, SIGNATURE_KIND, SQUISHY_KINDS, kindsFound, nextSquishy, type SquishyAward } from '../squishies';
+import { SHELF_LINES, SIGNATURE_KIND, SQUISHY_KINDS, kindsFound, nextSquishy, shelfShown, type SquishyAward } from '../squishies';
 import { starsFor, starsWithTime, type TimeStar } from '../stars';
 import { isGoodPlay, outcomeOf, practiceLine, type PlayOutcome } from '../practice';
 import { estimateMinutes } from '../times';
@@ -128,6 +128,11 @@ export const GameShell: React.FC<GameShellProps> = ({
   const [difficulty, setDifficulty] = useState<Difficulty>(startDifficulty);
   // a game's own choice in place of "how tricky": a level, a world, how many players (GAME-13a)
   const [choice, setChoice] = useState<number | undefined>(() => initialChoice(game));
+  // what a game's own start screen started this play with (GAME-10a), for "Race again"
+  const [setup, setSetup] = useState<unknown>(undefined);
+  // what a game with its own done screen reported at its end (GAME-10a)
+  const reported = useRef<{ result: unknown; score?: Score } | null>(null);
+  const [summary, setSummary] = useState<unknown>(undefined);
   const [roundIndex, setRoundIndex] = useState(0);
   // where this play began, so a lesson can say its instruction once (CUR-14)
   const [firstRound, setFirstRound] = useState(0);
@@ -286,9 +291,12 @@ export const GameShell: React.FC<GameShellProps> = ({
     setPhase('intro');
   };
 
-  const startPlay = (level: Difficulty) => {
+  const startPlay = (level: Difficulty, setupNow: unknown = setup) => {
     soundManager.playPop();
     setDifficulty(level);
+    setSetup(setupNow);
+    reported.current = null;
+    setSummary(undefined);
     // a lesson left part-way picks up where it was, once (PRG-8): the rounds
     // still to play are dealt, and the rounds won keep their places
     const from = resumeRef.current;
@@ -296,7 +304,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     const won = from?.won ?? 0;
     setRounds([
       ...Array<unknown>(won).fill(undefined),
-      ...game.makeRounds({ grade, difficulty: level, count: game.roundsPerPlay - won, choice })
+      ...game.makeRounds({ grade, difficulty: level, count: game.roundsPerPlay - won, choice, setup: setupNow })
     ]);
     answeredRef.current = false;
     setAsked(false);
@@ -341,9 +349,18 @@ export const GameShell: React.FC<GameShellProps> = ({
       const seconds = carried.current.seconds + Math.round(ms / 1000);
       const estimate = estimateMinutes(game, progress.times?.[game.id]);
       // 1–3 by how it went, the same rule for games and lessons (PRG-1), then
-      // moved a little by the time it took (PRG-10)
-      const { stars, time } = starsWithTime(starsFor(cleanRef.current, game.roundsPerPlay), seconds, estimate);
-      const squishy = newSquishy(progress.stickers, game.sticker);
+      // moved a little by the time it took (PRG-10); a game that reports its
+      // own score is counted by its questions (GAME-10a: a race is one round),
+      // or gives its own stars, which time leaves alone (GAME-12a)
+      const score = reported.current?.score;
+      const firstTry = score ? score.firstTry : cleanRef.current;
+      const { stars, time } =
+        score?.stars !== undefined
+          ? { stars: score.stars, time: null }
+          : starsWithTime(starsFor(firstTry, score ? score.asked : game.roundsPerPlay), seconds, estimate);
+      setSummary(reported.current?.result);
+      // a game may say a play wins none (GAME-12d: a Word Quest trip under 2 stars)
+      const squishy = score?.squishy === false ? null : newSquishy(progress.stickers, game.sticker);
       const all = SQUISHY_KINDS.length;
       setAward({
         seconds,
@@ -352,7 +369,7 @@ export const GameShell: React.FC<GameShellProps> = ({
         fullShelf: Boolean(squishy) && kindsFound(progress.stickers) < all && kindsFound([...progress.stickers, squishy!.id]) === all,
         stars,
         timeStar: time,
-        firstTry: cleanRef.current,
+        firstTry,
         practice: game.lesson
           ? outcomeOf(
               progress.lessonPractice[game.lesson.id],
@@ -557,6 +574,10 @@ export const GameShell: React.FC<GameShellProps> = ({
     [grade, difficulty, roundIndex, game.roundsPerPlay, firstRound, choice]
   );
 
+  const report = useCallback((result: unknown, score?: Score) => {
+    reported.current = { result, score };
+  }, []);
+
   const api: GameApi = useMemo(
     () => ({
       ctx,
@@ -567,9 +588,10 @@ export const GameShell: React.FC<GameShellProps> = ({
       answer: handleAnswer,
       tick: handleTick,
       say: (text: string, m: LunaMood = 'happy') => speak(text, m),
-      asking
+      asking,
+      report
     }),
-    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, handleTick, speak, asking]
+    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, handleTick, speak, asking, report]
   );
 
   // The done screen's side effects: save progress, the fanfare, Luna's
@@ -670,8 +692,11 @@ export const GameShell: React.FC<GameShellProps> = ({
       back="library"
       onBack={leave}
       title={title}
-      rounds={inPlay ? bar : undefined}
+      // a game that shows how far along it is itself has no bar (GAME-10a: the river)
+      rounds={inPlay && !game.noBar ? bar : undefined}
     >
+      {/* the game's own button, on every screen of it (GAME-12d) */}
+      {game.Header && <game.Header atStart={phase === 'intro'} />}
       {inPlay && (
         <ChunkyButton
           icon="replay"
@@ -709,6 +734,8 @@ export const GameShell: React.FC<GameShellProps> = ({
         opened: opened === undefined ? undefined : lessonNumbers(lessons)[opened]
       };
     }
+    // a third way on, from what the game reported (GAME-12a: "Go to the next world")
+    const onward = summary !== undefined ? game.again?.next?.(summary) : undefined;
     return (
       <>
         {/* as on the Done board: "Lesson 2 · Find A, M, S & B" */}
@@ -717,12 +744,27 @@ export const GameShell: React.FC<GameShellProps> = ({
           game={game}
           award={award}
           path={path}
-          // a game with its own start choice goes back to it, so a level just opened shows
+          // a game with its own start choice goes back to it, so a level just opened shows;
+          // one with its own start screen plays again with the same setup (GAME-10a)
           onPlayAgain={() => (game.startChoice ? backToStart() : startPlay(difficulty))}
-          onPlayAnother={onPlayAnother}
+          // its own done screen (GAME-10a): what it reported, and its own two buttons
+          summary={game.Summary && summary !== undefined ? <game.Summary result={summary} /> : undefined}
+          review={game.Review && summary !== undefined ? <game.Review result={summary} /> : undefined}
+          again={
+            game.again
+              ? {
+                  same: game.again.same,
+                  change: game.again.change,
+                  onChange: backToStart,
+                  next: onward && { label: onward.label, onClick: () => startPlay(difficulty, onward.setup) }
+                }
+              : undefined
+          }
+          onPlayAnother={game.again ? undefined : onPlayAnother}
           playAnotherLabel={playAnotherLabel}
           onSeeShelf={onSeeShelf}
-          owned={progress.stickers}
+          owned={shelfShown(progress)}
+          chosen={progress.shelfColours}
           onLuna={() => {
             // while the moon visits, only she talks
             if (!moon) speak(bubble, 'cheer');
@@ -741,7 +783,8 @@ export const GameShell: React.FC<GameShellProps> = ({
   // one Luna per screen (DES-12): a game with its own Luna on the stage gets
   // her line on the perch with no owl and no tail, and the line says itself
   // again. On the start screen she isn't on the stage yet, so she perches.
-  const owlOnStage = inPlay && Boolean(game.ownLuna);
+  const owlOnStage =
+    inPlay && (typeof game.ownLuna === 'function' ? rounds.length > 0 && game.ownLuna(rounds[0]) : Boolean(game.ownLuna));
   const PlayComponent = game.Play;
 
   return (
@@ -776,6 +819,20 @@ export const GameShell: React.FC<GameShellProps> = ({
 
             <div className={styles.inside}>
               {round !== undefined && <PlayComponent key={roundIndex} round={round} api={api} />}
+            </div>
+          </div>
+        ) : game.Start ? (
+          // a game's own start screen (GAME-10a), on the same stage
+          <div className={styles.stage} data-tint={GAME_TINTS[game.shape]} data-shot="own-start">
+            <div className={styles.inside}>
+              <game.Start
+                onStart={chosen => startPlay(difficulty, chosen)}
+                say={line => {
+                  setBubble(line);
+                  setMood('happy');
+                  soundManager.speak(line);
+                }}
+              />
             </div>
           </div>
         ) : (

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { UserProgress } from '@/types/user';
-import { ACHIEVEMENTS } from '@/data/achievements';
+import { ACHIEVEMENTS, badgesShown } from '@/data/achievements';
 import { soundManager } from '@/utils/audio';
 import { Icon, type IconName, Modal, PaperCard } from '@/components/kit';
 import styles from './TrophyModal.module.scss';
@@ -17,6 +17,7 @@ interface TrophyModalProps {
  * shows only once it's won (PRG-4). It opens from the header's stars (PRG-5a).
  */
 export const TrophyModal: React.FC<TrophyModalProps> = ({ isOpen, progress, onClose }) => {
+  const shown = badgesShown(progress);
   const stats: { icon: IconName; value: number; label: string }[] = [
     { icon: 'star', value: progress.totalStars, label: 'Stars' },
     { icon: 'sparkle', value: progress.streakDays, label: 'Days in a row' },
@@ -47,8 +48,9 @@ export const TrophyModal: React.FC<TrophyModalProps> = ({ isOpen, progress, onCl
       <h3 className={styles.heading}>Badges</h3>
       <ul className={styles.badges}>
         {ACHIEVEMENTS.map(badge => {
-          // worked out when progress is saved (PRG-3): the room only reads it
-          const won = progress.unlockedAchievements.includes(badge.id);
+          // worked out when progress is saved (PRG-3): the room only reads
+          // it; with "Unlock all" on, every badge shows won (OPS-17)
+          const won = shown.includes(badge.id);
           if (badge.hidden && !won) return null;
           return (
             <li key={badge.id} className={styles.badge} data-state={won ? 'won' : 'locked'}>

@@ -8,9 +8,9 @@ import { buildSentence } from './BuildSentence/BuildSentence';
 import { whatsMissing } from './WhatsMissing/WhatsMissing';
 import { treasureRead } from './TreasureRead/TreasureRead';
 import { storyTime } from './StoryTime/StoryTime';
-import { wordTrail } from './WordTrail/WordTrail';
+import { wordQuest } from './WordQuest/WordQuest';
 import { commaCafe } from './CommaCafe/CommaCafe';
-import { riverRace } from './RiverRace/RiverRace';
+import { boatRace } from './BoatRace/BoatRace';
 
 /**
  * Every mini-game in Luna's library. Adding a game is one import plus one
@@ -25,9 +25,9 @@ export const GAMES: AnyGameDef[] = [
   whatsMissing,
   treasureRead,
   storyTime,
-  wordTrail,
+  wordQuest,
   commaCafe,
-  riverRace
+  boatRace
 ];
 
 export function getGame(id: string): AnyGameDef | undefined {

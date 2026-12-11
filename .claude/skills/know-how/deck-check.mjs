@@ -69,10 +69,11 @@ const TARGETS = {
   // counts once, on its first question
   'treasure-read': r => (r.kind === 'truefalse' ? [r.passage.id] : []),
   'story-time': r => [r.story.id],
-  // a play walks one world (a fresh save's first); each round a sentence of it
-  'word-trail': r => [r.sentence.text],
-  // a race is one round; it asks about its first 20 questions, a passage each
-  'river-race': r => r.turns.slice(0, 20).map(t => t.passage.id),
+  // a trip is one round (a fresh save's: world 1); its 12 questions, a sentence each
+  'word-quest': r => r.questions.map(q => q.sentence.text),
+  // a race is one round; its first 20 questions, a passage each (GAME-10a):
+  // a fresh save's setup, Level 1
+  'boat-race': r => r.questions.slice(0, 20).map(q => q.passage.id),
   // a play is one level's (a fresh save's: level 1); each round a sentence of
   // it. Every level's deal is played by commas-check
   'comma-cafe': r => [r.sentence.id]
@@ -88,10 +89,15 @@ let failed = false;
 const ANSWERS = {
   'memory-match': r => r.pairCount,
   'story-time': () => 2,
-  // a race: about 20 questions, however many play (GAME-10a)
-  'river-race': () => 20
+  // a race: its length takes the place of 20 a play (Alex, 2026-12-08); a
+  // fresh save's medium race is 20 spaces
+  'boat-race': r => r.river.length - 1,
+  // a trip: its 12 questions, as hers (GAME-12a)
+  'word-quest': r => r.questions.length
 };
 const ABOUT_20 = [16, 24];
+/** A game whose play is its own length, as hers, in place of about 20 (GAME-12a: a trip of at most 12 questions). */
+const OWN_LENGTH = { 'word-quest': [12, 12] };
 /**
  * Games whose pool holds two plays of its own at every grade and dial, so the
  * next play is all new (CUR-17a–c): Words Off the Page 40 sentences a tier,
@@ -138,7 +144,8 @@ for (const game of GAMES) {
       // about 20 answers a play (CUR-15)
       const rounds = game.makeRounds({ grade, difficulty, count: game.roundsPerPlay });
       const answers = rounds.reduce((n, r) => n + (ANSWERS[game.id]?.(r) ?? 1), 0);
-      const long = answers >= ABOUT_20[0] && answers <= ABOUT_20[1];
+      const [fewest, most] = OWN_LENGTH[game.id] ?? ABOUT_20;
+      const long = answers >= fewest && answers <= most;
       // Treasure Path's stones: each passage asked true-or-false, then its missing word
       const stones =
         game.id !== 'treasure-read' ||
@@ -150,7 +157,7 @@ for (const game of GAMES) {
       console.log(
         `${ok ? '✅' : '❌'} ${game.id}, ${grade}, dial ${difficulty}: pool ${pool.size}, ${perPlay} a play, ` +
           `${beforeRepeat} dealt before the first repeat, soonest back after ${soonest}${repeated ? `, ${repeated} plays repeated within` : ''}, ` +
-          `${answers} answers${long ? '' : ` (want ${ABOUT_20.join(' to ')})`}${stones ? '' : ', a stone not asked twice about one passage'}` +
+          `${answers} answers${long ? '' : ` (want ${fewest} to ${most})`}${stones ? '' : ', a stone not asked twice about one passage'}` +
           `${roomy ? '' : ` (want a pool of two plays, ${2 * perPlay})`}`
       );
     }

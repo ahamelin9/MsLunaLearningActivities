@@ -42,8 +42,10 @@ const CHECKS = [
   { name: 'passage-check', cmd: kh('passage-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}TreasureRead/`] },
   { name: 'story-check', cmd: kh('story-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}StoryTime/`] },
   { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaCafe/`, `${ENGINE}deck.ts`] },
-  { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
-  { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`] },
+  { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${GAMES}WordQuest/quest.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
+  { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`, `${DATA}grade34/mainIdeaLevel2.ts`] },
+  // Boat Race's rules in Node: the river, the moves, the boxes' odds, the questions dealt
+  { name: 'boat-race-rules', cmd: kh('boat-race-check.mjs', '--rules'), on: [`${GAMES}BoatRace/race.ts`, `${DATA}grade34/mainIdea`] },
   { name: 'bubble-letters-check', cmd: kh('bubble-letters-check.mjs'), on: [`${GAMES}BubbleSounds/`, `${ENGINE}deck.ts`] },
   { name: 'squishy-check', cmd: kh('squishy-check.mjs'), on: [`${ENGINE}squishies.ts`, `${ENGINE}stickers.ts`] },
   { name: 'read-tense-check', cmd: kh('read-tense-check.mjs'), on: [`${ENGINE}content.ts`, `${ENGINE}luna.ts`, DATA] },
@@ -66,6 +68,7 @@ const CHECKS = [
   { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`] },
   { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
+  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaCafe/levelProgress.ts`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
   { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
   { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
@@ -89,6 +92,7 @@ const CHECKS = [
   { name: 'star-time-check', browser: true, cmd: kh('star-time-check.mjs', 'PORT'), on: [`${ENGINE}stars.ts`, `${ENGINE}times.ts`] },
   { name: 'moon-check', browser: true, cmd: kh('moon-check.mjs', 'PORT'), on: [`${KIT}MilestoneMoon/`, `${ENGINE}milestones.ts`, `${ENGINE}DoneScreen/`] },
   { name: 'shelf-check', browser: true, cmd: kh('shelf-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${KIT}Squishy/`, `${ENGINE}squishies.ts`] },
+  { name: 'shelf-colours-check', browser: true, cmd: kh('shelf-colours-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${ENGINE}squishies.ts`, `${KIT}Squishy/`, `${UTILS}storage.ts`, 'src/types/user.ts', `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${GAMES}WordQuest/WorldMap.tsx`, SHELL] },
   { name: 'squeeze-check', browser: true, cmd: kh('squeeze-check.mjs', 'PORT'), on: [`${KIT}Squishy/`, `${ENGINE}firstSqueeze.ts`, `${PAGES}Shelf/`] },
   { name: 'trophy-check', browser: true, cmd: kh('trophy-check.mjs', 'PORT'), on: [`${OS}TrophyModal/`, `${ENGINE}squishies.ts`] },
   { name: 'read-first-check', browser: true, cmd: kh('read-first-check.mjs', 'PORT'), on: [`${LESSONS}SentenceReader/`, `${LESSONS}StoryReader/`, `${LESSONS}ReadAndMatch/`, `${LESSONS}shared/`] },
@@ -109,9 +113,10 @@ const CHECKS = [
   { name: 'story-found-space-check', browser: true, cmd: kh('story-found-space-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
   { name: 'treasure-check', browser: true, cmd: kh('treasure-check.cjs', 'PORT'), pass: out => !/❌|"leak": true/.test(out), on: [`${GAMES}TreasureRead/`] },
   // plays two whole worlds, about 7 minutes
-  { name: 'word-trail-check', browser: true, slow: true, cmd: kh('word-trail-check.mjs', 'PORT'), on: [`${GAMES}WordTrail/`, `${DATA}grade34/kindsOfWords.ts`] },
-  // plays a race alone and one with 3 players to the finish, about 3 minutes
-  { name: 'river-race-check', browser: true, cmd: kh('river-race-check.mjs', 'PORT'), on: [`${GAMES}RiverRace/`, `${DATA}grade34/mainIdea.ts`] },
+  { name: 'word-quest-check', browser: true, slow: true, cmd: kh('word-quest-check.mjs', 'PORT'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`] },
+  // plays races at 1, 2 and 5 players and every length, its four kinds of
+  // question, the hint, misses, End race and the done screen, about 4 minutes
+  { name: 'boat-race-check', browser: true, slow: true, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
   // plays level 1 to its end, which opens level 2 (the start screen's locked
   // level and the save), then level 2's misses and reveal, about 2 minutes
   { name: 'comma-cafe-check', browser: true, cmd: kh('comma-cafe-check.mjs', 'PORT'), on: [`${GAMES}CommaCafe/`, `${DATA}grade34/commas.ts`, SHELL, `${UTILS}storage.ts`] },

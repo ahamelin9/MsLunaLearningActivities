@@ -24,7 +24,7 @@ export const GAME_TINTS: Record<GameShape, 1 | 2 | 3 | 4 | 5> = {
   desk: 2,
   map: 1,
   book: 3,
-  // 3rd & 4th's shelf: Word Trail's map, River Race's boat and Comma Café's
+  // 3rd & 4th's shelf: Word Quest's map, Boat Race's boat and Comma Café's
   // cup each take a tint of their own (GAME-10a, GAME-13a)
   boat: 2,
   cup: 4,
@@ -125,7 +125,7 @@ export function GamePicture({ shape, size = 'tile' }: { shape: GameShape; size?:
         </svg>
       );
     case 'boat':
-      // River Race: a little sailboat rocking on the waves
+      // Boat Race: a little sailboat rocking on the waves
       return (
         <svg className={styles.picture} data-size={size} width={120} height={68} viewBox="0 0 140 80" aria-hidden="true">
           <path className={cx(styles.wave, styles.float)} d="M8 68c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" strokeWidth={3} strokeLinecap="round" />

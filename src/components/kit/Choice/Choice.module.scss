@@ -95,6 +95,15 @@
   box-shadow: 0 var(--ledge-large) 0 var(--choice-edge), var(--glow-ring);
 }
 
+// picked, before a Check (GAME-10b): the action edge and its glow, as a picked
+// ChunkyButton; solid, so it never reads as revealed's dashed ring
+.root[data-state~='picked'] {
+  --choice-border: var(--action);
+  --choice-edge: var(--action-edge);
+
+  box-shadow: 0 var(--ledge-large) 0 var(--choice-edge), 0 0 0 var(--space-1) var(--action-glow);
+}
+
 // FB-2 points at the answer after repeated misses; it can still be tapped
 .root[data-state~='revealed'] {
   --choice-bg: var(--accent-soft);

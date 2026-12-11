@@ -9,7 +9,9 @@
 // `on` sets a row on a card or a well, for pieces that sit on one on the
 // boards (a chip's --well matches the light ground; a locked lesson is a well). `wide` lets a state take a row's
 // spare width; `frame` gives it a box of its own that a fixed overlay (the
-// Modal) fills instead of the whole page.
+// Modal) fills instead of the whole page. `column` stacks it in a narrow
+// column that's a size container, for a piece that fits its column (a
+// squishy with `fit`, DES-37).
 
 import type { ReactNode } from 'react';
 import styles from './Specimen.module.scss';
@@ -23,14 +25,15 @@ export function Specimens({ title, on, children }: { title?: string; on?: 'card'
   );
 }
 
-export function Specimen({ label, frame = false, wide = false, children }: {
+export function Specimen({ label, frame = false, wide = false, column = false, children }: {
   label: string;
   frame?: boolean;
   wide?: boolean;
+  column?: boolean;
   children: ReactNode;
 }) {
   return (
-    <figure className={styles.specimen} data-variant={frame ? 'frame' : wide ? 'wide' : undefined}>
+    <figure className={styles.specimen} data-variant={frame ? 'frame' : wide ? 'wide' : column ? 'column' : undefined}>
       <div className={styles.sample}>{children}</div>
       <figcaption className={styles.label}>{label}</figcaption>
     </figure>

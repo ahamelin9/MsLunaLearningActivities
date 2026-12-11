@@ -1,5 +1,5 @@
 // LessonCard on the Kit page (DES-7c): done, up next (before and after it's
-// started), locked, with no time (DES-13), just opened, done as a chip
+// started), locked, open (OPS-17), with no time (DES-13), just opened, done as a chip
 // (CUR-28), and pressed. Tap a
 // locked card to see it wobble.
 
@@ -22,6 +22,7 @@ export default function LessonCardKit() {
         <Specimen label="up next, practiced (1 of 3 good plays)"><Column><LessonCard number={2} title="Find A, M, S & B" state="next" minutes={5} practice={{ done: 1, goal: 3 }} /></Column></Specimen>
         <Specimen label="up next, practiced and started"><Column><LessonCard number={2} title="Find A, M, S & B" state="next" minutes={5} rounds={{ done: 2, total: 5 }} practice={{ done: 2, goal: 3 }} /></Column></Specimen>
         <Specimen label="locked (tap it)"><Column><LessonCard number={3} title="Pet & Animal Words" state="locked" minutes={4} /></Column></Specimen>
+        <Specimen label="open (Unlock all on, OPS-17)"><Column><LessonCard number={3} title="Pet & Animal Words" state="open" minutes={4} /></Column></Specimen>
       </Specimens>
       <Specimens title="No time yet: the library until PRG-6 measures them (DES-13)">
         <Specimen label="done"><Column><LessonCard number={1} title="Sounds for M, S, B & T" state="done" /></Column></Specimen>

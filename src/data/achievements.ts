@@ -74,3 +74,10 @@ export const ACHIEVEMENTS: Achievement[] = [
     requirement: p => kindsFound(p.stickers) >= SQUISHY_KINDS.length
   }
 ];
+
+/**
+ * The badges the Trophy room shows won: the ones the save has, or with
+ * "Unlock all" on (OPS-17) every one, the secret one too. Only for showing.
+ */
+export const badgesShown = (progress: { unlockedAchievements: string[]; settings: { unlockAll: boolean } }): string[] =>
+  progress.settings.unlockAll ? ACHIEVEMENTS.map(a => a.id) : progress.unlockedAchievements;

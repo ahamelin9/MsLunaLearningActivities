@@ -95,6 +95,18 @@ export const coloursOf = (kind: SquishyKind): [SquishyColour, SquishyColour, Squ
 const rarityOf = (kind: SquishyKind, colour: SquishyColour): Rarity =>
   colour === SUPER_RARE ? 'super-rare' : colour === kindDef(kind).rare ? 'rare' : 'usual';
 
+/**
+ * The colour a kind shows on the shelf (DES-37): the one picked by its dots
+ * (`shelfColours`) while it's found, else the rarest found. `found` is the
+ * kind's colours found, at least one.
+ */
+export function shownColour(kind: SquishyKind, found: SquishyColour[], chosen: Record<string, string> = {}): SquishyColour {
+  const pick = chosen[kind] as SquishyColour | undefined;
+  if (pick && found.includes(pick)) return pick;
+  const def = kindDef(kind);
+  return found.includes(SUPER_RARE) ? SUPER_RARE : found.includes(def.rare) ? def.rare : def.usual;
+}
+
 /** Parse a saved id; anything that isn't one (an old sticker id) is null. */
 export function parseSquishy(id: string): { kind: SquishyKind; colour: SquishyColour } | null {
   const [kind, colour] = id.split(':');
@@ -132,9 +144,9 @@ export const SIGNATURE_KIND: Record<string, SquishyKind> = {
   lamp: 'moon',
   chest: 'peach',
   book: 'cloud',
-  // Word Trail (GAME-12a): a big tree could grow from it, like its Reading Tree
+  // Word Quest (GAME-12a): a big tree could grow from it, like its Reading Tree
   compass: 'acorn',
-  // River Race (GAME-10a): a frog, at home on the river
+  // Boat Race (GAME-10a): a frog, at home on the river
   boat: 'frog',
   headphones: 'bunny',
   magnifier: 'cat'
@@ -172,3 +184,14 @@ export function upgradeStickers(saved: string[]): string[] {
 
 /** The shelf's count: kinds found. */
 export const kindsFound = (owned: string[]) => new Set(owned.map(parseSquishy).filter(Boolean).map(s => s!.kind)).size;
+
+/** Every squishy there is: each kind in its 3 colours, as saved. */
+export const EVERY_SQUISHY: string[] = SQUISHY_KINDS.flatMap(k => coloursOf(k.kind).map(c => squishyId(k.kind, c)));
+
+/**
+ * The squishies a screen shows: the ones won, or with "Unlock all" on
+ * (OPS-17) every kind in every colour, the ones won last so the newest stays
+ * the newest. Only for showing: a play wins its squishy from the real shelf.
+ */
+export const shelfShown = (progress: { stickers: string[]; settings: { unlockAll: boolean } }): string[] =>
+  progress.settings.unlockAll ? [...EVERY_SQUISHY.filter(id => !progress.stickers.includes(id)), ...progress.stickers] : progress.stickers;

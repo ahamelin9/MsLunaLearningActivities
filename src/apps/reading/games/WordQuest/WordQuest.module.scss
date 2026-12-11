@@ -1,0 +1,277 @@
+// A Word Quest trip on the kit (GAME-12a), straight on the stage (no card in
+// a card, components.md), side by side as hers: on the left the world's
+// picture, as tall as the stage lets it be, with the kinds' chips and End
+// trip under it; on the right the counts and "Read it to me", the question
+// as a StagePrompt, the sentence on a well (something to read), the kinds as
+// Choices or the sentence's words as pieces to tap, and what it was with the
+// way on. On a portrait iPad the picture is over the question, as tall as the
+// question leaves room for, and the chips and End trip go to the foot. The picture has its own module
+// (WorldMap.module.scss).
+
+@use 'styles/mixins' as *;
+
+// the word asked about: the accent's soft highlight with its edge, in the
+// sentence and in the question alike; named right, the right colours and a pop
+@mixin marked-word {
+  // a box from the start, so turning right doesn't move a line
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: var(--border-regular) solid var(--accent-edge);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  transition:
+    color var(--dur-quick) var(--ease-standard),
+    background-color var(--dur-quick) var(--ease-standard),
+    border-color var(--dur-quick) var(--ease-standard);
+
+  &[data-state='right'] {
+    border-color: var(--right-edge);
+    background: var(--right);
+    color: var(--right-ink);
+    animation: var(--motion-pop);
+  }
+}
+
+// the question's side a little wider, so its counts and "Read it to me" share
+// a row on the 1024 iPad
+.surface {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: stretch;
+  gap: var(--space-8);
+  max-width: none;
+
+  // a portrait iPad: the picture takes the height the question leaves
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: var(--target-gap);
+  }
+}
+
+// the picture over the chips and End trip; on a portrait iPad its parts
+// join the one column (display: contents), the picture first, the foot last
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--target-gap);
+  min-height: 0;
+
+  @include bp(narrow) {
+    display: contents;
+  }
+}
+
+// as short as a portrait iPad's band at the least, so world 8's eight chips
+// and End trip fit the 1024 iPad under it
+.picture {
+  flex: 1;
+  min-height: calc(var(--space-16) * 2 + var(--space-8));
+  max-height: calc(var(--space-16) * 8);
+
+  @include bp(narrow) {
+    order: -1;
+    min-height: calc(var(--space-16) * 2 + var(--space-8));
+    max-height: none;
+  }
+}
+
+// the question's column: its parts one space apart, in the middle of its height
+.play {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--target-gap);
+  min-width: 0;
+
+  @include bp(narrow) {
+    justify-content: flex-start;
+  }
+
+  // the 1024 iPad: a little closer, so a two-line sentence over eight kinds
+  // still fits (the gap between answers stays the answers' own)
+  @include bp(short) {
+    gap: var(--space-2);
+  }
+}
+
+// the counts on the left, "Read it to me" on the right
+// the counts are a chip, not something to tap, so a small gap will do
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// what's asked: the stage's own line of instruction, as Boat Race's
+.question {
+  margin: 0;
+}
+
+// the word asked about, marked as it is in the sentence
+.ask-word {
+  @include marked-word;
+}
+
+// ---- the sentence: something to read, on a well ----
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  font: var(--text-read);
+  font-weight: 700;
+  text-align: center;
+
+  &[data-mode='tap'] {
+    gap: var(--target-gap);
+  }
+
+  @include bp(short) {
+    padding-block: var(--space-2);
+  }
+}
+
+// "What part of speech is …?": its word marked in the sentence, as in the question
+.marked {
+  @include marked-word;
+}
+
+// a word and the mark after it stay together
+.slot {
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+// "Tap the noun": every word a piece, in the one answer language
+.tile {
+  @include press(var(--ledge-small), var(--edge));
+  min-height: var(--target-answer);
+  padding: 0 var(--space-4);
+  border: var(--border-thick) solid var(--edge);
+  border-radius: var(--radius-tile);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--text-read);
+  font-weight: 700;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // a wrong word: the try-again tint and the shared wobble
+  &[data-state~='wrong'] {
+    border-color: var(--try-again-edge);
+    background: var(--try-again-soft);
+    animation: var(--motion-wobble);
+  }
+
+  // the word of the kind: the right fill, a pop and the glow
+  &[data-state~='right'] {
+    border-color: var(--right);
+    background: var(--right);
+    color: var(--right-ink);
+    box-shadow: 0 var(--ledge-small) 0 var(--right-edge), var(--glow-ring);
+    animation: var(--motion-pop);
+  }
+
+  // a second miss: the answer, marked as "show me" (FB-2)
+  &[data-state~='revealed'] {
+    border-style: dashed;
+    border-color: var(--accent-edge);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  // the rest, once it's over
+  &[data-state~='faded'] {
+    opacity: 0.4;
+  }
+}
+
+// the full stop or comma after a word
+.mark {
+  font: var(--text-read);
+  font-weight: 700;
+}
+
+// ---- the answers ----
+
+// a row of up to three, each the same width, as hers (--across from the screen)
+.choices {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  gap: var(--target-gap);
+  width: 100%;
+}
+
+// ---- once it's answered ----
+
+// it keeps its room before, so nothing above it moves when it fills; what it
+// was stays beside the way on, its words wrapping if they must, so a world of
+// eight kinds still fits the 1024 iPad
+.after {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: var(--target-answer);
+  width: 100%;
+}
+
+.next {
+  flex: none;
+}
+
+.result {
+  min-width: 0;
+  margin: 0;
+  font: var(--text-label);
+  text-align: center;
+
+  &[data-state='right'] {
+    color: var(--right-text);
+  }
+}
+
+// ---- the foot: the kinds' chips, and End trip ----
+
+// the chips flow straight into the foot, and End trip ends their last row on
+// the right, so it never takes a row of its own (world 8 has eight chips)
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+
+  @include bp(narrow) {
+    order: 1;
+    margin-top: auto;
+  }
+}
+
+.chips {
+  display: contents;
+}
+
+.end {
+  margin-left: auto;
+}

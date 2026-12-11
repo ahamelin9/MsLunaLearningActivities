@@ -281,8 +281,11 @@ for (const size of SIZES) {
     await page.waitForSelector(at('shell-intro'));
     await wait(700);
   };
+  // a game's own start screen (GAME-10a, GAME-12a) has its own Start button,
+  // its data-shot ending in "-go" (race-go, quest-go), in place of the shell's
+  const PLAY = `${at('play')}, ${at('own-start')} [data-shot$="-go"]`;
   const play = async () => {
-    await page.click(at('play'));
+    await page.click(PLAY);
     await page.waitForSelector(at('shell-play'));
     await wait(1200);
   };
@@ -295,7 +298,7 @@ for (const size of SIZES) {
   const games = await page.$$eval(`${at('game-tile')} ${at('tile-title')}`, els => els.map(el => el.textContent.trim()));
   for (const [i, title] of games.entries()) {
     await open('game-tile', i);
-    results.push(await page.evaluate(audit, { screen: `${title}, start`, midRound: false, must: at('play') }));
+    results.push(await page.evaluate(audit, { screen: `${title}, start`, midRound: false, must: PLAY }));
     await play();
     results.push(await page.evaluate(audit, { screen: `${title}, round 1`, midRound: true, mayScroll }));
     await back();

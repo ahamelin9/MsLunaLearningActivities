@@ -5,7 +5,7 @@ import type { AnyGameDef } from '../../engine/types';
 import { gamesFor } from '../../games';
 import { ChunkyButton, Icon, LessonCard, Luna, PaperCard, ProgressBar, SkillCard, Squishy, Tile } from '@/components/kit';
 import { greeting, lunaSay, type LunaLine, type LunaMood } from '../../engine/luna';
-import { SQUISHY_KINDS, kindDef, kindsFound, parseSquishy } from '../../engine/squishies';
+import { SQUISHY_KINDS, kindDef, kindsFound, parseSquishy, shelfShown } from '../../engine/squishies';
 import { useFirstSqueeze } from '../../engine/firstSqueeze';
 import { soundManager } from '@/utils/audio';
 import { pronunciation } from '@/utils/pronunciation';
@@ -92,7 +92,8 @@ export const Hub: React.FC<HubProps> = ({
 
   // each skill's lessons open in order (PRG-7, CUR-11): a locked one stays
   // shut, and Luna names the one up next in its skill, by its number there
-  const states = lessonStates(lessons, progress.completedLessons);
+  // with "Unlock all" on, the rest are open too (OPS-17)
+  const states = lessonStates(lessons, progress.completedLessons, progress.settings.unlockAll);
   const numbers = lessonNumbers(lessons);
   const finishFirst = (i: number) => {
     const next = skillLessons(lessons, i).find(at => states[at] === 'next');
@@ -135,8 +136,10 @@ export const Hub: React.FC<HubProps> = ({
 
   const voiceOn = progress.settings.speechEnabled;
   // the latest ones won, newest first: where the card is narrow, the plank
-  // shows only as many as fit, and the newest stays
-  const latest = progress.stickers
+  // shows only as many as fit, and the newest stays. With "Unlock all" on,
+  // every squishy counts as found (OPS-17)
+  const shelf = shelfShown(progress);
+  const latest = shelf
     .slice(-ON_THE_PLANK)
     .reverse()
     .map(parseSquishy)
@@ -187,7 +190,7 @@ export const Hub: React.FC<HubProps> = ({
               <span className={styles.tinTitle}>Squishy Shelf</span>
               <span className={styles.tinCount}>
                 <strong>
-                  {kindsFound(progress.stickers)} of {SQUISHY_KINDS.length}
+                  {kindsFound(shelf)} of {SQUISHY_KINDS.length}
                 </strong>{' '}
                 found
               </span>
@@ -317,9 +320,9 @@ export const Hub: React.FC<HubProps> = ({
                       title={lesson.title}
                       state={states[i]}
                       minutes={timeOf(lesson, states[i] === 'done')}
-                      // up next and started: the thin rounds bar (PRG-8)
+                      // up next (or open, OPS-17) and started: the thin rounds bar (PRG-8)
                       rounds={
-                        states[i] === 'next' && progress.partway?.[lesson.id]
+                        states[i] !== 'locked' && progress.partway?.[lesson.id]
                           ? { done: progress.partway[lesson.id].won, total: lesson.roundsPerPlay }
                           : undefined
                       }

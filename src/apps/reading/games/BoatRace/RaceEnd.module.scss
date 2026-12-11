@@ -1,0 +1,205 @@
+// The end of a race (GAME-10a), on the done screen: who won over a podium
+// (2nd, 1st, 3rd), each boat on a block of its colour, the rest in rows under
+// it; on the right, the passages to look at again, in a list that scrolls
+// while the done screen's buttons stay put. Roles and the space scale only;
+// the boats' colours as on the river.
+
+@use 'styles/mixins' as *;
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-display-l);
+  text-align: center;
+  animation: var(--motion-pop);
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-3);
+  // the ground the blocks stand on, so they don't float
+  border-bottom: var(--border-regular) solid var(--soil-deep);
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: calc(var(--space-16) * 2);
+  text-align: center;
+}
+
+// the boat, drawn, standing on its name
+.animal {
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.name {
+  font: var(--text-label);
+}
+
+.score {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+// the block it stands on: 1st the tallest
+.block {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: var(--space-12);
+  padding-top: var(--space-2);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-bottom: none;
+  border-radius: var(--radius-tag) var(--radius-tag) 0 0;
+  font: var(--text-display-s);
+  color: var(--ink);
+
+  .step[data-place='1'] & {
+    height: calc(var(--space-16) + var(--space-10));
+  }
+
+  .step[data-place='2'] & {
+    height: calc(var(--space-16) + var(--space-2));
+  }
+
+  @include bp(short) {
+    height: var(--space-10);
+
+    .step[data-place='1'] & {
+      height: calc(var(--space-16) + var(--space-4));
+    }
+
+    .step[data-place='2'] & {
+      height: var(--space-16);
+    }
+  }
+}
+
+// 4th and 5th, in rows under the podium
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  font: var(--text-label-small);
+}
+
+.row-place {
+  font-weight: 700;
+}
+
+.row-name {
+  flex: 1;
+}
+
+// a boat's colour, as on the river; Luna's is the card's here, since the
+// podium sits on the soft accent that colours hers on the river
+.block,
+.row {
+  background: var(--picture-1);
+
+  &[data-tint='0'] { background: var(--card); }
+  &[data-tint='2'] { background: var(--picture-2); }
+  &[data-tint='3'] { background: var(--picture-3); }
+  &[data-tint='4'] { background: var(--picture-4); }
+  &[data-tint='5'] { background: var(--picture-5); }
+  &[data-tint='6'] { background: var(--soil); }
+}
+
+// ---------- the passages to look at again ----------
+.review {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+.label {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.none {
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+}
+
+.missed {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.item-title {
+  font: var(--text-label);
+}
+
+.item-kind,
+.item-who {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.answer {
+  font: var(--text-label-small);
+  font-weight: 400;
+}

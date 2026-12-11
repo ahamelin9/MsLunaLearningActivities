@@ -1,0 +1,250 @@
+// Boat Race's question (GAME-10a, GAME-10b), straight on the stage, with no
+// card of its own (Alex, 2026-12-08: "a box within a smaller box"): the race
+// in miniature, and beside it whose turn and the tag with what it's worth
+// right over Hint and Read it to me, one group to the right (on a portrait
+// iPad, under the map); the question across the whole width, loud and clear; the passage
+// on a well; the choices two by two (one under another on a portrait iPad is
+// too tall, so they stay two by two there too); Supporting details' main
+// idea on a well too; Off-topic's sentences, each a game piece in the state
+// roles (components.md). Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+// One space between its parts, the answers' own (Alex, 2026-12-08: "how come
+// so many different spacing's?… how come 'check' is so close to the other
+// buttons?"): the map, the question, the passage or main idea, the answers'
+// rows and Check. A 4th grade passage of six long sentences and its four
+// answers still fit the 1024 iPad's stage (measured, every passage)
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--target-gap);
+  width: 100%;
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+// the map, and beside it whose turn and the tag over the tools. Beside the
+// map, one width whatever it holds (Hint and Read it to me, then "Move my
+// boat" with its Double Move and hot streak, then the move), so the map
+// keeps its width and a boat never slides because the words changed: wide
+// enough on both landscape iPads for whose turn and the longest tag in one
+// line (500px, measured), and never so wide the map is squeezed (a narrower
+// window wraps the tag under whose turn, still to the right)
+.top {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(calc(var(--space-16) * 6 + var(--space-8)), 54%, calc(var(--space-16) * 8));
+  gap: var(--target-gap) var(--space-4);
+
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.race {
+  min-width: 0;
+}
+
+// whose turn and the tag right over the tools, one group to the right of the
+// map, in the middle of its height: they line up (Alex, 2026-12-08: "hint
+// and read it to me are right aligned but then those are left aligned?"),
+// and none of them floats off on its own ("Do you think this is the best
+// spot for the pills", of the pills stretched to the top)
+.aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--target-gap);
+  min-width: 0;
+}
+
+// whose turn and the tag, side by side where they fit
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+// as tall as "Move my boat" from the start, so nothing under it jumps when a
+// question is answered
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: var(--space-16);
+}
+
+// "Main idea · worth 2 spaces", as hers: a tag over the question
+.tag {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--accent-text);
+
+  // answered: Luna says the move and "Move my boat" shows it, so what it was
+  // worth goes, keeping its room
+  &[data-gone] {
+    visibility: hidden;
+  }
+}
+
+// what's asked: the stage's own line of instruction (StagePrompt), the
+// reading size in bold, across the whole width
+.question {
+  margin: 0;
+}
+
+// the passage, on a well so it reads as the thing to read. On the 1024
+// iPad the label size, unbolded, so a 4th grade passage of six sentences and
+// its four answers fit the stage without scrolling (measured: the reading
+// size needs 536px of its 480)
+.passage {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  font: var(--text-read);
+
+  @include bp(short) {
+    font: var(--text-label);
+    font-weight: 400;
+  }
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--target-gap);
+}
+
+// a sentence as an answer: the reading type, but its own weight, and left-aligned
+.choice,
+.detail {
+  width: 100%;
+}
+
+// Main idea's and Supporting details' four are whole sentences, longer than
+// a phrase (Best title's are titles): the label size, as the passage is on
+// the 1024 iPad, so four long 4th grade sentences fit the stage under the
+// question (measured, every passage). Set from the card, a class more than
+// the kit's own phrase size, so it wins whatever order the styles load in
+.card[data-ask='about'] .choices .choice,
+.card .choices .detail {
+  --choice-font: var(--text-label);
+
+  text-align: left;
+}
+
+.check {
+  align-self: center;
+}
+
+// ---------- Supporting details: the main idea on a well ----------
+// On a well, as the passage is: it's the thing to read and go by, not an
+// answer (Alex, 2026-12-08, of the right colours it had: "how come main idea
+// is green -- it isnt a success state? Its the thing to go off of?")
+.idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.idea-label {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+// the label size on the 1024 iPad, as the passage is there, so the race's
+// row over the card leaves room for four long 4th grade details (measured)
+.idea-text {
+  margin: 0;
+  font: var(--text-read);
+  font-weight: 700;
+
+  @include bp(short) {
+    font: var(--text-label);
+    font-weight: 700;
+  }
+}
+
+// ---------- Off-topic sentence: every sentence can be tapped ----------
+// Each sentence is its own button, one to a line (as a browser lays out a
+// button), with a dotted line under it so it reads as something to tap on
+// an iPad, and the soft accent under a pointer or a finger. Its padding
+// keeps a tinted state's round ends clear of the words (Alex, 2026-12-08:
+// "the success state is cutting off the words"), and its negative margin
+// keeps the words in line with the passage's own edge.
+.sentence {
+  display: inline;
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-tile);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline dotted var(--soil-deep);
+  text-decoration-thickness: var(--border-regular);
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-color var(--dur-quick) var(--ease-standard),
+    text-decoration-color var(--dur-quick) var(--ease-standard);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // under the pointer (a Chromebook's, a Mac's) or the finger: the sentence a
+  // tap would pick. Not on one already marked, so an iPad's hover, which
+  // stays after a tap, never hides the try-again tint
+  &:hover:not(:disabled, [data-state]),
+  &:active:not(:disabled) {
+    background: var(--accent-soft);
+    text-decoration-color: var(--accent-edge);
+  }
+
+  &:disabled {
+    cursor: default;
+    text-decoration: none;
+  }
+
+  // a wrong tap: the try-again tint (a wobble can't move a line of text, so the tint alone)
+  &[data-state='wrong'] {
+    background: var(--try-again-soft);
+    outline: var(--border-regular) solid var(--try-again-edge);
+  }
+
+  // a miss crosses it out: it does belong
+  &[data-state='crossed'] {
+    color: var(--ink-soft);
+    text-decoration: line-through;
+  }
+
+  &[data-state='right'] {
+    background: var(--right);
+    color: var(--right-ink);
+  }
+
+  // after the second miss, the one that doesn't belong is pointed at
+  &[data-state='revealed'] {
+    background: var(--accent-soft);
+    outline: var(--border-regular) dashed var(--accent-edge);
+  }
+}

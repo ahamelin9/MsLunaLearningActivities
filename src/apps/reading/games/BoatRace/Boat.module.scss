@@ -1,0 +1,105 @@
+// A boat (GAME-10a): the sail behind, the animal (or Luna) riding in the
+// middle, the hull in front in the boat's own colour, and the whole rocking
+// gently on the water. Three sizes: the card's map, the river, and
+// whose turn and the podium. Its drawing's colours are the shelf picture's
+// (`--illo-tile-*`); Luna's moon is moon gold, the moon's own colour.
+
+.boat {
+  --boat-w: var(--space-12);
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--boat-w);
+  aspect-ratio: 6 / 5;
+
+  &[data-size='small'] {
+    --boat-w: var(--space-8);
+  }
+
+  &[data-size='large'] {
+    --boat-w: calc(var(--space-16) + var(--space-8));
+  }
+}
+
+// the boat rocks on the water, from its keel
+.rock {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+  animation: var(--motion-sway);
+}
+
+.sail,
+.hull {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  path {
+    stroke: var(--illo-tile-brown);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+}
+
+.mast {
+  fill: none;
+}
+
+.cloth {
+  fill: var(--illo-tile-cream);
+}
+
+.moon {
+  fill: var(--illo-moon-gold);
+}
+
+// the animal sits low in the hull, its lower half behind the hull's side
+.rider {
+  position: absolute;
+  bottom: 22%;
+  left: 40%;
+  translate: -50% 0;
+  line-height: 1;
+  font: var(--text-display-m);
+
+  .boat[data-size='small'] & {
+    font: var(--text-label-small);
+  }
+
+  .boat[data-size='large'] & {
+    font: var(--text-answer-word);
+  }
+}
+
+// the hull, in the boat's colour: a deeper shade of its chip's (the chips'
+// tints are too pale to tell six hulls apart), from the shelf pictures' own:
+// sage, caramel, almond, toffee, clay and walnut. Luna's is her feathers'.
+.body {
+  fill: var(--illo-tile-sage);
+
+  .boat[data-tint='0'] & { fill: var(--illo-luna-feather); }
+  .boat[data-tint='2'] & { fill: var(--illo-tile-caramel); }
+  .boat[data-tint='3'] & { fill: var(--illo-tile-almond); }
+  .boat[data-tint='4'] & { fill: var(--illo-tile-toffee); }
+  .boat[data-tint='5'] & { fill: var(--illo-tile-clay); }
+  .boat[data-tint='6'] & { fill: var(--illo-tile-walnut); }
+}
+
+// a painted line along the hull, light on every colour
+.hull .stripe {
+  fill: none;
+  stroke: var(--illo-tile-cream);
+}
+
+// whose turn it is: the glow of the thing to do next, under the hull
+.boat[data-state~='current'] .hull {
+  filter: drop-shadow(0 0 var(--space-1) var(--action));
+}
+
+.boat[data-state~='won'] .hull {
+  filter: drop-shadow(0 0 var(--space-1) var(--right));
+}

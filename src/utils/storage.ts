@@ -3,7 +3,7 @@ import type { UserProgress, UserSettings } from '../types/user';
 import { soundManager } from './audio';
 import { DEFAULT_VOICE_ID, pronunciation } from './pronunciation';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { upgradeStickers } from '../apps/reading/engine/squishies';
+import { parseSquishy, upgradeStickers } from '../apps/reading/engine/squishies';
 import { forgetDecks } from '../apps/reading/engine/deck';
 import { NO_PRACTICE, afterPlay, isLearned } from '../apps/reading/engine/practice';
 import { setWeekWords } from '../apps/reading/engine/weekWords';
@@ -27,6 +27,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'match',
   voiceId: DEFAULT_VOICE_ID,
   weekWords: [],
+  unlockAll: false
 };
 
 export const DEFAULT_PROGRESS: UserProgress = {
@@ -39,9 +40,11 @@ export const DEFAULT_PROGRESS: UserProgress = {
   lastPlayedDate: null,
   unlockedAchievements: [],
   stickers: [],
+  shelfColours: {},
   gamePlays: {},
   gameDifficulty: {},
   gameLevels: {},
+  gameSetups: {},
   bestStars: {},
   times: {},
   partway: {},
@@ -109,10 +112,13 @@ class StorageService {
         selectedGrade: parsed.selectedGrade || null,
         // an older save's stickers come back as squishies, as many as before (PRG-5a)
         stickers: Array.isArray(parsed.stickers) ? upgradeStickers(parsed.stickers) : [],
+        shelfColours: parsed.shelfColours && typeof parsed.shelfColours === 'object' ? parsed.shelfColours : {},
         gamePlays: parsed.gamePlays && typeof parsed.gamePlays === 'object' ? parsed.gamePlays : {},
         gameDifficulty: parsed.gameDifficulty && typeof parsed.gameDifficulty === 'object' ? parsed.gameDifficulty : {},
         // an older save has no levels opened yet (GAME-13a)
         gameLevels: parsed.gameLevels && typeof parsed.gameLevels === 'object' ? parsed.gameLevels : {},
+        // an older save has no game's own start screen saved (GAME-10a)
+        gameSetups: parsed.gameSetups && typeof parsed.gameSetups === 'object' ? parsed.gameSetups : {},
         bestStars: bestStarsOf(parsed),
         // an older save has no times yet (PRG-6)
         times: parsed.times && typeof parsed.times === 'object' ? parsed.times : {},
@@ -227,6 +233,7 @@ class StorageService {
       completedLessons: updatedCompleted,
       lessonPractice: { ...this.progress.lessonPractice, [lessonId]: practice },
       stickers,
+      shelfColours: this.shownWith(squishyId),
       totalStars,
       skillMastery: updatedMastery,
       bestStars,
@@ -277,6 +284,18 @@ class StorageService {
       : this.progress.stickers;
   }
 
+  /** The colours the shelf shows, with a new squishy showing in its own (DES-37). */
+  private shownWith(squishyId?: string | null): Record<string, string> {
+    const won = squishyId && !this.progress.stickers.includes(squishyId) ? parseSquishy(squishyId) : null;
+    return won ? { ...this.progress.shelfColours, [won.kind]: won.colour } : this.progress.shelfColours;
+  }
+
+  /** The colour a kind shows on the shelf, picked by its dots (DES-37). */
+  public setShelfColour(kind: string, colour: string) {
+    this.progress = { ...this.progress, shelfColours: { ...this.progress.shelfColours, [kind]: colour } };
+    this.persist();
+  }
+
   /**
    * Records a finished mini-game: stars, play count and any new squishy for
    * the shelf.
@@ -303,6 +322,7 @@ class StorageService {
       ...this.progress,
       totalStars,
       stickers,
+      shelfColours: this.shownWith(squishyId),
       gamePlays,
       bestStars,
       streakDays: streak,
@@ -385,9 +405,17 @@ class StorageService {
     this.persist();
   }
 
-  /** The highest level (or world) open in a game with levels (GAME-13a): 1 until one is finished. */
-  public levelsOpen(gameId: string): number {
+  /** The highest level (or world) a game's plays have opened (GAME-13a): 1 until one is finished. */
+  public levelsReached(gameId: string): number {
     return this.progress.gameLevels[gameId] ?? 1;
+  }
+
+  /**
+   * The highest level (or world) open to pick: the one reached, or every one
+   * while "Unlock all" is on (OPS-17). Callers keep it to their own count.
+   */
+  public levelsOpen(gameId: string): number {
+    return this.progress.settings.unlockAll ? Number.POSITIVE_INFINITY : this.levelsReached(gameId);
   }
 
   /**
@@ -395,13 +423,36 @@ class StorageService {
    * finished. True if it wasn't open before, so the game can say so.
    */
   public openLevel(gameId: string, level: number): boolean {
-    if (this.levelsOpen(gameId) >= level) return false;
+    // what the plays have opened, so a play while "Unlock all" is on still counts (OPS-17)
+    if (this.levelsReached(gameId) >= level) return false;
     this.progress = {
       ...this.progress,
       gameLevels: { ...this.progress.gameLevels, [gameId]: level }
     };
     this.persist();
     return true;
+  }
+
+  /** Closes a game's levels again, back to its first (GAME-12d: Word Quest's Start over). */
+  public resetLevels(gameId: string) {
+    const gameLevels = { ...this.progress.gameLevels };
+    delete gameLevels[gameId];
+    this.progress = { ...this.progress, gameLevels };
+    this.persist();
+  }
+
+  /** What a game's own start screen was last started with (GAME-10a); undefined until it's been played. */
+  public gameSetup(gameId: string): unknown {
+    return this.progress.gameSetups[gameId];
+  }
+
+  /** Keeps a game's own start screen's choices (GAME-10a), so it opens on them next time. */
+  public setGameSetup(gameId: string, setup: unknown) {
+    this.progress = {
+      ...this.progress,
+      gameSetups: { ...this.progress.gameSetups, [gameId]: setup }
+    };
+    this.persist();
   }
 
   /**

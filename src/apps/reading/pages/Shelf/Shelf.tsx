@@ -3,26 +3,31 @@ import type { UserProgress } from '@/types/user';
 import { Chip, Icon, Luna, PaperCard, PearlMoon, SpeechBubble, SquishyDots, type LunaMood } from '@/components/kit';
 import { AppHeader } from '@/components/os/AppHeader/AppHeader';
 import { soundManager } from '@/utils/audio';
-import { SHELF_LINES, SQUISHY_KINDS, kindsFound, parseSquishy } from '../../engine/squishies';
+import { storageService } from '@/utils/storage';
+import { SHELF_LINES, SQUISHY_KINDS, kindsFound, parseSquishy, shelfShown } from '../../engine/squishies';
 import { ShelfRows } from '../../engine/ShelfRows/ShelfRows';
 import { useFirstSqueeze } from '../../engine/firstSqueeze';
 import styles from './Shelf.module.scss';
 
 /**
  * Luna's Squishy Shelf (PRG-5a), as on the round 2 Squishies board: an arched
- * cabinet with the kinds on planks, each in the rarest colour found and its
- * colour dots under it; one still to find is a greyed shape (easy) or a "?"
+ * cabinet with the kinds on planks, each in the colour its dots picked (else
+ * the rarest found) and its colour dots under it; one still to find is a greyed shape (easy) or a "?"
  * slot (hard), with no dots, and the top of the arch keeps a "?" for something special,
  * Pearl Moon once the shelf is full (PRG-4, PRG-5b). Beside it Luna, and what
  * the colours mean. A tap squishes a found
  * one and Luna says its line, or wobbles one still to find and she gives a
- * clue, never a round's answer.
+ * clue, never a round's answer. A tap on a colour dot found shows the squishy
+ * in that colour, kept on the iPad (DES-37).
  */
 export const Shelf: React.FC<{ progress: UserProgress; onBack: () => void }> = ({ progress, onBack }) => {
   const [line, setLine] = useState(SHELF_LINES.hello);
   const [mood, setMood] = useState<LunaMood>('happy');
-  const owned = progress.stickers;
-  const newest = owned.length ? parseSquishy(owned[owned.length - 1])?.kind : undefined;
+  // with "Unlock all" on, every squishy shows (OPS-17); "New" stays on the
+  // one really won last
+  const owned = shelfShown(progress);
+  const won = progress.stickers;
+  const newest = won.length ? parseSquishy(won[won.length - 1])?.kind : undefined;
   const full = kindsFound(owned) >= SQUISHY_KINDS.length;
 
   const say = (text: string, m: LunaMood) => {
@@ -60,6 +65,12 @@ export const Shelf: React.FC<{ progress: UserProgress; onBack: () => void }> = (
               size={96}
               picked={newest}
               dots
+              chosen={progress.shelfColours}
+              // a colour found tapped: the squishy shows it, kept on the iPad (DES-37)
+              onChoose={(def, colour) => {
+                soundManager.playLetterTap();
+                storageService.setShelfColour(def.kind, colour);
+              }}
               onTap={(def, has) => (has ? sayOnce(def.line, 'cheer') : sayOnce(def.hint, 'think'))}
             />
           </PaperCard>

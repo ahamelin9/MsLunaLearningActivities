@@ -1,0 +1,134 @@
+// The end of a trip (GAME-12a), on the done screen: the title, how it went,
+// a box for each kind asked, the world it opened; on the right, the words to
+// look at again, in a list that scrolls while the done screen's buttons stay
+// put (as Boat Race's passages). Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  font-family: var(--font-read);
+  color: var(--ink);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font: var(--text-display-l);
+  animation: var(--motion-pop);
+}
+
+.line {
+  margin: 0;
+  font: var(--text-label);
+}
+
+// a box for each kind: "6/7" over "nouns"
+.boxes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: calc(var(--space-16) + var(--space-8));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.box-count {
+  font: var(--text-display-m);
+}
+
+.box-kind {
+  font: var(--text-label-small);
+  color: var(--ink-soft);
+}
+
+// the world this trip opened: the thing to look forward to, on the accent
+.opened {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-regular) solid var(--accent-edge);
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: var(--text-label-small);
+}
+
+// ---------- the words to look at again ----------
+.review {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+.label {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.none {
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+}
+
+.missed {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.item-top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.item-word {
+  font: var(--text-label);
+}
+
+.item-kind {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.item-sentence {
+  font: var(--text-label-small);
+  font-weight: 400;
+}

@@ -11,7 +11,7 @@ import { GameSurface } from '../shared/GameSurface/GameSurface';
 import { StagePrompt } from '../shared/StagePrompt/StagePrompt';
 import { commasOf, isRight, type Gap } from './commaRules';
 import { roundsFor, type CommaRound, type PickRound, type TapRound } from './commaRounds';
-import { COMMA_CAFE_ID, finishLevel, levelsOpen } from './levelProgress';
+import { COMMA_CAFE_ID, finishLevel, levelReached, levelsOpen } from './levelProgress';
 import styles from './CommaCafe.module.scss';
 
 // Comma Café (GAME-13a): commas in a list, for 3rd & 4th. Level 1 picks the
@@ -217,9 +217,9 @@ export const commaCafe: GameDef<CommaRound> = {
     label: 'Pick a level',
     options: () =>
       COMMA_LEVELS.map(({ level }) => ({ value: level, label: `Level ${level}`, said: `Level ${level}`, locked: level > levelsOpen() })),
-    // the newest level open
-    initial: levelsOpen
+    // the newest level its plays opened (with "Unlock all" on too, OPS-17)
+    initial: levelReached
   },
-  makeRounds: ({ count, choice }) => roundsFor(choice ?? levelsOpen(), count),
+  makeRounds: ({ count, choice }) => roundsFor(choice ?? levelReached(), count),
   Play
 };

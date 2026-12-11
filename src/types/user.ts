@@ -18,6 +18,12 @@ export interface UserSettings {
    * keeps them; "Clear" empties it.
    */
   weekWords: string[];
+  /**
+   * "Unlock all" (OPS-17), for trying things out: every lesson, level and
+   * world reads open while it's on. It changes no progress, so turned off the
+   * locks are back as the save has them.
+   */
+  unlockAll: boolean;
 }
 
 /** One lesson's or game's times (PRG-6), in seconds. */
@@ -62,6 +68,13 @@ export interface UserProgress {
    * the sticker tin it replaced, so older saves keep theirs.
    */
   stickers: string[];
+  /**
+   * The colour each kind shows on the shelf, picked by its colour dots
+   * (DES-37), by kind ("ball": "blush"). A kind not in it shows its rarest
+   * colour found, and so does one whose colour isn't found (picked while
+   * "Unlock all" was on). A new squishy won sets its kind to its colour.
+   */
+  shelfColours: Record<string, string>;
   /** How many times each mini-game has been finished */
   gamePlays: Record<string, number>;
   /** the dial last picked on each game's start screen (LVL-2): 1 Warm up, 2 Just right, 3 Tricky */
@@ -72,6 +85,12 @@ export interface UserProgress {
    * the next. A game not in it has only its first open.
    */
   gameLevels: Record<string, number>;
+  /**
+   * What each game with its own start screen was last started with (GAME-10a:
+   * Boat Race's players, boats, questions, length and level), so it opens on
+   * the same choices. The game makes it safe as it reads it.
+   */
+  gameSetups: Record<string, unknown>;
   /** the most stars each game and lesson has earned in one play (PRG-1): a replay adds only above it */
   bestStars: Record<string, number>;
   /**

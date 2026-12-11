@@ -1,26 +1,37 @@
-// River Race's passages (GAME-10a): finding the main idea, for 3rd & 4th.
+// Boat Race's passages, Level 1 (3rd grade): finding the main idea (GAME-10a,
+// GAME-10b). Level 2 (4th grade) is in mainIdeaLevel2.ts (GAME-10d).
 //
 // Each passage is one short nonfiction paragraph about something children
 // know (animals, plants, weather, food, school, sports, helpers, places), with
 // two questions: what it's mostly about, and its best title. Each question has
 // four choices: the right one, and three wrong ones of set kinds, so Luna's
-// hint for a wrong one can say what was wrong with it:
+// line for a wrong one can say what was wrong with it:
 //   - detail: one small part the passage does say (too small);
 //   - big: a topic much bigger than the passage (too big);
 //   - notSaid: something the passage never talks about.
 // The passage shows no title: its title is one of the answers.
 //
-// Every sentence is a `{ text }` part, so Luna reads it from a rendered clip
-// ("Read it to me"): the voice render finds each one in this file. Write
-// apostrophes as ’ in a sentence, or leave them out.
+// For the other two questions (GAME-10b), each passage also has:
+//   - mainIdea: its main idea as a whole sentence, shown in a box over
+//     "Which 2 details support it?";
+//   - offTopic: a sentence about something else entirely, which Boat Race
+//     puts into the passage for "Find the one that doesn't belong";
+//   - near: a sentence about the same subject that doesn't tell more about
+//     this main idea, a wrong pick among the supporting details.
+// Neither offTopic nor near is ever one of the passage's own sentences.
 //
-// The writing (GAME.md, "Decided (2026-12-01…)"): plain, everyday sentences,
-// true facts, kind, present tense where it can be (a past "read" is said
-// "reed"); about Flesch-Kincaid 2.5 to 4.5, sentences averaging 11 words or
-// fewer with none over 14, and at most one or two topic words, each explained
-// in the passage itself (as "nectar" is). Every list has the comma before
-// "and". .claude/skills/know-how/main-idea-check.mjs holds every passage to
-// these rules.
+// Every sentence and choice is a `{ text }` part or a `text` field, so Luna
+// reads it from a rendered clip ("Read it to me"): the voice render finds
+// each one. Write apostrophes as ’ in a sentence, or leave them out.
+//
+// The writing (GAME.md, "Decided (2026-12-01…)" and "Decided (Alex,
+// 2026-12-08)"): plain, everyday sentences, true facts, kind, present tense
+// where it can be (a past "read" is said "reed"); about Flesch-Kincaid 2.5 to
+// 4.5, sentences averaging 11 words or fewer with none over 14, and at most
+// one or two topic words, each explained in the passage itself (as "nectar"
+// is). Every list has the comma before "and".
+// .claude/skills/know-how/main-idea-check.mjs holds every passage to these
+// rules, each level to its own numbers.
 
 /** What a choice is: the right answer, or which kind of wrong one. */
 export type MainIdeaKind = 'right' | 'detail' | 'big' | 'notSaid';
@@ -30,7 +41,7 @@ export interface MainIdeaChoice {
   kind: MainIdeaKind;
 }
 
-/** The two kinds of question River Race asks about a passage. */
+/** The two questions a passage's choices answer: what it's mostly about, and its best title. */
 export type MainIdeaAsk = 'about' | 'title';
 
 export interface MainIdeaPassage {
@@ -43,6 +54,12 @@ export interface MainIdeaPassage {
   about: MainIdeaChoice[];
   /** "Which is the best title?" */
   title: MainIdeaChoice[];
+  /** its main idea as a sentence, over "Which 2 details support it?" (GAME-10b) */
+  mainIdea: { text: string };
+  /** about something else entirely: the sentence that doesn't belong (GAME-10b) */
+  offTopic: { text: string };
+  /** the same subject, not this main idea: a wrong supporting detail (GAME-10b) */
+  near: { text: string };
 }
 
 /** Each question, as it's shown and said. */
@@ -73,7 +90,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Yellow Dust', kind: 'detail' },
       { text: 'All About Animals', kind: 'big' },
       { text: 'My Trip to the Zoo', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Bees help plants make fruit and seeds.' },
+    offTopic: { text: 'A train can carry many people from one city to another.' },
+    near: { text: 'Some bees can sting when they feel scared.' }
   },
   {
     id: 'turtle-nest',
@@ -96,7 +116,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Strong Flippers', kind: 'detail' },
       { text: 'Life in the Sea', kind: 'big' },
       { text: 'A Pet Turtle at Home', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Sea turtles lay eggs on a beach, where the babies hatch.' },
+    offTopic: { text: 'A piano has black keys and white keys.' },
+    near: { text: 'Sea turtles can stay underwater for a long time.' }
   },
   {
     id: 'why-sleep',
@@ -119,7 +142,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Ten Hours a Night', kind: 'detail' },
       { text: 'How to Be Healthy', kind: 'big' },
       { text: 'A Funny Dream', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Sleep is good for your body and your brain.' },
+    offTopic: { text: 'Rabbits have long ears and soft fur.' },
+    near: { text: 'Some children sleep with a teddy bear.' }
   },
   {
     id: 'rainbow',
@@ -142,7 +168,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'White Sunlight', kind: 'detail' },
       { text: 'All About Weather', kind: 'big' },
       { text: 'Painting a Rainbow', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Sunlight and rain work together to make a rainbow.' },
+    offTopic: { text: 'Pancakes are a popular breakfast food.' },
+    near: { text: 'Many children like to draw rainbows with crayons.' }
   },
   {
     id: 'wheat-bread',
@@ -166,7 +195,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'A Hot Oven', kind: 'detail' },
       { text: 'Food Around the World', kind: 'big' },
       { text: 'Packing a Lunch', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Bread is made from a plant called wheat.' },
+    offTopic: { text: 'Many cities have tall buildings and busy streets.' },
+    near: { text: 'Many people like bread with butter or jam.' }
   },
   {
     id: 'school-library',
@@ -189,7 +221,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Bring It Back', kind: 'detail' },
       { text: 'A Day at School', kind: 'big' },
       { text: 'How to Write a Story', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'A school library shares its books with children.' },
+    offTopic: { text: 'Dogs wag their tails when they feel happy.' },
+    near: { text: 'Many school libraries have soft chairs and rugs.' }
   },
   {
     id: 'soccer',
@@ -212,7 +247,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'The Goalie', kind: 'detail' },
       { text: 'Sports Around the World', kind: 'big' },
       { text: 'New Soccer Shoes', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Soccer is a team game with a few simple rules.' },
+    offTopic: { text: 'Many families eat dinner together at night.' },
+    near: { text: 'In many countries, soccer is called football.' }
   },
   {
     id: 'firefighters',
@@ -235,7 +273,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Heavy Helmets', kind: 'detail' },
       { text: 'Jobs in Our Town', kind: 'big' },
       { text: 'Building a Fire Truck', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Firefighters work hard to keep people safe.' },
+    offTopic: { text: 'Some airplanes fly high above the clouds.' },
+    near: { text: 'Firefighters often cook meals together at the fire station.' }
   },
   {
     id: 'desert',
@@ -258,7 +299,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Cold Nights', kind: 'detail' },
       { text: 'Places Around the World', kind: 'big' },
       { text: 'Camping with My Family', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Plants and animals have ways to live in the dry desert.' },
+    offTopic: { text: 'Many children like to ride bikes in the park.' },
+    near: { text: 'Some deserts have tall hills of sand.' }
   },
   {
     id: 'penguins',
@@ -281,7 +325,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Waddle, Waddle', kind: 'detail' },
       { text: 'All About Birds', kind: 'big' },
       { text: 'Baby Penguins', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Penguins are birds that cannot fly, but they swim very well.' },
+    offTopic: { text: 'Birthday parties often have cake and balloons.' },
+    near: { text: 'Some penguins keep their eggs warm on their feet.' }
   },
   {
     id: 'seed-grows',
@@ -304,7 +351,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'A Small Root', kind: 'detail' },
       { text: 'The World of Plants', kind: 'big' },
       { text: 'Picking Flowers', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'A tiny seed can grow into a whole plant.' },
+    offTopic: { text: 'Cats use their whiskers to feel things around them.' },
+    near: { text: 'Some people eat sunflower seeds as a snack.' }
   },
   {
     id: 'thunderstorm',
@@ -327,7 +377,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'A Loud Sound', kind: 'detail' },
       { text: 'Weather Around the World', kind: 'big' },
       { text: 'A Sunny Beach Day', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'A thunderstorm has lightning and thunder, so stay safe inside.' },
+    offTopic: { text: 'Grandparents often share stories from when they were young.' },
+    near: { text: 'After a thunderstorm, the air often smells fresh.' }
   },
   {
     id: 'eat-colors',
@@ -350,7 +403,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Orange Carrots', kind: 'detail' },
       { text: 'All About Food', kind: 'big' },
       { text: 'Sweet Desserts', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'It is good to eat fruits and vegetables of many colors.' },
+    offTopic: { text: 'The wind can blow a kite high into the sky.' },
+    near: { text: 'Apples grow on trees, and carrots grow under the ground.' }
   },
   {
     id: 'school-bus',
@@ -373,7 +429,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Quiet Voices', kind: 'detail' },
       { text: 'Ways to Travel', kind: 'big' },
       { text: 'Learning to Drive', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Everyone works together to keep a school bus ride safe.' },
+    offTopic: { text: 'The moon goes around the Earth about once a month.' },
+    near: { text: 'Some children have a long bus ride to school.' }
   },
   {
     id: 'basketball',
@@ -396,7 +455,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'A Metal Ring', kind: 'detail' },
       { text: 'Games for Everyone', kind: 'big' },
       { text: 'A New Team Shirt', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Basketball is a team game played with a ball and a hoop.' },
+    offTopic: { text: 'Horses like to eat grass and hay.' },
+    near: { text: 'Many people like to watch basketball games on TV.' }
   },
   {
     id: 'mail-carriers',
@@ -419,7 +481,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Small Trucks', kind: 'detail' },
       { text: 'People at Work', kind: 'big' },
       { text: 'Writing to a Friend', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Mail carriers work hard to bring us our mail.' },
+    offTopic: { text: 'A puzzle has many pieces that fit together.' },
+    near: { text: 'Many mail carriers wear a blue uniform.' }
   },
   {
     id: 'rain-forest',
@@ -442,7 +507,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Swinging Monkeys', kind: 'detail' },
       { text: 'Forests of the World', kind: 'big' },
       { text: 'Planting a Tree', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Many kinds of plants and animals live in a rain forest.' },
+    offTopic: { text: 'A clock helps us know what time it is.' },
+    near: { text: 'In some rain forests, it rains almost every day.' }
   },
   {
     id: 'elephant-trunk',
@@ -465,7 +533,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'A Water Spray', kind: 'detail' },
       { text: 'Animals of the World', kind: 'big' },
       { text: 'How Elephants Sleep', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Elephants use their trunks in many ways.' },
+    offTopic: { text: 'At recess, children play outside with their friends.' },
+    near: { text: 'Elephants have big ears that help them stay cool.' }
   },
   {
     id: 'butterfly',
@@ -488,7 +559,10 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Lots of Leaves', kind: 'detail' },
       { text: 'Bugs All Around Us', kind: 'big' },
       { text: 'Flying South for Winter', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'A caterpillar changes into a butterfly as it grows.' },
+    offTopic: { text: 'Glasses help some people see more clearly.' },
+    near: { text: 'Butterflies like to drink sweet juice from flowers.' }
   },
   {
     id: 'snowflakes',
@@ -511,6 +585,9 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Six Arms', kind: 'detail' },
       { text: 'The Four Seasons', kind: 'big' },
       { text: 'Building a Snowman', kind: 'notSaid' }
-    ]
+    ],
+    mainIdea: { text: 'Snowflakes are made when water freezes high in the clouds.' },
+    offTopic: { text: 'Teachers write on the board to help children learn.' },
+    near: { text: 'Many children like to play in the snow.' }
   }
 ];

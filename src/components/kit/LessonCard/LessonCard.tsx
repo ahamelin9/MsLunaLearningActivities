@@ -1,8 +1,8 @@
 /**
  * LessonCard: one lesson on the library's path, in order: done, up next or
- * locked (PRG-7, DES-13).
+ * locked (PRG-7, DES-13), or open while "Unlock all" is on (OPS-17).
  *
- * Props:  number · title · state: 'done' | 'next' | 'locked'
+ * Props:  number · title · state: 'done' | 'next' | 'open' | 'locked'
  *         compact?: a done lesson is a round chip, just its number and the
  *         check, so a skill of many lessons stays short (CUR-28)
  *         minutes?: "took N min" when done, "about N min" otherwise; left
@@ -17,7 +17,9 @@
  *         data-shot (for the screenshots and checks) · className is layout only
  * States: done (a check badge, "took N min"; compact: a chip, no time) · next (a glowing action border,
  *         an "Up next" tag that stays centred under reduced motion, "about N
- *         min", the rounds bar once started) · locked (dashed on the well, a
+ *         min", the rounds bar once started) · open (the plain card: no badge,
+ *         no glow, no tag; "about N min", and the practice chip and rounds bar
+ *         as up next has them; OPS-17) · locked (dashed on the well, a
  *         lock badge, "about N min", a wobble on tap) · opened (the shared pop,
  *         once; none under reduced motion) · pressed (:active, done and next
  *         only)
@@ -47,7 +49,7 @@ import styles from './LessonCard.module.scss';
 interface LessonCardProps {
   number: number;
   title: string;
-  state: 'done' | 'next' | 'locked';
+  state: 'done' | 'next' | 'open' | 'locked';
   minutes?: number;
   rounds?: { done: number; total: number };
   practice?: { done: number; goal: number };
@@ -88,11 +90,13 @@ export function LessonCard({
   };
 
   const n = minutes === undefined ? undefined : Math.max(1, Math.round(minutes));
-  const time = n === undefined ? '' : state === 'done' ? `, took ${n} minutes` : state === 'next' ? `, about ${n} minutes` : '';
-  const practiced = state === 'next' && practice && practice.done > 0;
+  // up next, or open with "Unlock all" (OPS-17): a lesson to play, not done yet
+  const playable = state === 'next' || state === 'open';
+  const time = n === undefined ? '' : state === 'done' ? `, took ${n} minutes` : playable ? `, about ${n} minutes` : '';
+  const practiced = playable && practice && practice.done > 0;
   const practiceSaid = practiced ? `, practice ${practice.done} of ${practice.goal}` : '';
-  const said = `Lesson ${number}, ${title}, ${state === 'done' ? 'done' : state === 'next' ? 'up next' : 'locked'}${practiceSaid}${time}`;
-  const started = state === 'next' && rounds && rounds.done > 0;
+  const said = `Lesson ${number}, ${title}, ${state === 'next' ? 'up next' : state}${practiceSaid}${time}`;
+  const started = playable && rounds && rounds.done > 0;
 
   // done, in a tray of many: a chip with its number, so a long skill stays short
   if (compact && state === 'done') {
@@ -124,7 +128,7 @@ export function LessonCard({
       onClick={tap}
     >
       {state === 'next' && <Chip variant="accent" className={styles.tag}>Up next</Chip>}
-      {state !== 'next' && (
+      {(state === 'done' || state === 'locked') && (
         <span className={styles.badge} data-variant={state} aria-hidden="true">
           <Icon name={state === 'done' ? 'check' : 'lock'} size={16} />
         </span>

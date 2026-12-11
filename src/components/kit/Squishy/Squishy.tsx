@@ -10,21 +10,26 @@
  *         toffee", "Bear, glow", "Not found yet: Bear", "Not found yet: a
  *         mystery squishy") · onClick · className is layout only
  *         SquishyDots: dots: a colour found, 'grey' (a usual colour still to
- *         find) or '?' (a rare one still to find) · label
+ *         find) or '?' (a rare one still to find) · label · picked?, onPick?,
+ *         said?, held? (pickable, DES-37: each colour found a button, the one
+ *         showing ringed) · Squishy's fit? shrinks it to its column (DES-37)
  * States: found (its colours; a rare or super-rare one wears a twinkling
  *         sparkle) · super rare (swirl: caramel with cream waves; shimmer: honey
  *         with bands of light; glow: honey with a soft halo; a select few move,
  *         and hold still under reduced motion) · ghost (a not-found squishy: its
  *         shape, greyed) · mystery (a harder one: a dashed "?" slot) · squish (a
  *         found one, tapped: the shared squish) · wobble (a ghost or "?", tapped)
- * Tokens: --sq-size, --sq-fill, --sq-edge, --sq-top, --sq-motion
+ *         · pickable dots: picked (ringed) · pressed (the dot sinks on its ledge)
+ * Tokens: --sq-full, --sq-size, --sq-fill, --sq-edge, --sq-top, --sq-motion,
+ *         --pick-dot, --pick-ledge, --pick-edge, --pick-ring
  * Reads:  --illo-squishy-* (its colours, muzzle, cheeks, ears, leaf), --illo-line,
  *         --illo-shadow, --illo-shine, --illo-spark-rare(-deep),
  *         --illo-spark-super(-edge), --edge, --well, --soil, --ink-soft,
  *         --radius-card, --radius-tile, --radius-chip, --border-hair,
  *         --border-regular, --text-display-l, --text-tag, --motion-squish,
  *         --motion-wobble, --motion-twinkle, --motion-swirl, --motion-sheen,
- *         --motion-halo, --space-*
+ *         --motion-halo, --space-*; the pickable dots --action, --focus,
+ *         --ledge-small, --press-depth, --dur-tap, --ease-standard, --border-thick
  * Board:  Squishies (the shelf: kinds, ghosts, "?" slots, colour dots), Done
  *         (the new squishy), Library (the Squishy Shelf card). The kinds and
  *         looks the board only names are on the sample sheet Alex OKed
@@ -64,6 +69,8 @@ interface SquishyProps {
   colour?: SquishyColour;
   state?: 'found' | 'ghost' | 'mystery';
   size?: 64 | 96 | 128;
+  /** shrinks to the width it's given, up to its size; it sits in a size container (DES-37) */
+  fit?: boolean;
   label?: string;
   onClick?: () => void;
   className?: string;
@@ -122,7 +129,7 @@ function Drawing({ kind, look, ghost }: { kind: SquishyKind; look?: SquishyLook;
   );
 }
 
-export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, label, onClick, className }: SquishyProps) {
+export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, fit = false, label, onClick, className }: SquishyProps) {
   // each tap restarts the squish (or the wobble) on a fresh key
   const [bump, setBump] = useState(0);
   const cancel = useRef<() => void>(undefined);
@@ -146,6 +153,7 @@ export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, labe
       type="button"
       className={cx(styles.root, className)}
       data-size={size}
+      data-fit={fit ? '' : undefined}
       data-colour={found ? colour : undefined}
       data-look={worn?.look}
       data-moves={worn?.moves ? '' : undefined}
@@ -169,12 +177,58 @@ export function Squishy({ kind, colour = 'oat', state = 'found', size = 96, labe
   );
 }
 
-/** One kind's colours: found (its colour), 'grey' (usual, still to find), '?' (rare, still to find). */
-export function SquishyDots({ dots, label, className }: { dots: DotColour[]; label: string; className?: string }) {
+interface SquishyDotsProps {
+  dots: DotColour[];
+  label: string;
+  /** the dot showing, ringed, when they're pickable */
+  picked?: number;
+  /** makes each colour found a button: the dot tapped, by its place (DES-37) */
+  onPick?: (index: number) => void;
+  /** a pickable dot's name for a screen reader, by its place */
+  said?: (index: number) => string;
+  /** a pickable dot held pressed, by its place (the Kit page) */
+  held?: number;
+  className?: string;
+}
+
+const isFound = (d: DotColour): d is SquishyColour => d !== 'grey' && d !== '?';
+const dotColour = (d: DotColour) => (d === '?' ? 'rare-unknown' : d);
+
+/**
+ * One kind's colours: found (its colour), 'grey' (usual, still to find), '?'
+ * (rare, still to find). Pickable (onPick, DES-37), each colour found is a
+ * button and the one showing is ringed; those still to find stay dots.
+ */
+export function SquishyDots({ dots, label, picked, onPick, said, held, className }: SquishyDotsProps) {
+  if (onPick)
+    return (
+      <span className={cx(styles.dots, className)} data-pickable="" role="group" aria-label={label}>
+        {dots.map((d, i) =>
+          isFound(d) ? (
+            <button
+              key={i}
+              type="button"
+              className={styles.pick}
+              aria-pressed={picked === i}
+              aria-label={said?.(i) ?? d}
+              onClick={() => onPick(i)}
+              data-state={held === i ? 'pressed' : undefined}
+              data-shot="squishy-dot"
+            >
+              <span className={styles.dot} data-colour={d} />
+            </button>
+          ) : (
+            <span key={i} className={styles.pickSpace}>
+              <span className={styles.dot} data-colour={dotColour(d)}>{d === '?' ? '?' : null}</span>
+            </span>
+          )
+        )}
+      </span>
+    );
   return (
     <span className={cx(styles.dots, className)} role="img" aria-label={label}>
       {dots.map((d, i) => (
-        <span key={i} className={styles.dot} data-colour={d === '?' ? 'rare-unknown' : d}>{d === '?' ? '?' : null}</span>
+        <span key={i} className={styles.dot} data-colour={dotColour(d)}>{d === '?' ? '?' : null}</span>
       ))}
     </span>
   );

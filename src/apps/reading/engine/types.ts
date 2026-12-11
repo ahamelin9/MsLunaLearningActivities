@@ -43,6 +43,23 @@ export interface StartChoice {
 }
 
 /**
+ * A game's own start screen (GAME-10a: the teacher's picked games have
+ * theirs), drawn on the stage in place of the picture, "how tricky" and
+ * "Let's play!". It keeps its own choices (`storageService.gameSetup`) and
+ * starts the play with them: the setup reaches `makeRounds`.
+ */
+export interface StartProps {
+  onStart: (setup: unknown) => void;
+  /** Luna says a line on her perch, for a tap on one of its choices */
+  say: (line: string) => void;
+}
+
+/** What a game reported at its end (`api.report`), for its own done screen. */
+export interface SummaryProps {
+  result: unknown;
+}
+
+/**
  * The contract every mini-game plays against. The shell owns the loop
  * (start, feedback, reward, next); a game only says what happened.
  */
@@ -94,6 +111,25 @@ export interface GameApi {
    * countdown waits for this (What's Missing, once the desk is hidden).
    */
   asking: () => void;
+  /**
+   * A game with its own done screen (`Summary`) says how the play went,
+   * before its last round is won (GAME-10a: the podium). `score` gives the
+   * stars instead of the rounds: questions right the first time, of those
+   * asked, by the same rule (PRG-1); or, with `stars`, the game's own (Word
+   * Quest's, by how many questions a trip took, GAME-12a), which time leaves
+   * alone.
+   */
+  report: (result: unknown, score?: Score) => void;
+}
+
+/** How a game with its own done screen scored a play (`report`). */
+export interface Score {
+  firstTry: number;
+  asked: number;
+  /** its own stars, 0 to 3, in place of the rule's */
+  stars?: 0 | 1 | 2 | 3;
+  /** false: this play wins no squishy (GAME-12d: a Word Quest trip under 2 stars, as hers) */
+  squishy?: boolean;
 }
 
 /** How the game's entry looks in Luna's library — deliberately not all cards. */
@@ -155,9 +191,11 @@ export interface GameDef<TRound = never> {
   shape: GameShape;
   /**
    * The game draws Luna on its own stage (Feed Luna), so the shell's perch
-   * shows her line without its owl: one Luna per screen (DES-12).
+   * shows her line without its owl: one Luna per screen (DES-12). A function
+   * says so play by play, from the play's first round (Boat Race: only when
+   * a child races Luna's boat, with her in it).
    */
-  ownLuna?: boolean;
+  ownLuna?: boolean | ((round: TRound) => boolean);
   /**
    * What a round asks, for its countdown at 1st and 2nd grade (CUR-16,
    * engine/timer.ts). Left out, or undefined for a round, it isn't timed
@@ -176,11 +214,34 @@ export interface GameDef<TRound = never> {
   sticker: string;
   /** its own choice on the start screen, in place of "how tricky" (GAME-13a) */
   startChoice?: StartChoice;
+  /** its own start screen, in place of the shell's (GAME-10a) */
+  Start?: React.FC<StartProps>;
+  /**
+   * Its own done screen (GAME-10a), from what it `report`ed: `Summary` takes
+   * the place of the mark and the stars, and `Review` goes over the reward on
+   * the right (what to look at again). The time and the shelf are left out.
+   */
+  Summary?: React.FC<SummaryProps>;
+  Review?: React.FC<SummaryProps>;
+  /**
+   * With its own start screen, the done screen's two buttons: play again with
+   * the same setup, and back to the start screen to change it. `next`, from
+   * what it reported, may add a third that plays on with a new setup ("Go to
+   * the next world", GAME-12a).
+   */
+  again?: { same: string; change: string; next?: (result: unknown) => { label: string; setup: unknown } | undefined };
+  /** No rounds bar in the header: the game shows how far along it is itself (Boat Race's river) */
+  noBar?: boolean;
+  /** its own button in the header, on every screen of it (GAME-12d: Word Quest's "My Explorers"); `atStart` on its start screen only */
+  Header?: React.FC<{ atStart: boolean }>;
+  /** the done screen's words over a new squishy, in place of "New squishy for your shelf" (GAME-12d) */
+  squishyLabel?: string;
   /**
    * Built once per play so rounds never repeat within a session. `choice` is
-   * the value picked on the game's start choice, when it has one.
+   * the value picked on the game's start choice, when it has one; `setup` what
+   * its own start screen started it with.
    */
-  makeRounds: (opts: { grade: GradeLevel; difficulty: Difficulty; count: number; choice?: number }) => TRound[];
+  makeRounds: (opts: { grade: GradeLevel; difficulty: Difficulty; count: number; choice?: number; setup?: unknown }) => TRound[];
   Play: React.FC<{ round: TRound; api: GameApi }>;
   /**
    * The word a round is about, when it is heard and never shown (a sight

@@ -1,0 +1,139 @@
+// Boat Race's race screen (GAME-10a). Two views take turns on the stage: the
+// question fills it while a question is asked (a 4th grade passage and its
+// four answers need all of it, measured on the 1024 iPad), with the race in
+// miniature at the top, where the child's boat moves once it's answered; and
+// the whole river shows between turns, for Luna's boat's turn and for "you're
+// up!": the river across the top, then what the turn is doing beside the
+// boats' chips and End race. Both take the stage's whole width (Alex,
+// 2026-12-08: "how come we are not using as much height as there is on the
+// screen?… inside of a box within a smaller box"). Roles and the space
+// scale only.
+
+@use 'styles/mixins' as *;
+
+.race {
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: none;
+
+  @include bp(short) {
+    gap: var(--space-3);
+  }
+}
+
+// whose turn it is, before the question, in their boat's colour
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  font: var(--text-label-small);
+  color: var(--ink);
+}
+
+// once it's answered: its extras and "Move my boat", beside the map;
+// then, while the boat moves, what it's doing
+.result {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+
+  // what a special space did, beside the map: it wraps there, a
+  // size down, so the row stays as tall as "Move my boat" (measured, the
+  // longest: the Whirlpool Shield's)
+  .leg {
+    border-radius: var(--radius-card);
+    font: var(--text-label-small);
+    text-align: right;
+  }
+}
+
+.said {
+  font: var(--text-label);
+  color: var(--ink);
+  animation: var(--motion-pop);
+}
+
+.extra {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  font: var(--text-label-small);
+  color: var(--accent-text);
+  animation: var(--motion-pop);
+}
+
+// ---------- the river view ----------
+.below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// the boat whose turn it is, big, and what it's doing
+.turn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.turn-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.turn-line {
+  font: var(--text-display-s);
+  color: var(--ink);
+}
+
+// what a special space did: "A star! Zoom ahead 2 spaces!"
+.leg {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  font: var(--text-label);
+  color: var(--accent-text);
+  animation: var(--motion-pop);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+
+  @include bp(narrow) {
+    align-items: center;
+  }
+}
+
+// the boat whose turn it is, big
+.big {
+  animation: var(--motion-pop);
+}
+
+// a boat's colour, as on the river
+.who {
+  background: var(--picture-1);
+
+  &[data-tint='0'] { background: var(--accent-soft); }
+  &[data-tint='2'] { background: var(--picture-2); }
+  &[data-tint='3'] { background: var(--picture-3); }
+  &[data-tint='4'] { background: var(--picture-4); }
+  &[data-tint='5'] { background: var(--picture-5); }
+  &[data-tint='6'] { background: var(--soil); }
+}

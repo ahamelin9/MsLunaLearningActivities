@@ -4,10 +4,11 @@ import type { GradeLevel } from '@/types/reading';
 import { storageService } from '@/utils/storage';
 import { GRADES } from '@/data/readingCurriculum';
 import { soundManager } from '@/utils/audio';
-import { Chip, ChunkyButton, Icon, Modal, PaperCard, Switch } from '@/components/kit';
+import { Chip, ChunkyButton, Icon, Modal, PaperCard, Switch, TextField } from '@/components/kit';
 import { PICKABLE_WORDS, WEEK_WORDS_MAX } from '@/apps/reading/engine/weekWords';
 import { CheatSheet } from '../CheatSheet/CheatSheet';
 import { WeekWords } from '../WeekWords/WeekWords';
+import { checkUnlockPassword, type UnlockAnswer } from '@/utils/unlock';
 import styles from './SettingsModal.module.scss';
 
 interface SettingsModalProps {
@@ -41,7 +42,7 @@ const speedOf = (rate: number) => (rate < 0.85 ? 0.75 : rate <= 1.05 ? 0.95 : 1.
  * The Teacher's corner, once Settings (DES-9b, DES-29): a wide kit Modal behind
  * the grown-up gate (SET-1), with two panels side by side, stacked on a
  * portrait iPad. "My class": the grade, this week's words (CUR-9), what they
- * learn (the cheat sheet, CUR-8) and resetting progress. "On this device":
+ * learn (the cheat sheet, CUR-8), Unlock all (OPS-17) and resetting progress. "On this device":
  * sound, Ms. Luna's voice and its speed, less motion, and light and dark
  * (DES-16). "Which voice" went in DES-30: one rendered voice, nothing to pick. The cheat sheet and the word picker open in its place, and their
  * "Back" comes here.
@@ -53,6 +54,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, progress, 
   // this week's words, in place of Settings (CUR-9)
   const [picking, setPicking] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  // "Unlock all" asks for its password before it turns on (OPS-17)
+  const [askingUnlock, setAskingUnlock] = useState(false);
+  const [unlockTried, setUnlockTried] = useState('');
+  const [unlockAnswer, setUnlockAnswer] = useState<UnlockAnswer | null>(null);
+  const [checkingUnlock, setCheckingUnlock] = useState(false);
   const { settings } = progress;
 
   const update = (partial: Partial<UserSettings>) => {
@@ -60,8 +66,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, progress, 
     storageService.updateSettings(partial);
   };
 
+  const stopAsking = () => {
+    setAskingUnlock(false);
+    setUnlockTried('');
+    setUnlockAnswer(null);
+  };
+
+  // on needs the password, checked by the Worker (or Vite's dev server); off never does
+  const switchUnlock = (on: boolean) => {
+    if (!on) {
+      stopAsking();
+      update({ unlockAll: false });
+      return;
+    }
+    soundManager.playPop();
+    setAskingUnlock(true);
+  };
+
+  const tryUnlock = async () => {
+    if (checkingUnlock || unlockTried === '') return;
+    setCheckingUnlock(true);
+    const answer = await checkUnlockPassword(unlockTried);
+    setCheckingUnlock(false);
+    if (answer === 'right') {
+      stopAsking();
+      update({ unlockAll: true });
+    } else {
+      setUnlockAnswer(answer);
+    }
+  };
+
   const close = () => {
     soundManager.playPop();
+    stopAsking();
     setConfirmingReset(false);
     setTeaching(false);
     setPicking(false);
@@ -193,6 +230,71 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, progress, 
                 See them
               </ChunkyButton>
             </div>
+          </section>
+
+          {/* for trying things out (OPS-17): every lock reads open while
+              it's on; it changes no progress, so off again they're back */}
+          <section className={styles.group}>
+            <div className={styles.row}>
+              <span className={styles.text}>
+                <span className={styles.name}>Unlock all</span>
+                <span className={styles.desc}>Opens every lesson, level, world, squishy and badge to try, with the unlock password. Turned off, the locks come back and progress is kept.</span>
+              </span>
+              <Switch
+                on={settings.unlockAll}
+                onChange={switchUnlock}
+                label="Unlock all"
+                data-shot="unlock-all"
+              />
+            </div>
+            {askingUnlock && (
+              <form
+                className={styles.confirm}
+                data-shot="unlock-ask"
+                onSubmit={event => {
+                  event.preventDefault();
+                  void tryUnlock();
+                }}
+              >
+                <TextField
+                  label="Unlock password"
+                  name="unlock-password"
+                  type="password"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoFocus
+                  value={unlockTried}
+                  onChange={event => {
+                    setUnlockTried(event.target.value);
+                    setUnlockAnswer(null);
+                  }}
+                  wrong={unlockAnswer === 'wrong'}
+                  note={
+                    unlockAnswer === 'wrong'
+                      ? 'That’s not it. Try again.'
+                      : unlockAnswer === 'unreachable'
+                        ? 'Couldn’t check it. Try again when this device is online.'
+                        : undefined
+                  }
+                  data-shot="unlock-password"
+                />
+                <span className={styles.choices}>
+                  <ChunkyButton type="submit" variant="action" icon="lock" disabled={checkingUnlock || unlockTried === ''} data-shot="unlock-go">
+                    Unlock
+                  </ChunkyButton>
+                  <ChunkyButton
+                    onClick={() => {
+                      soundManager.playPop();
+                      stopAsking();
+                    }}
+                  >
+                    Cancel
+                  </ChunkyButton>
+                </span>
+              </form>
+            )}
           </section>
 
           <section className={styles.group} data-place="last">

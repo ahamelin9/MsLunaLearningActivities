@@ -1,8 +1,10 @@
 // Squishy on the Kit page (DES-7c, PRG-5b): the 18 kinds, the colours (usual,
 // rare), the super-rare looks, still and moving, ghost and "?" slot, the sizes,
 // and the colour dots, on a card as on the shelf. Tap one: a found squishy
-// squishes, the others wobble.
+// squishes, the others wobble. The pickable dots (DES-37): tap a colour found
+// and the squishy above shows it.
 
+import { useState } from 'react';
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
 import { Chip } from '../Chip/Chip';
 import { Squishy, SquishyDots, type SquishyColour, type SquishyKind } from './Squishy';
@@ -14,6 +16,24 @@ const KINDS: [SquishyKind, SquishyColour][] = [
 ];
 const COLOURS: SquishyColour[] = ['oat', 'caramel', 'toffee', 'cream', 'cocoa', 'blush', 'butter', 'sage', 'sky', 'lilac'];
 const GHOSTS: SquishyKind[] = ['frog', 'donut', 'mushroom', 'dumpling', 'hamster', 'heart', 'bear', 'moon', 'cloud'];
+const SAID = ['usual', 'rare', 'super rare'];
+
+/** A squishy over its pickable dots, as on the shelf: a tap on a colour found shows it. */
+function Picker({ kind, dots, first }: { kind: SquishyKind; dots: ('grey' | '?' | SquishyColour)[]; first: number }) {
+  const [shown, setShown] = useState(first);
+  return (
+    <>
+      <Squishy kind={kind} colour={dots[shown] as SquishyColour} size={64} fit />
+      <SquishyDots
+        dots={dots}
+        label={`${kind}: its colours`}
+        picked={shown}
+        onPick={setShown}
+        said={i => `Show the ${kind} in ${SAID[i]}`}
+      />
+    </>
+  );
+}
 
 export default function SquishyKit() {
   return (
@@ -59,6 +79,16 @@ export default function SquishyKit() {
           <SquishyDots dots={['oat', 'cream', 'caramel', 'toffee', 'cocoa', 'blush', 'sage', 'sky', 'butter', 'lilac', 'honey']} label="Every colour" />
         </Specimen>
         <Specimen label="tag, shimmering"><Chip variant="rare" icon="sparkle" shimmer>Rare colour: blush!</Chip></Specimen>
+      </Specimens>
+      <Specimens title="Pickable colour dots (DES-37): tap a colour found; the one showing is ringed" on="card">
+        <Specimen label="all 3 found, rare showing" column><Picker kind="ball" dots={['oat', 'blush', 'honey']} first={1} /></Specimen>
+        <Specimen label="2 found, usual showing" column><Picker kind="cat" dots={['caramel', 'butter', '?']} first={0} /></Specimen>
+        <Specimen label="1 found: a ring, nothing else to pick" column><Picker kind="frog" dots={['oat', '?', '?']} first={0} /></Specimen>
+        <Specimen label="usual still to find" column><Picker kind="bunny" dots={['grey', 'blush', '?']} first={1} /></Specimen>
+        <Specimen label="pressed (held)">
+          <SquishyDots dots={['toffee', 'cocoa', '?']} label="Pressed" picked={1} held={0} onPick={() => {}} said={() => 'Pressed'} />
+        </Specimen>
+        <Specimen label="fit: 96 in a 64 column" column><Squishy kind="toast" colour="caramel" fit /></Specimen>
       </Specimens>
     </>
   );

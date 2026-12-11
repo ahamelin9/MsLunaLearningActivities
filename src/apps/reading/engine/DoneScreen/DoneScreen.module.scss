@@ -30,6 +30,23 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
+
+  // a game's own done screen (GAME-10a): its podium takes half
+  &[data-own='summary'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    @include bp(narrow) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// a game's own summary, on the soft accent in place of the mark
+.summary {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 // ---------- the lesson is done ----------
@@ -151,6 +168,8 @@
 
 // ---------- what comes next ----------
 .next {
+  // a game's long review list scrolls inside it (GAME-10a), the buttons stay put
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -237,4 +256,16 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-4);
+
+  // a game's own again and back, longer words ("Change players or
+  // questions", GAME-10a): each as wide as its words, wrapping to a second
+  // row, so none spills out of its button
+  &[data-own='again'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 auto;
+    }
+  }
 }

@@ -36,8 +36,14 @@ import * as luna from '../../src/apps/reading/engine/luna';
 import { SHELF_LINES, SQUISHY_KINDS } from '../../src/apps/reading/engine/squishies';
 import { GAMES } from '../../src/apps/reading/games';
 import { lessonsFor } from '../../src/apps/reading/engine/lessons';
-import { KINDS as WORD_TRAIL_KINDS, WORLDS as WORD_TRAIL_WORLDS } from '../../src/data/grade34/kindsOfWords';
+import {
+  KINDS as WORD_QUEST_KINDS,
+  SENTENCES as WORD_QUEST_SENTENCES,
+  WORLDS as WORD_QUEST_WORLDS
+} from '../../src/data/grade34/kindsOfWords';
+import * as WORD_QUEST_LINES from '../../src/apps/reading/games/WordQuest/lines';
 import { MAIN_IDEA_PASSAGES, MAIN_IDEA_QUESTIONS } from '../../src/data/grade34/mainIdea';
+import { MAIN_IDEA_LEVEL_2 } from '../../src/data/grade34/mainIdeaLevel2';
 import { COMMA_LEVELS } from '../../src/data/grade34/commas';
 import { parseList } from '../../src/apps/reading/games/CommaCafe/commaRules';
 
@@ -379,15 +385,27 @@ export function buildInventory(): Clip[] {
   harvest(content.PASSAGES);
   for (const passage of content.PASSAGES)
     for (const blank of passage.blanks) for (const part of content.readWithGap(blank)) if (part.text) prose.add(part.text);
-  // Word Trail's sentences (GAME-12a): `text` is read to the child whole, and
-  // every `word` is said when tapped or asked about; its kinds' lines and its
-  // landmark lines are `{ text }` parts
-  harvest(WORD_TRAIL_WORLDS);
-  harvest(WORD_TRAIL_KINDS);
-  // River Race's passages (GAME-10a): each sentence and both questions are
-  // read on "Read it to me"; the choices are only read by the child, so not
-  // the whole passage (its `title` question would count as spoken)
-  for (const passage of MAIN_IDEA_PASSAGES) harvest(passage.lines);
+  // Word Quest's sentences (GAME-12a): `text` is read to the child whole, and
+  // every `word` is said when tapped or asked about; its kinds' lines, its
+  // landmark lines and the game's own (some made from others, which the
+  // source scan can't see) are `{ text }` parts
+  harvest(WORD_QUEST_SENTENCES);
+  harvest(WORD_QUEST_WORLDS);
+  harvest(WORD_QUEST_KINDS);
+  harvest({ ...WORD_QUEST_LINES });
+  // Boat Race's passages, both levels (GAME-10a, GAME-10b, GAME-10d): "Read
+  // it to me" reads each sentence and every choice, the main idea, and the
+  // sentence that doesn't belong (Off-topic) or doesn't support it (Supporting
+  // details). Each part on its own, never the whole passage: its `lines` key
+  // would make every word tappable
+  for (const passage of [...MAIN_IDEA_PASSAGES, ...MAIN_IDEA_LEVEL_2]) {
+    harvest(passage.lines);
+    harvest(passage.about);
+    harvest(passage.title);
+    harvest(passage.mainIdea);
+    harvest(passage.offTopic);
+    harvest(passage.near);
+  }
   harvest(MAIN_IDEA_QUESTIONS);
   harvest(content.MINI_STORIES);
   harvest(content.LETTERS);

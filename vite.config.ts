@@ -3,12 +3,14 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 // the recording page's save, under `npm run dev` only (VOX-7)
 import { takesServer } from './scripts/voice/takes-server.mjs'
+// "Unlock all"'s password, under `npm run dev` only, as the Worker checks it live (OPS-17)
+import { unlockServer } from './scripts/dev-unlock.mjs'
 
 const src = fileURLToPath(new URL('./src', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), takesServer()],
+  plugins: [react(), takesServer(), unlockServer()],
   resolve: {
     // `@/utils/audio` from anywhere in TypeScript; stylesheets use loadPaths below
     alias: { '@': src }

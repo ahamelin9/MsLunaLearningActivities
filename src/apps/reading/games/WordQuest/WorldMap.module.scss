@@ -1,0 +1,161 @@
+// A world's picture (GAME-12a): its sky and ground (each world's own
+// illustration colours, --illo-world-<n>-*), its path and stops, the landmark
+// (Landmark.module.scss) and the explorer. The scene is drawn to the box's
+// own size (WorldMap.tsx), so whatever holds it sets its size: beside the
+// worlds on the start screen, beside the question in a trip, a band over it
+// on a portrait iPad.
+
+.map {
+  --sky: var(--illo-world-1-sky);
+  --ground: var(--illo-world-1-ground);
+  --hill: var(--illo-world-1-hill);
+
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: var(--radius-card);
+  background: var(--sky);
+
+  &[data-world='2'] {
+    --sky: var(--illo-world-2-sky);
+    --ground: var(--illo-world-2-ground);
+    --hill: var(--illo-world-2-hill);
+  }
+
+  &[data-world='3'] {
+    --sky: var(--illo-world-3-sky);
+    --ground: var(--illo-world-3-ground);
+    --hill: var(--illo-world-3-hill);
+  }
+
+  &[data-world='4'] {
+    --sky: var(--illo-world-4-sky);
+    --ground: var(--illo-world-4-ground);
+    --hill: var(--illo-world-4-hill);
+  }
+
+  &[data-world='5'] {
+    --sky: var(--illo-world-5-sky);
+    --ground: var(--illo-world-5-ground);
+    --hill: var(--illo-world-5-hill);
+  }
+
+  &[data-world='6'] {
+    --sky: var(--illo-world-6-sky);
+    --ground: var(--illo-world-6-ground);
+    --hill: var(--illo-world-6-hill);
+  }
+
+  &[data-world='7'] {
+    --sky: var(--illo-world-7-sky);
+    --ground: var(--illo-world-7-ground);
+    --hill: var(--illo-world-7-hill);
+  }
+
+  &[data-world='8'] {
+    --sky: var(--illo-world-8-sky);
+    --ground: var(--illo-world-8-ground);
+    --hill: var(--illo-world-8-hill);
+  }
+
+  height: 100%;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+// a soft cloud or two in the sky
+.cloud {
+  fill: var(--illo-world-cloud);
+}
+
+.hill {
+  fill: var(--hill);
+}
+
+.ground {
+  fill: var(--ground);
+}
+
+// the path: a sandy band with a soft edge
+.path,
+.path-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.path {
+  stroke: var(--illo-world-path);
+}
+
+.path-edge {
+  stroke: var(--illo-world-path-edge);
+}
+
+.start {
+  fill: var(--illo-world-path-edge);
+}
+
+// a stop still to reach: a pale stone
+.stop {
+  fill: var(--illo-tile-cream);
+  stroke: var(--illo-tile-brown);
+  stroke-width: var(--border-regular);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--dur-quick) var(--ease-standard);
+
+  // walked: the colour of an earned star
+  &[data-state~='walked'] {
+    fill: var(--illo-star);
+    stroke: var(--illo-star-edge);
+  }
+
+  // just reached: the shared pop
+  &[data-state~='won'] {
+    animation: var(--motion-pop);
+  }
+}
+
+// the explorer stands on its stop, and glides along the path to the next
+.explorer {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  translate: -50% -88%;
+  transition:
+    left calc(var(--dur-enter) * 1.5) var(--ease-in-out),
+    top calc(var(--dur-enter) * 1.5) var(--ease-in-out);
+  pointer-events: none;
+
+  // in a band, a little smaller, so it stands on the path's height; still a
+  // whole 48px tap target, since the kit's squishy is a button (layout-audit)
+  .map[data-band] & {
+    scale: 0.85;
+    transform-origin: bottom center;
+  }
+}
+
+// landing on the stop: the shared squish
+.hop[data-state='hopping'] {
+  display: block;
+  animation: var(--motion-squish);
+  animation-delay: calc(var(--dur-enter) * 1.5);
+}
+
+// the world's name, on a tag in the picture's corner
+.name {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-regular) solid var(--edge);
+  border-radius: var(--radius-chip);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--text-label);
+}

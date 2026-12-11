@@ -1,0 +1,199 @@
+// The landmarks at the ends of Word Quest's worlds (GAME-12a): illustration
+// colours through classes, never fill="#…" in the markup (colour.md,
+// Illustrations). They're things, the same in light and dark.
+
+.landmark {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+
+  // reached: the shared pop
+  &[data-state='reached'] {
+    animation: var(--motion-pop);
+  }
+}
+
+// ---- the Reading Tree ----
+.trunk {
+  fill: var(--illo-tile-toffee);
+  stroke: var(--illo-tile-walnut);
+}
+
+.crown-edge {
+  fill: var(--illo-tile-olive);
+  stroke: var(--illo-tile-olive);
+}
+
+.crown {
+  fill: var(--illo-tile-sage);
+}
+
+.star {
+  fill: var(--illo-star);
+  stroke: var(--illo-star-edge);
+}
+
+// ---- Pip's house ----
+.walls {
+  fill: var(--illo-tile-almond);
+  stroke: var(--illo-tile-brown);
+}
+
+.roof,
+.chimney {
+  fill: var(--illo-tile-toffee);
+  stroke: var(--illo-tile-walnut);
+}
+
+.door {
+  fill: var(--illo-tile-walnut);
+}
+
+.window {
+  fill: var(--illo-tile-cream);
+  stroke: var(--illo-tile-brown);
+}
+
+// ---- the Big Beehive ----
+.hive {
+  fill: var(--illo-hive);
+  stroke: var(--illo-hive-edge);
+}
+
+.band {
+  fill: none;
+  stroke: var(--illo-hive-edge);
+}
+
+.stand {
+  fill: var(--illo-tile-toffee);
+  stroke: var(--illo-tile-walnut);
+}
+
+.bee {
+  fill: var(--illo-hive-bee);
+  stroke: var(--illo-line);
+}
+
+.bee-stripe {
+  fill: none;
+  stroke: var(--illo-line);
+}
+
+.wing {
+  fill: var(--illo-tile-cream);
+  stroke: var(--illo-line);
+}
+
+// ---- water at a landmark's foot (GAME-12b): the river's water
+.water {
+  fill: var(--illo-river-water);
+  stroke: var(--illo-river-bank);
+}
+
+.glint {
+  fill: none;
+  stroke: var(--illo-river-glint);
+}
+
+// ---- the Water Mill ----
+.wheel {
+  fill: var(--illo-tile-caramel);
+  stroke: var(--illo-tile-walnut);
+}
+
+.wheel-rim {
+  fill: none;
+  stroke: var(--illo-tile-walnut);
+}
+
+.spoke {
+  fill: none;
+  stroke: var(--illo-tile-walnut);
+}
+
+.hub {
+  fill: var(--illo-tile-walnut);
+}
+
+// ---- the Lighthouse ----
+.tower {
+  fill: var(--illo-tile-cream);
+}
+
+.stripe {
+  fill: var(--illo-tile-clay);
+}
+
+.tower-line {
+  fill: none;
+  stroke: var(--illo-tile-brown);
+}
+
+.lamp {
+  fill: var(--illo-lamp);
+  stroke: var(--illo-tile-brown);
+}
+
+.lamp-bar {
+  fill: none;
+  stroke: var(--illo-tile-brown);
+}
+
+.gallery,
+.cap {
+  fill: var(--illo-tile-toffee);
+  stroke: var(--illo-tile-walnut);
+}
+
+.ray {
+  fill: none;
+  stroke: var(--illo-star);
+}
+
+// ---- the Stone Arch ----
+.stone {
+  fill: var(--illo-stone);
+  stroke: var(--illo-stone-edge);
+}
+
+.joint {
+  fill: none;
+  stroke: var(--illo-stone-edge);
+}
+
+.moss-edge {
+  fill: var(--illo-tile-olive);
+  stroke: var(--illo-tile-olive);
+}
+
+.moss {
+  fill: var(--illo-tile-sage);
+}
+
+// ---- the Rope Bridge (GAME-12c) ----
+.post,
+.plank {
+  fill: var(--illo-tile-toffee);
+  stroke: var(--illo-tile-walnut);
+}
+
+.rope {
+  fill: none;
+  stroke: var(--illo-rope);
+}
+
+// ---- Moon Castle ----
+// moon gold is the moon's alone (colour.md): here it is the moon
+.moon {
+  fill: var(--illo-moon-gold);
+}
+
+.flag-pole {
+  fill: none;
+  stroke: var(--illo-tile-walnut);
+}
+
+.flag {
+  fill: var(--illo-tile-clay);
+  stroke: var(--illo-tile-brown);
+}

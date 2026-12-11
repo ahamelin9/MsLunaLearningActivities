@@ -15,6 +15,7 @@ const STATES: { label: string; state: ChoiceState; held?: string }[] = [
   { label: 'right', state: 'right' },
   { label: 'revealed', state: 'revealed' },
   { label: 'faded', state: 'faded' },
+  { label: 'picked', state: 'picked' },
 ];
 
 const LETTERS = ['M', 'S', 'B', 'A'];

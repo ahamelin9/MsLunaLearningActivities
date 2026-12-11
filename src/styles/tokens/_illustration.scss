@@ -138,6 +138,18 @@ $fixed: (
   star: #C4996A,
   star-edge: #7A5236,
 
+  // Word Quest's Big Beehive (GAME-12a): the squishies' honey
+  hive: #E6C47A,
+  hive-edge: #A9832F,
+  hive-bee: #E6C47A,
+  // its Stone Arch (GAME-12b): warm stone, and moss in the palette's sage
+  stone: #D8CDBB,
+  stone-edge: #857864,
+  // its Lighthouse's lamp: lit honey
+  lamp: #F1D9A0,
+  // its Rope Bridge's rope (GAME-12c)
+  rope: #B08A5E,
+
   // pictures on Play Shelf tiles and the Luna's Pick die (DES-21)
   tile-cream: #FFFBF5,
   tile-caramel: #D2A878,
@@ -186,6 +198,44 @@ $scenery: (
   stem: (#5C6849, #A9B88C),
   daisy-petal: (#FFFBF5, #FBF3E6),
   daisy-petal-edge: (#9A6B45, #C08A5A),
+  // Boat Race's river (GAME-10a): soft sea-glass water, a deeper edge, and
+  // the glints on it; the one blue in the app, for water only
+  river-water: (#CFE3E2, #2C4446),
+  river-bank: (#9DC0C1, #4B6B6D),
+  river-glint: (#FBFDFC, #789C9E),
+  // Word Quest's worlds (GAME-12a): a sandy path with a soft edge, a pale
+  // cloud, and each world's sky, far hill and ground, in the palette's own
+  // sage, olive and honey (no greens or blues of their own)
+  world-path: (#FBF4E8, #6B5A48),
+  world-path-edge: (#D9C4A6, #4A3D31),
+  world-cloud: (#FFFBF5, #3D3530),
+  world-1-sky: (#ECE6D6, #1E2320),
+  world-1-hill: (#B4BF98, #2F3829),
+  world-1-ground: (#C9D2AE, #3A4432),
+  world-2-sky: (#F4E6D8, #2A221E),
+  world-2-hill: (#C8CB94, #3B3C27),
+  world-2-ground: (#DADCAB, #45462F),
+  world-3-sky: (#F6EBCF, #2C251A),
+  world-3-hill: (#D8B676, #4A3A20),
+  world-3-ground: (#E8CF9C, #574629),
+  // (GAME-12b) Willow River: willow sage by the water; Seashell Shore: pink
+  // sand; Mossy Rocks: moss and warm stone
+  world-4-sky: (#E9EEE4, #1D2321),
+  world-4-hill: (#A3B89C, #2D3A30),
+  world-4-ground: (#C5D3B8, #39473B),
+  world-5-sky: (#F7EAE2, #2B211F),
+  world-5-hill: (#E2B9A6, #4C352D),
+  world-5-ground: (#F1DDC8, #574232),
+  world-6-sky: (#ECE8DF, #222120),
+  world-6-hill: (#AFAE92, #3A3A2F),
+  world-6-ground: (#CFCBB4, #47453A),
+  // (GAME-12c) Cloud Peaks: lilac heights; Moon Castle: a warm dusk
+  world-7-sky: (#EEEAF1, #201E25),
+  world-7-hill: (#BFB5C9, #3A3443),
+  world-7-ground: (#DAD2DE, #463F4F),
+  world-8-sky: (#F0E4D4, #1F1B22),
+  world-8-hill: (#CDB79C, #3B3240),
+  world-8-ground: (#E0D0B9, #473D4B),
 );
 
 @mixin scenery($at) {

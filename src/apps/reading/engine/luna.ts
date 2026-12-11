@@ -142,20 +142,20 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
     ],
     missFirst: [{ text: 'Peek back at the story. The answer is in there.', mood: 'think' }]
   },
-  'word-trail': {
-    correct: [
-      { text: 'One more step along the trail!', mood: 'cheer' },
-      { text: 'That’s its job! On we go.', mood: 'happy' }
-    ],
-    missFirst: [{ text: 'Hmm. What job does that word do?', mood: 'think' }]
+  // Word Quest (GAME-12a): every other line is the game's own (WordQuest/lines.ts
+  // and the kinds' and worlds' in kindsOfWords.ts); this is her closing line
+  'word-quest': {
+    finish: [
+      { text: 'What a trip! Every word has a job, and you found it.', mood: 'cheer' },
+      { text: 'You read like a real explorer. On to the next landmark!', mood: 'happy' }
+    ]
   },
-  // River Race (GAME-10a): a right answer that isn't the last; a miss is
-  // always the game's own hint, by what was wrong with the choice
-  'river-race': {
-    correct: [
-      { text: 'Yes! Your boat moves ahead.', mood: 'cheer' },
-      { text: 'That’s the main idea! Your boat glides along.', mood: 'happy' },
-      { text: 'Right! Your sail fills with wind.', mood: 'cheer' }
+  // Boat Race (GAME-10a): every other line is the game's own (BoatRace/lines.ts);
+  // this is her closing line on the done screen
+  'boat-race': {
+    finish: [
+      { text: 'What a race! You read every passage like a real captain.', mood: 'cheer' },
+      { text: 'Land ho! Finding the main idea gets easier every race.', mood: 'happy' }
     ]
   },
   // Comma Café (GAME-13a): every order is a list, and its commas are right

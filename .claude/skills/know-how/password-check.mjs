@@ -14,7 +14,10 @@
 //   - the right one sets a long-lived HttpOnly, Secure cookie and goes to "/";
 //     with it the app, a clip and a deep link open;
 //   - a made-up cookie, or the cookie from an old password, stays out;
-//   - with no password set at all, nobody gets in.
+//   - with no password set at all, nobody gets in;
+//   - "Unlock all" (OPS-17): POST /unlock answers 204 for the secret
+//     UNLOCK_PASSWORD, 403 (slowly) for anything else, the class password
+//     included, or with none set, and 401 for a device not signed in.
 
 import { build } from 'esbuild';
 import { readFile, readdir, mkdtemp } from 'node:fs/promises';
@@ -123,6 +126,31 @@ res = await ask(env, clip, { headers: { Cookie: 'luna_gate=abc' } });
 ok('a made-up cookie stays out', res.status === 401, res.status);
 res = await ask({ ASSETS, SITE_PASSWORD: 'a-new-password' }, clip, withCookie());
 ok('a new password signs every device out', res.status === 401, res.status);
+
+// "Unlock all" (OPS-17): the Teacher's corner's password, the secret UNLOCK_PASSWORD
+const UNLOCK = 'owl-unlock-password';
+const unlockEnv = { ASSETS, SITE_PASSWORD: PASSWORD, UNLOCK_PASSWORD: UNLOCK };
+const unlock = (env, password, signedIn = true) => {
+  const init = { method: 'POST', body: new URLSearchParams({ password }) };
+  return ask(env, '/unlock', signedIn ? withCookie(init) : init);
+};
+res = await unlock(unlockEnv, UNLOCK);
+ok('unlock: the right password answers 204, never cached', res.status === 204 && res.headers.get('Cache-Control') === 'no-store', res.status);
+const unlockStarted = Date.now();
+res = await unlock(unlockEnv, 'nope');
+ok('unlock: a wrong one answers 403, slowly (≥ 900 ms)', res.status === 403 && Date.now() - unlockStarted >= 900, `${res.status} in ${Date.now() - unlockStarted} ms`);
+res = await unlock(unlockEnv, '');
+ok('unlock: an empty one answers 403', res.status === 403, res.status);
+res = await unlock(unlockEnv, PASSWORD);
+ok('unlock: the class password doesn\'t unlock', res.status === 403, res.status);
+res = await unlock(unlockEnv, UNLOCK, false);
+ok('unlock: a device not signed in gets 401, even with the right one', res.status === 401, res.status);
+res = await unlock(env, '');
+ok('unlock: with none set, an empty one unlocks nothing', res.status === 403, res.status);
+res = await unlock(env, 'undefined');
+ok('unlock: with none set, "undefined" unlocks nothing', res.status === 403, res.status);
+res = await ask(unlockEnv, '/unlock', withCookie(page));
+ok('unlock: a page load of /unlock is still the app', (await titleOf(res)).includes('Reading & Phonics'));
 
 // no password set
 const unset = { ASSETS };

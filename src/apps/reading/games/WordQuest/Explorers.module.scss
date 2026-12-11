@@ -1,0 +1,46 @@
+// Word Quest's My Explorers panel (GAME-12d): the kit's Modal, a little wider
+// for the shelf's six to a plank; the count, the note, the planks, and Start
+// over at the foot. Roles and the space scale only.
+
+// the Modal's width token, on its card (className is the card's width only)
+.panel {
+  --modal-width: calc(var(--space-16) * 10);
+}
+
+.note {
+  margin: 0;
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// the planks, with room above for the "Explorer" tag
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+}
+
+// Start over, set apart at the foot
+.over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair) solid var(--edge);
+}
+
+.ask {
+  margin: 0;
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}

@@ -45,12 +45,27 @@ interface DoneScreenProps {
   onSeeShelf?: () => void;
   /** the squishies on the shelf, this play's included: a game's done screen shows them (PRG-9) */
   owned?: string[];
+  /** the colour each kind shows on the shelf (DES-37) */
+  chosen?: Record<string, string>;
   /** Luna, tapped: her line again */
   onLuna: () => void;
   /** a milestone's visit (DES-17): the moon's line, while she's here */
   moon?: string | null;
   /** the moon has gone: Luna may talk again */
   onMoonGone?: () => void;
+  /**
+   * A game's own done screen (GAME-10a: the race's podium), in place of the
+   * mark and the first-try line; the stars stay under it
+   */
+  summary?: React.ReactNode;
+  /** what to look at again, from the game (GAME-10a), in place of the time and the shelf */
+  review?: React.ReactNode;
+  /**
+   * a game with its own start screen: "Race again" (onPlayAgain) and back to
+   * change it; `next` plays on with a new setup, and leads ("Go to the next
+   * world", GAME-12a)
+   */
+  again?: { same: string; change: string; onChange: () => void; next?: { label: string; onClick: () => void } };
 }
 
 /** However her clip goes (the voice off, a slow start), she leaves by now. */
@@ -135,9 +150,13 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
   playAnotherLabel,
   onSeeShelf,
   owned,
+  chosen,
   onLuna,
   moon,
-  onMoonGone
+  onMoonGone,
+  summary,
+  review,
+  again
 }) => {
   // each tap on the mark pops it again
   const [pops, setPops] = useState(0);
@@ -152,9 +171,17 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
 
   return (
     <div className={styles.screen} data-shot="shell-reward">
-      <PaperCard variant="lifted" className={styles.panel}>
+      <PaperCard variant="lifted" className={styles.panel} data-own={summary ? 'summary' : undefined}>
         {/* ---- the lesson is done ---- */}
         <div className={styles.done}>
+          {summary ? (
+            // a game's own (GAME-10a), with the stars it earned under it
+            <>
+              <div className={styles.summary}>{summary}</div>
+              <StarRow earned={stars} animate />
+            </>
+          ) : (
+          <>
           {/* the mark and the title stand on the arch, which ends just under the title */}
           <div className={styles.crest}>
             <button
@@ -187,6 +214,8 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
               <Chip variant="time" icon="clock">A very long time: one star less</Chip>
             </span>
           )}
+          </>
+          )}
           {/* while the moon visits, only she talks: Luna watches, beak still (DES-17) */}
           <span className={styles.luna} data-shot="done-luna">
             <Luna mood="cheer" size={96} onClick={onLuna} label="Hear Ms. Luna again" talking={moon ? false : undefined} />
@@ -196,7 +225,9 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
         {/* ---- the path, the reward, what next ---- */}
         <div className={styles.next}>
           {/* how long it took, beside "about N min" from before (PRG-6, the Done board) */}
-          {award && (
+          {review}
+
+          {award && !review && (
             <section className={styles.lessons} data-shot="done-time">
               <h3 className={styles.label}>Time</h3>
               <span className={styles.times}>
@@ -247,7 +278,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
                 onClick={() => speakOnce(squishy.line)}
               />
               <span className={styles.rewardWords}>
-                <span className={styles.rewardLabel}>New squishy for your shelf</span>
+                <span className={styles.rewardLabel}>{game.squishyLabel ?? 'New squishy for your shelf'}</span>
                 <strong className={styles.rewardName}>{squishy.name}</strong>
                 {squishy.rarity !== 'usual' && (
                   <Chip variant={squishy.rarity} icon="sparkle" shimmer className={styles.rarity}>
@@ -265,7 +296,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
 
           {/* a game has no lesson bar, so its right half shows the squishy
               shelf, with the one just won picked out (PRG-9) */}
-          {!path && owned && (
+          {!path && !review && owned && (
             <section className={styles.lessons} data-shot="done-shelf">
               <h3 className={styles.label}>
                 Your squishy shelf · {kindsFound(owned)} of {SQUISHY_KINDS.length}
@@ -273,6 +304,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
               <div className={styles.shelf}>
                 <ShelfRows
                   owned={owned}
+                  chosen={chosen}
                   size={64}
                   picked={squishy?.kind}
                   onTap={(def, found) => speakOnce(found ? def.line : def.hint)}
@@ -281,10 +313,26 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
             </section>
           )}
 
-          <div className={styles.actions}>
-            <ChunkyButton variant="action" size={64} icon="replay" data-shot="play-again" onClick={onPlayAgain}>
-              {practicing ? 'Practice again' : 'Play again'}
+          <div className={styles.actions} data-own={again ? 'again' : undefined}>
+            {again?.next && (
+              <ChunkyButton variant="action" size={64} iconAfter="arrow-right" data-shot="next-setup" onClick={again.next.onClick}>
+                {again.next.label}
+              </ChunkyButton>
+            )}
+            <ChunkyButton
+              variant={again?.next ? 'secondary' : 'action'}
+              size={64}
+              icon="replay"
+              data-shot="play-again"
+              onClick={onPlayAgain}
+            >
+              {again ? again.same : practicing ? 'Practice again' : 'Play again'}
             </ChunkyButton>
+            {again && (
+              <ChunkyButton size={64} icon="arrow-left" data-shot="change-setup" onClick={again.onChange}>
+                {again.change}
+              </ChunkyButton>
+            )}
             {onPlayAnother && (
               <ChunkyButton
                 size={64}
