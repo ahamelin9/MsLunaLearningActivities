@@ -38,6 +38,11 @@ edit. Never work around a refusal: fix what it names, or ask Alex.
    ✅/❌ checklist with evidence, and send a review sheet: before, after in light and dark, any
    state the shots don't reach, and the board beside ours. Say what still
    looks old and which ticket restyles it. Stop for Alex's OK.
+   Luna's new lines render in the background (`npm run voice:render`, about
+   20 minutes for a game) while the checks and shots run, and Alex can try
+   the ticket before the render ends: unrendered lines play in the device's
+   voice until a reload after it ends (Alex, 2026-12-08). Only the commit
+   and `voice:audit` wait for the render.
 7. On his OK, close it out (the backlog skill), then end with the stage's
    table (done / next / after), what still looks old, and the two commits:
    code, then close-out. Who runs git: the backlog skill's **Git** section.

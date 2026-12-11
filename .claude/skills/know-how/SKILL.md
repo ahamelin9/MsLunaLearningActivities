@@ -833,6 +833,52 @@ Pitfalls that cost time:
   shoots its done screen at all four sizes and fails if a button or the shelf
   runs off screen.
 
+- **With every lesson open** (*2026-12-09, OPS-17*): the Teacher's corner's
+  "Unlock all" makes each lesson that would be locked `open` (a plain card,
+  no badge or glow), and every Comma Café level and Word Quest world
+  pickable, without touching the save. `lessonStates(lessons, done,
+  unlockAll)` is what a screen shows; what really opened (the done screen's
+  "Lesson 3 is open", the library's pop) leaves the flag out, and
+  `storageService.levelsReached` (not `levelsOpen`) is what a game's plays
+  opened. `unlock-all-check.mjs` (25 checks, about a minute) turns it on and
+  off from the corner and fails 7 with the lesson rule ignoring it, 3 with
+  the levels ignoring it.
+
+## A check changed the save, and the app put it back (OPS-17)
+
+*2026-12-09 · OPS-17*
+
+- **Symptom:** a check sets the grade (or anything in the save) with
+  `localStorage.setItem`, it works for a step or two, then the screen is back
+  at the old grade: the library shows 3rd & 4th's shelf where Kindergarten's
+  lessons should be, and a tray count comes back 0.
+- **Cause:** the app keeps its own copy of the save in memory
+  (`storageService`) and writes all of it on every change. The next save the
+  page makes (a play, a setting, a lesson recorded from the check) puts the
+  old grade back. A save seeded with only some keys has the same trap the
+  other way: the app's first write adds its empty `stickers`,
+  `lessonPractice` and the rest, so a before/after compare of the save
+  differs though nothing was played.
+- **Fix:** change the save through the app's own storage, imported through
+  Vite in the page: `page.evaluate(async g => (await
+  import('/src/utils/storage.ts')).storageService.setGrade(g), 'grade34')`
+  (the same module the app uses, so its copy changes too). Seed a save on
+  top of `DEFAULT_PROGRESS` from the same import. And `Infinity` (or `NaN`)
+  comes back from `page.evaluate` as `null`: compare it in the page.
+- **Check:** `unlock-all-check.mjs` does all three.
+- **Seen with a typed field too (OPS-17):** to type a second try into a
+  password field, a triple-click (`page.click(sel, { clickCount: 3 })`)
+  doesn't select its text, so Backspace takes one letter and the next try is
+  typed after the old one: the right password reads as wrong. Select it
+  outright: `page.$eval(sel, el => { el.focus(); el.select(); })`, then
+  Backspace.
+- **And one write behind (OPS-17, 2026-12-10):** on load the app adds the
+  badges the save has already earned to its copy (`withEarned`, PRG-3), and
+  writes them only with its next save. Read from localStorage, a seeded save
+  seems to gain `unlockedAchievements` at the first setting flipped. Read
+  what the app has instead: `storageService.getProgress()` through the same
+  import (`unlock-all-check`'s `progressOf`).
+
 ## Is a lesson learned when it should be? (CUR-6)
 
 *2026-11-06 · CUR-6*
@@ -1377,6 +1423,28 @@ Pitfalls that cost time:
   one at 1024 and 1180. About 7 minutes; `shots=` also saves each header, for
   a review sheet. Four pages at once beside two layout audits timed out, so
   it goes one page at a time.
+- **Pitfall, measuring every passage broke the game** (*2026-12-08,
+  GAME-10a*): `boat-race-check fit` puts each passage on one card to measure
+  it. Setting the card's `innerHTML` replaced React's own nodes, so Off-topic's
+  sentence buttons stopped answering, and a `hidden` attribute lost to the
+  sentence's `display: inline`. Put a stand-in `<span>` beside React's nodes
+  with the text, hide the real ones with `style.display = 'none'`, measure,
+  then take the stand-in out and show them again.
+- **Pitfall, words spilling out of a button** (*2026-12-08, GAME-10a*): on
+  Boat Race's done screen "Change players or questions" ran out of its third
+  of the row, over "See my shelf", and every fit measure stayed empty: the
+  button's box fitted, its words didn't. `boat-race-check fit` now compares
+  each button's words (a `Range` over its contents) with its box. Seen first
+  in the review shots, so look at them, not only the checks.
+- **Pitfall, a scrolled stage on the next question** (*2026-12-08,
+  GAME-12c*): `word-quest-check fit` found a short tap question with the
+  stage scrolled 26px. The question before ran past the card's foot, and
+  puppeteer's `page.click` scrolls a button into view before it clicks, so
+  tapping Next scrolled the stage, which `overflow: hidden` doesn't stop.
+  Fix the question that ran past, not the one that showed it. Measure fit
+  after the answer too (Next and the result line), and in the world or level
+  with the most answers on screen: Word Quest fitted everywhere but world 8
+  on the 1024 iPad.
 - **Pitfall, the moon counts as a Luna** (*2026-11-06*): the milestone moon has
   `data-mood` too, so "two owls: 2 Lunas" on a done screen was her visit. The
   audit skips anything inside `[data-shot="moon-visit"]`. A real one, an owl
@@ -1720,19 +1788,254 @@ the old version either proves nothing.
   - its data imported in `scripts/voice/inventory.ts`;
   - in `scripts/voice/audit.mjs`, a way to reach every level. The audit walks
     every `startChoice` option, but rounds that hold no speech parts must be
-    walked directly (Word Trail's worlds).
+    walked directly (Word Quest's sentences).
   - an adapter in `deck-check.mjs` and in `distractor-check.mjs`;
-  - its own `shape`: a GamePicture drawing and tint. River Race and Comma
-    Café first shared Words Off the Page's "The cat is" cards, and the 3rd &
-    4th shelf showed two tiles alike.
+  - its own `shape`: a GamePicture drawing and tint. Boat Race (then River
+    Race) and Comma Café first shared Words Off the Page's "The cat is"
+    cards, and the 3rd & 4th shelf showed two tiles alike.
   - its own content check and browser check, each with a row in
     `scripts/check.mjs`. 3rd & 4th's: `main-idea-check` and
-    `river-race-check` (`river-race-shot` for its review shots),
+    `boat-race-check` (`--rules` runs the race's rules in Node; with a port,
+    `fit` measures every passage at the four iPads and `races` plays solo, 2
+    and 5 players; `boat-race-shot` for its review shots),
     `kinds-of-words-check` (its word list is in `kinds-of-words-lexicon.mjs`)
-    and `word-trail-check`, `commas-check` and `comma-cafe-check`.
+    and `word-quest-check` (`fit` for the four iPads; `word-quest-shot` for
+    its review shots), `commas-check` and `comma-cafe-check`.
     `grade-shelf-check` keeps each grade's games on its own shelf.
 - **Check:** `npm run check -- --all` passes. Then `npm run voice:render` and
   `voice:audit`.
+
+## A check's quick taps lose a pick (the start screen forgets one)
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** a browser check taps Boat Race's start screen (players, level,
+  questions) in one `page.evaluate`, and one pick is lost: 3 players come out
+  as 1, or a question kind turns back on.
+- **Cause:** clicks fired one after another in the same script land before
+  React re-renders, and each handler still holds the state from before the
+  last tap, so it writes over it. A child's taps are never that close.
+- **Fix:** a beat between taps, 60 to 80ms (`choose()` in
+  `boat-race-check.mjs` and `boat-race-shot.mjs`). After a reload, wait for
+  `grade-card` or `game-tile`, since the app remembers the grade.
+- **Check:** the races part reads the picks back off the start screen
+  ("kept picks") before it starts.
+- **Seen again** (*GAME-12d*): `word-quest-check` tapped world 3 and pressed
+  Start the trip at once, so the trip ran in world 2. Its two kinds can't take
+  a second miss on "What part of speech?", so the check crashed on a missing
+  button, then failed on a squishy it didn't expect. Await the tap, wait a
+  beat, and check the world is picked before Start (section 7).
+
+## A screen sets a kit component's size, and nothing changes
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** Boat Race's Supporting details set `--choice-font` on its
+  Choice buttons from its own module, and the sentences stayed at the kit's
+  phrase size.
+- **Cause:** the kit sets the same token on `.root[data-kind='phrase']`, two
+  selectors' worth, and the screen's one class lost, or won only when the
+  styles happened to load in the right order.
+- **Fix:** set a component token from a selector that outweighs the kit's
+  without `!important`: `.card .choices .detail` in
+  `QuestionCard.module.scss`. Check the computed value, not the source.
+- **Check:** `getComputedStyle(button).fontSize` is the label size (18px).
+
+## A row runs out of its card when the browser is zoomed in
+
+*2026-12-10 · DES-37*
+
+- **Symptom:** at 120% zoom on Alex's Mac, the Squishy Shelf's sixth
+  column (donut, toast, penguin) ran out of the cabinet, over Luna and the
+  colour key. Every iPad shot was fine.
+- **Cause:** each kind was a fixed 96px in a flex row, and six only fit in
+  about 600px. Zoom shrinks the page in CSS pixels: a window W wide at Z%
+  is W/Z wide (about 1092 at 120% is 910), between the iPad sizes, which
+  no check tried.
+- **Fix:** six equal grid columns (`minmax(0, 1fr)`), each a size
+  container, and the kit Squishy's `fit`, which makes it
+  `min(its size, 100cqi)`. The dots shrink with the column too.
+- **Check:** `shelf-colours-check` tries the shelf at the four iPads and
+  seven sizes between and beyond them, 910×770 included: nothing past the
+  cabinet, over another kind or under the side panel.
+
+## A drawn path's lines go fat or thin as its box stretches
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** Boat Race's river is one SVG path through the stops, in a box
+  as wide as the screen and as tall as its rows. With a plain viewBox it
+  either kept its shape and missed the stops, or stretched and its water
+  came out thick one way and thin the other.
+- **Fix:** a viewBox in grid units (`0 0 cols rows`), so a stop's centre is
+  `col + 0.5, row + 0.5`; `preserveAspectRatio="none"` so it stretches with
+  the grid; and `vector-effect: non-scaling-stroke` on every path, so its
+  stroke widths stay in pixels from the space tokens (`River.tsx`,
+  `River.module.scss`). The grid has no gaps, or the centres drift.
+- **Check:** the river shots at 1180 and 744: the stops sit on the water's
+  middle line, and the water is the same width across and down.
+
+## A boat slides when the words beside it change
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** Boat Race's question has the race on a map across its top,
+  beside Hint and Read it to me. Answering swapped those for "Move my boat
+  2!", then for "Player 1's boat moves 2 spaces!", and every boat jumped
+  sideways as the map stretched (582, then 697, then 644px wide), right
+  while a boat was meant to glide. Once whose turn and the tag sat
+  beside the map too, the passage jumped up when the "worth" tag went.
+- **Cause:** the map took what the row had left, so every change in the
+  words beside it resized it, and each boat is placed by percentage along
+  it; and a tag removed once answered took its line with it.
+- **Fix:** what sits beside the map gets one fixed width (`.aside` in
+  `QuestionCard.module.scss`, wide enough for the widest "Move my boat 8!"
+  with its 🔥 +2 and ×2), the map `minmax(0, 1fr)`, and the answered tag
+  keeps its room (`visibility: hidden`, `data-gone`). A long move line wraps
+  there a size down, and the tools' row is as tall as "Move my boat" from
+  the start.
+- **Check:** `boat-race-check fit`: at each iPad and kind, the map's width
+  and the row's height from the question, to the widest "Move my boat", to
+  the longest special space's line.
+
+## A drawing placed by top and bottom keeps its own height
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** on Boat Race's straight close-up river, the water sat 12px
+  below its numbered stops and spilled onto the "Player 1's turn" row under
+  it (Alex: "they are like inside of the river").
+- **Cause:** the `<svg>` was placed with `top` and `bottom` and `height:
+  auto`. For a box of text that stretches it between the two; an `<svg>`
+  (like an `<img>`) keeps its own height instead, 64px where the stops had
+  40, so the path's middle line fell below theirs.
+- **Fix:** give a drawing an explicit `height` (`calc(100% - …)`), as the
+  big river's `.water` does (`River.module.scss`).
+- **Check:** compare the path's box with the stops' box: their middles
+  match (`getBoundingClientRect()` on the `<path>` and the `<li>`).
+
+## Prettier isn't this project's formatter
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** `npx prettier --write` on a Boat Race file switched every
+  quote to double quotes and added trailing commas, so it no longer looked
+  like the rest of `src/`.
+- **Cause:** the repo has no Prettier config, so it ran with its defaults;
+  the code is formatted by hand to one house style.
+- **Fix:** to tidy a file, run it with the house style:
+  `npx prettier --single-quote --trailing-comma none --arrow-parens avoid
+  --print-width 140 --write <file>`. With these, the BoatRace files come out
+  unchanged.
+- **Check:** `--check` with the same flags on a file you didn't touch
+  passes.
+
+## A check needs a screen's own CSS module class
+
+*2026-12-08 · GAME-10a*
+
+- **Symptom:** a fit check wants to try the widest version of a row (Boat
+  Race's "Move my boat" with both extras) that a race rarely reaches, and the
+  stand-in it adds has none of the row's styles: CSS modules hash the class
+  names.
+- **Fix:** Vite serves a module's classes to the page:
+  `(await import('/src/apps/…/BoatRace.module.scss')).default.extra` is the
+  hashed class. Build the stand-in with it, measure, and hide rather than
+  remove React's own nodes while it's there (`boat-race-check.mjs`, the fit
+  part).
+- **Check:** the stand-in looks like the real one in a screenshot taken
+  while it's in.
+
+## A hover look sticks on the iPad after a tap
+
+*2026-12-08 · GAME-10b*
+
+- **Symptom:** a hover look for a pointer (Boat Race's Off-topic sentences,
+  for a Chromebook or a Mac) stayed on a sentence after an iPad tap and
+  covered its try-again tint.
+- **Cause:** iPad Safari keeps `:hover` on the last thing tapped. A
+  `@media (hover: hover)` guard isn't allowed here (`npm run lint`: every
+  media query goes through `bp()` or `cq()`), and the hover rule outweighed
+  the state's.
+- **Fix:** hover only what isn't marked:
+  `&:hover:not(:disabled, [data-state])`, with `:active` for the finger
+  (`QuestionCard.module.scss`, `.sentence`).
+- **Check:** on the iPad, a wrong tap shows the try-again tint at once; on
+  the Mac, the pointer lights each sentence before a tap.
+
+## After a quick tap on Next, the next answer does nothing
+
+*2026-12-08 · GAME-12a*
+
+- **Symptom:** in Word Quest, a child who tapped "Next question" while Luna
+  was still saying "Yes! "frog" is a noun." found the next question's
+  buttons dead: the tap did nothing, and nothing said why. `word-quest-check`
+  stalled at question 2 ("no Next").
+- **Cause:** the shell's `sayThen` holds `api.locked` while its `say` lines
+  play, and a game ignores answers while locked. Next didn't wait for it, so
+  the next question came up still locked.
+- **Fix:** a game's own way on waits too: Next and End trip are
+  `disabled={over || api.locked}` (`WordQuest.tsx`). Any game with its own
+  Next button after a spoken line needs the same.
+- **The same lock after a miss:** keep a miss's `say` to the word tapped, and
+  put what to do in `lunaLine`, which plays unlocked. Splitting "Not quite.
+  Try again! A noun names…" into a `say` part and a `lunaLine` (to dodge the
+  voice audit's template-string rule) dropped a quick second try. Write such a
+  line out whole in the data instead, and have the content check hold it to
+  the parts it repeats (`kinds-of-words-check`, rule `lines`).
+- **Check:** `word-quest-check` waits for an enabled Next, then answers at
+  once, on every question of six trips, and tries again 1.2 s after a miss.
+
+## A check sets the save, and the app doesn't see it
+
+*2026-12-08 · GAME-12a*
+
+- **Symptom:** `word-quest-shot` opened worlds 1 to 3 with
+  `await import('/src/utils/storage.ts')` and `storageService.openLevel(…)`,
+  but the start screen still showed them locked. The same line had worked on a
+  fresh Vite.
+- **Cause:** once a file has changed under a running Vite, the app imports
+  it as `storage.ts?t=…`, so a plain `import('/src/utils/storage.ts')` loads
+  a second copy with its own memory. A data module doesn't mind; the storage
+  service does.
+- **Fix:** write the save itself (`localStorage`, key
+  `ms_luna_learning_progress_v1`), then reload the page and walk back in.
+- **Check:** the shot's `worlds.png` shows worlds 1 to 3 open, Honey Hills
+  picked.
+
+## A squishy a check saves comes back as a different one
+
+*2026-12-10 · DES-37*
+
+- **Symptom:** `shelf-colours-check` won `bear:blush` through the app's
+  storage; the save had it, but after a reload it was gone and `bunny:cream`
+  was there instead.
+- **Cause:** each kind has only three colours, its own usual and rare and
+  honey (`SQUISHY_KINDS` in `engine/squishies.ts`; the bear's rare is
+  butter). The Kit page's colour sampler draws the bear in every colour,
+  which makes any pair look real. On load, `upgradeStickers` reads an id
+  that isn't a real squishy as an old sticker, and gives the next free
+  squishy for it.
+- **Fix:** take a check's squishies from `coloursOf(kind)` or
+  `SQUISHY_KINDS`, never from the Kit page. The save now sets a kind's
+  shown colour only for a real id (`parseSquishy` in `shownWith`).
+- **Check:** `shelf-colours-check` wins `bear:butter`.
+
+## A drawing comes out solid black
+
+*2026-12-08 · GAME-12a*
+
+- **Symptom:** Word Quest's Big Beehive drew as a black blob.
+- **Cause:** its SCSS used `var(--illo-hive)`, `--illo-hive-edge` and
+  `--illo-hive-bee`, which were never added to the tokens. An unknown
+  `var()` in `fill` falls back to its first value, black, and no check or
+  build complains.
+- **Fix:** add the colours to `src/styles/tokens/_illustration.scss`
+  (`$fixed`, or `$scenery` for a day and night pair).
+- **Check:** look at the drawing in both themes; to list every `--illo-`
+  name a game uses against the tokens:
+  `grep -rhoE "illo-[a-z0-9-]+" src/apps/reading/games/<Game> | sort -u`,
+  then `grep` each in `_illustration.scss`.
 
 ## A page of raw code pops up in Alex's browser
 

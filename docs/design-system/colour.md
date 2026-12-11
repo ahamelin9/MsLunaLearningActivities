@@ -113,7 +113,10 @@ different jobs.
 - **Scenery with a day and a night value:** the home sky, the dunes, the
   pampas, and the plants' leaves and stems. The home pieces tuned to that sky
   sit with it and switch with it: the ledge under "Tap to play", the glass
-  behind the gear and the home indicator (`--illo-home-*`).
+  behind the gear and the home indicator (`--illo-home-*`). Boat Race's
+  river (`--illo-river-*`, GAME-10a): soft sea-glass water, a deeper edge and
+  its glints, the one blue in the app, for water only (Alex, 2026-12-08: the
+  river in the interface's tans "looks more like a road than like water").
 
 **How the names go:** by the thing, then its part: `--illo-luna-feather`,
 `--illo-moon-pale`, `--illo-squishy-blush-edge`, `--illo-petal-red`,

@@ -38,8 +38,14 @@ src/
       pages/Hub/                   the library (Luna's Lessons by skill, the Play Shelf)
       pages/GradeSelect/
       engine/GameShell/            the frame every game and lesson plays in:
-                                   the start screen, the stage and Luna's perch
-      engine/DoneScreen/           the screen at the end of a game or lesson
+                                   the start screen, the stage and Luna's perch;
+                                   a game may bring its own start screen (`Start`,
+                                   Boat Race's players and boats, GAME-10a)
+      engine/DoneScreen/           the screen at the end of a game or lesson; a game
+                                   may put its own summary on the left and its own
+                                   list on the right (`Summary`, `Review`: Boat
+                                   Race's podium), and its own again and back
+                                   (`again`)
       games/<Game>/                one folder per game (BubbleSounds, FeedLuna, LetterHunt…)
       games/shared/                pieces several games share (GameSurface, SpeakChip, StagePrompt),
                                    and GamePicture, each game's drawing and tint (its Tile, its

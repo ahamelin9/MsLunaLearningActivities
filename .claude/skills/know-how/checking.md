@@ -128,6 +128,29 @@ resolve from outside the repo. The same way proves a check fails while
 another chat's Vite serves the tree (BUG-36): a plugin with `enforce: 'pre'`
 and a `transform` that edits one file's source as it's served, and its own
 `cacheDir`. A temporary edit in `src` would reach the other chat's Vite too.
+Start it with `--configLoader native` (OPS-17): by default Vite bundles the
+config first, and plugin-react's own `vite/internal` import then fails to
+resolve from outside the repo ("Missing ./internal specifier").
+
+**Two long checks fail mid-play for no reason** (OPS-17, 2026-12-09):
+`stars-check` and `moon-check` timed out about 8 minutes into a run, waiting
+for a lesson's choices, and passed alone. `vite.config.ts` had been edited
+during the run: every Vite serving the tree restarts on a config change,
+`npm run check`'s own on 5198 included, and reloads its pages under the
+checks. Don't edit `vite.config.ts` (or a plugin it imports) while a check
+runs; rerun what failed if you did.
+
+**The preview won't start: "Vite requires Node.js version 20.19+"** (OPS-17,
+2026-12-10), with `crypto.getRandomValues is not a function`. After the
+desktop app was quit and reopened, its path put `/usr/local/bin` (an old
+Node 16) ahead of `/opt/homebrew/bin` (Node 24), so `preview_start` and
+every `node`/`npx` ran Node 16. Check with `which -a node`. Put Homebrew
+first in each command (`PATH=/opt/homebrew/bin:$PATH npm run check …`), and
+for a headless check's own Vite, run it in the background the same way
+(`PATH=/opt/homebrew/bin:$PATH npx vite --port 5199 --strictPort`) and stop
+it after. Don't change `.claude/launch.json` for it: it's in git, and the
+path is only this Mac's. The app's scratchpad is emptied by the restart
+too, so keep nothing there you can't make again.
 
 **A rule changes, and the checks that count go stale** (BUG-35,
 2026-11-30). Run 10 made every play 20, and three checks failed on main for
@@ -147,3 +170,11 @@ in 20 s at 1st and 2nd grade. To tell which part a commit redrew, read an
 element's `__reactProps…` key after each commit (a devtools-hook stub's
 `onCommitFiberRoot`): React gives a redrawn element a new props object.
 Leave a known part out by name, never by raising the limit.
+
+**A check that fails only at night** (GAME-10b, found 2026-12-08): the
+app turns dark by the clock, so a token read off the page (`--action` on
+`document.documentElement`) is the dark one after dark, while the kit page
+shows its components in a light panel of their own. `kit-check`'s picked
+Choice passed by day and failed at night. Read a token where the element
+sits (`getComputedStyle(el)`), and resolve a colour with a probe placed
+beside it, not on `document.body`.

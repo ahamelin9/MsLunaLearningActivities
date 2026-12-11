@@ -161,6 +161,7 @@ the code can enforce, staying as close to the prototype as the scales allow.
 |---|---|---|---|
 | 2026-10-08 | In Bubble Sounds, words a child reads move | Alex | The movement is the game |
 | 2026-10-09 | Moon gold sits outside the palette | Alex | A moon must read as a moon |
+| 2026-12-10 | The Squishy Shelf's colour dots are buttons under the 48px target: a 24px dot in a zone at most 32px wide, reaching down over the plank to about 40px tall (DES-37) | Alex | Three only fit under a squishy at that width; he picked them ("Lets do B") over a bigger picker |
 
 ## Open questions
 
