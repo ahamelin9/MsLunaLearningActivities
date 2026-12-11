@@ -6,6 +6,11 @@
 //   npm run voice:render -- --voice af_bella
 //   npm run voice:render -- --only sound  just the phonics sounds, while tuning them
 //   npm run voice:render -- --force       ignore the cache and redo everything
+//   npm run voice:render -- --no-sync     don't upload the new clips to R2 at the end
+//
+// The live site plays the clips from the R2 bucket luna-voice (OPS-18), so the
+// render ends by uploading the ones R2 hasn't had (r2-sync.mjs; Wrangler must
+// be signed in on this Mac). The site's own files leave them out.
 //
 // Re-running is cheap: a clip is only regenerated when its text, recipe,
 // tuning or speed has actually changed.
@@ -22,6 +27,7 @@ import { KokoroTTS } from 'kokoro-js';
 import { fadeIn, fadeOut, ms, normalize, peak, shapeClip, trimSilence, SAMPLE_RATE } from './dsp.mjs';
 import { SOUNDS, US_PHONEMES, renderSound, soundFor, validateCarriers } from './phonemes.mjs';
 import { speakable } from './lexicon.mjs';
+import { syncToR2 } from './r2-sync.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -38,6 +44,8 @@ const has = name => argv.includes(`--${name}`);
 const VOICE = flag('voice', 'af_heart');
 const ONLY = flag('only', null);
 const FORCE = has('force');
+/** Skip the upload to R2 at the end (OPS-18); `npm run voice:sync` does it later. */
+const NO_SYNC = has('no-sync');
 const BITRATE = flag('bitrate', '40k');
 
 // ---------- inventory ----------
@@ -272,6 +280,8 @@ if (!todo.length) {
   writeReview();
   pruneOrphans();
   console.log('• nothing to do');
+  // the live site plays clips from R2 (OPS-18): catch up on any a past render couldn't upload
+  if (!NO_SYNC && (await syncToR2()).failed) process.exit(1);
   process.exit(0);
 }
 
@@ -395,6 +405,8 @@ console.log(`• done: ${done - failed} rendered, ${failed} failed`);
 console.log(`• ${(bytes / 1024 / 1024).toFixed(2)} MB on disk`);
 console.log(`• review: npm run dev  →  /voice/${VOICE}/review.html`);
 if (failed) process.exitCode = 1;
+// the live site plays clips from R2 (OPS-18), so the new ones go up before a push
+if (!NO_SYNC && (await syncToR2()).failed) process.exitCode = 1;
 
 // ---------- outputs ----------
 

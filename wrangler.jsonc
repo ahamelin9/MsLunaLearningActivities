@@ -11,5 +11,9 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": true
-  }
+  },
+  // Luna's clips (OPS-18): the Worker serves them from this bucket, since the
+  // static files stop at 20,000 on Workers Free; `npm run voice:render` uploads
+  // new ones (scripts/voice/r2-sync.mjs)
+  "r2_buckets": [{ "binding": "VOICE", "bucket_name": "luna-voice" }]
 }

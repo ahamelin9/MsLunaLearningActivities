@@ -31,6 +31,8 @@ dist-ssr
 
 # voice rendering scratch
 .voice-tmp/
+# which clips this Mac has uploaded to R2 (OPS-18)
+scripts/voice/.r2-synced.json
 
 # Alex's raw recordings from the recording page (VOX-7): his own voice stays
 # on his Mac; only takes converted into Luna's voice go further

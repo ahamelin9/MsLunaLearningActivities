@@ -12,12 +12,33 @@
 //
 // It also checks the Teacher's corner's "Unlock all" password (OPS-17), the
 // secret UNLOCK_PASSWORD, for a device that has signed in: POST /unlock.
+//
+// Luna's clips come from the R2 bucket `luna-voice` (OPS-18), not the site's
+// static files: Workers Free stops at 20,000 of those, and the clips alone
+// passed it. A signed-in device's /voice/<voice>/<clip>.m4a is read from the
+// bucket by its file name, and a copy is kept at the nearby data center, so
+// the next device near asks R2 for nothing. A clip's name hashes all that
+// shapes its sound (scripts/voice/render.mjs), so its bytes never change and
+// the copy can be kept a year. The voice's manifest stays a static file.
+
+/** What the bucket gives back for a clip: R2's object, as much of it as used here. */
+interface StoredClip {
+  body: ReadableStream;
+  httpEtag: string;
+}
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   SITE_PASSWORD?: string;
   /** "Unlock all" in the Teacher's corner (OPS-17) */
   UNLOCK_PASSWORD?: string;
+  /** Luna's clips, the R2 bucket `luna-voice` (OPS-18) */
+  VOICE?: { get(key: string): Promise<StoredClip | null> };
+}
+
+/** Lets a copy be kept after the answer has gone (Cloudflare's ExecutionContext). */
+interface Ctx {
+  waitUntil(promise: Promise<unknown>): void;
 }
 
 const COOKIE = 'luna_gate';
@@ -34,6 +55,12 @@ const GATE_PAGE = '/gate';
 const OPEN = [/^\/assets\//, /^\/fonts\//, /^\/(icon\.svg|icon-(192|512)\.png|apple-touch-icon\.png|manifest\.webmanifest)$/];
 /** A wrong password waits this long, so guessing is slow. */
 const WRONG_WAIT_MS = 1000;
+/** A clip of Luna's, as the app asks for it: /voice/af_heart/0123456789abcdef.m4a */
+const CLIP = /^\/voice\/[a-z_]+\/([0-9a-f]{16}\.m4a)$/;
+/** A clip's bytes never change under its name, so the nearby copy keeps a year. */
+const KEEP_CLIP = 'public, max-age=31536000, immutable';
+/** The device keeps it as long, for itself only: the site is behind a password. */
+const DEVICE_KEEPS = 'private, max-age=31536000, immutable';
 
 async function tokenFor(password: string): Promise<string> {
   const text = new TextEncoder();
@@ -106,15 +133,47 @@ async function unlock(request: Request, env: Env): Promise<Response> {
   return new Response(null, { status: 204, headers: noStore });
 }
 
+/**
+ * A clip of Luna's for a signed-in device (OPS-18): the nearby copy if one is
+ * kept, else the bucket's, kept nearby for the next device. 404 when the
+ * bucket hasn't got it, never the app's page in its place.
+ */
+async function clip(request: Request, env: Env, ctx: Ctx | undefined, file: string): Promise<Response> {
+  // Cloudflare's own cache at this data center; not there under a test in Node
+  const nearby = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  // the copy is the clip's alone: no cookie, no query
+  const key = new Request(new URL(request.url).origin + new URL(request.url).pathname);
+  const headOnly = request.method === 'HEAD';
+  const kept = await nearby?.match(key);
+  if (kept) return forTheDevice(kept, headOnly);
+
+  const stored = await env.VOICE?.get(file);
+  if (!stored) return new Response('No such clip.', { status: 404, headers: noStore });
+  const found = new Response(stored.body, { headers: { 'Content-Type': 'audio/mp4', 'Cache-Control': KEEP_CLIP, ETag: stored.httpEtag } });
+  if (nearby && ctx) ctx.waitUntil(nearby.put(key, found.clone()));
+  return forTheDevice(found, headOnly);
+}
+
+function forTheDevice(response: Response, headOnly: boolean): Response {
+  const out = new Response(headOnly ? null : response.body, response);
+  out.headers.set('Cache-Control', DEVICE_KEEPS);
+  return out;
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: Ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/sign-in' && request.method === 'POST') return signIn(request, env);
     if (pathname === '/unlock' && request.method === 'POST') {
       return (await signedIn(request, env)) ? unlock(request, env) : new Response('Sign in first.', { status: 401, headers: noStore });
     }
     if (OPEN.some(path => path.test(pathname))) return env.ASSETS.fetch(request);
-    if (await signedIn(request, env)) return env.ASSETS.fetch(request);
+    if (await signedIn(request, env)) {
+      const isClip = CLIP.exec(pathname);
+      if (!isClip) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', ...noStore } });
+      return clip(request, env, ctx, isClip[1]);
+    }
     const wantsPage = request.method === 'GET' && (request.headers.get('Accept') ?? '').includes('text/html');
     if (wantsPage) return passwordPage(request, env);
     return new Response('Sign in first.', { status: 401, headers: noStore });

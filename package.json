@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "voice:render": "node scripts/voice/render.mjs",
     "voice:audit": "node scripts/voice/audit.mjs",
+    "voice:sync": "node scripts/voice/r2-sync.mjs",
     "ui:shots": "node scripts/ui/shots.mjs",
     "check": "node scripts/check.mjs"
   },
