@@ -34,6 +34,66 @@ build, or a tool that misbehaved. Skip routine fixes.
 
 ---
 
+## A boat is stuck, going back and forth on the same spaces
+
+*2026-12-11 · GAME-10e*
+
+- **Symptom:** in Boat Race, Luna's boat sat on 4 with a whirlpool on 5
+  and never got past it (Alex's try: "she is in a soft lock").
+- **Cause:** GAME-10e made every move 1 space. A whirlpool sends a boat back
+  1, so a boat moving 1 lands on it, goes back, and does it again every turn.
+  A child got out only with a hot streak; Luna never did. The rules check
+  tested each space alone, never a boat's next turns.
+- **Fix:** a whirlpool is gone once it pulls a boat back (`moveBoat`'s
+  `calmed`; the race keeps its own river), Alex's pick. Whenever a move's
+  size changes, walk every trap against it for a few turns.
+- **Check:** `boat-race-check --rules` moves a boat 1 a turn from just
+  before a whirlpool (4, 5, 6; it was 4, 4, 4), and the races include a
+  Short race on a river of whirlpools (next entry).
+
+## A rare space never comes up in a check's race, so its step passes with the feature off
+
+*2026-12-11 · GAME-10e*
+
+- **Symptom:** the box step in `boat-race-check` passed with the prize
+  switched off: that race's boats had stopped on no box.
+- **Cause:** the river is laid at random, so what a race meets is luck.
+- **Fix:** count what the race met (`boxesHere`), so a step with nothing to
+  check says so, and lay the river on purpose: `Math.random` held at a value
+  for 800 ms as Go is tapped (`race(…, { held })`). Held at 0.6, every
+  special space past the first of each kind is a box (6 of a Medium
+  river's 9); at 0.9, a whirlpool (a Short river's 5 to 8 in a row).
+  `boat-race-shot.mjs` lays them the same way (`only=box`, `only=whirl`).
+- **Check:** with the feature off, the step fails on every box (and every
+  whirlpool), not just when luck brings one.
+
+## A check reads a turn after it's over
+
+*2026-12-11 · GAME-10e, GAME-10f*
+
+- **Symptom:** `boat-race-check` crashed reading `mine.at` on Luna's turn,
+  and a script playing to a question tapped Check on a card already answered.
+- **Cause:** a 1-space turn is short. With another browser check running
+  beside it, the chips were gone before they were read. The answered card
+  stays on screen while the boat moves, and looks like a new question.
+- **Fix:** fall back to where her boat was last seen
+  (`path.at(-1)`). A script acts only on a card it hasn't seen yet (its
+  kind and first answer), and never while `race-moving` shows.
+- **Check:** the races pass with the Kindergarten layout audit running
+  beside them.
+
+## A background wait loop never ends
+
+*2026-12-11*
+
+- **Symptom:** a `while pgrep -f boat-race-check; do sleep 5; done` loop
+  kept running after the check had finished.
+- **Cause:** `pgrep -f` matches the loop's own command line, which holds
+  the same words.
+- **Fix:** wait on what the job writes instead (`grep -q "pass\|failed"`
+  on its output file), or name the process so the loop can't match itself
+  (`pgrep -f "[b]oat-race-check"`). Stop a stuck loop with `TaskStop`.
+
 ## A comma sits alone at the start of a line
 
 *2026-12-11 · GAME-13a*

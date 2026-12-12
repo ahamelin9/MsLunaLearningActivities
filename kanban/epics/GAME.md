@@ -107,26 +107,6 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
 
-### GAME-10e · Boat Race: a right answer moves 1 space, and a mystery box shows its prize
-Story · P1 · M
-- **Why:** from a kid's play of Boat Race, through Alex (2026-12-11):
-  - "a kid would like to see like the present actually be something … like maybe extra space or something". A 🎁 already gives a prize (GAME-10c): ahead 1, 2 or 4 spaces, a Double Move or a Whirlpool Shield. But only Luna's line and a line of words under the question say which, and nothing opens on the river, so to a child the present looks like nothing.
-  - "we should also move our boat in boat race only 1 spot since lots of power ups per question". Today a right answer on the first try moves its kind's worth (Main idea and Supporting details 2, Best title and Off-topic 1), 1 after a miss or the hint; with the stars, rockets, boxes and the hot streak on top, a boat flies.
-- **How (Claude's picks, for Alex's OK before building):**
-  - **One space a right answer,** whatever the kind, first try or not. The question's "worth 2 spaces" tag goes (every kind is worth the same), and "Move my boat 1!" and Luna's "Yes! Move 1 space." say it. The power-ups stay: stars, rockets, boxes, whirlpools, and the hot streak (+2 after 3 right on the first try), with Luna's "Move N spaces" lines for a Double Move or the streak.
-  - **Luna's boat moves 1 on her turn too** (it's 1 or 2 now), so she races at the children's pace. (Alex's call.)
-  - The race lengths stay 14, 20 and 28 spaces: a medium race is then about 20 questions less the power-ups, close to 20 a play.
-  - **The box opens:** when a boat stops on a 🎁, the box opens there on the river, where the child is watching the boat, and its prize pops out of it, big and short: "+1", "+2" or "+4" with a picture of the spaces ahead, or the Double Move or the shield, each with its name. It stays long enough to read (about 1.5 seconds), then the boat sails the spaces it won, or the Double Move or shield goes onto the boat's badge, where it already shows.
-  - Her five prizes and their odds stay as they are: three of them are extra spaces already, so this shows them rather than changes them. (Alex's call: or make every box give spaces.)
-  - Luna's line stays as it is. With Reduce Motion on, the prize shows without the pop.
-  - From the kit and the roles; the pop is an existing motion role if one fits (`fitting-in.md`).
-  - **Its stars** (found with Comma Train's, 2026-12-11): Boat Race's own end screen lifts 2 stars to 3 for a quick race (PRG-10) without saying so, as Comma Train's did. Claude's pick: count right answers only, the rule Alex picked for Comma Train the same day, and Word Quest's.
-- **Complete when:**
-  - Boat Race's stars count first-try answers only (3 all, 2 at least half, 1 fewer), and a quick race lifts none; `boat-race-check` fails with the old lift;
-  - a right answer moves a boat 1 space, at every kind, first try or not, plus any Double Move or hot streak; no question shows a worth; Luna's boat moves 1 on her turn; `boat-race-check --rules` fails with a kind's old worth;
-  - a boat stopping on a 🎁 opens it on the river and shows its prize (the spaces, Double Move or shield) before it moves, for about 1.5 seconds; the boat then moves the spaces shown, or the badge appears on the boat; it shows under Reduce Motion, without moving; `boat-race-check` covers each of the five prizes showing (with the box's prize picked by the check);
-  - any changed line is rendered (`voice:audit` passes); `layout-audit` passes; shots in light and dark; build and lint pass; Alex OKs it.
-
 ### GAME-12f · Word Quest: pick your explorer's colour in My Explorers
 Story · P1 · S
 - **Why:** Alex (2026-12-11): "being able to select the rarity/color for your explorer. Then the kids can select ones they have unlocked! It should look just like the shelf". Today the explorer wears the colour picked on the Squishy Shelf (DES-37), but My Explorers shows each squishy in that one colour, so a child has to leave the game to change it.

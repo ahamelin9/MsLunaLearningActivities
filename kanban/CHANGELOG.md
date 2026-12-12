@@ -595,3 +595,16 @@ only record of them. One line each: date, ID, title, and `Done` or
   Time moves none of them. The ideas Alex liked for more Boat Race in it wait for the teacher as GAME-13d and GAME-13e.
 - **2026-12-11** — GAME-13c Comma Train: tickets and the class train — Done, on the same OK. Every 10 tickets add one of 16 cars of our own (four only in their season) with a pop-up and the whistle; the class train opens from a button under Start, with Start a new train asking first; tickets and cars are kept on the device.
 - **2026-12-11** — GAME-13b Comma Train: levels 3 and 4, long cars and fixing the train — Done, on the same OK. Big Cars mixes lists of longer things with sentences of only two (no comma); Train Repair starts each sentence with one or two of level 1's mistakes, made by the game, and Start over puts them back.
+- **2026-12-11** — GAME-10e Boat Race: a right answer moves 1 space, and a mystery box shows its prize — Done, on Alex's OK ("Great! push everything"). From a kid's play: a boat flew with each kind's worth on top of the power-ups, and a 🎁 looked like nothing. A box's prize now pops out under the box (a boat rides above its stop, so over it hid both) for 1.6 s, as big on the card's map as on the river. Alex's try found Luna stuck for good before a whirlpool once every move was 1, so a whirlpool is gone once it pulls a boat back (his pick), and one a shield stops stays to catch the next boat. The race's rules now:
+
+  | What happens | The move |
+  |---|---|
+  | a right answer, any kind, first try or not | 1 space |
+  | three first tries in a row (the hot streak) | 2 more, then the count starts again |
+  | Luna's turn | 1 space |
+  | a star, a rocket | 2 more, 3 more |
+  | a whirlpool | back 1, and it's gone, a plain stop; a shield stops it, and it stays |
+  | a mystery box | shows its prize, then +1, +2, +4, a Double Move or a Whirlpool Shield |
+  | the end screen's stars | right the first time: all 3, at least half 2, fewer 1; time lifts none |
+
+- **2026-12-11** — GAME-10f Boat Race: Supporting details never counts a set-up sentence as a detail — Done, on the same OK. Alex found "Their long nose is called a trunk." counted as a way elephants use their trunks. 14 set-up sentences (a definition, the setting, a tip) in 13 of the 42 passages carry `notDetail: true`, and Supporting details never picks one; the passages stay word for word. A new passage marks its set-up the same way and keeps at least two sentences to pick (`boat-race-check --rules` holds both).
