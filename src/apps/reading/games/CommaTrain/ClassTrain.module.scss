@@ -1,0 +1,146 @@
+// Comma Train's tickets bar and class train (GAME-13c): the bar's ten
+// tickets and its line; the strip of small cars that opens the class train;
+// the panel (the kit's Modal) with the engine and every car named, and Start
+// a new train at its foot, as Word Quest's My Explorers; and a new car's
+// pop-up. The drawings are Train.tsx's. Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+// ── the tickets bar ────────────────────────────────────────────────────────
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.slots {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.bar-note {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// ── the strip: a button with the count and the small cars ──────────────────
+.strip {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-2);
+  white-space: normal;
+}
+
+.strip-label {
+  font: var(--text-label);
+}
+
+.mini {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.mini-engine {
+  width: calc(var(--space-10) + var(--space-2));
+}
+
+// ── the panel ──────────────────────────────────────────────────────────────
+// the Modal's width token, on its card (className is the card's width only)
+.panel {
+  --modal-width: calc(var(--space-16) * 11);
+}
+
+.full {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-16) + var(--space-6)), 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+
+// the cars of a row on one line, a two-line name under its car
+.spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+}
+
+.full-engine {
+  width: calc(var(--space-16) + var(--space-4));
+}
+
+// what a car carries: bigger in a new car's pop-up
+.emoji {
+  font: var(--text-display-m);
+  line-height: 1;
+
+  .new-car-art & {
+    font: var(--text-answer-letter);
+  }
+}
+
+.name {
+  font: var(--text-label-small);
+  color: var(--ink);
+  text-align: center;
+
+  .spot:not([data-won]) & {
+    color: var(--ink-soft);
+  }
+}
+
+// Start a new train, set apart at the foot
+.over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair) solid var(--edge);
+}
+
+.note {
+  margin: 0;
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.ask {
+  margin: 0;
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}
+
+// ── a new car's pop-up ─────────────────────────────────────────────────────
+.new-car {
+  --modal-width: calc(var(--space-16) * 7);
+
+  align-items: center;
+}
+
+.new-car-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  animation: var(--motion-pop);
+}
+
+.new-car-name {
+  font: var(--text-display-m);
+  color: var(--ink);
+}

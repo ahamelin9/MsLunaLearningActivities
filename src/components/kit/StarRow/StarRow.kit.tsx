@@ -1,4 +1,4 @@
-// StarRow on the Kit page (DES-7b): 0 to 3 stars at both sizes, and the
+// StarRow on the Kit page (DES-7b): 0 to 3 stars at every size, and the
 // stars landing (Land again replays it).
 
 import { useState } from 'react';
@@ -10,7 +10,7 @@ export default function StarRowKit() {
   const [round, setRound] = useState(0);
   return (
     <>
-      {([48, 24] as const).map(size => (
+      {([96, 48, 24] as const).map(size => (
         <Specimens key={size} title={`Earned · ${size}, on a card as on the Done board`} on="card">
           {([0, 1, 2, 3] as const).map(n => (
             <Specimen key={n} label={`${n} of 3`}><StarRow earned={n} size={size} /></Specimen>

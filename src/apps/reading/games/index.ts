@@ -9,7 +9,7 @@ import { whatsMissing } from './WhatsMissing/WhatsMissing';
 import { treasureRead } from './TreasureRead/TreasureRead';
 import { storyTime } from './StoryTime/StoryTime';
 import { wordQuest } from './WordQuest/WordQuest';
-import { commaCafe } from './CommaCafe/CommaCafe';
+import { commaTrain } from './CommaTrain/CommaTrain';
 import { boatRace } from './BoatRace/BoatRace';
 
 /**
@@ -26,7 +26,7 @@ export const GAMES: AnyGameDef[] = [
   treasureRead,
   storyTime,
   wordQuest,
-  commaCafe,
+  commaTrain,
   boatRace
 ];
 

@@ -209,6 +209,9 @@ $text-pairs: (
   // the milestone moon arriving and leaving (DES-17)
   --motion-glide-in: luna-glide-in var(--dur-celebrate) var(--ease-springy) both;
   --motion-glide-out: luna-glide-out var(--dur-enter) var(--ease-standard) forwards;
+  // Comma Train's train rolling in, its words showing once it stops (GAME-13a)
+  --motion-roll-in: luna-roll-in calc(var(--dur-celebrate) * 2) var(--ease-standard) both;
+  --motion-roll-in-words: luna-roll-in-words calc(var(--dur-celebrate) * 2) linear both;
 
   // stacking
   @each $name, $z in p.$z {
@@ -249,7 +252,7 @@ $text-pairs: (
   @each $name, $ms in p.$duration {
     --dur-#{$name}: 0ms;
   }
-  @each $name in (pop, wobble, glow, float, sway, twinkle, squish, shimmer, swirl, sheen, halo, pearl-glow, petal-fall, grow-in, burst, talk, blink, open, glide-in, glide-out) {
+  @each $name in (pop, wobble, glow, float, sway, twinkle, squish, shimmer, swirl, sheen, halo, pearl-glow, petal-fall, grow-in, burst, talk, blink, open, glide-in, glide-out, roll-in, roll-in-words) {
     --motion-#{$name}: none;
   }
 }

@@ -1,31 +1,37 @@
-// Comma Café check (GAME-13a): holds the sentences in
+// Comma Train's content check (GAME-13a, GAME-13b): holds the sentences in
 // src/data/grade34/commas.ts to their rules, through the game's own rule
-// (games/CommaCafe/commaRules.ts), then deals plays of every level and holds
-// the rounds to it too. Exits 1 if anything breaks one.
+// (games/CommaTrain/commaRules.ts), then deals rounds of every level, with
+// the comma before "and" needed and either way, and holds them to it too.
+// Exits 1 if anything breaks one.
 //
 //   node .claude/skills/know-how/commas-check.mjs            # this tree
 //   node .claude/skills/know-how/commas-check.mjs <src-root> # another copy
 //
 // Every sentence:
-// - its list's items are marked, in [brackets], end to end, "and" (or "or")
+// - its list's things are marked, in [brackets], end to end, "and" (or "or")
 //   before the last, and its commas as written are right, the comma before
-//   "and" included (GAME.md, "Decided (2026-12-01…)": Luna's clip has it);
-// - 4 to 9 words, a capital first, one end mark, no other marks;
-// - a list of 3 or 4 items (level 1: 3), each one word, or "a", "an" or
-//   "the" and a word (longer items and lists of two are GAME-13b's);
-// - present tense: no "read", which the voice says as "reed" (BUG-22);
+//   "and" included (Luna's clip has it);
+// - 4 to 14 words, a capital first, one end mark, no other marks;
+// - its kind's list: one-word lists have 3 to 5 things, each one word or
+//   "a", "an" or "the" and a word; longer lists 3 or 4 things, one at least
+//   longer than that; two-thing sentences exactly 2, and no comma;
+// - no "read", which the voice can say as "red" (BUG-22);
 // - an id and a sentence no other has, and a picture.
-// Each level has at least 20, and exactly one right answer under the rule:
-// - level 1 ('pick'): two wrong choices, the same words with the commas
-//   moved, each wrong, each keeping the comma before "and" as the right one
-//   has it (so no wrong choice differs only there, and that comma is never
-//   the clue), and all three different;
-// - level 2 ('tap'): of every way to place commas in its gaps, the rule
-//   accepts exactly two, the right commas with and without the one before
-//   "and", and at least one comma is needed.
-// Dealt plays: 20 rounds at each level, no sentence twice in a play, each
-// pick round's three options with exactly one right, and "Read it to me"
-// saying the sentence with its commas.
+// The rule, every way to place commas in a sentence's gaps: with the comma
+// before "and" needed, it accepts only the commas as written; either way, it
+// accepts those and those without that comma; a two-thing sentence, only no
+// commas. Its "why" names every thing in the list, in order, with no
+// capital but a name's (a list that starts the sentence loses its capital).
+// Each kind has at least its count (24 one-word lists, 20 longer, 10 of two),
+// and the lists are varied (Alex, 2026-12-11): at most half of a pool is
+// three things ending the sentence, with at least VARIETY's count of lists
+// of four or more, lists first, lists mid-sentence, "or" and questions.
+// Dealt rounds, at each level and with each setting: 8 sentences, mixed as
+// the level says, none twice; level 1's three sentences with exactly one
+// right under the setting, the two wrong ones with different mistakes when
+// there are, and never only the comma before "and" missing when it's either
+// way; level 4's train starting wrong, with a comma in it; "Read it to me"
+// and the why as one part each.
 // A self-test plants one bad sentence per rule first, so a rule that stops
 // working fails too.
 
@@ -40,9 +46,9 @@ const root = resolve(process.argv[2] ?? repo);
 
 const out = mkdtempSync(join(tmpdir(), 'commas-check-'));
 const entry = `
-  export { COMMA_LEVELS } from ${JSON.stringify(join(root, 'src/data/grade34/commas.ts'))};
-  export { parseList, commasOf, isRight } from ${JSON.stringify(join(root, 'src/apps/reading/games/CommaCafe/commaRules.ts'))};
-  export { roundsFor } from ${JSON.stringify(join(root, 'src/apps/reading/games/CommaCafe/commaRounds.ts'))};
+  export { LISTS } from ${JSON.stringify(join(root, 'src/data/grade34/commas.ts'))};
+  export * from ${JSON.stringify(join(root, 'src/apps/reading/games/CommaTrain/commaRules.ts'))};
+  export { dealRound, LEVELS, SENTENCES_PER_ROUND } from ${JSON.stringify(join(root, 'src/apps/reading/games/CommaTrain/rounds.ts'))};
 `;
 await build({
   stdin: { contents: entry, resolveDir: repo, loader: 'ts' },
@@ -56,26 +62,31 @@ await build({
   jsx: 'automatic',
   logLevel: 'error'
 });
-const { COMMA_LEVELS, parseList, commasOf, isRight, roundsFor } = await import(pathToFileURL(join(out, 'bundle.mjs')).href);
+const R = await import(pathToFileURL(join(out, 'bundle.mjs')).href);
 rmSync(out, { recursive: true, force: true });
+const { LISTS, parseList, commasOf, isRight, mistakeOf, rightCommas, itemText, whyOf, dealRound, LEVELS, SENTENCES_PER_ROUND, NAMES } = R;
 
-const PER_LEVEL = 20;
-const WORDS = [4, 9];
-const ITEMS = [3, 4];
-/** a level whose lists are all one length */
-const ITEMS_AT = { 1: [3, 3] };
+const AT_LEAST = { words: 24, longer: 20, two: 10 };
+const WORDS = [4, 14];
+const ITEMS = { words: [3, 5], longer: [3, 4], two: [2, 2] };
+// a pool's variety (Alex, 2026-12-11): at most half three things ending the
+// sentence, and at least this many of each other shape
+const VARIETY = {
+  words: { four: 10, first: 4, middle: 4, or: 4, ask: 3 },
+  longer: { four: 3, first: 3, middle: 2, or: 3, ask: 1 }
+};
 const ARTICLES = new Set(['a', 'an', 'the']);
-const PLAYS = 200;
-const ROUNDS = 20;
+const PLAYS = 150;
 
 const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const isShort = item => item.length === 1 || (item.length === 2 && ARTICLES.has(item[0].toLowerCase()));
 
-/** Every rule one sentence breaks, in words. */
-function problemsOf(level, s) {
+/** Every rule one sentence of a kind breaks, in words. */
+function problemsOf(kind, s) {
   const bad = [];
   const list = parseList(s.marked);
   bad.push(...list.problems);
-  const { words, items, must, either, written } = list;
+  const { words, items, must, last, written } = list;
 
   if (!s.id) bad.push('no id');
   if (!s.emoji?.trim()) bad.push('no picture');
@@ -86,151 +97,207 @@ function problemsOf(level, s) {
     const bare = i === words.length - 1 ? w.replace(/[.!?]$/, '') : w;
     if (!/^[A-Za-zé'’]+$/.test(bare)) bad.push(`a mark in "${w}"`);
   });
-  if (/\bread\b/i.test(list.said)) bad.push('"read" (the voice says "reed")');
+  if (/\bread\b/i.test(list.said)) bad.push('"read" (the voice can say "red")');
 
-  const [low, high] = ITEMS_AT[level.level] ?? ITEMS;
+  const [low, high] = ITEMS[kind];
   if (items.length < low || items.length > high) bad.push(`a list of ${items.length}, not ${low === high ? low : `${low} to ${high}`}`);
-  for (const { first, last } of items) {
-    const item = words.slice(first, last + 1).map(w => w.replace(/[.!?]$/, ''));
-    const ok = item.length === 1 || (item.length === 2 && ARTICLES.has(item[0].toLowerCase()));
-    if (!ok) bad.push(`the item "${item.join(' ')}" is more than a word, or "a", "an" or "the" and a word`);
+  const things = items.map(({ first, last: end }) => words.slice(first, end + 1).map(w => w.replace(/[.!?]$/, '')));
+  if (kind === 'words') {
+    for (const t of things) if (!isShort(t)) bad.push(`the thing "${t.join(' ')}" is more than a word, or "a", "an" or "the" and a word`);
   }
-  if (either !== null && !written.includes(either)) bad.push('no comma before "and"');
+  if (kind === 'longer' && things.every(isShort)) bad.push('no thing longer than a word, or "a", "an" or "the" and a word');
+  if (last !== null && !written.includes(last)) bad.push('no comma before "and"');
 
-  if (level.kind === 'pick') {
-    const wrong = s.wrong ?? [];
-    if (wrong.length !== 2) bad.push(`${wrong.length} wrong choices, not 2`);
-    const choices = [list.said, ...wrong];
-    if (new Set(choices).size !== choices.length) bad.push('two choices the same');
-    for (const w of wrong) {
-      const { words: ws, commas } = commasOf(w);
-      if (ws.join(' ') !== words.join(' ')) bad.push(`"${w}" has other words than the right one`);
-      if (isRight(list, commas)) bad.push(`"${w}" is right too`);
-      if (either !== null && commas.includes(either) !== written.includes(either)) bad.push(`"${w}" treats the comma before "and" otherwise than the right one`);
-    }
-    const right = choices.filter(c => isRight(list, commasOf(c).commas)).length;
-    if (right !== 1) bad.push(`${right} right choices, not 1`);
-  } else {
-    const gaps = words.length - 1;
+  // the rule, every way to place its commas
+  const gaps = words.length - 1;
+  for (const rule of ['needed', 'either']) {
     const accepted = [];
     for (let mask = 0; mask < 1 << gaps; mask += 1) {
       const set = [...Array(gaps).keys()].filter(g => mask & (1 << g));
-      if (isRight(list, set)) accepted.push(set);
+      if (isRight(list, set, rule)) accepted.push(set);
     }
-    const expected = either === null ? [must] : [must, [...must, either]];
+    const expected = last === null ? [must] : rule === 'needed' ? [[...must, last]] : [must, [...must, last]];
     if (accepted.length !== expected.length || !expected.every(e => accepted.some(a => sameSet(a, e)))) {
-      bad.push(`the rule accepts ${accepted.length} ways to place its commas, not ${expected.length}`);
+      bad.push(`with the comma before "and" ${rule}, the rule accepts ${accepted.length} ways to place its commas, not ${expected.length}`);
     }
-    if (must.length === 0) bad.push('nothing needs a comma');
+  }
+  if (items.length === 2 && written.length) bad.push('two things, with a comma');
+
+  // its why names every thing, in order, with no capital but a name's or a sentence's
+  const why = whyOf(list);
+  why.split(' ').forEach((w, i, all) => {
+    if (i > 0 && /^[A-Z]/.test(w) && !/[.!?]$/.test(all[i - 1]) && !NAMES.has(w.replace(/[,.:]$/, ''))) bad.push(`its why says "${w}" with a capital`);
+  });
+  let at = 0;
+  for (let k = 0; k < items.length; k += 1) {
+    const found = why.indexOf(itemText(list, k), at);
+    if (found < 0) bad.push(`its why leaves out "${itemText(list, k)}"`);
+    else at = found;
   }
   return bad;
 }
 
-/** Every rule the levels together break. */
-function levelProblems(levels) {
+/** A sentence's shape: how many things, where its list sits, its joiner, a question. */
+function shapeOf(s) {
+  const l = parseList(s.marked);
+  const first = l.items[0].first === 0;
+  const end = l.items.at(-1).last === l.words.length - 1;
+  return { n: l.items.length, first, end, middle: !first && !end, or: l.joiner === 'or', ask: l.words.at(-1).endsWith('?') };
+}
+
+/** Every rule the kinds together break. */
+function setProblems(lists) {
   const bad = [];
-  const ids = new Map();
-  const said = new Map();
-  for (const level of levels) {
-    if (level.sentences.length < PER_LEVEL) bad.push(`level ${level.level}: ${level.sentences.length} sentences, not ${PER_LEVEL}`);
-    for (const s of level.sentences) {
-      if (ids.has(s.id)) bad.push(`level ${level.level}: the id "${s.id}" twice`);
-      ids.set(s.id, true);
+  const ids = new Set();
+  const said = new Set();
+  for (const [kind, sentences] of Object.entries(lists)) {
+    if (sentences.length < AT_LEAST[kind]) bad.push(`${kind}: ${sentences.length} sentences, not ${AT_LEAST[kind]}`);
+    if (VARIETY[kind]) {
+      const shapes = sentences.map(shapeOf);
+      const plain = shapes.filter(h => h.n === 3 && h.end && !h.first && !h.or && !h.ask).length;
+      if (plain > sentences.length / 2) bad.push(`${kind}: ${plain} of ${sentences.length} are three things ending the sentence, more than half`);
+      const count = { four: shapes.filter(h => h.n >= 4).length, first: shapes.filter(h => h.first).length, middle: shapes.filter(h => h.middle).length, or: shapes.filter(h => h.or).length, ask: shapes.filter(h => h.ask).length };
+      for (const [shape, least] of Object.entries(VARIETY[kind])) if (count[shape] < least) bad.push(`${kind}: ${count[shape]} of shape "${shape}", not ${least}`);
+    }
+    for (const s of sentences) {
+      if (ids.has(s.id)) bad.push(`${kind}: the id "${s.id}" twice`);
+      ids.add(s.id);
       const text = parseList(s.marked).said;
-      if (said.has(text)) bad.push(`level ${level.level}: "${text}" twice`);
-      said.set(text, true);
+      if (said.has(text)) bad.push(`${kind}: "${text}" twice`);
+      said.add(text);
     }
   }
   return bad;
 }
 
 // ---- self-test: each rule catches one planted sentence
-const PICK = { level: 1, kind: 'pick' };
-const TAP = { level: 2, kind: 'tap' };
-const good = { id: 'x', emoji: '🛒', marked: 'We buy [apples], [bread], and [milk].', wrong: ['We buy, apples bread, and milk.', 'We buy apples bread, and, milk.'] };
+const good = { id: 'x', emoji: '🛒', marked: 'We buy [apples], [bread], and [milk].' };
+const longer = { id: 'y', emoji: '🥪', marked: 'We pack [a ham sandwich], [green grapes], and [cold milk].' };
+const two = { id: 'z', emoji: '🍐', marked: 'I like [apples] and [pears].' };
 const plants = [
-  ['a wrong choice that is right', PICK, { ...good, wrong: ['We buy apples, bread, and milk.', good.wrong[1]] }, /right too/],
-  ['a wrong choice that differs only before "and"', PICK, { ...good, wrong: ['We buy apples, bread and milk.', good.wrong[1]] }, /right too|otherwise/],
-  ['a wrong choice that drops the comma before "and"', PICK, { ...good, wrong: ['We buy, apples bread and milk.', good.wrong[1]] }, /otherwise/],
-  ['a wrong choice with other words', PICK, { ...good, wrong: ['We get, apples bread, and milk.', good.wrong[1]] }, /other words/],
-  ['one wrong choice', PICK, { ...good, wrong: [good.wrong[0]] }, /1 wrong choices/],
-  ['two choices the same', PICK, { ...good, wrong: [good.wrong[0], good.wrong[0]] }, /the same/],
-  ['commas written wrong', TAP, { ...good, marked: 'We buy [apples] [bread], and [milk].' }, /not right/],
-  ['no comma before "and"', TAP, { ...good, marked: 'We buy [apples], [bread] and [milk].' }, /before "and"/],
-  ['no "and" before the last item', TAP, { ...good, marked: 'We buy [apples], [bread], [milk].' }, /"and" or "or"/],
-  ['words between items', TAP, { ...good, marked: 'We buy [apples], then [bread], and [milk].' }, /words between/],
-  ['an item never closed', TAP, { ...good, marked: 'We buy [apples], [bread, and [milk].' }, /opens inside|never closes/],
-  ['too many words', TAP, { ...good, marked: 'Every day we buy [apples], [bread], and [milk] at the shop.' }, /11 words, not 4 to 9/],
-  // a list of three takes 4 words at least, so only a shorter list can be too short
-  ['too few words', TAP, { ...good, marked: '[Jam] and [milk].' }, /3 words, not 4 to 9/],
-  ['a list of two', TAP, { ...good, marked: 'We buy [apples] and [milk] today.' }, /list of 2/],
-  ['a list of five', TAP, { ...good, marked: 'We buy [jam], [ham], [eggs], [bread], and [milk].' }, /list of 5/],
-  ['a list of four at level 1', PICK, { ...good, marked: 'We buy [jam], [eggs], [bread], and [milk].', wrong: ['We buy, jam eggs, bread, and milk.', 'We buy jam eggs bread, and, milk.'] }, /list of 4, not 3/],
-  ['a long item', TAP, { ...good, marked: 'We buy [apples], [brown bread], and [milk].' }, /brown bread/],
-  ['no capital', TAP, { ...good, marked: 'we buy [apples], [bread], and [milk].' }, /capital/],
-  ['no end mark', TAP, { ...good, marked: 'We buy [apples], [bread], and [milk]' }, /end mark/],
-  ['past-tense "read"', TAP, { ...good, marked: 'We read [books], [maps], and [signs].' }, /read/],
-  ['no picture', TAP, { ...good, emoji: '' }, /picture/]
+  ['commas written wrong', 'words', { ...good, marked: 'We buy [apples] [bread], and [milk].' }, /not right/],
+  ['no comma before "and"', 'words', { ...good, marked: 'We buy [apples], [bread] and [milk].' }, /before "and"/],
+  ['no "and" before the last thing', 'words', { ...good, marked: 'We buy [apples], [bread], [milk].' }, /"and" or "or"/],
+  ['words between things', 'words', { ...good, marked: 'We buy [apples], then [bread], and [milk].' }, /words between/],
+  ['a thing never closed', 'words', { ...good, marked: 'We buy [apples], [bread, and [milk].' }, /opens inside|never closes/],
+  ['too many words', 'longer', { ...longer, marked: 'Every day after school we pack [a big ham sandwich], [green grapes], and [cold milk].' }, /1[5-9] words, not 4 to 14/],
+  ['too few words', 'two', { ...two, marked: '[Jam] and [milk].' }, /3 words, not 4 to 14/],
+  ['a one-word list of two', 'words', { ...good, marked: 'We buy [apples] and [milk] today.' }, /list of 2/],
+  ['a one-word list of six', 'words', { ...good, marked: 'We buy [jam], [ham], [eggs], [rice], [bread], and [milk].' }, /list of 6/],
+  ['a capital in the why', 'words', { ...good, marked: '[Apples], [Bread], and [milk] are in the bag.' }, /"Bread," with a capital/],
+  ['a long thing in a one-word list', 'words', { ...good, marked: 'We buy [apples], [brown bread], and [milk].' }, /brown bread/],
+  ['a longer list with no longer thing', 'longer', { ...longer, marked: 'We pack [a sandwich], [grapes], and [milk].' }, /no thing longer/],
+  ['a longer list of five', 'longer', { ...longer, marked: 'We pack [a ham sandwich], [grapes], [jam], [rice], and [milk].' }, /list of 5, not 3 to 4/],
+  ['two things with a comma', 'two', { ...two, marked: 'I like [apples], and [pears].' }, /not right|with a comma/],
+  ['three things as two', 'two', { ...two, marked: 'I like [apples], [plums], and [pears].' }, /list of 3, not 2/],
+  ['no capital', 'words', { ...good, marked: 'we buy [apples], [bread], and [milk].' }, /capital/],
+  ['no end mark', 'words', { ...good, marked: 'We buy [apples], [bread], and [milk]' }, /end mark/],
+  ['"read"', 'words', { ...good, marked: 'We read [books], [maps], and [signs].' }, /read/],
+  ['no picture', 'words', { ...good, emoji: '' }, /picture/]
 ];
 let failed = false;
-for (const [what, level, s, expect] of plants) {
-  const found = problemsOf(level, s);
+for (const [what, kind, s, expect] of plants) {
+  const found = problemsOf(kind, s);
   const caught = found.some(p => expect.test(p));
   if (!caught) failed = true;
   console.log(`${caught ? '✅' : '❌'} self-test: catches ${what}${caught ? '' : ` (found: ${found.join('; ') || 'nothing'})`}`);
 }
-const goodBad = [...problemsOf(PICK, good), ...problemsOf(TAP, good)];
-console.log(`${goodBad.length ? '❌' : '✅'} self-test: passes a sound sentence${goodBad.length ? ` (found: ${goodBad.join('; ')})` : ''}`);
+const goodBad = [...problemsOf('words', good), ...problemsOf('longer', longer), ...problemsOf('two', two)];
+console.log(`${goodBad.length ? '❌' : '✅'} self-test: passes a sound sentence of each kind${goodBad.length ? ` (found: ${goodBad.join('; ')})` : ''}`);
 if (goodBad.length) failed = true;
-const sets = levelProblems([{ level: 1, kind: 'pick', sentences: [good, { ...good }] }]);
-const setsCaught = sets.some(p => /twice/.test(p)) && sets.some(p => /not 20/.test(p));
-console.log(`${setsCaught ? '✅' : '❌'} self-test: catches a level too short and a sentence twice`);
+const sets = setProblems({ words: [good, { ...good }], longer: [longer], two: [two] });
+const setsCaught = sets.some(p => /twice/.test(p)) && sets.some(p => /not 24/.test(p));
+console.log(`${setsCaught ? '✅' : '❌'} self-test: catches a kind too short and a sentence twice`);
 if (!setsCaught) failed = true;
+// a pool all of one shape: three things ending the sentence
+const same = setProblems({ words: Array.from({ length: 30 }, (_, i) => ({ ...good, id: `s${i}`, marked: `We buy [apples], [bread], and [jam${'s'.repeat(i)}].` })) });
+const sameCaught = same.some(p => /more than half/.test(p)) && same.some(p => /shape "first"/.test(p));
+console.log(`${sameCaught ? '✅' : '❌'} self-test: catches a pool all of one shape`);
+if (!sameCaught) failed = true;
+// the rule's mistakes, as hers names them
+const g = parseList(good.marked);
+const t = parseList(two.marked);
+const l = parseList(longer.marked);
+const mistakes = [
+  ['the comma before "and" missing, needed', mistakeOf(g, [0 + 2], 'needed'), 'lastMissing'],
+  ['the comma before "and" missing, either way', mistakeOf(g, [2], 'either'), null],
+  ['a comma after "and"', mistakeOf(g, [2, 4], 'needed'), 'afterJoiner'],
+  ['a comma before the first thing', mistakeOf(g, [1, 2, 3], 'needed'), 'extra'],
+  ['a comma inside a thing', mistakeOf(l, [2, 3, 6, 8], 'needed'), 'inside'],
+  ['some commas missing', mistakeOf(g, [], 'needed'), 'someMissing'],
+  ['a comma between two things', mistakeOf(t, [2], 'needed'), 'twoThings']
+];
+for (const [what, got, want] of mistakes) {
+  const ok = got === want;
+  if (!ok) failed = true;
+  console.log(`${ok ? '✅' : '❌'} self-test: ${what} is ${want ?? 'right'}${ok ? '' : ` (got ${got})`}`);
+}
 
 // ---- the content
-for (const level of COMMA_LEVELS) {
+for (const [kind, sentences] of Object.entries(LISTS)) {
   let bad = 0;
-  for (const s of level.sentences) {
-    const found = problemsOf(level, s);
+  for (const s of sentences) {
+    const found = problemsOf(kind, s);
     if (found.length) {
       bad += 1;
       failed = true;
-      console.log(`❌ level ${level.level} "${s.marked}": ${found.join('; ')}`);
+      console.log(`❌ ${kind} "${s.marked}": ${found.join('; ')}`);
     }
   }
-  if (!bad) console.log(`✅ level ${level.level} (${level.kind}): all ${level.sentences.length} sentences keep the rules, each with one right answer`);
+  if (!bad) console.log(`✅ ${kind}: all ${sentences.length} sentences keep the rules, and the rule accepts only their commas`);
 }
-for (const p of levelProblems(COMMA_LEVELS)) {
+const setBad = setProblems(LISTS);
+for (const p of setBad) {
   failed = true;
   console.log(`❌ ${p}`);
 }
-if (!levelProblems(COMMA_LEVELS).length) console.log(`✅ every level has at least ${PER_LEVEL}, no id or sentence twice`);
+if (!setBad.length) console.log(`✅ each kind has its count (${Object.entries(AT_LEAST).map(([k, n]) => `${k} ${n}`).join(', ')}), no id or sentence twice`);
 
-// ---- dealt plays
-for (const level of COMMA_LEVELS) {
-  const bad = new Set();
-  for (let play = 0; play < PLAYS; play += 1) {
-    const rounds = roundsFor(level.level, ROUNDS);
-    if (rounds.length !== ROUNDS) bad.add(`a play of ${rounds.length}`);
-    const ids = rounds.map(r => r.sentence.id);
-    if (level.sentences.length >= ROUNDS && new Set(ids).size !== ids.length) bad.add('a sentence twice in a play');
-    for (const r of rounds) {
-      if (r.kind !== level.kind || r.level !== level.level) bad.add(`a ${r.kind} round of level ${r.level}`);
-      if (r.readAloud.length !== 1 || r.readAloud[0].text !== r.list.said) bad.add(`"Read it to me" says ${JSON.stringify(r.readAloud)}`);
-      if (r.list.words.some(w => w.includes(','))) bad.add('a word shown with its comma');
-      if (r.kind === 'pick') {
-        const right = r.options.filter(o => isRight(r.list, commasOf(o).commas));
-        if (r.options.length !== 3 || new Set(r.options).size !== 3 || right.length !== 1 || right[0] !== r.list.said) {
-          bad.add(`options ${JSON.stringify(r.options)}`);
-        }
+// ---- dealt rounds
+for (const level of LEVELS) {
+  for (const rule of ['needed', 'either']) {
+    const bad = new Set();
+    for (let play = 0; play < PLAYS; play += 1) {
+      const round = dealRound(level.level, rule);
+      const { sentences } = round;
+      if (sentences.length !== SENTENCES_PER_ROUND) bad.add(`a round of ${sentences.length}`);
+      const ids = sentences.map(s => s.sentence.id);
+      if (new Set(ids).size !== ids.length) bad.add('a sentence twice in a round');
+      for (const [kind, n] of Object.entries(level.mix)) {
+        const got = sentences.filter(s => s.kind === kind).length;
+        if (got !== n) bad.add(`${got} of ${kind}, not ${n}`);
+      }
+      for (const s of sentences) {
+        if (!LISTS[s.kind].some(x => x.id === s.sentence.id)) bad.add(`"${s.sentence.id}" isn't a ${s.kind}`);
+        if (s.readAloud.length !== 1 || s.readAloud[0].text !== s.list.said) bad.add(`"Read it to me" says ${JSON.stringify(s.readAloud)}`);
+        if (s.why.length !== 1 || s.why[0].text !== whyOf(s.list)) bad.add(`its why is ${JSON.stringify(s.why)}`);
+        if (s.list.words.some(w => w.includes(','))) bad.add('a word shown with its comma');
+        if (level.mode === 'pick') {
+          const marks = s.options.map(o => ({ o, m: mistakeOf(s.list, commasOf(o).commas, rule), same: commasOf(o).words.join(' ') === s.list.words.join(' ') }));
+          const right = marks.filter(x => !x.m);
+          if (s.options.length !== 3 || new Set(s.options).size !== 3 || right.length !== 1 || right[0].o !== s.list.said || marks.some(x => !x.same)) {
+            bad.add(`options ${JSON.stringify(s.options)}`);
+          }
+          const wrong = marks.filter(x => x.m);
+          if (rule === 'either' && wrong.some(x => x.m === 'lastMissing')) bad.add('a wrong choice missing only the comma before "and", either way');
+          if (wrong.length === 2 && wrong[0].m === wrong[1].m) {
+            // the same mistake twice only when the sentence has no other
+            const kinds = new Set(R.wrongWays(s.list, rule).map(w => w.mistake));
+            if (kinds.size > 1) bad.add(`two wrong choices with the same mistake (${wrong[0].m}) in "${s.list.said}"`);
+          }
+        } else if (level.mode === 'fix') {
+          if (!mistakeOf(s.list, s.start, rule)) bad.add(`"${s.list.said}" starts right`);
+          if (!s.start.length) bad.add(`"${s.list.said}" starts with no commas`);
+        } else if (s.start.length) bad.add(`a tap sentence starting with commas`);
+        if (isRight(s.list, rightCommas(s.list), rule) !== true) bad.add('its own commas are wrong');
       }
     }
+    for (const b of bad) {
+      failed = true;
+      console.log(`❌ level ${level.level}, the comma before "and" ${rule}: ${b}`);
+    }
+    if (!bad.size) console.log(`✅ level ${level.level}, the comma before "and" ${rule}: ${PLAYS} rounds dealt, each keeping the rule`);
   }
-  for (const b of bad) {
-    failed = true;
-    console.log(`❌ level ${level.level} dealt: ${b}`);
-  }
-  if (!bad.size) console.log(`✅ level ${level.level}: ${PLAYS} plays of ${ROUNDS} dealt, each round keeping the rule`);
 }
 
 console.log(failed ? '\nSOME FAILED' : '\nALL PASS');

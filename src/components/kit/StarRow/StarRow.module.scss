@@ -1,16 +1,24 @@
 // StarRow (DES-7b): component tokens first. The star is the Icon's drawing;
-// an earned one takes the illustration palette's star colours.
+// an earned one takes the illustration palette's star colours (golden), and
+// one still to earn is a dashed outline, empty (Alex, 2026-12-11).
 
 .root {
   --star-size: var(--space-12);
-  --star-fill: var(--well);
+  --star-fill: transparent;
   --star-edge: var(--soil-deep); // an empty star still shows on cream and oat
   --star-stroke: 1.2; // the Done board's line, in the 24 grid's units
+  --star-dash: 2 1.5; // a star still to earn: dashes, in the 24 grid's units
   --star-gap: var(--space-2);
   --star-stagger: calc(var(--dur-tap) * 1.25); // between one star landing and the next
 
   display: inline-flex;
   gap: var(--star-gap);
+}
+
+.root[data-size='96'] {
+  --star-size: calc(var(--space-16) * 1.5);
+  --star-stroke: 1;
+  --star-gap: var(--space-4);
 }
 
 .root[data-size='24'] {
@@ -26,10 +34,12 @@
   stroke: var(--star-edge);
   stroke-width: var(--star-stroke);
   stroke-linejoin: round;
+  stroke-dasharray: var(--star-dash);
 
   &[data-state='earned'] {
     fill: var(--illo-star);
     stroke: var(--illo-star-edge);
+    stroke-dasharray: none;
   }
 }
 

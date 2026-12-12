@@ -68,14 +68,15 @@ for (const ms of [350, 900, 1500, 2300]) {
 
 // DONE=1: win the other rounds too, then shoot the done screen as its petals fall
 if (process.env.DONE) {
-  for (let tries = 0; tries < 60; tries++) {
+  // a lesson is 20 rounds a play (CUR-15): room for every one
+  for (let tries = 0; tries < 600; tries++) {
     if (await page.$(at('shell-reward'))) break;
     const cookies = await page.$$('[data-shot="stage"] button[aria-label^="letter"]');
     const c = cookies[tries % Math.max(1, cookies.length)];
     if (c && (await flash()) !== 'win') await c.click().catch(() => {});
     await wait(700);
   }
-  await page.waitForSelector(at('shell-reward'));
+  await page.waitForSelector(at('shell-reward'), { timeout: 60000 });
   const d0 = Date.now();
   for (const ms of [600, 1800, 2600]) {
     await wait(Math.max(0, ms - (Date.now() - d0)));

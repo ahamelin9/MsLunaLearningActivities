@@ -41,7 +41,7 @@ const CHECKS = [
   { name: 'deck-check', cmd: kh('deck-check.mjs'), on: [`${ENGINE}deck.ts`, `${ENGINE}practice.ts`, `${ENGINE}lessons.ts`, `${ENGINE}times.ts`, `${ENGINE}content.ts`, DATA, GAMES, LESSONS] },
   { name: 'passage-check', cmd: kh('passage-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}TreasureRead/`] },
   { name: 'story-check', cmd: kh('story-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}StoryTime/`] },
-  { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaCafe/`, `${ENGINE}deck.ts`] },
+  { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaTrain/commaRules.ts`, `${GAMES}CommaTrain/rounds.ts`, `${ENGINE}deck.ts`] },
   { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${GAMES}WordQuest/quest.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
   { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`, `${DATA}grade34/mainIdeaLevel2.ts`] },
   // Boat Race's rules in Node: the river, the moves, the boxes' odds, the questions dealt
@@ -68,7 +68,7 @@ const CHECKS = [
   { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`] },
   { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
-  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaCafe/levelProgress.ts`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
+  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
   { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
   { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
@@ -117,9 +117,9 @@ const CHECKS = [
   // plays races at 1, 2 and 5 players and every length, its four kinds of
   // question, the hint, misses, End race and the done screen, about 4 minutes
   { name: 'boat-race-check', browser: true, slow: true, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
-  // plays level 1 to its end, which opens level 2 (the start screen's locked
-  // level and the save), then level 2's misses and reveal, about 2 minutes
-  { name: 'comma-cafe-check', browser: true, cmd: kh('comma-cafe-check.mjs', 'PORT'), on: [`${GAMES}CommaCafe/`, `${DATA}grade34/commas.ts`, SHELL, `${UTILS}storage.ts`] },
+  // the start screen and its save, a round of each level with its misses, the
+  // end, the tickets and a new car, the class train and Start a new train
+  { name: 'comma-train-check', browser: true, cmd: kh('comma-train-check.mjs', 'PORT'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
   { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV', 'PORT'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
 ];
 // Not run here: speech-check.cjs (a template to copy), the *-shot.mjs and

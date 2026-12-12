@@ -279,6 +279,47 @@ class SoundManager {
     }
   }
 
+  /**
+   * A train's two-tone whistle, "choo choo" (Comma Train, GAME-13a): two short
+   * toots and a longer one, each a soft chord of two notes a fourth apart.
+   */
+  public playTrainWhistle() {
+    if (this.isMuted) return;
+    const engine = this.engine();
+    if (!engine) return;
+    const { ctx, out } = engine;
+
+    try {
+      const now = ctx.currentTime;
+      const toots = [
+        { start: 0, dur: 0.16 },
+        { start: 0.22, dur: 0.16 },
+        { start: 0.44, dur: 0.42 }
+      ];
+      toots.forEach(({ start, dur }) => {
+        [587.33, 783.99].forEach(freq => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t = now + start;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          // a little sag at the end of each toot, as a steam whistle does
+          osc.frequency.linearRampToValueAtTime(freq * 0.97, t + dur);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+          gain.gain.setValueAtTime(0.09, t + dur - 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        });
+      });
+    } catch {
+      // ignore
+    }
+  }
+
   // --- Narration: delegated to the pronunciation service ---
   //
   // Kept on soundManager so existing callers keep working, but anything

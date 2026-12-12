@@ -44,8 +44,9 @@ import {
 import * as WORD_QUEST_LINES from '../../src/apps/reading/games/WordQuest/lines';
 import { MAIN_IDEA_PASSAGES, MAIN_IDEA_QUESTIONS } from '../../src/data/grade34/mainIdea';
 import { MAIN_IDEA_LEVEL_2 } from '../../src/data/grade34/mainIdeaLevel2';
-import { COMMA_LEVELS } from '../../src/data/grade34/commas';
-import { parseList } from '../../src/apps/reading/games/CommaCafe/commaRules';
+import { LISTS } from '../../src/data/grade34/commas';
+import { parseList, whyOf } from '../../src/apps/reading/games/CommaTrain/commaRules';
+import * as COMMA_TRAIN_LINES from '../../src/apps/reading/games/CommaTrain/lines';
 
 export { RATE_BUCKETS, RATE_BUCKET_NAMES, keyOf, speedFor };
 export type { ClipKind, RateBucket };
@@ -430,9 +431,16 @@ export function buildInventory(): Clip[] {
     prose.add(game.startChoice.label);
     for (const option of game.startChoice.options()) prose.add(option.said);
   }
-  // Comma Café's sentences (GAME-13a), every level's: each is read whole with
-  // its commas, on "Read it to me", in a hint and on a win; its words never alone
-  for (const { sentences } of COMMA_LEVELS) for (const s of sentences) prose.add(parseList(s.marked).said);
+  // Comma Train's sentences (GAME-13a, GAME-13b), every kind's: each is read
+  // whole with its commas on "Read it to me", its words never alone, and its
+  // "why" is said after every answer; and the game's own lines
+  for (const sentences of Object.values(LISTS))
+    for (const s of sentences) {
+      const list = parseList(s.marked);
+      prose.add(list.said);
+      prose.add(whyOf(list));
+    }
+  harvest({ ...COMMA_TRAIN_LINES });
 
   // every literal at a speak*() call site, read straight from the source
   harvestSourceLiterals(out);

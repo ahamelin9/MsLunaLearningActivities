@@ -1,0 +1,166 @@
+// Comma Train's start screen (GAME-13a, GAME-13c), in hers' order: the
+// tickets bar; the rule box; the four levels in a row; the comma switch with
+// Start beside it; the class train's strip across the foot. On a portrait
+// iPad the levels go two by two and Start under the switch. Kit buttons,
+// roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'tickets tickets'
+    'rule rule'
+    'levels levels'
+    'comma go'
+    'train train';
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  width: 100%;
+  max-width: calc(var(--space-16) * 16);
+  font-family: var(--font-read);
+  color: var(--ink);
+
+  @include bp(narrow) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'tickets' 'rule' 'levels' 'comma' 'go' 'train';
+  }
+
+  @include bp(short) {
+    row-gap: var(--space-3);
+  }
+}
+
+.tickets { grid-area: tickets; }
+.part:has(.levels) { grid-area: levels; }
+.part:has([data-shot='train-comma']) { grid-area: comma; }
+
+.go {
+  grid-area: go;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.train {
+  grid-area: train;
+  display: flex;
+  justify-content: center;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.note {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.small {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// ── the rule box: a small train beside the rule and its two examples ───────
+.rule {
+  grid-area: rule;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.rule-train {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+
+  @include bp(narrow) {
+    display: none;
+  }
+}
+
+.rule-engine {
+  width: var(--space-12);
+}
+
+.rule-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.rule-text {
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+}
+
+.example {
+  font: var(--text-label);
+}
+
+// the example's commas, in the accent, as the hooks' on a train
+.comma {
+  color: var(--accent-text);
+  font-weight: 800;
+}
+
+// ── the levels: four in a row, each its tag, its button and its line ───────
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3) var(--target-gap);
+
+  @include bp(narrow) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tag {
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}

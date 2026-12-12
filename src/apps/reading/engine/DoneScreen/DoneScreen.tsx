@@ -178,7 +178,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
             // a game's own (GAME-10a), with the stars it earned under it
             <>
               <div className={styles.summary}>{summary}</div>
-              <StarRow earned={stars} animate />
+              <StarRow earned={stars} size={96} animate />
             </>
           ) : (
           <>
@@ -199,7 +199,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
             </button>
             <h2 className={styles.title}>{practice ? TITLES[practice.stage] : 'All done!'}</h2>
           </div>
-          <StarRow earned={stars} animate />
+          <StarRow earned={stars} size={96} animate />
           <p className={styles.solved}>
             {award?.firstTry ?? 0} of {game.roundsPerPlay} first try
           </p>

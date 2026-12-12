@@ -1,5 +1,6 @@
 // Deck check (GAME-8): does a game keep dealing something new, about 20
-// answers a play (CUR-15)? Plays each of
+// answers a play (CUR-15)? Comma Train's three decks, one a kind of list,
+// at each of its levels too (GAME-13a). Plays each of
 // the 8 games at every grade and dial with no browser, reads what each round is
 // about, and fails if anything comes back before its whole pool has been dealt.
 // Words Off the Page, Treasure Path and Story Corner hold two plays of their
@@ -74,9 +75,10 @@ const TARGETS = {
   // a race is one round; its first 20 questions, a passage each (GAME-10a):
   // a fresh save's setup, Level 1
   'boat-race': r => r.questions.slice(0, 20).map(q => q.passage.id),
-  // a play is one level's (a fresh save's: level 1); each round a sentence of
-  // it. Every level's deal is played by commas-check
-  'comma-cafe': r => [r.sentence.id]
+  // a round is one shell round of 8 sentences (GAME-13a), dealt from a deck
+  // for each kind of list; its one-word lists here, a fresh save's level 1.
+  // Each kind's deck at every level is checked below
+  'comma-train': r => r.sentences.filter(s => s.kind === 'words').map(s => s.sentence.id)
 };
 const GRADES =['kindergarten', 'grade1', 'grade2'];
 const PLAYS = 60;
@@ -93,11 +95,13 @@ const ANSWERS = {
   // fresh save's medium race is 20 spaces
   'boat-race': r => r.river.length - 1,
   // a trip: its 12 questions, as hers (GAME-12a)
-  'word-quest': r => r.questions.length
+  'word-quest': r => r.questions.length,
+  // a round: its 8 sentences, as hers (GAME-13a)
+  'comma-train': r => r.sentences.length
 };
 const ABOUT_20 = [16, 24];
 /** A game whose play is its own length, as hers, in place of about 20 (GAME-12a: a trip of at most 12 questions). */
-const OWN_LENGTH = { 'word-quest': [12, 12] };
+const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [8, 8] };
 /**
  * Games whose pool holds two plays of its own at every grade and dial, so the
  * next play is all new (CUR-17a–c): Words Off the Page 40 sentences a tier,
@@ -159,6 +163,55 @@ for (const game of GAMES) {
           `${beforeRepeat} dealt before the first repeat, soonest back after ${soonest}${repeated ? `, ${repeated} plays repeated within` : ''}, ` +
           `${answers} answers${long ? '' : ` (want ${fewest} to ${most})`}${stones ? '' : ', a stone not asked twice about one passage'}` +
           `${roomy ? '' : ` (want a pool of two plays, ${2 * perPlay})`}`
+      );
+    }
+  }
+}
+
+// ---- Comma Train's three decks (GAME-13a, GAME-13b) ----
+// each level deals each kind of list from that kind's deck: every sentence of
+// a kind once before any comes again (a round shuffles its 8, so it's judged
+// by rounds: one that brings one back brings every one not yet dealt), and
+// none back sooner than the next round, whichever level dealt it
+const train = GAMES.find(g => g.id === 'comma-train');
+if (train) {
+  for (const level of [1, 2, 3, 4]) {
+    forgetDecks();
+    const rounds = {};
+    let wrongLevel = false;
+    for (let n = 0; n < PLAYS; n += 1) {
+      const [round] = train.makeRounds({ grade: 'grade34', difficulty: 1, count: 1, setup: { level, lastComma: 'needed' } });
+      if (round.level !== level) wrongLevel = true;
+      const byKind = {};
+      for (const s of round.sentences) (byKind[s.kind] ??= []).push(s.sentence.id);
+      for (const [kind, ids] of Object.entries(byKind)) (rounds[kind] ??= []).push(ids);
+    }
+    for (const [kind, list] of Object.entries(rounds)) {
+      const pool = new Set(list.flat()).size;
+      let seen = new Set();
+      let early = 0;
+      let twiceIn = 0;
+      let backNext = 0;
+      list.forEach((ids, r) => {
+        if (new Set(ids).size < ids.length) twiceIn += 1;
+        const unseen = pool - seen.size;
+        const again = ids.filter(id => seen.has(id));
+        const fresh = ids.length - again.length;
+        // a round with any already dealt must deal every one not yet dealt
+        if (fresh < Math.min(unseen, ids.length)) early += 1;
+        if (r > 0 && ids.some(id => list[r - 1].includes(id))) backNext += 1;
+        ids.forEach(id => seen.add(id));
+        // the cycle is done. A round that ran past its end counts whole as
+        // the next cycle's first deal (engine/deck.ts keeps the deal it
+        // made); one that ended it exactly leaves the next cycle empty
+        if (seen.size === pool) seen = new Set(again.length ? ids : []);
+      });
+      const ok = !wrongLevel && early === 0 && twiceIn === 0 && backNext === 0;
+      if (!ok) failed = true;
+      console.log(
+        `${ok ? '✅' : '❌'} comma-train, level ${level}, ${kind}: pool ${pool}, ${list[0].length} a round` +
+          `${early ? `, ${early} rounds bringing one back before the deck ran out` : ''}${twiceIn ? `, ${twiceIn} rounds with one twice` : ''}` +
+          `${backNext ? `, ${backNext} rounds bringing back one of the round before` : ''}${wrongLevel ? ', a round of another level' : ''}`
       );
     }
   }

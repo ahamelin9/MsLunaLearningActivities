@@ -181,11 +181,13 @@ const GAME_CHOICES = {
         target: text(q.choices.find(c => c.kind === 'right').text),
         wrong: q.choices.filter(c => c.kind !== 'right').map(c => text(c.text))
       })),
-  // Comma Café (GAME-13a): level 1 offers its sentence written three ways,
-  // right and with two wrong sets of commas (commas-check says which is
-  // right); level 2 taps the gaps and offers no choices
-  'comma-cafe': r =>
-    r.kind === 'pick' ? [{ target: text(r.list.said), wrong: r.options.filter(o => o !== r.list.said).map(text) }] : []
+  // Comma Train (GAME-13a): a round of 8 sentences; level 1 offers each
+  // written three ways, right and with two wrong sets of commas (commas-check
+  // says which is right); levels 2 to 4 tap the gaps and offer no choices
+  'comma-train': r =>
+    r.sentences
+      .filter(s => s.options.length)
+      .map(s => ({ target: text(s.list.said), wrong: s.options.filter(o => o !== s.list.said).map(text) }))
 };
 
 // ---- how each kind of lesson question shows its choices ----

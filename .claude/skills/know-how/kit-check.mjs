@@ -2,6 +2,7 @@
 // disabled button, the Modal (focus in and back, Escape, the X, the dim) and
 // the focus ring. DES-7b: Choice's wrong wobble and right pop (and under
 // reduced motion), ListenCue keeping its answer hidden and rippling, StarRow
+// (earned golden, still to earn a dashed empty outline, 96 on the end screen)
 // landing. DES-7c: ProgressBar's count and fill, LessonCard's states (the
 // "Up next" tag centred even under reduced motion, a locked card wobbling),
 // Squishy's squish, ghost and colours, the shimmering tag (DES-37: its pickable
@@ -193,6 +194,16 @@ ok('found shows the answer and "found it!"', foundText === 'Mfound it!', foundTe
 
 const stars = await page.evaluate(() => [...document.querySelectorAll('[role="img"][aria-label$="stars"]')].map(r => r.getAttribute('aria-label')));
 ok('StarRow says how many stars', stars.includes('0 of 3 stars') && stars.includes('3 of 3 stars'));
+// a star still to earn is a dashed outline, empty; an earned one golden, solid (Alex, 2026-12-11)
+const starLook = await page.evaluate(() => {
+  const row = [...document.querySelectorAll('[role="img"][aria-label="1 of 3 stars"]')].find(r => r.dataset.size === '96');
+  const [earned, left] = [...row.querySelectorAll('svg')].map(s => getComputedStyle(s));
+  const gold = getComputedStyle(document.documentElement).getPropertyValue('--illo-squishy-honey').trim();
+  return { size: row.querySelector('svg').getBoundingClientRect().width, earnedFill: earned.fill, earnedDash: earned.strokeDasharray, leftFill: left.fill, leftDash: left.strokeDasharray, gold };
+});
+const hex = c => '#' + c.match(/\d+/g).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+ok('an earned star is golden and solid, one still to earn a dashed outline, empty; the end screen\'s are 96 wide',
+  hex(starLook.earnedFill) === starLook.gold.toUpperCase() && starLook.earnedDash === 'none' && /^(none|transparent|rgba\(0, 0, 0, 0\))$/.test(starLook.leftFill) && starLook.leftDash !== 'none' && Math.round(starLook.size) === 96, starLook);
 const landing = await page.evaluate(() => [...document.querySelector('[data-state="landing"]').querySelectorAll('svg')].map(s => `${getComputedStyle(s).animationName}@${getComputedStyle(s).animationDelay}`));
 ok('stars land one after another with the shared pop', landing.join(' ') === 'luna-pop@0s luna-pop@0.15s luna-pop@0.3s', landing.join(' '));
 

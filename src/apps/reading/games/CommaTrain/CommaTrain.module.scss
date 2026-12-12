@@ -1,0 +1,316 @@
+// A Comma Train round on the kit (GAME-13a), straight on the stage, one
+// column as hers: the counts (the sentence, its dots, the round's tickets)
+// with Read it to me and End round; the question; the sentence's picture and
+// level 1's three sentences as phrase Choices, or the sentence's words with a
+// gap to tap between each two, then Check and Start over; what was wrong;
+// and once it's answered, why, its train rolling in (Train.module.scss) and
+// the way on. The gaps are a game piece in the one answer language
+// (components.md): a comma placed pops in, the page wobbles on a wrong
+// check, and once solved the page and its commas turn right.
+
+@use 'styles/mixins' as *;
+
+.surface {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--target-gap);
+  width: 100%;
+  max-width: calc(var(--space-16) * 16);
+  font-family: var(--font-read);
+  color: var(--ink);
+
+  @include bp(short) {
+    gap: var(--space-2);
+  }
+}
+
+// the counts on the left, the two buttons on the right
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--target-gap);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}
+
+// a small ticket for each sentence (Train.tsx draws them)
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tickets {
+  font: var(--text-label-small);
+  color: var(--ink-soft);
+}
+
+// what's asked: the stage's own line of instruction
+.question {
+  margin: 0;
+}
+
+.aside {
+  color: var(--ink-soft);
+}
+
+// the sentence's picture beside what to answer
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+// what it's about, never its words
+.picture {
+  flex: none;
+  font: var(--text-answer-letter);
+  line-height: 1;
+}
+
+// level 1: the three sentences, one under another, all as wide as the widest
+.options {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--target-gap);
+  min-width: 0;
+}
+
+.option {
+  width: 100%;
+}
+
+// levels 2 to 4: the page, and Check and Start over under it
+.work {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--target-gap);
+  min-width: 0;
+}
+
+.work-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap);
+}
+
+// the page: the sentence's words with a gap between each two
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: var(--space-1);
+  padding: var(--space-2) var(--space-6);
+  border: var(--border-thick) solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition:
+    border-color var(--dur-quick) var(--ease-standard),
+    background-color var(--dur-quick) var(--ease-standard);
+
+  // a wrong check: the try-again edge and the shared wobble; the commas stay
+  &[data-state~='wrong'] {
+    border-color: var(--try-again-edge);
+    animation: var(--motion-wobble);
+  }
+
+  // solved: the right edge, the soft right fill and the glow
+  &[data-state~='right'] {
+    border-color: var(--right);
+    background: var(--right-soft);
+    box-shadow: var(--glow-ring);
+  }
+
+  // shown at the third miss: the show-me edge (FB-2)
+  &[data-state~='shown'] {
+    border-style: dashed;
+    border-color: var(--accent-edge);
+  }
+
+  // solved or shown, it's one sentence again, as it's written: its words and
+  // commas flowing in lines, no spaces left to tap (Alex, 2026-12-11)
+  &[data-state~='right'],
+  &[data-state~='shown'] {
+    display: block;
+    padding-block: var(--space-4);
+    font: var(--text-read);
+    text-align: center;
+
+    .word:not([data-tint]) {
+      padding: 0;
+    }
+
+    .comma {
+      color: var(--right-text);
+    }
+  }
+}
+
+// a word the child reads, in the reading size, as Word Quest's sentences, so
+// a list of 14 words keeps to two lines: it never moves. From the first miss each thing in
+// the list takes its car's colour (hers), as a soft fill behind its words
+.word {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-tag);
+  color: var(--ink);
+  font: var(--text-read);
+  font-weight: 700;
+  transition: background-color var(--dur-quick) var(--ease-standard);
+
+  &[data-tint] {
+    color: var(--illo-line);
+  }
+
+  &[data-tint='1'] { background: var(--illo-squishy-sage); }
+  &[data-tint='2'] { background: var(--illo-squishy-sky); }
+  &[data-tint='3'] { background: var(--illo-squishy-lilac); }
+  &[data-tint='4'] { background: var(--illo-squishy-blush); }
+}
+
+// a word and the space after it, kept on one line together
+.pair {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+// a gap: an answer-sized target that reaches a little under the words beside
+// it, so the sentence keeps its shape, holding its slot
+.gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-answer);
+  min-height: var(--target-answer);
+  margin-inline: calc(var(--space-2) * -1);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-tile);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:active .spot {
+    border-color: var(--action);
+    background: var(--accent-soft);
+  }
+
+  // a comma put in stays in its slot, drawn solid, until Check, so it still
+  // looks like something to tap (Alex, 2026-12-11; hers keeps it in a pink box)
+  &[data-state~='filled'] .spot {
+    border-style: solid;
+    border-color: var(--accent-edge);
+    background: var(--accent-soft);
+  }
+
+  // a comma a check found wrong: its slot in the try-again colours
+  &[data-state~='wrong'] {
+    color: var(--try-again-text);
+
+    .spot {
+      border-color: var(--try-again-edge);
+      background: var(--try-again-soft);
+    }
+  }
+}
+
+// a gap's slot: a dashed rectangle about as tall as the words, so it reads as
+// a place to tap (Alex, 2026-12-11: the small circles were too small), with
+// the comma in it once one is put in
+.spot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-8);
+  overflow: hidden;
+  border: var(--border-regular) dashed var(--soil-deep);
+  border-radius: var(--radius-tag);
+  background: var(--well);
+
+  // big in its box, as hers: the answer size, raised to sit in the middle
+  // (a comma hangs below the line), by `top` so the pop can scale it
+  .comma {
+    position: relative;
+    top: calc(var(--space-3) * -1);
+    font: var(--text-answer-word);
+    line-height: 1;
+  }
+}
+
+.comma {
+  font: var(--text-read);
+  font-weight: 800;
+  animation: var(--motion-pop);
+}
+
+// what was wrong: the try-again text, under the answer
+.wrong-line {
+  margin: 0;
+  color: var(--try-again-text);
+  font: var(--text-label);
+  text-align: center;
+}
+
+// once it's answered: why, then the train with the way on beside it
+.after {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--target-gap);
+}
+
+.why {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-regular) solid var(--right-edge);
+  border-radius: var(--radius-card);
+  background: var(--right-soft);
+  color: var(--right-text);
+  font: var(--text-label);
+  text-align: center;
+
+  // shown, not got: the show-me colours
+  &[data-state='shown'] {
+    border-color: var(--accent-edge);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+}
+
+.rolling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--target-gap) var(--space-8);
+  width: 100%;
+}
+
+.next {
+  flex: none;
+}

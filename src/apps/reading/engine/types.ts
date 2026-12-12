@@ -143,7 +143,7 @@ export type GameShape =
   | 'desk'
   | 'map'
   | 'boat'
-  | 'cup'
+  | 'train'
   | 'lesson';
 
 export type SkillArea = 'phonics' | 'letters' | 'vocabulary' | 'reading' | 'listening';

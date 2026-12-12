@@ -8,7 +8,8 @@
 // can test things", and off again "the progress is all still there". The
 // app has two kinds of lock: each skill's lessons open one at a time
 // (`lessonStates`), and a game's levels or worlds open as each is finished
-// (`gameLevels`: Comma Café's levels, Word Quest's worlds). It checks:
+// (`gameLevels`: Word Quest's worlds); Comma Train's class train shows every
+// car (GAME-13c). It checks:
 //   - the rule, read through Vite, at every grade with a few lessons done:
 //     on, no lesson is locked; each one locked off is open on; done and up
 //     next are the same on and off;
@@ -25,10 +26,10 @@
 //   - the screens: off, the library's tray shows locked lessons; the corner's
 //     switch turns it on (saved); the tray then shows no lock, the same one
 //     up next, and a lesson that was locked starts on a tap; a reload keeps
-//     it on; at 3rd & 4th, all of Word Quest's worlds and Comma Café's levels
-//     can be picked, and Comma Café still opens on the level its plays
-//     reached; off again, the tray, the worlds and the levels show the same
-//     locks as before;
+//     it on; at 3rd & 4th, all of Word Quest's worlds can be picked, and
+//     Comma Train's class train has all 16 cars while its start screen keeps
+//     the level picked; off again, the tray, the worlds and the class train
+//     show what they did before;
 //   - the squishies and badges (Alex, 2026-12-10: "even the squishies"): on,
 //     the library's tin and the Squishy Shelf say 18 of 18, every kind shows
 //     with all 3 colours and Pearl Moon at the top, Word Quest's explorers
@@ -105,7 +106,10 @@ const SAVE = {
   totalStars: 7,
   stickers: ['ball:oat', 'cat:caramel', 'frog:sage'],
   gameLevels: { 'word-quest': 2 },
-  gameSetups: { 'word-quest': { world: 1, stars: [3, 1, 0, 0, 0, 0, 0, 0] } }
+  gameSetups: {
+    'word-quest': { world: 1, stars: [3, 1, 0, 0, 0, 0, 0, 0] },
+    'comma-train': { level: 2, lastComma: 'needed', tickets: 4, cars: ['teddy', 'books'] }
+  }
 };
 // on top of the app's own empty save, so the first write adds no keys of its own
 await page.evaluate(async (key, s) => {
@@ -174,7 +178,13 @@ const startScreen = async title => {
   await wait(800);
 };
 const worlds = () => page.$$eval(at('quest-world'), els => els.map(el => el.dataset.open === 'true'));
-const levels = () => page.$$eval(at('start-option'), els => els.map(el => ({ open: el.getAttribute('aria-disabled') !== 'true', picked: el.getAttribute('aria-pressed') === 'true' })));
+/** Comma Train's start screen: the class train's count and cars on it, and the level picked. */
+const classTrain = () =>
+  page.evaluate(() => ({
+    count: document.querySelector('[data-shot="class-train"]')?.textContent.match(/\d+ of \d+/)?.[0],
+    on: document.querySelectorAll('[data-shot="class-mini-car"]:not([data-state="empty"])').length,
+    level: [...document.querySelectorAll('[data-shot="train-level"]')].findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1
+  }));
 const backToK = () => grade('kindergarten');
 /** The library's tin: "N of 18". */
 const tin = () => page.$eval(at('hub-tin'), el => el.textContent.match(/(\d+) of (\d+)/)?.[0]);
@@ -236,9 +246,9 @@ const worldsOff = await worlds();
 ok('off: Word Quest has worlds 1 and 2 open, as the save has', same(worldsOff.slice(0, 3), [true, true, false]), worldsOff.map(Number).join(''));
 const explorersOff = await explorers();
 ok('off: My Explorers has the 3 found', explorersOff.count === '3 of 18' && explorersOff.found === 3, JSON.stringify(explorersOff));
-await startScreen('Comma Café');
-const levelsOff = await levels();
-ok('off: Comma Café has level 1 open and picked, level 2 locked', levelsOff.length > 1 && levelsOff[0].open && levelsOff[0].picked && !levelsOff[1].open, JSON.stringify(levelsOff));
+await startScreen('Comma Train');
+const trainOff = await classTrain();
+ok('off: Comma Train\'s class train has the 3 cars the save has, level 2 picked', trainOff.count === '3 of 16' && trainOff.on === 3 && trainOff.level === 2, JSON.stringify(trainOff));
 await backToK();
 
 // ---- on, from the Teacher's corner
@@ -282,9 +292,9 @@ const worldsOn = await worlds();
 ok('on: all 8 of Word Quest\'s worlds can be picked', worldsOn.length === 8 && worldsOn.every(Boolean), worldsOn.map(Number).join(''));
 const explorersOn = await explorers();
 ok('on: every kind can be picked in My Explorers', explorersOn.count === '18 of 18' && explorersOn.found === 18, JSON.stringify(explorersOn));
-await startScreen('Comma Café');
-const levelsOn = await levels();
-ok('on: every Comma Café level can be picked, and level 1 (reached) is still the one picked', levelsOn.every(l => l.open) && levelsOn[0].picked, JSON.stringify(levelsOn));
+await startScreen('Comma Train');
+const trainOn = await classTrain();
+ok('on: Comma Train\'s class train has all 16 cars, and level 2 is still the one picked', trainOn.count === '16 of 16' && trainOn.on === 16 && trainOn.level === 2, JSON.stringify(trainOn));
 await backToK();
 
 // ---- the save, while it's on
@@ -327,9 +337,9 @@ await startScreen('Word Quest');
 const worldsAfter = await worlds();
 ok('off again: Word Quest has worlds 1 to 3 open (3 was finished into while on), the rest locked', same(worldsAfter.slice(0, 4), [true, true, true, false]), worldsAfter.map(Number).join(''));
 ok('off again: My Explorers has the 3 found', same(await explorers(), explorersOff));
-await startScreen('Comma Café');
-const levelsAfter = await levels();
-ok('off again: Comma Café\'s level 2 is locked again', same(levelsAfter, levelsOff), JSON.stringify(levelsAfter));
+await startScreen('Comma Train');
+const trainAfter = await classTrain();
+ok('off again: Comma Train\'s class train is back to its 3 cars', same(trainAfter, trainOff), JSON.stringify(trainAfter));
 await backToK();
 
 // ---- the save: only what was played changed it, never the switch

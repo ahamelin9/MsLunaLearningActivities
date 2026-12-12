@@ -158,14 +158,9 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
       { text: 'Land ho! Finding the main idea gets easier every race.', mood: 'happy' }
     ]
   },
-  // Comma Café (GAME-13a): every order is a list, and its commas are right
-  'comma-cafe': {
-    correct: [
-      { text: 'Order up! Every comma is in its place.', mood: 'cheer' },
-      { text: 'Just right, like a warm cup of cocoa.', mood: 'happy' }
-    ],
-    missFirst: [{ text: 'Hmm, not quite. Where would you take a little breath?', mood: 'think' }],
-    finish: [{ text: 'The café is closing. What a lot of lists you fixed!', mood: 'cheer' }]
+  // Comma Train (GAME-13a): its own lines say each answer (games/CommaTrain/lines.ts); this is the shell's goodbye
+  'comma-train': {
+    finish: [{ text: 'All aboard for next time! Your class train is waiting.', mood: 'cheer' }]
   }
 };
 

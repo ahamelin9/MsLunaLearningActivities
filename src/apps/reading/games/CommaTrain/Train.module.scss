@@ -1,0 +1,267 @@
+// Comma Train's drawings (GAME-13a, GAME-13c): the engine, the cars, the
+// hooks and the tickets. Colours are the illustration palette's: the engine
+// in the shelf pictures' browns, the cars in the squishies' six fixed colours
+// with their edges, words on them in the drawings' line colour, so a car
+// reads the same in light and dark.
+
+@use 'styles/mixins' as *;
+
+// ── the engine ─────────────────────────────────────────────────────────────
+.engine {
+  flex: none;
+  width: calc(var(--space-16) + var(--space-4));
+  overflow: visible;
+
+  rect,
+  path {
+    stroke: var(--illo-line);
+  }
+}
+
+.body {
+  fill: var(--illo-tile-toffee);
+}
+
+.cab {
+  fill: var(--illo-tile-walnut);
+}
+
+.window {
+  fill: var(--illo-tile-cream);
+}
+
+.roof,
+.chimney {
+  fill: var(--illo-tile-brown);
+}
+
+.wheel {
+  fill: var(--illo-line);
+}
+
+.hub {
+  fill: var(--illo-tile-caramel);
+}
+
+// two puffs of steam, drifting up while the train is shown
+.steam circle {
+  fill: var(--illo-tile-cream);
+  stroke: var(--illo-tile-almond);
+  stroke-width: 2;
+  animation: var(--motion-float);
+}
+
+// ── a car ──────────────────────────────────────────────────────────────────
+.car {
+  --car-fill: var(--illo-squishy-sage);
+  --car-edge: var(--illo-squishy-sage-edge);
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: var(--space-16);
+
+  &[data-tint='2'] { --car-fill: var(--illo-squishy-sky); --car-edge: var(--illo-squishy-sky-edge); }
+  &[data-tint='3'] { --car-fill: var(--illo-squishy-lilac); --car-edge: var(--illo-squishy-lilac-edge); }
+  &[data-tint='4'] { --car-fill: var(--illo-squishy-blush); --car-edge: var(--illo-squishy-blush-edge); }
+  &[data-tint='5'] { --car-fill: var(--illo-squishy-butter); --car-edge: var(--illo-squishy-butter-edge); }
+  &[data-tint='6'] { --car-fill: var(--illo-squishy-honey); --car-edge: var(--illo-squishy-honey-edge); }
+}
+
+// its box, with what it carries: words in the reading type, or an emoji
+.load {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-12);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-thick) solid var(--car-edge);
+  border-radius: var(--radius-tag);
+  background: var(--car-fill);
+  color: var(--illo-line);
+  font: var(--text-label);
+  text-align: center;
+}
+
+// the class train's cars (GAME-13c): mini in the start screen's strip, full in
+// its panel, big in a new car's pop-up; one still to win is a grey dashed
+// shape on the well
+.car[data-size='mini'] {
+  min-width: var(--space-8);
+
+  .load {
+    min-height: var(--space-6);
+    padding: 0 var(--space-1);
+    border-width: var(--border-regular);
+    font: var(--text-label-small);
+  }
+
+  .wheels {
+    height: var(--space-2);
+  }
+
+  .car-wheel {
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-top: 0;
+  }
+}
+
+.car[data-size='full'] {
+  width: calc(var(--space-16) + var(--space-4));
+
+  .load {
+    min-height: var(--space-12);
+  }
+}
+
+.car[data-size='big'] {
+  width: calc(var(--space-16) * 2);
+
+  .load {
+    min-height: calc(var(--space-16) + var(--space-8));
+  }
+}
+
+.car[data-state='empty'] {
+  --car-fill: var(--well);
+  --car-edge: var(--edge);
+
+  .load {
+    border-style: dashed;
+    color: var(--ink-soft);
+  }
+
+  .car-wheel {
+    background: var(--edge);
+  }
+}
+
+// two wheels under it, in the line colour
+.wheels {
+  display: flex;
+  justify-content: space-around;
+  height: var(--space-3);
+}
+
+.car-wheel {
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-top: calc(var(--space-1) * -1);
+  border-radius: var(--radius-chip);
+  background: var(--illo-line);
+}
+
+// ── a hook ─────────────────────────────────────────────────────────────────
+// a coupler at the cars' middle, and over it the comma (big, in the accent,
+// as the rule box's) and "and" or "or" over the last
+.hook {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  min-width: var(--space-4);
+  padding-bottom: calc(var(--space-6) + var(--space-1));
+}
+
+.over {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+}
+
+.comma {
+  color: var(--accent-text);
+  font: var(--text-answer-word);
+  line-height: 1;
+}
+
+.joiner {
+  color: var(--ink);
+  font: var(--text-label);
+}
+
+.coupler {
+  width: 100%;
+  min-width: var(--space-4);
+  height: var(--space-1);
+  border-radius: var(--radius-chip);
+  background: var(--illo-line);
+}
+
+// ── a sentence's train ─────────────────────────────────────────────────────
+// it rolls in on its track, engine first, clipped by the track so it never
+// passes over what's beside it; its words show once it has stopped. A long
+// one goes on to a second row. The track is a rail under the wheels.
+.track {
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-thick) solid var(--soil-deep);
+}
+
+.train {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: var(--space-2);
+  animation: var(--motion-roll-in);
+
+  .load {
+    animation: var(--motion-roll-in-words);
+  }
+}
+
+// ── a ticket ───────────────────────────────────────────────────────────────
+.ticket {
+  width: var(--space-8);
+  flex: none;
+  overflow: visible;
+
+  path:first-child {
+    fill: var(--well);
+    stroke: var(--edge);
+    stroke-dasharray: 3 3;
+  }
+
+  &[data-state='won'] path:first-child {
+    fill: var(--illo-squishy-honey);
+    stroke: var(--illo-squishy-honey-edge);
+    stroke-dasharray: none;
+  }
+
+  // a round's row: one for each sentence, by how it went
+  &[data-size='small'] {
+    width: var(--space-6);
+  }
+
+  &[data-state='now'] path:first-child {
+    fill: var(--accent);
+    stroke: var(--accent-edge);
+    stroke-dasharray: none;
+  }
+
+  &[data-state='first'] path:first-child {
+    fill: var(--right);
+    stroke: var(--right-edge);
+    stroke-dasharray: none;
+  }
+
+  &[data-state='second'] path:first-child {
+    fill: var(--illo-squishy-honey);
+    stroke: var(--illo-squishy-honey-edge);
+    stroke-dasharray: none;
+  }
+
+  &[data-state='missed'] path:first-child {
+    fill: var(--try-again-soft);
+    stroke: var(--try-again-edge);
+    stroke-dasharray: none;
+  }
+}
+
+.ticket-star {
+  fill: var(--illo-tile-cream);
+}

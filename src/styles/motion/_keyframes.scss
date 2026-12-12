@@ -130,6 +130,20 @@
   100% { opacity: 1; transform: none; }
 }
 
+// Comma Train's train (GAME-13a): it rolls in from the right, engine first.
+// Words a child reads never move, so its cars' words wait, hidden, and show
+// once it has stopped (roll-in-words, the same length)
+@keyframes luna-roll-in {
+  0% { opacity: 0; transform: translateX(60%); }
+  20% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes luna-roll-in-words {
+  0%, 85% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
 @keyframes luna-glide-out {
   0% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translate(60%, -120%) rotate(18deg); }
