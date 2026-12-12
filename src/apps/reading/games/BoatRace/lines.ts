@@ -101,7 +101,7 @@ export const SHOWN: Record<AskKind, Line> = {
   offTopic: { text: 'Not this time. Here is the sentence that doesn’t belong.' }
 };
 
-/** The hint's tip, once a question; it costs a space. */
+/** The hint's tip, once a question; it ends the hot streak. */
 export const HINT: Record<AskKind, Line> = {
   about: { text: 'Read the first and last sentences. What are all of the sentences about?' },
   title: { text: 'A good title fits every sentence, not just one.' },

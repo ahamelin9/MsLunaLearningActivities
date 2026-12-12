@@ -48,8 +48,12 @@ export interface MainIdeaPassage {
   id: string;
   /** what it's about, drawn beside it: never one of its answers */
   emoji: string;
-  /** its sentences, each said by Luna on "Read it to me" */
-  lines: { text: string }[];
+  /**
+   * its sentences, each said by Luna on "Read it to me". `notDetail` marks
+   * set-up that doesn't back up the main idea (a definition, the setting, a
+   * tip): Supporting details never counts it as one of its two (GAME-10f)
+   */
+  lines: { text: string; notDetail?: true }[];
   /** "What is this mostly about?" */
   about: MainIdeaChoice[];
   /** "Which is the best title?" */
@@ -128,7 +132,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Sleep is very important for your body and your brain.' },
       { text: 'When you sleep, your body grows and fixes itself.' },
       { text: 'Your brain also sorts out the new things you learned.' },
-      { text: 'Children your age need about ten hours of sleep each night.' },
+      { text: 'Children your age need about ten hours of sleep each night.', notDetail: true },
       { text: 'A good night of sleep helps you feel happy and ready to learn.' }
     ],
     about: [
@@ -155,7 +159,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Sunlight looks white, but it is really made of many colors.' },
       { text: 'When sunlight goes through raindrops, the colors spread apart.' },
       { text: 'Then we see red, orange, yellow, green, blue, and purple in the sky.' },
-      { text: 'To find a rainbow, stand with the sun behind you.' }
+      { text: 'To find a rainbow, stand with the sun behind you.', notDetail: true }
     ],
     about: [
       { text: 'how sunlight and rain make a rainbow', kind: 'right' },
@@ -182,7 +186,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Its seeds are crushed into a soft powder called flour.' },
       { text: 'Bakers mix the flour with water to make a soft dough.' },
       { text: 'Then they bake the dough in a hot oven.' },
-      { text: 'Soon the kitchen is filled with a wonderful smell!' }
+      { text: 'Soon the kitchen is filled with a wonderful smell!', notDetail: true }
     ],
     about: [
       { text: 'how bread is made from wheat', kind: 'right' },
@@ -205,7 +209,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
     emoji: '📚',
     lines: [
       { text: 'A school library is a room full of books.' },
-      { text: 'A librarian is the person who takes care of the books.' },
+      { text: 'A librarian is the person who takes care of the books.', notDetail: true },
       { text: 'The librarian helps you find books about almost anything.' },
       { text: 'To borrow a book means to take it home for a short time.' },
       { text: 'Then you bring it back so other children can enjoy it too.' }
@@ -283,7 +287,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
     emoji: '🌵',
     lines: [
       { text: 'A desert is a place that gets very little rain.' },
-      { text: 'Many deserts are hot in the day and cold at night.' },
+      { text: 'Many deserts are hot in the day and cold at night.', notDetail: true },
       { text: 'Plants like the cactus store water inside their thick stems.' },
       { text: 'Many desert animals sleep in the day when it is hot.' },
       { text: 'They come out at night to look for food.' }
@@ -312,7 +316,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Instead, they are very good swimmers.' },
       { text: 'Their wings work like flippers to push them through the water.' },
       { text: 'Penguins dive deep in the ocean to catch fish to eat.' },
-      { text: 'On land, they waddle, or walk from side to side.' }
+      { text: 'On land, they waddle, or walk from side to side.', notDetail: true }
     ],
     about: [
       { text: 'how penguins are birds that swim', kind: 'right' },
@@ -491,7 +495,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
     emoji: '🌳',
     lines: [
       { text: 'A rain forest is a thick forest that gets lots of rain.' },
-      { text: 'Many rain forests are warm all year long.' },
+      { text: 'Many rain forests are warm all year long.', notDetail: true },
       { text: 'More kinds of plants and animals live there than anywhere else on land.' },
       { text: 'Monkeys swing in the trees, and colorful birds fly above.' },
       { text: 'Frogs, snakes, and insects hide in the leaves below.' }
@@ -517,7 +521,7 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
     emoji: '🐘',
     lines: [
       { text: 'Elephants are the biggest animals that live on land.' },
-      { text: 'Their long nose is called a trunk.' },
+      { text: 'Their long nose is called a trunk.', notDetail: true },
       { text: 'An elephant uses its trunk like a hand to pick up food.' },
       { text: 'It sucks up water with its trunk to drink or spray itself.' },
       { text: 'A trunk can even give a friendly hug to another elephant.' }
@@ -571,8 +575,8 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
       { text: 'Snow forms high up in cold clouds.' },
       { text: 'Tiny drops of water freeze into bits of ice.' },
       { text: 'The bits of ice grow into snowflakes.' },
-      { text: 'Every snowflake has six sides or six arms.' },
-      { text: 'When they get heavy, they fall softly to the ground.' }
+      { text: 'Every snowflake has six sides or six arms.', notDetail: true },
+      { text: 'When they get heavy, they fall softly to the ground.', notDetail: true }
     ],
     about: [
       { text: 'how snowflakes are made', kind: 'right' },

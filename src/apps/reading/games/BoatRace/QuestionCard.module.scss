@@ -79,7 +79,8 @@
   min-height: var(--space-16);
 }
 
-// "Main idea · worth 2 spaces", as hers: a tag over the question
+// "Main idea", as hers: a tag over the question (no worth since GAME-10e:
+// every kind moves 1)
 .tag {
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-chip);
@@ -89,8 +90,8 @@
   text-transform: uppercase;
   color: var(--accent-text);
 
-  // answered: Luna says the move and "Move my boat" shows it, so what it was
-  // worth goes, keeping its room
+  // answered: Luna says the move and "Move my boat" shows it, so the tag
+  // goes, keeping its room
   &[data-gone] {
     visibility: hidden;
   }

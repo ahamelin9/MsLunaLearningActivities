@@ -1,6 +1,6 @@
 import React, { type CSSProperties } from 'react';
 import { dataState } from '@/utils/cx';
-import { riverGrid, type Racer, type SpaceKind } from './race';
+import { BOX_ZOOM, riverGrid, type BoxPrize, type Racer, type SpaceKind } from './race';
 import { Boat } from './Boat';
 import styles from './River.module.scss';
 
@@ -22,6 +22,19 @@ const SPACE_NAME: Record<SpaceKind, string> = {
   finish: 'the flag'
 };
 
+/**
+ * What comes out of a mystery box, big on the river (GAME-10e): the spaces it
+ * sails, with a little stop for each, or the Double Move or the shield by
+ * name, as the boat's chip then shows it.
+ */
+const PRIZE_SHOWN: Record<BoxPrize, { big: string; name: string }> = {
+  push: { big: '+1', name: '1 space ahead' },
+  boost: { big: '+2', name: '2 spaces ahead' },
+  mega: { big: '+4', name: '4 spaces ahead!' },
+  double: { big: '×2', name: 'Double Move' },
+  shield: { big: '🛡️', name: 'Whirlpool Shield' }
+};
+
 interface RiverProps {
   river: SpaceKind[];
   racers: Racer[];
@@ -33,6 +46,8 @@ interface RiverProps {
   winner: number | null;
   /** the card's map: the whole river in miniature, at the top of the question */
   mini?: boolean;
+  /** a mystery box just opened: its space and its prize, shown there (GAME-10e) */
+  opened?: { at: number; prize: BoxPrize } | null;
 }
 
 /**
@@ -50,9 +65,11 @@ interface RiverProps {
  * how come in the mini view it does not show that?"
  *
  * The boats ride on a layer of their own over the stops, each placed at its
- * stop's centre, so a move glides them from stop to stop.
+ * stop's centre, so a move glides them from stop to stop. A mystery box that
+ * opens shows its prize on that layer too, popping out over its stop, where
+ * the child is watching the boat (GAME-10e).
  */
-export const River: React.FC<RiverProps> = ({ river, racers, shownAt, turn, winner, mini = false }) => {
+export const River: React.FC<RiverProps> = ({ river, racers, shownAt, turn, winner, mini = false, opened = null }) => {
   const { cols, at } = riverGrid(river.length);
   const rows = Math.max(...at.map(p => p.row)) + 1;
   // the stops' centres, in stops: the drawing stretches to the grid, its lines keep their width
@@ -94,6 +111,7 @@ export const River: React.FC<RiverProps> = ({ river, racers, shownAt, turn, winn
               key={i}
               className={styles.space}
               data-kind={kind}
+              data-state={opened?.at === i ? 'opened' : undefined}
               data-shot={mini ? 'race-mini-space' : 'race-space'}
               style={
                 {
@@ -134,6 +152,30 @@ export const River: React.FC<RiverProps> = ({ river, racers, shownAt, turn, winn
             />
           );
         })}
+        {opened && (
+          <span
+            className={styles.prize}
+            data-shot="race-prize"
+            data-prize={opened.prize}
+            data-edge={at[opened.at].col === 0 ? 'start' : at[opened.at].col === cols - 1 ? 'end' : undefined}
+            style={
+              {
+                left: `${((at[opened.at].col + 0.5) / cols) * 100}%`,
+                top: `${((at[opened.at].row + 0.5) / rows) * 100}%`
+              } as CSSProperties
+            }
+          >
+            <span className={styles.prizeBig}>{PRIZE_SHOWN[opened.prize].big}</span>
+            <span className={styles.prizeName}>{PRIZE_SHOWN[opened.prize].name}</span>
+            {opened.prize in BOX_ZOOM && (
+              <span className={styles.prizeStops}>
+                {Array.from({ length: BOX_ZOOM[opened.prize as keyof typeof BOX_ZOOM] }, (_, n) => (
+                  <span key={n} className={styles.prizeStop} />
+                ))}
+              </span>
+            )}
+          </span>
+        )}
       </div>
     </div>
   );

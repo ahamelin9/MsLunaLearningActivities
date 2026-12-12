@@ -14,19 +14,21 @@
 //     race; never on GO, space 1, the space before the flag or the flag; the
 //     river winds in three rows, each space next to the one before;
 //   - a move: its spaces, a star 2 more, a rocket 3, a whirlpool back 1 (a
-//     shield stops one, and is used up), a zoom never sets off the space it
+//     shield stops one, and is used up; one that pulls a boat back is gone
+//     after, one a shield stops stays, GAME-10e), a zoom never sets off the space it
 //     lands on, never past the flag or back past GO, a Double Move counts
 //     twice once; a box gives all five prizes at about their odds;
-//   - an answer: its worth on the first try, 1 after a miss or the hint;
-//     three first tries in a row add 2 and start again; a miss starts again;
-//   - Luna's boat moves 1 or 2, about half the time each, and races only a
-//     child playing alone;
+//   - an answer: 1, at every kind, first try or not (GAME-10e); three first
+//     tries in a row add 2 and start again; a miss starts again;
+//   - Luna's boat moves 1, and races only a child playing alone;
 //   - the questions: only the level's passages (Mix both), each passage once
 //     before any comes again, only the kinds that are on, one of each kind
 //     in every round of the deck, never the same twice in a row; Supporting
 //     details has two of its own
-//     sentences (never the first; at Level 2 never the last), the near one
-//     and the off-topic one; Off-topic puts its sentence after the first.
+//     sentences (never the first; at Level 2 never the last; never one
+//     marked notDetail, GAME-10f), the near one and the off-topic one, and
+//     every passage keeps two it can pick; Off-topic puts its sentence after
+//     the first.
 // The browser runs (Vite on the port):
 //   fit: every passage at its longest, in each kind of question, at the four
 //     iPad sizes: nothing may scroll or run past the stage; answered, the
@@ -36,14 +38,24 @@
 //     the kinds, lengths and levels, kept on the device); a race alone
 //     against Luna (Short) to the flag; 2 players (Medium) to the flag; 5
 //     players (Long) for two rounds, then End race. On the way: "you're up!"
-//     and "I'm ready!" between turns, the worth and its move, a miss's line,
-//     the hint (it crosses one out and costs a space), the second miss (no
+//     and "I'm ready!" between turns, the move, a miss's line, the hint (it
+//     crosses one out; the tag names the kind alone), the second miss (no
 //     move, the answer shown), Read it to me, a child's move on the card's
 //     map and every boat's glide a space at a time, one Luna on the
 //     screen (alone, in her boat), and the done screen (the
 //     podium, each player's right answers, the passages to look at again,
 //     Race again and Change players or questions).
-// It fails with a right answer's move taken out of rightAnswer (no move).
+// GAME-10e: a right answer moves 1 at every kind (no worths), Luna's boat 1;
+// a box a child's boat stops on gets each prize in turn (the check sets
+// Math.random for that tap) and must show it on the river, under the box, for
+// over 1.2 s while the boat waits; a whirlpool that pulls a boat back is gone
+// from the river after (a Short race on a river of whirlpools gets through);
+// and the done screen's stars count first tries only (3 all, 2 at least
+// half, 1 fewer), however quick the race.
+// It fails with a right answer's move taken out of rightAnswer (no move);
+// with the old worths (the --rules steps and the tag after the hint); with
+// the box's prize never shown; with the stars left to the time lift; with a
+// whirlpool left in place; and with notDetail ignored in detailsOf (GAME-10f).
 
 import { build } from 'esbuild';
 import puppeteer from 'puppeteer-core';
@@ -154,6 +166,21 @@ if (args.includes('--rules')) {
   ok('a whirlpool: back 1', m({ at: 2 }, 2, riverWith(20, { 4: 'whirl' })).racer.at === 3);
   const shielded = m({ at: 2, shield: true }, 2, riverWith(20, { 4: 'whirl' }));
   ok('a shield stops the whirlpool, and is used up', shielded.racer.at === 4 && !shielded.racer.shield && shielded.legs.some(l => l.kind === 'shielded'));
+  // GAME-10e: a whirlpool that pulls a boat back is gone after; one a shield stops stays (Alex, 2026-12-11)
+  ok('a whirlpool that pulls a boat back is gone after (the move names its space); a shield leaves it', m({ at: 2 }, 2, riverWith(20, { 4: 'whirl' })).calmed === 4 && shielded.calmed === undefined && m({ at: 2 }, 2, riverWith(20, { 4: 'star' })).calmed === undefined);
+  {
+    // a boat moving 1 a turn from the space before a whirlpool: caught once, then past it
+    let rv = riverWith(20, { 5: 'whirl' });
+    let b = racer({ at: 4 });
+    const path = [];
+    for (let t = 0; t < 3; t++) {
+      const mv = R.moveBoat(b, 1, rv, rand);
+      if (mv.calmed !== undefined) rv = rv.map((k, i) => (i === mv.calmed ? 'plain' : k));
+      b = mv.racer;
+      path.push(b.at);
+    }
+    ok('moving 1 a turn from just before a whirlpool: caught once, then past it, never stuck', path.join() === '4,5,6', path.join());
+  }
   ok('a zoom never sets off the space it lands on', m({ at: 2 }, 2, riverWith(20, { 4: 'star', 6: 'rocket' })).racer.at === 6 && m({ at: 2 }, 2, riverWith(20, { 4: 'whirl', 3: 'star' })).racer.at === 3);
   const won = m({ at: 18 }, 5, plain(20));
   ok('never past the flag, and reaching it wins', won.racer.at === 20 && won.won);
@@ -174,24 +201,20 @@ if (args.includes('--rules')) {
   ok('a box’s push never sets off the space it lands on', R.moveBoat(racer({ at: 2 }), 2, riverWith(20, { 4: 'box', 5: 'star' }), () => 0.1).racer.at === 5);
 
   console.log('\n— an answer');
-  const worth = Object.fromEntries(R.ASKS.map(k => [k.kind, k.worth]));
-  ok('worth: Main idea 2, Best title 1, Supporting details 2, Off-topic 1', worth.about === 2 && worth.title === 1 && worth.details === 2 && worth.offTopic === 1);
-  ok('right on the first try moves its worth', R.rightAnswer(racer(), 2, true).spaces === 2 && R.rightAnswer(racer(), 1, true).spaces === 1);
-  ok('right after a miss or the hint moves 1', R.rightAnswer(racer(), 2, false).spaces === 1);
+  // GAME-10e: every kind moves 1, first try or not (a kid's play, 2026-12-11)
+  ok('no kind of question has a worth of its own', R.ASKS.every(k => !('worth' in k)), R.ASKS.map(k => `${k.kind} ${k.worth ?? '-'}`).join(', '));
+  ok('a right answer moves 1, on the first try or after a miss or the hint', R.RIGHT_SPACES === 1 && R.rightAnswer(racer(), true).spaces === 1 && R.rightAnswer(racer(), false).spaces === 1);
   let r = racer();
   const moves = [];
-  for (let t = 0; t < 6; t++) { const x = R.rightAnswer(r, 2, true); moves.push(x.spaces + (x.streak ? '🔥' : '')); r = x.racer; }
-  ok('three first tries in a row add 2, and the count starts again', moves.join() === '2,2,4🔥,2,2,4🔥', moves.join());
-  r = R.rightAnswer(R.rightAnswer(racer(), 2, true).racer, 2, true).racer;
-  ok('a second try starts the streak again', R.rightAnswer(r, 2, false).racer.streak === 0 && R.rightAnswer(R.rightAnswer(r, 2, false).racer, 2, true).streak === false);
+  for (let t = 0; t < 6; t++) { const x = R.rightAnswer(r, true); moves.push(x.spaces + (x.streak ? '🔥' : '')); r = x.racer; }
+  ok('three first tries in a row add 2, and the count starts again', moves.join() === '1,1,3🔥,1,1,3🔥', moves.join());
+  r = R.rightAnswer(R.rightAnswer(racer(), true).racer, true).racer;
+  ok('a second try starts the streak again', R.rightAnswer(r, false).racer.streak === 0 && R.rightAnswer(R.rightAnswer(r, false).racer, true).streak === false);
   ok('a second miss starts it again, and counts the question', R.missedAnswer(r).streak === 0 && R.missedAnswer(r).asked === r.asked + 1 && R.missedAnswer(r).right === r.right);
-  ok('"Move my boat" counts a Double Move twice', R.spacesShown(racer({ double: true }), 2) === 4 && R.spacesShown(racer(), 2) === 2);
+  ok('"Move my boat" counts a Double Move twice', R.spacesShown(racer({ double: true }), 1) === 2 && R.spacesShown(racer(), 1) === 1);
 
   console.log('\n— Luna’s boat');
-  let ones = 0;
-  const luna = Array.from({ length: 10000 }, () => R.lunaSpaces(rand));
-  ones = luna.filter(n => n === 1).length;
-  ok('Luna’s boat moves 1 or 2, about half the time each', luna.every(n => n === 1 || n === 2) && Math.abs(ones / 10000 - 0.5) < 0.03, `${((ones / 100)).toFixed(1)}% ones`);
+  ok('Luna’s boat moves 1 on her turn, as a right answer does', R.LUNA_SPACES === 1);
   const solo = R.racersFor({ ...R.DEFAULT_SETUP, players: 1 });
   const five = R.racersFor({ ...R.DEFAULT_SETUP, players: 5 });
   ok('alone, a child races Luna’s boat; with more, no Luna', solo.length === 2 && solo[1].name === 'Luna' && solo[1].player === undefined && five.length === 5 && five.every(x => x.player !== undefined));
@@ -214,6 +237,7 @@ if (args.includes('--rules')) {
   }
   ok('only the kinds that are on, one of each in every round of the deck, never one twice in a row', even && twice === 0, `${twice} twice in a row`);
   let details = true, odd = true, choices = true;
+  const setUp = new Set();
   for (let t = 0; t < 40; t++) {
     for (const q of R.dealQuestions({ ...R.DEFAULT_SETUP, level: 'mix' }, 60)) {
       const lines = q.passage.lines.map(l => l.text);
@@ -222,6 +246,8 @@ if (args.includes('--rules')) {
         const own = q.details.filter(d => d.kind === 'own');
         if (q.details.length !== 4 || own.length !== 2 || q.details.filter(d => d.supports).length !== 2 || !own.every(d => d.supports && lines.includes(d.text))) details = false;
         if (own.some(d => d.text === lines[0] || (two && d.text === lines[lines.length - 1]))) details = false;
+        // never a set-up sentence (GAME-10f)
+        if (own.some(d => q.passage.lines.find(l => l.text === d.text)?.notDetail)) { details = false; setUp.add(q.passage.id); }
         if (!q.details.some(d => d.kind === 'near' && d.text === q.passage.near.text) || !q.details.some(d => d.kind === 'offTopic' && d.text === q.passage.offTopic.text)) details = false;
       }
       if (q.kind === 'offTopic') {
@@ -232,7 +258,17 @@ if (args.includes('--rules')) {
     }
   }
   ok('Main idea and Best title: four choices, one right', choices);
-  ok('Supporting details: two of its own (never the first; at Level 2 never the last), the near one and the off-topic one', details);
+  ok('Supporting details: two of its own (never the first; at Level 2 never the last; never set-up), the near one and the off-topic one', details, setUp.size ? `set-up picked in ${[...setUp].join(', ')}` : '');
+  // every passage keeps at least two it can pick, and the set-up sentences are marked (GAME-10f)
+  const pickable = p => p.lines.slice(1, R.MAIN_IDEA_LEVEL_2.includes(p) && p.lines.length > 3 ? -1 : undefined).filter(l => !l.notDetail).length;
+  const all = [...R.MAIN_IDEA_PASSAGES, ...R.MAIN_IDEA_LEVEL_2];
+  const short = all.filter(p => pickable(p) < 2).map(p => p.id);
+  const leaks = all
+    .filter(p => p.lines.some(l => l.notDetail))
+    .filter(p => Array.from({ length: 60 }, () => R.detailsOf(p, R.MAIN_IDEA_LEVEL_2.includes(p))).some(ds => ds.some(d => d.kind === 'own' && p.lines.find(l => l.text === d.text)?.notDetail)))
+    .map(p => p.id);
+  ok('a passage with set-up, dealt 60 times: its set-up is never one of the two', leaks.length === 0, leaks.join(', '));
+  ok('every passage keeps at least two sentences Supporting details can pick', short.length === 0, short.join(', ') || `${all.length} passages, ${all.reduce((n, p) => n + p.lines.filter(l => l.notDetail).length, 0)} set-up sentences marked`);
   ok('Off-topic: its sentence put in after the first', odd);
   ok('the right answer, for the list at the end', R.dealQuestions({ ...R.DEFAULT_SETUP, level: 'mix' }, 60).every(q => R.answerOf(q).length > 0));
   const places = R.placesOf([racer({ at: 3 }), racer({ at: 9 }), racer({ at: 9 }), racer({ at: 1 })]);
@@ -292,7 +328,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 const L = await page.evaluate(async () => {
   const m = await import('/src/apps/reading/games/BoatRace/lines.ts');
   const r = await import('/src/apps/reading/games/BoatRace/race.ts');
-  return { lines: JSON.parse(JSON.stringify(m)), worth: Object.fromEntries(r.ASKS.map(a => [a.kind, a.worth])), names: Object.fromEntries(r.ASKS.map(a => [a.kind, a.name])) };
+  return { lines: JSON.parse(JSON.stringify(m)), names: Object.fromEntries(r.ASKS.map(a => [a.kind, a.name])) };
 });
 
 /** A fresh iPad, at 3rd & 4th, on Boat Race's start screen. */
@@ -603,17 +639,33 @@ const settle = async () => {
   await wait(250);
 };
 
-/** What a move should end on, from its start, its spaces and the river (a box's prize is a roll). */
-function landsOn(river, from, n, shield) {
+/** What a move should end on, from its start, its spaces and the river (a box's prize is a roll, unless the check picked it). */
+function landsOn(river, from, n, shield, prize) {
   const end = river.length - 1;
   const land = Math.min(end, from + n);
   const kind = river[land];
   if (kind === 'star') return [Math.min(end, land + 2)];
   if (kind === 'rocket') return [Math.min(end, land + 3)];
   if (kind === 'whirl') return shield ? [land] : [Math.max(0, land - 1)];
+  if (kind === 'box' && prize) return [Math.min(end, land + (BOX_SPACES[prize] ?? 0))];
   if (kind === 'box') return [land, land + 1, land + 2, land + 4].map(x => Math.min(end, x));
   return [land];
 }
+
+/**
+ * The mystery box's five prizes (GAME-10e), in the order the check picks them,
+ * each with the roll that gives it and the spaces it sails.
+ */
+const PRIZES = ['push', 'boost', 'mega', 'double', 'shield'];
+const PRIZE_ROLL = { push: 0.1, boost: 0.4, mega: 0.55, double: 0.7, shield: 0.95 };
+const BOX_SPACES = { push: 1, boost: 2, mega: 4, double: 0, shield: 0 };
+/** The next tap's box rolls this prize: Math.random gives its roll until the click is handled. */
+const rollNextBox = prize =>
+  page.evaluate(roll => {
+    const real = Math.random;
+    Math.random = () => roll;
+    document.addEventListener('click', () => setTimeout(() => { Math.random = real; }, 0), { once: true, capture: true });
+  }, PRIZE_ROLL[prize]);
 
 /**
  * While a boat moves: the chips, read until the move is over (the last read
@@ -625,6 +677,8 @@ async function watchMove(moving, name) {
   const legs = new Set();
   const path = [];
   const onCard = [];
+  // a mystery box's prize on the river: which, for how long, and where the boat was meanwhile
+  const prize = { shown: null, from: 0, to: 0, boatAt: new Set() };
   const end = Date.now() + 30000;
   while (Date.now() < end) {
     // the chips first: the river shows them as the next turn or the winner comes
@@ -639,34 +693,53 @@ async function watchMove(moving, name) {
     if (seen.onCard && onCard.at(-1) !== seen.at) onCard.push(seen.at);
     const leg = await page.$eval(at('race-leg'), e => e.textContent).catch(() => null);
     if (leg) legs.add(leg);
+    const shownPrize = await page.$eval(at('race-prize'), e => e.dataset.prize).catch(() => null);
+    if (shownPrize) {
+      if (!prize.shown) prize.from = Date.now();
+      prize.shown = shownPrize;
+      prize.to = Date.now();
+      if (seen.at !== null) prize.boatAt.add(seen.at);
+    }
     if (!moving.includes(await stateNow())) break;
     await wait(60);
   }
   // the screen can turn to the river between the reads above: read the chips there
   if (await page.$(at('race-chip'))) last = await chips();
-  return { after: last, legs: [...legs], path, onCard };
+  return { after: last, legs: [...legs], path, onCard, prize };
 }
 /** A boat shown on one space after another, never jumping one. */
 const stepwise = path => path.every((x, i) => i === 0 || Math.abs(x - path[i - 1]) === 1);
 
-const tally = { specials: new Set(), policies: new Set(), kinds: new Set() };
+const tally = { specials: new Set(), policies: new Set(), kinds: new Set(), prizes: new Set(), boxes: 0 };
 
-async function race(setup, howItEnds) {
-  console.log(`\n— ${setup.players === 1 ? 'alone against Luna' : `${setup.players} players`}, ${setup.length}, ${setup.level}`);
+async function race(setup, howItEnds, { held = null } = {}) {
+  // a river laid with Math.random held: 0.6 makes every special space past the
+  // first of each kind a box, 0.9 a whirlpool (a Short river's 5 to 8 in a row)
+  const boxes = held === 0.6;
+  const whirls = held === 0.9;
+  console.log(`\n— ${setup.players === 1 ? 'alone against Luna' : `${setup.players} players`}, ${setup.length}, ${setup.level}${boxes ? ', a river of boxes' : whirls ? ', a river of whirlpools' : ''}`);
   await openStart(false);
   await choose(setup);
   await clearSaid();
+  // a river of boxes (GAME-10e): Math.random held at 0.6 while the race is
+  // laid makes every special space past the first of each kind a box (6 of a
+  // Medium river's 9), so the boxes stopped on show all five prizes; held at
+  // 0.9, whirlpools, which trapped a boat moving 1 before they went once hit
+  if (held) await page.evaluate(roll => { const real = Math.random; Math.random = () => roll; setTimeout(() => { Math.random = real; }, 800); }, held);
   await page.click(at('race-go'));
   const solo = setup.players === 1;
   const names = solo ? ['Player 1', 'Luna'] : Array.from({ length: setup.players }, (_, i) => `Player ${i + 1}`);
-  const model = names.map(name => ({ name, at: 0, streak: 0, double: false, shield: false, asked: 0, right: 0 }));
+  const model = names.map(name => ({ name, at: 0, streak: 0, double: false, shield: false, asked: 0, right: 0, firstTry: 0 }));
   const missed = [];
   let river = null;
   let k = 0;
   let q = 0;
   let turns = 0;
   let readChecked = false;
-  const fails = { order: 0, marked: 0, worth: 0, line: 0, move: 0, hint: 0, miss: 0, shown: 0, luna: 0, card: 0, glide: 0, owls: 0 };
+  let boxesHere = 0;
+  let boxesSeen = 0;
+  let calmsHere = 0;
+  const fails = { order: 0, marked: 0, worth: 0, line: 0, move: 0, hint: 0, miss: 0, shown: 0, luna: 0, card: 0, glide: 0, owls: 0, prize: 0, calm: 0 };
   const note = [];
   // the river's spaces, from the river or the card's map
   const readRiver = async () => {
@@ -694,6 +767,17 @@ async function race(setup, howItEnds) {
     }
   };
   const fail = (what, detail) => { fails[what] += 1; if (note.length < 6) note.push(detail); };
+  // a move that stopped on a whirlpool: one that pulled the boat back is gone
+  // after, a plain stop on the screen and in the model; one a shield stopped
+  // stays (GAME-10e)
+  const calmCheck = async (land, shield, name) => {
+    if (river?.[land] !== 'whirl') return;
+    if (!shield) { river[land] = 'plain'; calmsHere += 1; }
+    const space = (await page.$(at('race-river'))) ? 'race-space' : (await page.$(at('race-mini'))) ? 'race-mini-space' : null;
+    if (!space) return;
+    const shown = await page.$$eval(at(space), ls => ls.map(l => l.dataset.kind)).catch(() => []);
+    if (shown.length && shown[land] !== river[land]) fail('calm', `${name}’s whirlpool at ${land}${shield ? ' (a shield stopped it)' : ''}: the screen shows ${shown[land]}, not ${river[land]}`);
+  };
 
   await until(async () => ['ask', 'ready'].includes(await stateNow()));
   while (turns < 200) {
@@ -701,6 +785,10 @@ async function race(setup, howItEnds) {
     if (!st) { ok('the next turn comes', false, `stuck after turn ${turns}`); break; }
     if (st === 'over' || st === 'done') break;
     await readRiver();
+    if (boxes && river && !boxesSeen) {
+      boxesSeen = river.filter(x => x === 'box').length;
+      ok('a river of boxes: the held roll laid a box on every special space past the first of each kind', boxesSeen === 6, `${boxesSeen} boxes`);
+    }
     const who = model[k];
 
     if (st === 'ready') {
@@ -723,11 +811,19 @@ async function race(setup, howItEnds) {
       const before = { ...model[k] };
       await until(async () => /moves \d/.test(await page.$eval(at('race-luna'), e => e.textContent).catch(() => '')), 6000, 50);
       const n = Number((await page.$eval(at('race-luna'), e => e.textContent)).match(/moves (\d)/)?.[1]);
-      const { after, legs, path } = await watchMove(['luna'], 'Luna');
+      const { after, legs, path, prize } = await watchMove(['luna'], 'Luna');
       if (!stepwise(path)) fail('glide', `Luna’s boat showed on ${path.join(', ')}`);
+      // her turn is short (1 space): on a slow machine the card can be back
+      // before the chips are read, so where her boat was last seen stands in
+      if (!after.some(c => c.name === 'Luna') && path.length) after.push({ ...model[k], at: path.at(-1) });
       const mine = after.find(c => c.name === 'Luna');
+      if (!mine) { fail('luna', `Luna’s turn went by unread, from ${before.at}`); turns += 1; k = (k + 1) % names.length; continue; }
       const could = landsOn(river, before.at, before.double ? n * 2 : n, before.shield);
-      if (![1, 2].includes(n) || !could.includes(mine.at)) fail('luna', `Luna from ${before.at} moved ${n}${before.double ? '×2' : ''}: at ${mine.at}, expected ${could.join(' or ')}`);
+      const lunaLand = Math.min(river.length - 1, before.at + (before.double ? n * 2 : n));
+      if (river[lunaLand] === 'box') boxesHere += 1;
+      await calmCheck(lunaLand, before.shield, 'Luna');
+      if (river[lunaLand] === 'box' && (!prize.shown || [...prize.boatAt].some(x => x !== lunaLand))) fail('prize', `Luna’s box at ${lunaLand}: prize ${prize.shown}, her boat at ${[...prize.boatAt].join(', ')} meanwhile`);
+      if (n !== 1 || !could.includes(mine.at)) fail('luna', `Luna from ${before.at} moved ${n}${before.double ? '×2' : ''}: at ${mine.at}, expected ${could.join(' or ')}`);
       legs.forEach(l => tally.specials.add(l.split('!')[0]));
       for (const c of after) Object.assign(model.find(x => x.name === c.name), { at: c.at, double: c.double, shield: c.shield });
       turns += 1;
@@ -761,7 +857,7 @@ async function race(setup, howItEnds) {
       const tag = await page.$eval(at('race-tag'), e => e.textContent);
       const out = (await states()).filter(c => c.state === 'faded').map(c => c.what);
       const crossed = kind === 'offTopic' ? out.length === 0 : kind === 'details' ? out.join() === 'offTopic' : out.join() === 'notSaid';
-      if (!/worth 1 space/i.test(tag) || !crossed || (await lastSaid()) !== L.lines.HINT[kind].text) fail('hint', `${kind}: "${tag}", crossed out ${out.join() || 'none'}, said "${await lastSaid()}"`);
+      if (tag.trim() !== L.names[kind] || !crossed || (await lastSaid()) !== L.lines.HINT[kind].text) fail('hint', `${kind}: "${tag}", crossed out ${out.join() || 'none'}, said "${await lastSaid()}"`);
     }
     if (policy === 'once' || policy === 'twice') {
       for (let m = 0; m < (policy === 'twice' ? 2 : 1); m++) {
@@ -796,8 +892,8 @@ async function race(setup, howItEnds) {
       who.asked += 1;
       who.right += 1;
       let streak = false;
-      if (clean) { who.streak += 1; if (who.streak === 3) { streak = true; who.streak = 0; } } else who.streak = 0;
-      const n = (clean ? L.worth[kind] + (streak ? 2 : 0) : 1) * (who.double ? 2 : 1);
+      if (clean) { who.firstTry += 1; who.streak += 1; if (who.streak === 3) { streak = true; who.streak = 0; } } else who.streak = 0;
+      const n = (1 + (streak ? 2 : 0)) * (who.double ? 2 : 1);
       const label = await page.$eval(at('race-move'), e => e.textContent.trim());
       const shownStreak = !!(await page.$(at('race-streak')));
       if (label !== `Move my boat ${n}!` || shownStreak !== streak) fail('worth', `${kind} ${policy}${streak ? ' (3rd in a row)' : ''}${who.double ? ' ×2' : ''}: "${label}", streak shown ${shownStreak}`);
@@ -805,16 +901,29 @@ async function race(setup, howItEnds) {
       await wait(150);
       if (!(await said()).includes(want)) fail('line', `${kind}: Luna didn’t say "${want}"`);
       const before = { ...who };
+      // a move that stops on a box: the check picks its prize, the five in turn
+      const land = Math.min(river.length - 1, before.at + n);
+      const picked = river[land] === 'box' ? PRIZES[tally.boxes++ % PRIZES.length] : null;
+      if (picked) { await rollNextBox(picked); boxesHere += 1; }
       await page.click(at('race-move'));
       // the move plays on the card, its boat a space at a time on the map
-      const { after, legs, path, onCard } = await watchMove(['right', 'moving'], who.name);
+      const { after, legs, path, onCard, prize } = await watchMove(['right', 'moving'], who.name);
+      if (picked) {
+        // it opened there and showed its prize long enough to read, the boat waiting on the box
+        const ms = prize.to - prize.from;
+        if (prize.shown !== picked || ms < 1200 || [...prize.boatAt].some(x => x !== land)) fail('prize', `${who.name}’s box at ${land}: wanted ${picked}, showed ${prize.shown} for ${ms} ms, the boat at ${[...prize.boatAt].join(', ')} meanwhile`);
+        else tally.prizes.add(picked);
+      }
       if (!stepwise(path) || path[0] !== before.at) fail('glide', `${who.name}’s boat showed on ${path.join(', ')}, from ${before.at}`);
       legs.forEach(l => tally.specials.add(l.split('!')[0]));
       const mine = after.find(c => c.name === who.name);
       // the whole move on the card: it left its space there and landed there
       if (onCard.length < 2 || onCard.at(-1) !== mine?.at) fail('card', `${who.name}’s boat on the card showed on ${onCard.join(', ') || 'nothing'}, landing on ${mine?.at}`);
-      const could = landsOn(river, before.at, n, before.shield);
+      const could = landsOn(river, before.at, n, before.shield, picked);
+      await calmCheck(land, before.shield, who.name);
       if (!mine) { fail('move', `no chip for ${who.name} after the move`); break; }
+      if (picked === 'double' && !mine.double) fail('prize', `${who.name}’s box gave a Double Move, but the chip has none`);
+      if (picked === 'shield' && !mine.shield && river[mine.at] !== 'whirl') fail('prize', `${who.name}’s box gave a shield, but the chip has none`);
       if (!could.includes(mine.at)) fail('move', `${who.name} from ${before.at} moved ${n}: at ${mine.at}, expected ${could.join(' or ')}`);
       for (const c of after) Object.assign(model.find(x => x.name === c.name), { at: c.at, double: c.double, shield: c.shield });
       if (mine.at >= river.length - 1) { turns += 1; break; }
@@ -830,14 +939,16 @@ async function race(setup, howItEnds) {
 
   ok('turns go round in order: “you’re up!” and “I’m ready!” between them, or Luna’s boat', fails.order === 0, note.filter(n => /ready|turn|card/.test(n)).join('; '));
   ok('no answer is marked before it’s answered, or after one miss', fails.marked === 0);
-  ok('a right answer moves its worth on the first try, 1 after a miss or the hint, 2 more on a hot streak', fails.worth === 0 && fails.line === 0, note.filter(n => /Move|say/.test(n)).join('; '));
+  ok('a right answer moves 1 at every kind, first try or not, and 2 more on a hot streak', fails.worth === 0 && fails.line === 0, note.filter(n => /Move|say/.test(n)).join('; '));
+  ok(`a whirlpool that pulls a boat back is gone from the river after; one a shield stops stays${whirls ? ' (at least one gone)' : ''}`, fails.calm === 0 && (!whirls || calmsHere >= 1), note.filter(n => /whirlpool/.test(n)).join('; ') || `${calmsHere} gone this race`);
+  ok('a mystery box opens on the river and shows its prize there, long enough to read, before the boat moves on', fails.prize === 0, note.filter(n => /box/.test(n)).join('; ') || `${boxesHere} box${boxesHere === 1 ? '' : 'es'} this race`);
   ok('every boat ends its move where the river says (stars, rockets, whirlpools, boxes, shields)', fails.move === 0 && fails.luna === 0, note.filter(n => /moved|expected/.test(n)).join('; '));
   ok('a child’s boat moves on the question card, right after “Move my boat”, and every boat glides a space at a time', fails.card === 0 && fails.glide === 0, note.filter(n => /showed/.test(n)).join('; '));
   ok(solo ? 'one Luna on the screen, riding in her boat' : 'one Luna on the screen', fails.owls === 0, note.filter(n => /Lunas/.test(n)).join('; '));
-  if (tally.policies.has('hint')) ok('the hint crosses one out, costs a space and gives its tip', fails.hint === 0, note.filter(n => /crossed/.test(n)).join('; '));
+  if (tally.policies.has('hint')) ok('the hint crosses one out and gives its tip; the tag names the kind, with no worth', fails.hint === 0, note.filter(n => /crossed/.test(n)).join('; '));
   ok('a miss says what’s wrong with that answer', fails.miss === 0, note.filter(n => /said/.test(n)).join('; '));
   if (missed.length) ok('a second miss moves nothing, and shows the answer', fails.shown === 0);
-  if (solo) ok('Luna’s boat races a child playing alone, 1 or 2 spaces a turn', model[1].at > 0 && fails.luna === 0);
+  if (solo) ok('Luna’s boat races a child playing alone, 1 space a turn', model[1].at > 0 && fails.luna === 0);
 
   // the end
   await until(async () => (await stateNow()) === 'over' || (await stateNow()) === 'done', 20000);
@@ -855,8 +966,15 @@ async function race(setup, howItEnds) {
     places: [...document.querySelectorAll('[data-shot="race-place"]')].map(p => p.textContent),
     missed: [...document.querySelectorAll('[data-shot="race-missed"]')].map(m => m.textContent),
     again: document.querySelector('[data-shot="play-again"]')?.textContent.trim(),
-    change: document.querySelector('[data-shot="change-setup"]')?.textContent.trim()
+    change: document.querySelector('[data-shot="change-setup"]')?.textContent.trim(),
+    stars: document.querySelector('[data-shot="shell-reward"] [aria-label$="of 3 stars"]')?.getAttribute('aria-label')
   }));
+  // the stars count the children's first tries only, and a quick race lifts none (GAME-10e)
+  const kids = model.filter(m => m.name !== 'Luna');
+  const firstTries = kids.reduce((n, m) => n + m.firstTry, 0);
+  const askedAll = Math.max(1, kids.reduce((n, m) => n + m.asked, 0));
+  const starsWanted = firstTries >= askedAll ? 3 : firstTries * 2 >= askedAll ? 2 : 1;
+  ok(`the stars count first tries only: ${firstTries} of ${askedAll} is ${starsWanted}, however quick the race`, done.stars === `${starsWanted} of 3 stars`, done.stars);
   ok('the done screen names the winner over the podium', done.title === (winner.name === 'Luna' ? 'Luna wins this time!' : `${winner.name} wins!`), done.title);
   const scores = model.every(m => done.places.some(p => p.includes(m.name) && p.includes(m.name === 'Luna' ? `${Math.min(m.at, river.length - 1)} spaces` : `${m.right} of ${m.asked} right`)));
   ok('every boat has its place, each child with their questions right', done.places.length === model.length && scores, done.places.map(p => p.replace(/\s+/g, ' ').trim()).join(' | '));
@@ -916,13 +1034,20 @@ if (what === 'all' || what === 'races') {
 }
 // `solo`: the start screen and the race alone only, for trying a fix (or watching the check fail)
 if ((what === 'all' || what === 'races') && !args.includes('solo')) {
-  await race({ players: 2, length: 'medium', level: 'level2' }, 'flag');
+  await race({ players: 2, length: 'medium', level: 'level2' }, 'flag', { held: 0.6 });
   await page.click(at('change-setup'));
   await page.waitForSelector(at('race-start'));
   const back = await page.evaluate(() => [...document.querySelectorAll('[data-shot="race-player-count"]')].findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1);
   ok('Change players or questions goes back to the start screen, with the choices kept', back === 2);
+  // a river of whirlpools (GAME-10e): a Short river's spaces 5 to 8 in a row,
+  // which held a boat moving 1 for good before a whirlpool went once it hit
+  await race({ players: 1, length: 'short', level: 'level1' }, 'flag', { held: 0.9 });
+  await page.click(at('change-setup'));
+  await page.waitForSelector(at('race-start'));
   await race({ players: 5, length: 'long', level: 'mix' }, 'end');
   ok('over the races: all four kinds came up', tally.kinds.size === 4, [...tally.kinds].join(', '));
+  // the boxes a child's boat stopped on, each prize picked in turn (the river decides how many)
+  ok('over the races: all five prizes opened and shown (each box’s picked in turn)', PRIZES.every(p => tally.prizes.has(p)), `${tally.boxes} opened: ${[...tally.prizes].join(', ') || 'none'}`);
   console.log(`   special spaces met: ${[...tally.specials].join(' · ') || 'none'}`);
 }
 

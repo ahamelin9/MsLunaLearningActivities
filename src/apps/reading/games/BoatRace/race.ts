@@ -23,15 +23,13 @@ export interface AskDef {
   name: string;
   /** the line under the chip's name */
   note: string;
-  /** spaces a right answer on the first try moves */
-  worth: number;
 }
 
 export const ASKS: AskDef[] = [
-  { kind: 'about', name: 'Main idea', note: 'What is it mostly about?', worth: 2 },
-  { kind: 'title', name: 'Best title', note: 'Which title fits?', worth: 1 },
-  { kind: 'details', name: 'Supporting details', note: 'Tap the 2 that support it', worth: 2 },
-  { kind: 'offTopic', name: 'Off-topic sentence', note: 'Find the one that doesn’t belong', worth: 1 }
+  { kind: 'about', name: 'Main idea', note: 'What is it mostly about?' },
+  { kind: 'title', name: 'Best title', note: 'Which title fits?' },
+  { kind: 'details', name: 'Supporting details', note: 'Tap the 2 that support it' },
+  { kind: 'offTopic', name: 'Off-topic sentence', note: 'Find the one that doesn’t belong' }
 ];
 
 export const askOf = (kind: AskKind): AskDef => ASKS.find(a => a.kind === kind)!;
@@ -290,17 +288,25 @@ export interface Move {
   racer: Racer;
   /** it reached the flag */
   won: boolean;
+  /**
+   * the whirlpool that pulled the boat back: it's gone for the rest of the
+   * race, a plain stop, so a boat moving 1 a turn is never caught in it again
+   * and again (GAME-10e, Alex, 2026-12-11). One a shield stops stays.
+   */
+  calmed?: number;
 }
 
 /**
  * A boat moves `spaces` (a held Double Move counts them twice), then does
  * what the space it stops on says. A zoom, a whirlpool or a box's push never
- * sets off the space it lands on. Never past the flag, never back past GO.
+ * sets off the space it lands on. Never past the flag, never back past GO. A
+ * whirlpool that pulls the boat back is `calmed`: the race makes it plain.
  */
 export function moveBoat(racer: Racer, spaces: number, river: SpaceKind[], rand: () => number = Math.random): Move {
   const finish = river.length - 1;
   let r: Racer = { ...racer };
   const legs: Leg[] = [];
+  let calmed: number | undefined;
   const total = r.double ? spaces * 2 : spaces;
   if (r.double) r.double = false;
   r.at = Math.min(finish, r.at + total);
@@ -315,6 +321,7 @@ export function moveBoat(racer: Racer, spaces: number, river: SpaceKind[], rand:
       r.shield = false;
       legs.push({ kind: 'shielded' });
     } else {
+      calmed = r.at;
       r.at = Math.max(0, r.at + ZOOM.whirl);
       legs.push({ kind: 'whirl', to: r.at });
     }
@@ -326,20 +333,26 @@ export function moveBoat(racer: Racer, spaces: number, river: SpaceKind[], rand:
     legs.push({ kind: 'box', prize, to: r.at });
   }
   r = { ...r };
-  return { legs, racer: r, won: r.at >= finish };
+  return { legs, racer: r, won: r.at >= finish, ...(calmed === undefined ? {} : { calmed }) };
 }
 
-/** Luna's boat moves 1 or 2 on her turn, about half the time each. */
-export const lunaSpaces = (rand: () => number = Math.random): number => (rand() < 0.5 ? 1 : 2);
+/**
+ * How far a right answer moves a boat, whatever its kind, first try or not
+ * (GAME-10e: a kid's play, through Alex, 2026-12-11, "only 1 spot since lots
+ * of power ups per question"); the power-ups and the hot streak do the rest.
+ */
+export const RIGHT_SPACES = 1;
+
+/** Luna's boat moves 1 on her turn, at the children's pace (GAME-10e). */
+export const LUNA_SPACES = 1;
 
 /**
- * A right answer: its worth on the first try, 1 after a miss or the hint.
- * Three first tries in a row (no hint) add the hot streak's 2, and the count
- * starts again; anything else starts it again too.
+ * A right answer moves 1. Three first tries in a row (no hint) add the hot
+ * streak's 2, and the count starts again; anything else starts it again too.
  */
-export function rightAnswer(racer: Racer, worth: number, clean: boolean): { racer: Racer; spaces: number; streak: boolean } {
+export function rightAnswer(racer: Racer, clean: boolean): { racer: Racer; spaces: number; streak: boolean } {
   const r = { ...racer, asked: racer.asked + 1, right: racer.right + 1, firstTry: racer.firstTry + (clean ? 1 : 0) };
-  let spaces = clean ? worth : 1;
+  let spaces = RIGHT_SPACES;
   let streak = false;
   if (clean) {
     r.streak += 1;
@@ -386,12 +399,16 @@ export const titleOf = (p: MainIdeaPassage): string => p.title.find(c => c.kind 
 
 /**
  * Supporting details' four: two of the passage's own sentences (never its
- * first; at Level 2 never its last either, as in hers), the off-topic one and
- * the near one.
+ * first; at Level 2 never its last either, as in hers; never one marked
+ * `notDetail`, set-up that doesn't back up the main idea, GAME-10f), the
+ * off-topic one and the near one.
  */
 export function detailsOf(p: MainIdeaPassage, level2: boolean): DetailPick[] {
-  const lines = p.lines.map(l => l.text);
-  const pool = lines.slice(1, level2 && lines.length > 3 ? -1 : undefined);
+  // never the first, at Level 2 never the last, and never set-up (GAME-10f)
+  const pool = p.lines
+    .slice(1, level2 && p.lines.length > 3 ? -1 : undefined)
+    .filter(l => !l.notDetail)
+    .map(l => l.text);
   const own = shuffle(pool).slice(0, 2).map(text => ({ text, supports: true, kind: 'own' as const }));
   return shuffle<DetailPick>([
     ...own,

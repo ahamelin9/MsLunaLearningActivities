@@ -8,13 +8,13 @@ import { afterMotion } from '@/utils/motion';
 import { storageService } from '@/utils/storage';
 import { ChunkyButton } from '@/components/kit';
 import { GameSurface } from '../shared/GameSurface/GameSurface';
+import { starsFor } from '../../engine/stars';
 import {
   BOAT_RACE_ID,
   answerOf,
-  askOf,
   dealQuestions,
   layRiver,
-  lunaSpaces,
+  LUNA_SPACES,
   missedAnswer,
   moveBoat,
   placesOf,
@@ -23,6 +23,7 @@ import {
   setupOf,
   spacesShown,
   titleOf,
+  type BoxPrize,
   type DetailPick,
   type Leg,
   type MissedQuestion,
@@ -99,6 +100,12 @@ interface Gain {
 const STEP_MS = 700;
 /** A special space: its line starts, and the boat waits on it, before it zooms on. */
 const LEG_PAUSE_MS = 1100;
+/**
+ * A mystery box opened: its prize shows on the river this long, long enough
+ * to read, before the boat sails what it won (GAME-10e: a kid's "like the
+ * present actually be something").
+ */
+const BOX_SHOW_MS = 1600;
 /** Luna's line after an answer: wait at least this long for it to start… */
 const LINE_STARTS_MS = 1500;
 /** …and never longer than this for it to end. */
@@ -123,7 +130,11 @@ function readOf(q: Question): SpeechPart[] {
 }
 
 const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) => {
-  const { setup, river, questions } = round;
+  const { setup, questions } = round;
+  // the river as it is now: a whirlpool that pulls a boat back is gone after
+  // (GAME-10e); a ref is the truth the timers read, the state draws it
+  const [river, setRiver] = useState<SpaceKind[]>(round.river);
+  const riverRef = useRef(river);
   const finish = river.length - 1;
   const solo = setup.players === 1;
 
@@ -159,6 +170,8 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
   const [legLine, setLegLine] = useState<string | null>(null);
   // Luna's boat's move, once it's rolled
   const [lunaRoll, setLunaRoll] = useState<number | null>(null);
+  // a mystery box just opened on the river: where, and what came out of it
+  const [opened, setOpened] = useState<{ at: number; prize: BoxPrize } | null>(null);
   const [winner, setWinner] = useState<number | null>(null);
   const missed = useRef<MissedQuestion[]>([]);
 
@@ -232,16 +245,16 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
     setGain(null);
     setMoving(false);
     setLunaRoll(null);
+    setOpened(null);
     const r = racersRef.current[k];
     if (r.player === undefined) {
-      // Luna's boat plays its turn itself: 1 or 2 spaces
+      // Luna's boat plays its turn itself: 1 space, as a right answer moves
       setPhase('luna');
       setLegLine(null);
       say(LUNA_TURN);
       later(() => {
-        const spaces = lunaSpaces();
-        setLunaRoll(spaces);
-        sail(k, spaces);
+        setLunaRoll(LUNA_SPACES);
+        sail(k, LUNA_SPACES);
       }, LUNA_WAIT_MS);
     } else if (!solo) {
       // the iPad is passed: their boat, "Player 2, you're up!" and "I'm ready!"
@@ -259,6 +272,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
   const finishRace = (early: boolean) => {
     clearPending();
     setMoving(false);
+    setOpened(null);
     const final = racersRef.current;
     const places = placesOf(final);
     const first = final[places[0]];
@@ -267,8 +281,11 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
     const kids = final.filter(r => r.player !== undefined);
     const askedAll = kids.reduce((n, r) => n + r.asked, 0);
     const result: RaceResult = { racers: final, places, missed: missed.current, spaces: finish };
-    // the stars count the children's questions right the first time (PRG-1)
-    api.report(result, { firstTry: kids.reduce((n, r) => n + r.firstTry, 0), asked: Math.max(1, askedAll) });
+    // the stars count the children's questions right the first time (PRG-1),
+    // and only that: a quick race lifts none (Alex, 2026-12-11, of Comma
+    // Train's: "how come I got 3 stars even though I got some wrong?")
+    const firstTry = kids.reduce((n, r) => n + r.firstTry, 0);
+    api.report(result, { firstTry, asked: Math.max(1, askedAll), stars: starsFor(firstTry, Math.max(1, askedAll)) });
     api.answer({
       correct: true,
       lunaLine: (first.player === undefined ? LUNA_WINS : early ? RACE_OVER : WINS[first.player]).text,
@@ -322,17 +339,29 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
         if (left === 0) run(i + 1);
       };
       say(line, both, leg.kind === 'whirl' ? 'surprise' : 'cheer');
+      // a mystery box opens where the boat stopped, and its prize shows
+      // there before the boat sails it, or it goes onto the boat's chip
+      const box = leg.kind === 'box';
+      if (box) setOpened({ at, prize: leg.prize });
+      const shut = () => box && setOpened(null);
       if (leg.kind === 'shielded' || at === leg.to) {
-        both();
+        if (box) {
+          later(() => {
+            shut();
+            both();
+          }, BOX_SHOW_MS);
+        } else both();
         return;
       }
       later(
-        () =>
+        () => {
+          shut();
           slide(k, at, leg.to, () => {
             at = leg.to;
             both();
-          }),
-        LEG_PAUSE_MS
+          });
+        },
+        box ? BOX_SHOW_MS : LEG_PAUSE_MS
       );
     };
     run(0);
@@ -342,11 +371,16 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
   const sail = (k: number, spaces: number) => {
     setMoving(true);
     const before = racersRef.current[k];
-    const move = moveBoat(before, spaces, river);
+    const move = moveBoat(before, spaces, riverRef.current);
     // the move shows until the next turn starts (startTurn ends it), so the
     // card or the river holds where the boat landed for a beat
     playLegs(k, move.legs, before.at, () => {
       setRacer(k, move.racer);
+      // the whirlpool that caught it is gone, a plain stop from now on
+      if (move.calmed !== undefined) {
+        riverRef.current = riverRef.current.map((kind, i) => (i === move.calmed ? 'plain' : kind));
+        setRiver(riverRef.current);
+      }
       if (move.won) finishRace(false);
       else later(nextTurn, NEXT_TURN_MS);
     });
@@ -358,11 +392,10 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
 
   /** Right: the move it earns, said, and "Move my boat N!" */
   const right = () => {
-    const def = askOf(question.kind);
     const clean = ask.misses === 0 && !ask.hinted;
     const k = turn;
     const before = racersRef.current[k];
-    const { racer, spaces, streak } = rightAnswer(before, def.worth, clean);
+    const { racer, spaces, streak } = rightAnswer(before, clean);
     setRacer(k, racer);
     const shown = spacesShown(racer, spaces);
     setGain({ spaces, shown, clean, streak, double: racer.double });
@@ -532,7 +565,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
         <QuestionCard
           question={question}
           ask={ask}
-          race={<River mini river={river} racers={racers} shownAt={shownAt} turn={turn} winner={winner} />}
+          race={<River mini river={river} racers={racers} shownAt={shownAt} turn={turn} winner={winner} opened={opened} />}
           lead={whose}
           result={result}
           locked={locked}
@@ -549,7 +582,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
 
   return (
     <GameSurface className={styles.race} data-view="river">
-      <River river={river} racers={racers} shownAt={shownAt} turn={turn} winner={winner} />
+      <River river={river} racers={racers} shownAt={shownAt} turn={turn} winner={winner} opened={opened} />
 
       <div className={styles.below}>
         {/* what this turn is doing: you're up, Luna's boat, a move, the winner */}

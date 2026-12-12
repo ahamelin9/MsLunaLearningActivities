@@ -11,7 +11,7 @@ import styles from './QuestionCard.module.scss';
 export interface AskState {
   /** misses so far: two, and the answer shows */
   misses: number;
-  /** the hint was used (once a question; it costs a space) */
+  /** the hint was used (once a question; it ends the hot streak) */
   hinted: boolean;
   /** greyed out: a wrong choice tapped, or the one the hint crossed out */
   crossed: string[];
@@ -46,8 +46,8 @@ interface QuestionCardProps {
 
 /**
  * The question (GAME-10a, GAME-10b), as hers, straight on the stage: the race
- * in miniature, and beside it whose turn and a tag with the kind and what
- * it's worth, over Hint and Read it to me; the question across the whole
+ * in miniature, and beside it whose turn and a tag with the kind (every
+ * kind moves 1 since GAME-10e, so no worth), over Hint and Read it to me; the question across the whole
  * width, loud and clear; then by its kind the passage and four
  * choices (Main idea, Best title), the main idea and four sentences to pick
  * two of (Supporting details), or the passage with a sentence that doesn't
@@ -74,8 +74,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const { kind, passage } = question;
   const def = askOf(kind);
   const over = ask.ended !== null;
-  // after a miss or the hint, a right answer moves 1 (the hint costs a space)
-  const worth = ask.misses > 0 || ask.hinted ? 1 : def.worth;
 
   // Main idea and Best title: a choice's state
   const choiceState = (choice: MainIdeaChoice): ChoiceState => {
@@ -113,14 +111,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         <div className={styles.aside}>
           <div className={styles.pills}>
             {lead}
-            {/* once it's answered, what it was worth gives way to the move, keeping its room so nothing jumps */}
+            {/* once it's answered, the kind gives way to the move, keeping its room so nothing jumps */}
             <span
               className={styles.tag}
               data-shot={over ? undefined : 'race-tag'}
               data-gone={over || undefined}
               aria-hidden={over || undefined}
             >
-              {def.name} · worth {worth === 1 ? '1 space' : `${worth} spaces`}
+              {def.name}
             </span>
           </div>
           <span className={styles.side} data-shot="race-side">

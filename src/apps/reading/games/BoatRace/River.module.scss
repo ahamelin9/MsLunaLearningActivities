@@ -232,3 +232,98 @@
   font: var(--text-label-small);
   font-weight: 700;
 }
+
+// ---------- a mystery box opened (GAME-10e) ----------
+// A kid, through Alex (2026-12-11): "like the present actually be something".
+// The box wobbles open and its prize pops out of it, big, just under it, where
+// the child is watching the boat, pointing up at the box: a boat rides above
+// its stop, so under the box hides neither the box nor the boat, and a box on
+// the top row never pushes it off the card. It shows the spaces with a little
+// stop for each, or the Double Move or the shield by name. A pop-up inside the
+// screen, so it floats over the boats; at a row's end it leans inward to stay
+// on the river, its point still under the box.
+.space[data-state~='opened'] .mark {
+  border-color: var(--accent-edge);
+  background: var(--accent-soft);
+  animation: var(--motion-wobble);
+}
+
+.prize {
+  position: absolute;
+  z-index: var(--z-float);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thick) solid var(--accent-edge);
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
+  box-shadow: var(--elevation-lifted);
+  white-space: nowrap;
+  // its top a point's height under the stop (a stop is --space-10 tall)
+  --prize-drop: var(--space-8);
+  translate: -50% var(--prize-drop);
+  animation: var(--motion-pop);
+
+  // the point, up at the box
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(var(--space-2) * -1);
+    width: var(--space-4);
+    height: var(--space-4);
+    border-left: var(--border-thick) solid var(--accent-edge);
+    border-top: var(--border-thick) solid var(--accent-edge);
+    background: var(--accent-soft);
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+
+  &[data-edge='start'] {
+    translate: calc(var(--space-6) * -1) var(--prize-drop);
+
+    &::after {
+      left: var(--space-6);
+    }
+  }
+
+  &[data-edge='end'] {
+    translate: calc(-100% + var(--space-6)) var(--prize-drop);
+
+    &::after {
+      left: calc(100% - var(--space-6));
+    }
+  }
+}
+
+.prizeBig {
+  font: var(--text-display-xl);
+  color: var(--ink);
+}
+
+.prizeName {
+  font: var(--text-label-small);
+  color: var(--ink);
+}
+
+// a little stop for each space it sails, as the river's
+.prizeStops {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.prizeStop {
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--border-regular) solid var(--soil-deep);
+  border-radius: var(--radius-chip);
+  background: var(--card);
+}
+
+// on the card's map, as big as on the river (it floats over the question for
+// its moment, moving nothing), a little nearer its smaller stop (--space-6)
+.river[data-mini] .prize {
+  --prize-drop: var(--space-6);
+}

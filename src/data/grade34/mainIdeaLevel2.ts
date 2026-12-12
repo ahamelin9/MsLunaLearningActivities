@@ -317,7 +317,7 @@ export const MAIN_IDEA_LEVEL_2: MainIdeaPassage[] = [
       { text: 'Your teeth come in different shapes because each kind has its own job.' },
       { text: 'The flat, sharp teeth in the front, called incisors, bite off pieces of food.' },
       { text: 'Beside them are pointed teeth that grip and tear tougher foods.' },
-      { text: 'Toward the back of your mouth are wide, bumpy teeth called molars.' },
+      { text: 'Toward the back of your mouth are wide, bumpy teeth called molars.', notDetail: true },
       { text: 'Their job is to grind and mash food into tiny, soft pieces.' },
       { text: 'Working together, your teeth get every bite ready to swallow.' }
     ],
@@ -342,7 +342,7 @@ export const MAIN_IDEA_LEVEL_2: MainIdeaPassage[] = [
     emoji: '👂',
     lines: [
       { text: 'Your ears and brain work together so you can hear.' },
-      { text: 'Every sound begins when something vibrates, or shakes back and forth very quickly.' },
+      { text: 'Every sound begins when something vibrates, or shakes back and forth very quickly.', notDetail: true },
       { text: 'This sends invisible waves through the air, and your outer ear catches them.' },
       { text: 'Inside, the waves hit your eardrum, a thin piece of skin that shakes like a drum.' },
       { text: 'Three tiny bones, the smallest in your body, pass the shaking deeper inside.' },
@@ -398,7 +398,7 @@ export const MAIN_IDEA_LEVEL_2: MainIdeaPassage[] = [
       { text: 'A magnet can push or pull some objects without even touching them.' },
       { text: 'It pulls on things made of iron, such as nails and paper clips.' },
       { text: 'It does not pull on wood, plastic, or glass.' },
-      { text: 'Every magnet has two ends, called the north pole and the south pole.' },
+      { text: 'Every magnet has two ends, called the north pole and the south pole.', notDetail: true },
       { text: 'A north pole and a south pole pull together, but two of the same push apart.' },
       { text: 'You can feel the push and pull when you hold two magnets close together.' }
     ],
@@ -561,7 +561,7 @@ export const MAIN_IDEA_LEVEL_2: MainIdeaPassage[] = [
       { text: 'Your hands collect germs, tiny living things too small to see.' },
       { text: 'Some germs can make you sick if they enter your mouth, nose, or eyes.' },
       { text: 'Soap and water loosen the germs from your skin and rinse them away.' },
-      { text: 'Scrub for twenty seconds, about as long as singing the birthday song twice.' },
+      { text: 'Scrub for twenty seconds, about as long as singing the birthday song twice.', notDetail: true },
       { text: 'Remember to wash before every meal and after using the bathroom.' }
     ],
     about: [
