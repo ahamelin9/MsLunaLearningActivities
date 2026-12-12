@@ -34,6 +34,116 @@ build, or a tool that misbehaved. Skip routine fixes.
 
 ---
 
+## A comma sits alone at the start of a line
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** in Comma Train, "pajamas" ended one line and its comma
+  started the next, alone (Alex's try, on his window's width).
+- **Cause:** the sentence was a wrapping flex row of separate items, a word
+  then the space after it, so a line could break between them. It shows only
+  at some widths, so a shot at the four iPad sizes can miss it.
+- **Fix:** each word and the space after it go in one `.pair`
+  (`inline-flex`, `nowrap`), so a line breaks only after a space. Any game
+  that lays out words as items with marks or targets between them needs the
+  same.
+- **Check:** `comma-train-check` fills every space of a long sentence and
+  widens the window from 700 to 1180, 8 at a time; it fails if a space's
+  middle is off its word's line, and if the sentence never wrapped at all.
+
+## A check fails now and then, after new content of a new shape
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** `comma-train-check`'s "a wrong Check … marks the wrong
+  comma" failed once in three runs, with nothing marked wrong.
+- **Cause:** the step put its "wrong" comma after the first word. The new
+  sentences include lists that start the sentence ("Cows, pigs, and goats
+  live on the farm."), where that comma is right. A round deals at random,
+  so it failed only when one of those came up.
+- **Fix:** work the wrong spot out from the sentence on screen: the first
+  space not in `rightCommas(list)`. A check that picks a spot, an answer or a
+  word by its place breaks the day the content varies in shape; ask the
+  game's own rules instead.
+- **Check:** the step logs `stray` beside what was marked, so a later
+  failure shows which space it used.
+
+## A game's check passes, then fails once its lines are rendered
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** `comma-train-shot` took three shots and then timed out on
+  "Next sentence", at every size, after `voice:render` finished; it had
+  passed all day.
+- **Cause:** before the render, a new line has no clip and the browser
+  voice stand-in ends at once, so Luna's answer to a miss took no time.
+  With the clips in, she talks for seconds, the game ignores taps until
+  she's done, and the script's next tap, after a fixed wait, fell into that.
+- **Fix:** the play screen says when it ignores taps (`data-busy` on
+  `train-play`), and the scripts wait for it to go before each tap. Never a
+  fixed wait for Luna.
+- **Check:** `comma-train-check` and `comma-train-shot` pass with every
+  line rendered.
+
+## Two files differ only in capitals, and the build breaks
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** `tsc -b` failed on Comma Train with a file "differs from
+  already included file name only in casing", though both files existed.
+- **Cause:** the Mac's disk ignores capitals, so `train.ts` (the rules) and
+  `Train.tsx` (the drawing) are one name to it.
+- **Fix:** give one another name (the rules became `rounds.ts`). Never name
+  a module and a component in one folder by the same word.
+- **Check:** `npx tsc -b` is clean.
+
+## A drawing that slides in covers the button a check taps
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** the shot script stopped on level 3: its tap on "Next
+  sentence" did nothing, every time.
+- **Cause:** the word train rolls in from the right edge, and while it
+  rolled it passed over the button, so the tap hit the train.
+- **Fix:** the train rolls inside a `.track` that clips it (its rail drawn
+  under it), so nothing outside the track is ever covered; the script waits
+  for the roll-in (1.5 s) before it taps.
+- **Check:** `comma-train-shot` reaches all its states at 1180 and 1024.
+
+## A deck check fails a game that deals a whole round at once
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** `deck-check` failed Comma Train's decks ("brought one back
+  before the deck ran out") though each comes from `deal()`.
+- **Cause:** a round deals 8 at once and shuffles them, so the first repeat
+  can sit anywhere inside the round that finishes the deck. And the deck
+  counts that whole round as the next cycle's first deal (`engine/deck.ts`
+  keeps the deal it made), unless it ended the cycle exactly.
+- **Fix:** judge it by rounds: a round with one already dealt must deal
+  every one not yet dealt; when the deck is done, the next cycle starts with
+  that whole round, or empty if it ended exactly. Plus none back from the
+  round before.
+- **Check:** the block passes with the decks and fails with the rounds
+  dealt by a plain shuffle.
+
+## The voice audit doesn't hear a game's sentences
+
+*2026-12-11 · GAME-13a*
+
+- **Symptom:** `voice:audit` listed only Comma Train's own lines; its
+  sentences and the "why" after each were never checked, and the run logged
+  `localStorage` errors.
+- **Cause:** the audit plays `makeRounds` in Node and collects only arrays
+  of `{ text | word | sound | name }` parts in the rounds; a sentence held
+  as a plain string isn't one. And `makeRounds` wrote the save.
+- **Fix:** each sentence carries what Luna says as parts (`readAloud`,
+  `why`), and `makeRounds` only reads the save; the screen writes it.
+- **Check:** `voice:audit` names the sentences, and logs no errors from
+  Comma Train. (Word Quest's `pickWorld` still writes the save from
+  `makeRounds`, so the audit prints its `localStorage` stack; it's noise,
+  and the audit passes.)
+
 ## Luna sounds like the robot (browser) voice
 
 *2026-10-09 · BUG-5, BUG-18*
@@ -835,8 +945,8 @@ Pitfalls that cost time:
 
 - **With every lesson open** (*2026-12-09, OPS-17*): the Teacher's corner's
   "Unlock all" makes each lesson that would be locked `open` (a plain card,
-  no badge or glow), and every Comma Café level and Word Quest world
-  pickable, without touching the save. `lessonStates(lessons, done,
+  no badge or glow), every Word Quest world pickable and every car on
+  Comma Train's class train, without touching the save. `lessonStates(lessons, done,
   unlockAll)` is what a screen shows; what really opened (the done screen's
   "Lesson 3 is open", the library's pop) leaves the flag out, and
   `storageService.levelsReached` (not `levelsOpen`) is what a game's plays
@@ -1791,7 +1901,7 @@ the old version either proves nothing.
     walked directly (Word Quest's sentences).
   - an adapter in `deck-check.mjs` and in `distractor-check.mjs`;
   - its own `shape`: a GamePicture drawing and tint. Boat Race (then River
-    Race) and Comma Café first shared Words Off the Page's "The cat is"
+    Race) and Comma Café (now Comma Train) first shared Words Off the Page's "The cat is"
     cards, and the 3rd & 4th shelf showed two tiles alike.
   - its own content check and browser check, each with a row in
     `scripts/check.mjs`. 3rd & 4th's: `main-idea-check` and
@@ -1800,7 +1910,8 @@ the old version either proves nothing.
     and 5 players; `boat-race-shot` for its review shots),
     `kinds-of-words-check` (its word list is in `kinds-of-words-lexicon.mjs`)
     and `word-quest-check` (`fit` for the four iPads; `word-quest-shot` for
-    its review shots), `commas-check` and `comma-cafe-check`.
+    its review shots), `commas-check` and `comma-train-check`
+    (`comma-train-shot` for its review shots).
     `grade-shelf-check` keeps each grade's games on its own shelf.
 - **Check:** `npm run check -- --all` passes. Then `npm run voice:render` and
   `voice:audit`.

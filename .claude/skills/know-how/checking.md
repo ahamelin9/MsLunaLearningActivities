@@ -93,8 +93,8 @@ as the code is done.
 **A failure in `--all` that its own check doesn't show alone.** Rerun it
 by name before believing it. Two kinds came up (2026-12-02):
 - *A fixed wait under load.* With four browser checks at once, Luna's next
-  line can start seconds late: `comma-cafe-check` waited 400 ms for the
-  locked level's line and heard only "Level 2". Wait for the line itself
+  line can start seconds late: Comma Café's check (now `comma-train-check`)
+  waited 400 ms for the locked level's line and heard only "Level 2". Wait for the line itself
   (`page.waitForFunction` on the logged lines, with a timeout).
 - *Chance.* A step that needs a wrong answer, or a certain word first, fails
   when the deal goes the other way: `timer-check` fed the first cookie and

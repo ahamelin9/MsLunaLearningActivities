@@ -19,7 +19,7 @@ picked five.
 |---|---|---|
 | Big Idea Boat Race (main idea; its level 1 is grades 3–4) | Boat Race (her pick of name; it was River Race) | GAME-10a to GAME-10d (done 2026-12-11) |
 | Word Quest (parts of speech, 8 worlds) | Word Quest (a common name, kept so the teacher can compare them; it was Word Trail) | GAME-12a to GAME-12d (done 2026-12-11) |
-| Comma Express (commas in a list, 4 levels) | Comma Train (a train, as hers is; it was Comma Café) | GAME-13a to GAME-13c |
+| Comma Express (commas in a list, 4 levels) | Comma Train (a train, as hers is; it was Comma Café) | GAME-13a to GAME-13c (done 2026-12-11); more like Boat Race: GAME-13d and GAME-13e (wait for her) |
 | The Unfair Game (spin for a child, claim or take a prize) | Spin and claim | CLS-2 (which grades: open) |
 | Big Brain Board (a game-show board for teams) | A game-show board | CLS-3 (which grades: open) |
 
@@ -57,6 +57,7 @@ picked five.
 - A play asks 20, as every game does (her rule, 2026-11-13), except where her game sets its own: Boat Race's race lengths, Word Quest's trips of up to 12 and Comma Train's rounds of 8 (Alex, 2026-12-08).
 - **New content in auto mode (Alex, 2026-12-08):** a run may write the new passages, sentences and lines these tickets need, in the style OKed for the first builds, without a sample first. Alex reviews them on each ticket's review sheet after.
 - Each game gets its skill tag (DES-33).
+- **More like Boat Race (Alex, 2026-12-11):** "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)." What Boat Race has that the others don't (Claude's reading, for Alex to confirm): a board where every right answer moves you toward a goal you can see; power-ups and surprises on the board, seen ahead and opened where the child is looking (GAME-10e); a streak to chase; and other players or Luna to play against, in turns. A new game, or an extra for an old one, takes some of these while keeping its own idea.
 - **Luna explains once (Alex, 2026-12-11, of Word Quest):** a line that teaches (what a noun is) after every right answer is "a bit much"; say it the first time in a play, and again when a child misses.
 
 ### GAME-11 · A 3rd & 4th grade with its own shelf of games
@@ -84,70 +85,54 @@ Story · P1 · M · needs: —
   - the K–2 screens are unchanged (`ui:shots --diff`);
   - `layout-audit` passes for the new grade at every size; shots in light and dark; build and lint pass; Alex OKs it.
 
-### GAME-13a · Comma Train plays like hers: the start screen, 8-sentence rounds, tickets, and levels 1 and 2
-Story · P1 · M · needs: GAME-11
-- **Why:** her pick, Comma Express: commas in a list (L.3.2, L.4.2). Our first build wasn't close enough to hers (the teacher, through Alex, 2026-12-08): hers is a train game, and a café isn't trains. Alex and Claude played hers on 2026-12-08, and this is how it plays. GAME-13c adds the class train, and GAME-13b levels 3 and 4.
-- **The first build (2026-12-02), as Comma Café ☕:** levels 1 and 2 only (hers already), level 2 locked until level 1 is done, 20 a play, the answer shown at the third miss, and the comma before "and" never tested. Keep its sentences in `src/data/grade34/commas.ts` (to be marked item by item), its gap-tapping, Luna's reading, and its checks, renamed. Its review sheet is `screenshots/review/game13a.png`.
-- **How (hers; "[ours: …]" where ours differs):**
-  - **Name and theme:** a train game [ours: named Comma Train 🚂, our own engine and cars]. Every list is a train: each thing in it is a car, and the commas are the hooks between them. One child plays. No timer. Its tag stays "Commas".
-  - **The start screen**, top to bottom:
-    - the name and a line: hook the cars of every list together with commas, and earn tickets to add new cars to your class train;
-    - (GAME-13c: the tickets bar);
-    - "Commas in a series": a box with a small train and the rule: when a sentence lists three or more things, put a comma after each thing except the last one, and the last comma goes right before "and" or "or". An example with its commas coloured, and "Only two things? No comma:" with an example;
-    - "Pick a level": four cards in a row, **all open, none locked**, each with a "Level N" tag, its name and a line: 1, *Spot the List*: pick the sentence with the commas in the right places; 2, *Hook the Cars*: tap between words to add the commas yourself; 3, *Long Cars* (GAME-13b); 4, *Fix the Train* (GAME-13b). [ours: our own names for the levels];
-    - **"Comma before "and" (the last comma)":** "Required (I teach it this way)" or "Okay either way" [ours: a two-choice toggle, as Alex suggested, in place of her drop-down]. With "Okay either way", that comma is never counted right or wrong. The first pick is Required;
-    - a big "Start Level 1!" button (its number follows the level), and "8 sentences per round";
-    - (GAME-13c: the class train).
-    The level and the comma setting are kept on the device.
-  - **A round** is 8 sentences. Level 1: 4 lists of one-word things, 2 lists of longer things and 2 sentences that join only two things, mixed. Level 2: 8 lists of one-word things. (Levels 3 and 4: GAME-13b.)
-  - **Above each sentence:** "Sentence 3 of 8", a row of 8 dots (the one now in blue; done ones green for the first try, yellow for the second, red for a miss), and "Tickets this round: 7". Under it, Read it to me and an End round button.
-  - **Level 1:** "Which sentence uses commas correctly?" and three sentences to tap: the right one and two wrong ones, each with one kind of mistake: a comma missing; the comma before "and" missing (only when it's Required); a comma after "and"; a comma inside one thing ("chocolate, milk"); a comma before the first thing; no commas at all. For a sentence of only two things: a comma before "and", after "and", or inside a thing. A wrong pick greys out, says what's wrong with it (below), and "Try another one!".
-  - **Level 2:** "Tap the spaces where commas belong." The sentence's words, with a tappable space between each two; a tap puts a comma in, and another takes it out. Buttons: Check, Start over (back to how the sentence began) and Read it to me.
-    - A wrong Check says what's wrong, colours each thing in the list its own colour, marks the wrong commas, and adds "The list items are colored now to help you."
-    - A second wrong Check: what's wrong, and "Last try!".
-    - A third: the right commas are put in: "Here's how this train hooks together. Look closely, then go to the next sentence."
-  - **What's wrong**, from the commas given: only two things joined, so no comma; a comma in the middle of one thing ("keep each item together, like one train car"); a comma right after "and" or "or" (it goes before); a comma where the sentence doesn't need one; just the comma before "and" missing ("So close!"); or some commas missing ("Some cars aren't hooked together yet…").
-  - **Tickets:** right on the first try, 3; the second, 1; after that, none. A right answer says a cheer ("All aboard!", "Choo choo! Perfect!", "Right on track!", "Full steam ahead!" or "Nailed it!") and "+3 tickets", with the train's sound.
-  - **After every answer, right or shown:** a box that says why ("The list has 4 things: run, jump, dig and nap. Each one gets a comma after it except the last one." or "This sentence only joins two things, so it doesn't need a comma."), then the sentence as a train rolling in: the engine, a coloured car for each thing with its words on it, a comma on each hook, and "and" or "or" over the last hook. Then "Next sentence" (or "See my results").
-  - **The end of a round:** a title by how many were right on the first try (all or all but one: "Conductor of the Year!" with confetti; at least half: "Great ride!"; fewer: "Good practice! Ride again?"); boxes for "6/8 right on the first try" and the tickets won (GAME-13c: and new cars); "Sentences to look at again" (each missed one, or one that took three tries, written correctly); Play again and Pick a different level.
-  - **The sentences:** each marks the things in its list and where its commas go, the comma before "and" or "or" included [ours: our own sentences, in the style of the first build]. For levels 1 and 2: at least 24 lists of one-word things, 10 lists of longer things and 8 sentences of two things.
-  - [ours: Luna says the cheers, what's wrong, each sentence's "why" and the sentence on Read it to me, all rendered; hers uses the device's voice for the sentence only.]
-- **Decided (Alex, 2026-12-08):** the name is Comma Train. The comma before "and" is a toggle, Required at first, because her stance isn't known: she can try it with and without, then pick one, and the toggle may go (a ticket then).
-- **Calls before building (Claude, 2026-12-11), each with Claude's pick, for Alex:**
-  1. Levels 3 and 4 are GAME-13b, so four open cards would have two that can't be played yet. Pick: show levels 1 and 2 only until GAME-13b (a card that looks tappable must act), and the Complete when's "four level cards" becomes two until then.
-  2. Level 1's wrong sentences: made by the game from each marked sentence, one mistake each, from the kinds above, in place of the first build's hand-written pairs. Every sentence can then be asked at level 1, and with "Okay either way" a missing comma before "and" is never offered as wrong.
-  3. Each sentence's "why" is made from its items ("This list has three things: apples, bread, and milk. Each one gets a comma after it, except the last one."), one rendered line per sentence.
-  4. Level 2's first miss colours each thing in the list, as hers. The words are on screen already, and the commas are shown only at the third miss (FB-2). Pick: keep hers.
-  5. The toggle is two buttons in a row, the picked one pressed, as every pick on Boat Race's start screen.
-  6. The game's id becomes `comma-train` (an old save's Comma Café level is dropped: every level is open now), and comma-cafe-check becomes comma-train-check.
-  7. Content: the 40 one-word lists kept, plus 12 new lists of longer things and 10 sentences of two things, drafted in our own words (our level names too: Level 1 "Find the Train", Level 2 "Hook the Cars").
+### GAME-13d · Comma Train's trip: a track, surprise stops and Full steam
+Story · P2 · M · **Blocked:** waits for the teacher's answer (Alex messaged her the ideas, 2026-12-11; she'll try Comma Train as pushed that day, then say)
+- **Why:** Alex (2026-12-11): "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)" (the epic's "More like Boat Race"). He liked all of Claude's ideas for Comma Train, and messaged the teacher about them; this waits for her answer. Hers (Comma Express) has none of this: it's the first time we add to one of her games rather than match it.
+- **How (Claude's ideas, Alex liked them all; her answer may change them):**
+  - **A track in place of the ticket row:** the 8 small tickets over a sentence become 8 stops on a drawn track, with a station at the end. The engine rolls one stop along with each sentence solved, where the child is looking, as the boat on Boat Race's river. Each stop keeps how its sentence went (green, honey or the try-again colour, as the tickets do now).
+  - **Surprise stops, seen ahead,** a few a round, placed differently every round:
+    - ⭐ **Golden ticket:** that sentence's tickets are doubled if it's right the first time.
+    - 🎁 **Mystery crate:** reached, it opens on the track where the train is, and its prize pops out, big, for about 1.5 seconds: +2 tickets, +5 tickets, or a car straight onto the class train (GAME-10e's lesson: a prize a child can't see doesn't count).
+  - **Full steam:** after 3 sentences in a row right the first time, the engine puffs steam and the next sentence's tickets are doubled, as Boat Race's hot streak.
+  - **No setbacks** (no whirlpools): a miss already costs tickets.
+  - The end screen's tickets box counts what the stops added. Luna says each prize once, rendered.
+- **Complete when:** the track shows the round's 8 stops and the engine moves one stop per sentence; golden and crate stops are placed differently each round and seen before they're reached; a golden stop doubles a first-try sentence's tickets; a crate opens on the track and shows its prize before it's added; Full steam doubles the next sentence after 3 first-try answers in a row; all of it shows under Reduce Motion without moving; `comma-train-check` covers each and fails with each off; new lines rendered (`voice:audit` passes); `layout-audit` passes at every size; shots in light and dark; build and lint pass; Alex OKs it.
+
+### GAME-13e · Comma Train: race Luna's train, or take turns
+Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answer
+- **Why:** the bigger half of Claude's Boat Race ideas for Comma Train (Alex, 2026-12-11, liked them all; the teacher's answer is awaited): Boat Race's players and Luna's boat are much of why the kids loved it.
+- **How (to write once the teacher answers, and GAME-13d is played):**
+  - **Race Luna's train:** Luna's train on a second track moves a stop on her turn; reach the station first for a bonus. Or
+  - **Take turns:** 2 to 5 players, each with their own engine on the track, taking sentences in turn, as Boat Race's start screen picks players.
+  - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
+- **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
+
+### GAME-10e · Boat Race: a right answer moves 1 space, and a mystery box shows its prize
+Story · P1 · M
+- **Why:** from a kid's play of Boat Race, through Alex (2026-12-11):
+  - "a kid would like to see like the present actually be something … like maybe extra space or something". A 🎁 already gives a prize (GAME-10c): ahead 1, 2 or 4 spaces, a Double Move or a Whirlpool Shield. But only Luna's line and a line of words under the question say which, and nothing opens on the river, so to a child the present looks like nothing.
+  - "we should also move our boat in boat race only 1 spot since lots of power ups per question". Today a right answer on the first try moves its kind's worth (Main idea and Supporting details 2, Best title and Off-topic 1), 1 after a miss or the hint; with the stars, rockets, boxes and the hot streak on top, a boat flies.
+- **How (Claude's picks, for Alex's OK before building):**
+  - **One space a right answer,** whatever the kind, first try or not. The question's "worth 2 spaces" tag goes (every kind is worth the same), and "Move my boat 1!" and Luna's "Yes! Move 1 space." say it. The power-ups stay: stars, rockets, boxes, whirlpools, and the hot streak (+2 after 3 right on the first try), with Luna's "Move N spaces" lines for a Double Move or the streak.
+  - **Luna's boat moves 1 on her turn too** (it's 1 or 2 now), so she races at the children's pace. (Alex's call.)
+  - The race lengths stay 14, 20 and 28 spaces: a medium race is then about 20 questions less the power-ups, close to 20 a play.
+  - **The box opens:** when a boat stops on a 🎁, the box opens there on the river, where the child is watching the boat, and its prize pops out of it, big and short: "+1", "+2" or "+4" with a picture of the spaces ahead, or the Double Move or the shield, each with its name. It stays long enough to read (about 1.5 seconds), then the boat sails the spaces it won, or the Double Move or shield goes onto the boat's badge, where it already shows.
+  - Her five prizes and their odds stay as they are: three of them are extra spaces already, so this shows them rather than changes them. (Alex's call: or make every box give spaces.)
+  - Luna's line stays as it is. With Reduce Motion on, the prize shows without the pop.
+  - From the kit and the roles; the pop is an existing motion role if one fits (`fitting-in.md`).
+  - **Its stars** (found with Comma Train's, 2026-12-11): Boat Race's own end screen lifts 2 stars to 3 for a quick race (PRG-10) without saying so, as Comma Train's did. Claude's pick: count right answers only, the rule Alex picked for Comma Train the same day, and Word Quest's.
 - **Complete when:**
-  - the start screen shows the rule box, the four level cards all open, the comma-before-"and" toggle and Start, and keeps the level and the toggle on the device;
-  - a round is 8 sentences, mixed as above for each level, with the dots and the round's tickets;
-  - level 1's wrong choices each have one mistake, never the missing comma before "and" when it's "Okay either way"; level 2 marks and colours on the first miss and shows the answer at the third;
-  - with "Okay either way", the comma before "and" is right with or without it; with Required, only with it;
-  - tickets are 3, 1 or 0; every answer shows its why and its train;
-  - the end shows the title, the first-try count, the tickets, the sentences to look at again, Play again and Pick a different level;
-  - the content check fails on a sentence whose items or commas don't match;
-  - every new line is rendered (`voice:audit` passes); `layout-audit` passes at every size; shots in light and dark beside hers; build and lint pass; Alex OKs it.
+  - Boat Race's stars count first-try answers only (3 all, 2 at least half, 1 fewer), and a quick race lifts none; `boat-race-check` fails with the old lift;
+  - a right answer moves a boat 1 space, at every kind, first try or not, plus any Double Move or hot streak; no question shows a worth; Luna's boat moves 1 on her turn; `boat-race-check --rules` fails with a kind's old worth;
+  - a boat stopping on a 🎁 opens it on the river and shows its prize (the spaces, Double Move or shield) before it moves, for about 1.5 seconds; the boat then moves the spaces shown, or the badge appears on the boat; it shows under Reduce Motion, without moving; `boat-race-check` covers each of the five prizes showing (with the box's prize picked by the check);
+  - any changed line is rendered (`voice:audit` passes); `layout-audit` passes; shots in light and dark; build and lint pass; Alex OKs it.
 
-### GAME-13c · Comma Train: tickets and the class train
-Story · P1 · M · needs: GAME-13a
-- **Why:** hers saves tickets toward new train cars, a class train for the whole iPad (played 2026-12-08). Alex: "cool that a train appears after answering and when you get enough tickets you can unlock more train cars".
-- **How (hers; "[ours: …]" where ours differs):**
-  - **The tickets bar**, under the title on every screen: 10 ticket slots, filled as tickets are won, and "7 of 10 tickets. 10 tickets add a new car to your class train!". Tickets carry over from round to round.
-  - **Every 10 tickets add a car**, picked at random from the ones not yet on the train (a seasonal one only in its season), and the bar starts again from 0.
-  - **At the end of a round**, for each new car: a pop-up "A new car joined your train!", the car's picture and name, confetti and the train's sound, and an "All aboard!" button. The end screen's third box counts the new cars.
-  - **The class train**, at the bottom of the start screen and under a round: "Class train · 3 of 16 cars", the engine, then a spot for each of the 16 cars: the ones won with their names, the rest as grey shapes marked "???", the four seasonal ones also marked "Fall only", "Winter only", "Spring only" and "Summer only". The first car is on the train from the start. "Your train and tickets are saved on this device." [ours: our own engine and 16 cars, drawn from the kit.]
-  - **Start a new train**, top right of the class train: "Uncouple every car and start over?", with "Yes, start over" and "Keep my train". Yes leaves only the engine and the first car, and no tickets.
-- **Decided (Alex, 2026-12-08):** our own 16 cars and engine, drawn for this game.
-- **Complete when:** tickets carry over and every 10 add a car, seasonal ones only in season; each new car gets its pop-up at the round's end; the class train shows won and still-to-win cars; Start a new train asks first, then resets; all of it is kept on the device; the new lines are rendered (`voice:audit` passes); `layout-audit` passes at every size; shots in light and dark beside hers; build and lint pass; Alex OKs it.
-
-### GAME-13b · Comma Train: levels 3 and 4, long cars and fixing the train
-Story · P1 · M · needs: GAME-13a
-- **Why:** levels 3 and 4 of hers (played 2026-12-08).
-- **How (hers):**
-  - **Level 3** (hers: *Long Cars*, "List items that are more than one word. Watch for lists of only two!"): "Tap the spaces where commas belong. (Some sentences don't need any!)". A round: 6 lists of longer things and 2 sentences of only two things. Played as level 2.
-  - **Level 4** (hers: *Fix the Train*, "Some commas are missing or in the wrong spot. Tap to fix them."): "Fix the commas! Tap a comma to take it away, or tap a space to add one." Each sentence starts with one of level 1's mistakes in it, and about 4 times in 10 with two. Start over puts the mistakes back. A round: 3 lists of one-word things, 3 of longer things and 2 of only two things.
-  - **Content:** at least 20 lists of longer things and 10 sentences of two things in all, in the style of GAME-13a.
-- **Complete when:** each level's round mixes its sentences as above; level 3 accepts no comma in a sentence of two things; level 4 starts every sentence with one or two mistakes and accepts only the right commas; the content check covers the new sentences; rendered (`voice:audit` passes); `layout-audit` passes; shots in light and dark beside hers; build and lint pass; Alex OKs it.
+### GAME-12f · Word Quest: pick your explorer's colour in My Explorers
+Story · P1 · S
+- **Why:** Alex (2026-12-11): "being able to select the rarity/color for your explorer. Then the kids can select ones they have unlocked! It should look just like the shelf". Today the explorer wears the colour picked on the Squishy Shelf (DES-37), but My Explorers shows each squishy in that one colour, so a child has to leave the game to change it.
+- **How (Claude's picks, for Alex's OK before building):**
+  - My Explorers' planks show the colour dots under each squishy found, just as the Squishy Shelf does (`ShelfRows` with `dots`, `chosen` and `onChoose`, which the shelf already uses); colours not found yet show as the shelf shows them.
+  - Tapping a colour found makes that squishy, in that colour, the explorer on the trail, and the button beside "Start the trip!" wears it.
+  - One colour a kind, shared with the shelf: a colour picked here shows on the Squishy Shelf too, and the other way round (`shelfColours`), as there's one squishy of each kind.
+  - With Unlock all on, every colour can be picked, as on the shelf, and the save is unchanged.
+- **Complete when:** My Explorers shows each found squishy's colour dots as the shelf does; tapping a found colour makes it the explorer (the trail and the button) and is kept on the device; the Squishy Shelf then shows that colour; a colour not found can't be picked; `word-quest-check` covers it and fails with the dots off; `layout-audit` passes at every size; shots in light and dark beside the shelf; build and lint pass; Alex OKs it.

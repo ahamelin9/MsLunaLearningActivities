@@ -584,3 +584,14 @@ only record of them. One line each: date, ID, title, and `Done` or
   | a render whose upload failed, or a cloud session's (`--no-sync`) | `npm run voice:sync` on the Mac, before the push |
   | the record `scripts/voice/.r2-synced.json` lost | `npm run voice:sync -- --all` (about an hour and a half) |
 - **2026-12-11** — GAME-12e Word Quest: My Explorers where the eye goes, not in the header — Done. Alex hadn't seen the button in the header, so it sits beside "Start the trip!" on the start screen, wearing the explorer's face (the kit's new `still` Squishy), and is gone from the header on every screen. The picture's corner was the first pick, but a portrait iPad keeps the landmark there. `GameDef.Header` stays, unused.
+- **2026-12-11** — GAME-13a Comma Train plays like hers: the start screen, 8-sentence rounds, tickets, and levels 1 and 2 — Done. Comma Café became Comma Train (`games/CommaTrain/`, id `comma-train`), on Alex's OK ("Great!") after his try and eight notes, all built: tall dashed slots to tap; a comma put in kept big in its box until Check, as hers; the progress row drawn as tickets; a word and its space never parted at a line's end; a solved sentence shown as plain text; golden stars at 96 on every end screen, a star still to earn a dashed outline (the kit's StarRow; `--illo-star` turned honey); Luna asking the question again on Next; and stars from right answers only. Content: 52 lists of one-word things, 26 of longer things and 12 of two things, varied in shape (lists of four and five, at the start or middle of a sentence, with "or", questions), which `commas-check` enforces. The levels are ours: Find the Train, Add the Hooks, Big Cars, Train Repair. Its stars, Alex's pick when 5 of 8 got 3 (a quick play had lifted 2 by PRG-10, unsaid):
+
+  | Right the first time | Stars and title |
+  |---|---|
+  | all 8 | 3, "Star Conductor!" |
+  | at least half | 2, "What a ride!" |
+  | fewer | 1, "Good practice!" |
+
+  Time moves none of them. The ideas Alex liked for more Boat Race in it wait for the teacher as GAME-13d and GAME-13e.
+- **2026-12-11** — GAME-13c Comma Train: tickets and the class train — Done, on the same OK. Every 10 tickets add one of 16 cars of our own (four only in their season) with a pop-up and the whistle; the class train opens from a button under Start, with Start a new train asking first; tickets and cars are kept on the device.
+- **2026-12-11** — GAME-13b Comma Train: levels 3 and 4, long cars and fixing the train — Done, on the same OK. Big Cars mixes lists of longer things with sentences of only two (no comma); Train Repair starts each sentence with one or two of level 1's mistakes, made by the game, and Start over puts them back.
