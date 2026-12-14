@@ -60,43 +60,37 @@ picked five.
 - **More like Boat Race (Alex, 2026-12-11):** "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)." What Boat Race has that the others don't (Claude's reading, for Alex to confirm): a board where every right answer moves you toward a goal you can see; power-ups and surprises on the board, seen ahead and opened where the child is looking (GAME-10e); a streak to chase; and other players or Luna to play against, in turns. A new game, or an extra for an old one, takes some of these while keeping its own idea.
 - **Luna explains once (Alex, 2026-12-11, of Word Quest):** a line that teaches (what a noun is) after every right answer is "a bit much"; say it the first time in a play, and again when a child misses.
 
-### GAME-11 · A 3rd & 4th grade with its own shelf of games
-Story · P1 · M · needs: —
-- **Why:** her answers above. Today the grades are Kindergarten, 1st and 2nd, and every game plays at every grade, scaled. 3rd & 4th is one more choice that shows only its own games.
+### GAME-13g · Comma Train's list colours: no green, pink or yellow, with a new teal
+
+Story · P1 · S · needs: —
+
+- **Why:** with the answer box green for right and red for missed (GAME-13f), a sage car or word reads as "right" and a blush one as "wrong" (Alex, 2026-12-13: "since we have green and red in the answer box I wonder if the train should have different colors than that?"). He picked colours with no green or pink, and then no yellow either ("surely there is another color other than butter and honey so we dont have to use yellow?"). From three sets shown on a missed sentence in light and dark, he picked the one with a new teal: "lets go with the teal".
 - **How:**
-  - `GRADES` (`src/data/readingCurriculum.ts`) gains one choice, "3rd & 4th": one, as she said, not two. `GradeLevel` (`src/types/reading.ts`) is used in 18 files; each `Record<GradeLevel, …>` map either gets an entry or leaves the new grade out.
-  - Each game says which grades it's for (a `grades` field on `GameDef`). The 8 K–2 games never show at 3rd & 4th, and its games never show at K–2: not on the shelf, in Luna's Pick, or in the cheat sheet.
-  - Its Reading screen: Luna and the Squishy Shelf as at every grade (first guess, for Alex to change), then a shelf of its games. No library, and no lessons.
-  - Grade Select, the grown-ups' grade list (SET-4) and the cheat sheet all offer it.
-  - Build it right before GAME-10a, GAME-12a and GAME-13a, and push them together, so the teacher never sees an empty shelf.
-  - Once it's live, `CLAUDE.md`'s first line (Kindergarten to 2nd grade) changes to say so.
-- **Built (2026-12-01):**
-  - `grade34` "3rd & 4th" with no lessons; `grades` on every game; `gamesFor(grade)`; Luna's Pick only within the grade.
-  - A fourth Grade Select card, two by two on narrow screens. Settings and the cheat sheet offer the new grade.
-  - Until its games register, an empty shelf says "New games are on their way."
-  - Left out at 3rd & 4th on purpose: the difficulty table, this week's words and the countdown. The teacher hasn't asked for a countdown at this grade.
-  - `grade-shelf-check` was shown to fail four ways.
-  - The K–2 iPad shots change only on Grade Select and Settings.
-  - `layout-audit` passes at grade 3 at the iPads and phones.
-- **Blocked: waits for Alex's OK, with GAME-10a, GAME-12a and GAME-13a,** pushed together so the teacher never sees the empty shelf.
+  - The list's colours, in this order: sky, lilac, caramel, a new teal, stone. Most lists have 3 things (56 of 89 sentences), so the first three matter most, and stone shows only in the 3 lists of 5.
+  - Add the teal to the illustration palette (`_illustration.scss`, fixed in both modes), with its edge: fill `#A9D3D3`, edge `#5E9496`, the values in the preview Alex saw. It's a new primitive, OKed by Alex for this game.
+  - Today, `Train.module.scss` gives `.car` six tints (sage, sky, lilac, blush, butter, honey), shared by the sentence's train (`WordTrain`) and the class train (`ClassTrain`, `TrainStart`). Only the sentence's train and its words change: `WordTrain` marks its cars as the list's (e.g. `data-kind="list"`), and the list's five tints override the six. The class train keeps its six, since that screen shows no right or wrong.
+  - The coloured words (`CommaTrain.module.scss`, `.word[data-tint]`) take the same five. Today only tints 1–4 are set, so in a list of 5 the fifth word has no colour (from the code; 3 sentences). Set all five.
+  - A row in `docs/design-system/decisions.md`: a game's content colours stay clear of the feedback colours (green for right, red for missed), and the teal added; also the teal's row wherever `colour.md` lists drawn colours.
 - **Complete when:**
-  - Grade Select and the grown-ups' grade list offer "3rd & 4th", and picking it shows its shelf, with no lessons and none of the 8 K–2 games;
-  - a check fails if a K–2 game shows at 3rd & 4th, or a 3rd & 4th game at K–2, Luna's Pick included;
-  - the K–2 screens are unchanged (`ui:shots --diff`);
-  - `layout-audit` passes for the new grade at every size; shots in light and dark; build and lint pass; Alex OKs it.
+  - the sentence's cars and coloured words are sky, lilac, caramel, teal, stone, in order, in light and dark, and the fifth word of a list of 5 is coloured;
+  - the class train's cars are unchanged;
+  - `comma-train-check` holds the list's colours and fails on the old ones;
+  - lint (the design and contrast checks) and the build pass;
+  - after shots of a missed sentence in light and dark;
+  - Alex OKs it.
 
 ### GAME-13d · Comma Train's trip: a track, surprise stops and Full steam
 Story · P2 · M · **Blocked:** waits for the teacher's answer (Alex messaged her the ideas, 2026-12-11; she'll try Comma Train as pushed that day, then say)
 - **Why:** Alex (2026-12-11): "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)" (the epic's "More like Boat Race"). He liked all of Claude's ideas for Comma Train, and messaged the teacher about them; this waits for her answer. Hers (Comma Express) has none of this: it's the first time we add to one of her games rather than match it.
 - **How (Claude's ideas, Alex liked them all; her answer may change them):**
-  - **A track in place of the ticket row:** the 8 small tickets over a sentence become 8 stops on a drawn track, with a station at the end. The engine rolls one stop along with each sentence solved, where the child is looking, as the boat on Boat Race's river. Each stop keeps how its sentence went (green, honey or the try-again colour, as the tickets do now).
+  - **A track in place of the dots:** the 10 dots over a sentence (GAME-13f) become 10 stops on a drawn track, with a station at the end. The engine rolls one stop along with each sentence solved, where the child is looking, as the boat on Boat Race's river. Each stop keeps how its sentence went (green, honey or the try-again colour, as the dots do).
   - **Surprise stops, seen ahead,** a few a round, placed differently every round:
     - ⭐ **Golden ticket:** that sentence's tickets are doubled if it's right the first time.
     - 🎁 **Mystery crate:** reached, it opens on the track where the train is, and its prize pops out, big, for about 1.5 seconds: +2 tickets, +5 tickets, or a car straight onto the class train (GAME-10e's lesson: a prize a child can't see doesn't count).
   - **Full steam:** after 3 sentences in a row right the first time, the engine puffs steam and the next sentence's tickets are doubled, as Boat Race's hot streak.
   - **No setbacks** (no whirlpools): a miss already costs tickets.
   - The end screen's tickets box counts what the stops added. Luna says each prize once, rendered.
-- **Complete when:** the track shows the round's 8 stops and the engine moves one stop per sentence; golden and crate stops are placed differently each round and seen before they're reached; a golden stop doubles a first-try sentence's tickets; a crate opens on the track and shows its prize before it's added; Full steam doubles the next sentence after 3 first-try answers in a row; all of it shows under Reduce Motion without moving; `comma-train-check` covers each and fails with each off; new lines rendered (`voice:audit` passes); `layout-audit` passes at every size; shots in light and dark; build and lint pass; Alex OKs it.
+- **Complete when:** the track shows the round's 10 stops and the engine moves one stop per sentence; golden and crate stops are placed differently each round and seen before they're reached; a golden stop doubles a first-try sentence's tickets; a crate opens on the track and shows its prize before it's added; Full steam doubles the next sentence after 3 first-try answers in a row; all of it shows under Reduce Motion without moving; `comma-train-check` covers each and fails with each off; new lines rendered (`voice:audit` passes); `layout-audit` passes at every size; shots in light and dark; build and lint pass; Alex OKs it.
 
 ### GAME-13e · Comma Train: race Luna's train, or take turns
 Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answer
@@ -107,12 +101,10 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
 
-### GAME-12f · Word Quest: pick your explorer's colour in My Explorers
-Story · P1 · S
-- **Why:** Alex (2026-12-11): "being able to select the rarity/color for your explorer. Then the kids can select ones they have unlocked! It should look just like the shelf". Today the explorer wears the colour picked on the Squishy Shelf (DES-37), but My Explorers shows each squishy in that one colour, so a child has to leave the game to change it.
-- **How (Claude's picks, for Alex's OK before building):**
-  - My Explorers' planks show the colour dots under each squishy found, just as the Squishy Shelf does (`ShelfRows` with `dots`, `chosen` and `onChoose`, which the shelf already uses); colours not found yet show as the shelf shows them.
-  - Tapping a colour found makes that squishy, in that colour, the explorer on the trail, and the button beside "Start the trip!" wears it.
-  - One colour a kind, shared with the shelf: a colour picked here shows on the Squishy Shelf too, and the other way round (`shelfColours`), as there's one squishy of each kind.
-  - With Unlock all on, every colour can be picked, as on the shelf, and the save is unchanged.
-- **Complete when:** My Explorers shows each found squishy's colour dots as the shelf does; tapping a found colour makes it the explorer (the trail and the button) and is kept on the device; the Squishy Shelf then shows that colour; a colour not found can't be picked; `word-quest-check` covers it and fails with the dots off; `layout-audit` passes at every size; shots in light and dark beside the shelf; build and lint pass; Alex OKs it.
+### GAME-14 · Boat Race and Word Quest say clearly what just happened
+Story · P1 · M · needs: —
+- **Why:** Alex (2026-12-13), on the teacher's and the kids' tries: "her and the kids really like the games but sometimes dont know what is happening so we should have some kind of rule to ensure when something happens that it is super clear that something is happening". Comma Train gets it in GAME-13f (the `PopUp`, the answer box saying what happened, green for right and red for wrong), and the rule now stands in `docs/design-system/screens.md`. Boat Race and Word Quest come next.
+- **How:**
+  - Go through each game's moments (Boat Race: a right or wrong answer, a move, a mystery box, a whirlpool, a power-up, a streak, Luna's turn, a race won; Word Quest: a find, a gem, a world opened, a trip's end) and list, for each, what shows on screen as it happens. Where nothing does, or only a sound or Luna's voice, add the `PopUp` for what was won or lost, and the right green or try-again red for a right or wrong answer.
+  - Show the list to Alex first, as a short table with a pick for each, before building. Split per game if it turns out L.
+- **Complete when:** the table is OKed; each moment in it shows on screen as it happens, in each game's check (`boat-race-check`, `word-quest-check`), each new step watched failing on the code before; before and after shots in light and dark; `layout-audit` passes at 3rd & 4th; build and lint pass; Alex OKs it.

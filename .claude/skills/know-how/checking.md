@@ -178,3 +178,34 @@ shows its components in a light panel of their own. `kit-check`'s picked
 Choice passed by day and failed at night. Read a token where the element
 sits (`getComputedStyle(el)`), and resolve a colour with a probe placed
 beside it, not on `document.body`.
+
+## A check reads what Luna said as a round opened, and finds nothing
+
+*2026-12-13 · GAME-13f*
+
+- **Symptom:** a step checking Luna's first line of a round ("Which
+  sentence uses commas correctly?") failed, though she plainly says it.
+- **Cause:** the check's `start()` clears the log of what she said
+  (`forget()`) about 900ms after the round opens, so later steps only see
+  their own lines. The opening line was gone before the step read it.
+- **Fix:** keep a copy before clearing: `start()` sets
+  `window.__saidAtStart = window.__said.slice()`, and the step reads that
+  (`comma-train-check.mjs`).
+- **Check:** the step fails on the code before the line changed, and passes
+  after.
+
+## A check reads a pop-up that has already started to fade
+
+*2026-12-13 · GAME-13f*
+
+- **Symptom:** "pops up +2 tickets!" failed with the right words and
+  `state: "leaving"`.
+- **Cause:** a `PopUp` stays 2.5 seconds (`POP_UP_STAY_MS`), and the
+  check's `solve()` waits for Check to be taken before it returns, so by the
+  time the step looked, the pop-up was fading.
+- **Fix:** test that it pops up, in its `in` state, right after a plain
+  click (wait 400ms, then read); after a helper that waits, test the words
+  and that it isn't `gone` yet. Test its going in a step of its own
+  (`waitForFunction` on `data-state="gone"`).
+- **Check:** `comma-train-check.mjs`'s pop-up steps; `kit-check.mjs` times
+  the stay and the going on the Kit page.

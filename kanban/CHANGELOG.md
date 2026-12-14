@@ -608,3 +608,30 @@ only record of them. One line each: date, ID, title, and `Done` or
   | the end screen's stars | right the first time: all 3, at least half 2, fewer 1; time lifts none |
 
 - **2026-12-11** — GAME-10f Boat Race: Supporting details never counts a set-up sentence as a detail — Done, on the same OK. Alex found "Their long nose is called a trunk." counted as a way elephants use their trunks. 14 set-up sentences (a definition, the setting, a tip) in 13 of the 42 passages carry `notDetail: true`, and Supporting details never picks one; the passages stay word for word. A new passage marks its set-up the same way and keeps at least two sentences to pick (`boat-race-check --rules` holds both).
+- **2026-12-12** — The Blocked tickets waiting on the teacher's try close on Alex's word: "They are testing but unless I come back with issues I will say all of those are good." Each was built, checked and pushed; anything she finds comes back as a new ticket. The four still waiting on a pick (VOX-10, DES-32c, GAME-13d, GAME-13e) were not built, so they stay.
+- **2026-12-12** — VOX-6 Where Luna sounds shaky, "like a demon" — Done, on that word. One audio engine for her voice and the effects (`src/utils/audioEngine.ts`, `audio-engine-check.mjs`), made at the first tap on the speakers in use and made again when the output changes, the page comes back or its clock runs wrong; a scan of all 11,003 clips found none rough. If she still hears it on the whiteboard, ask which screen, game and voice speed, and whether it plays through the board's own speakers or the room's.
+- **2026-12-12** — CUR-24 The countdown in games only, 30 seconds a round — Done, on that word (`timer-check`).
+- **2026-12-12** — CUR-25 Blend sounds said closer together — Done, on that word: 100 ms between a blend's sounds, was 260 (`blend-gap-check`).
+- **2026-12-12** — CUR-26 Sentences spaced like a book — Done, on that word: 8px between every pair of words (`word-space-check`).
+- **2026-12-12** — CUR-20 Muddled Cards' bar counts its 20 pairs — Done, on that word.
+- **2026-12-12** — CUR-21 Story Corner: 10 stories a play, the bar counting its 20 answers — Done, on that word.
+- **2026-12-12** — CUR-23 Story Corner's "Hear the answers" button — Done, on that word (`story-answers-check`).
+- **2026-12-12** — CUR-22a 1st grade's story lessons ask 20 a play, with more stories — Done, on that word: a story asks its 4 questions in turn under it, 5 stories a play, 10 a lesson (`story-lesson-check`).
+- **2026-12-12** — CUR-22b 2nd grade's story lessons ask 20 a play, with more stories — Done, on that word, built with CUR-22a.
+- **2026-12-12** — CUR-27a Kindergarten's sight words: Dolch 1–50 — Done, on that word (`src/data/lessons/dolch.ts`). BUG-38, her opening line showing some of these words, is still open.
+- **2026-12-12** — CUR-27b 1st grade's sight words: Dolch 1–100 — Done, on that word.
+- **2026-12-12** — CUR-27c 2nd grade's sight words: Dolch 101–220 — Done, on that word.
+- **2026-12-12** — CUR-28 The library stays short with a skill of 10 lessons or more — Done, on that word: a skill's done lessons are number chips (LessonCard's `compact` form; `library-fit-check`).
+- **2026-12-12** — CUR-29 The countdown in every game: Bubble Sounds, Muddled Cards and Story Corner too — Done, on that word. Story Corner times its word hunt and its question, and reads the story untimed.
+- **2026-12-12** — BUG-34 Story Corner's found word runs into the next word — Done, on that word: the space sits outside the found word (`story-found-space-check`, 6px, was 0).
+- **2026-12-12** — GAME-11 A 3rd & 4th grade with its own shelf of games — Done, on that word. `grade34` has no lessons, every game names its `grades`, and `grade-shelf-check` keeps each grade's games apart, Luna's Pick included. Left out at 3rd & 4th on purpose: the difficulty table, this week's words and the countdown.
+- **2026-12-12** — OPS-19 `npm run check -- --all` passes again — Won't do: a duplicate of BUG-39, logged without seeing it. BUG-39 now holds its fit-check crash too.
+- **2026-12-13** — GAME-12f Word Quest: pick your explorer's colour in My Explorers — Done, on Alex's OK ("game-12f is all good!"). My Explorers shows the Squishy Shelf's colour dots under each squishy found; a colour tapped makes that squishy, in it, the explorer on the trail and the button. It's the shelf's one colour a kind (`shelfColours`), so a pick in either place shows in both, and with Unlock all on every colour can be picked. `word-quest-check` (step 7b) and `shelf-colours-check` cover it, each failing with the dots off.
+- **2026-12-13** — GAME-13f Comma Train: her question, a welcome line, 10 sentences, and answers kept apart from tickets — Done, on Alex's OK ("we are good to push all of this out"). Level 1 asks "Which sentence uses commas correctly?", the start screen opens with a welcome line, and a round is 10 sentences. While playing, the tickets bar sits over a row of dots for right and wrong, lined up as a grid, and reflows by its own width (a container query), the buttons going under it when they don't fit. What happens is said on screen as it happens (screens.md, rule 10, from Alex: the kids "sometimes dont know what is happening"): the answer box says it first, in green for right and red for missed, a missed dot is red, and the kit's new `PopUp` says what was won. The box's first line and the pop-up are in the reading font. `comma-train-check` (74 steps) and `kit-check` cover it, each failing on the code before. Tickets, Alex's rule (hers gives 3 on the first try):
+
+  | What happens | Tickets |
+  |---|---|
+  | right the first time | 2, and a pop-up "+2 tickets!" |
+  | right on the second try | 1, and "+1 ticket!" |
+  | right on the third try, or shown the answer | none, in red, and no pop-up |
+  | the 10th ticket | a new car for the class train, said in the pop-up; the bar empties and goes on counting |

@@ -20,6 +20,11 @@ Screens are where the kit, the roles and the content meet.
 8. **Kid-facing words are short, and Luna says them.** Grown-up text sits behind
    the gate, and child screens never use jargon like "digraphs" or "dashboard".
 9. **Check light and dark, at the four sizes,** with no scrolling mid-round.
+10. **Say what happened, on screen, as it happens.** A right answer shows in
+    the right green and a wrong one in the try-again red, with words where
+    the answer is; anything won or lost (tickets, a prize, a new car) pops up
+    in a `PopUp`. A sound or Luna's voice alone is easy to miss (Alex,
+    2026-12-13: the kids "sometimes dont know what is happening").
 
 ## Where screens live
 

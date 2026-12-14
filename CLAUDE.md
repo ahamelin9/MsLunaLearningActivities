@@ -1,7 +1,8 @@
 # Ms. Luna: notes for Claude
 
 Ms. Luna's Learning Pad is a web app for iPads, for an ESL teacher's reading
-groups (Kindergarten to 2nd grade). Reading is the whole app. Alex builds it
+groups: Kindergarten to 2nd grade, plus a 3rd & 4th grade with only the
+games she picked (no lessons). Reading is the whole app. Alex builds it
 with Claude, and the teacher picks the look. Every session reads this first,
 on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 
@@ -46,6 +47,8 @@ edit. Never work around a refusal: fix what it names, or ask Alex.
 7. On his OK, close it out (the backlog skill), then end with the stage's
    table (done / next / after), what still looks old, and the two commits:
    code, then close-out. Who runs git: the backlog skill's **Git** section.
+   His OK closes it: a ticket never waits Blocked on the teacher's try.
+   What she finds comes back as a new ticket (Alex, 2026-12-12).
 
 ## Guardrails every change keeps
 

@@ -16,6 +16,9 @@ Most entries are below in this file. These have their own file next to it:
 | Symptom or task | Entry |
 |---|---|
 | Check a change: what to run, which checks a path wakes, quiet output, timing, adding a check | [`npm run check`: the one command](checking.md#npm-run-check-the-one-command) |
+| A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
+| A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
+| A perl one-liner broke a file; a shell command refused as a removal that deletes nothing | [tooling.md](tooling.md) |
 
 ## Adding an entry
 
@@ -482,6 +485,12 @@ on the new code (PRG-1, 2026-10-19). Use an array,
 trusting a pass. It caught "before" shots too (CUR-28, 2026-11-21: four
 "before" shots were of the new code): after the swap, `grep -c` the new
 code in each file and expect 0.
+With the feature off, a step that taps a piece of it (`.find(…).click()`)
+throws and the whole check dies there: exit 1, but no ❌ line saying what's
+missing, and none of the steps after it run. Write such taps `?.click()`, so
+the step after reads ❌ and the check goes on (GAME-12f, 2026-12-12: both
+`word-quest-check` and `shelf-colours-check` crashed this way before printing
+their failures).
 
 - **Pitfall, Vite stopped seeing edits** (*2026-11-12, VOX-6*): after a long
   session the 5199 server went on serving a file's old transform, so the old

@@ -66,7 +66,7 @@ use those names; they use roles.
 | `--action-glow` | The glow that pulses round the main thing to do: the "up next" card, the listening "?" |
 | `--right` (with `-ink`, `-edge`, `-glow`) | A right answer, the "Lesson done!" mark |
 | `--right-soft`, `--right-text` | Soft right fills and their text: "took 4 min", a found ListenCue |
-| `--try-again-soft`, `--try-again-edge`, `--try-again-text` | A wrong answer: a soft tint and an edge, never red |
+| `--try-again-soft`, `--try-again-edge`, `--try-again-text` | A wrong answer: a soft tint and an edge in the clay, the palette's only red (no bright red); a small mark for a missed answer (a dot) is filled with the edge |
 | `--rare-soft`, `--rare-edge`, `--rare-text`, `--rare-glow` | A rare squishy colour's tag, and its shimmer |
 | `--super-rare-soft`, `--super-rare-edge`, `--super-rare-text` | A super-rare squishy colour's tag |
 | `--picture-1` … `--picture-5` | Soft tints behind the pictures on Play Shelf tiles |
