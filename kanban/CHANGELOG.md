@@ -635,3 +635,12 @@ only record of them. One line each: date, ID, title, and `Done` or
   | right on the second try | 1, and "+1 ticket!" |
   | right on the third try, or shown the answer | none, in red, and no pop-up |
   | the 10th ticket | a new car for the class train, said in the pop-up; the bar empties and goes on counting |
+- **2026-12-14** — GAME-13g Comma Train's list colours: no green, pink or yellow, with a new teal — Done, on Alex's OK ("This looks great"). Green and red now say right and wrong in the answer box, so a list's things take none of them (nor yellow, at his pick), and the teal (`--illo-train-teal`) is the one colour added. The class train keeps its six. `comma-train-check` holds the order and fails on the old colours.
+
+  | Thing in the list | Colour |
+  |---|---|
+  | 1st | sky |
+  | 2nd | lilac |
+  | 3rd | caramel |
+  | 4th | teal |
+  | 5th | stone |

@@ -117,6 +117,11 @@ different jobs.
   river (`--illo-river-*`, GAME-10a): soft sea-glass water, a deeper edge and
   its glints, the one blue in the app, for water only (Alex, 2026-12-08: the
   river in the interface's tans "looks more like a road than like water").
+- **A game's content colours keep clear of the feedback colours** (GAME-13g):
+  where green means right and the clay red means missed, the things in a
+  game aren't coloured green, pink or red. Comma Train's lists colour their
+  things sky, lilac, caramel, teal (`--illo-train-teal`, the one colour they
+  add) and stone, in that order; no yellow either, at Alex's pick.
 
 **How the names go:** by the thing, then its part: `--illo-luna-feather`,
 `--illo-moon-pale`, `--illo-squishy-blush-edge`, `--illo-petal-red`,

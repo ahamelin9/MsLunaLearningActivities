@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 ## How to read this
 
@@ -72,7 +72,7 @@ be pulled into Phase 1 for a break from styling.
 
 ### Now / Next
 
-- **Now:** GAME-13g (Comma Train's list colours: no green, pink or yellow, with a new teal; Alex's pick, 2026-12-13). GAME-12f and GAME-13f are done (2026-12-13). Everything built and pushed is with the teacher to try; the Blocked tickets that waited on her try closed on Alex's word (2026-12-12): "unless I come back with issues I will say all of those are good". Anything she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
+- **Now:** GAME-15 (every game shows its ELA area, its skill and a description before it's opened, as on her site; Alex, 2026-12-14): his picks of where it shows and of the words first. GAME-13g is done (2026-12-14), and GAME-12f and GAME-13f (2026-12-13). Everything built and pushed is with the teacher to try; the Blocked tickets that waited on her try closed on Alex's word (2026-12-12): "unless I come back with issues I will say all of those are good". Anything she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
 - **Next:** the teacher's picked games, made to play like hers (2026-12-08: she found the first builds "not even close", and wants hers in ours). Boat Race, Word Quest and Comma Train are done and pushed on Alex's OK (2026-12-11), with the 3rd & 4th grade's shelf (GAME-11), Unlock all (OPS-17), the squishy colours (DES-37) and Luna's clips served from R2 (OPS-18). Then GAME-14: Boat Race and Word Quest say clearly what just happened, as Comma Train now does (the kids "sometimes dont know what is happening", Alex, 2026-12-13; screens.md, rule 10), its table of moments shown to Alex first. Going forward, games lean toward Boat Race, which she and the kids loved (the GAME epic's "More like Boat Race"): Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e) wait for her answer after she tries it. The letter sounds and names are Luna's generated ones (VOX-11); Alex's recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Then DES-36 (the 1024 iPad's cut-short "Luna's Muddled Cards"; his pick first: hiding the round words there is recommended), DES-32c (laptops and the classroom's big screen; Blocked on Alex's pick of how, 2026-11-30: A, scale a wide window like a phone, is recommended), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). Alex's call on when: CLS-1 to CLS-3 (class games on the whiteboard, after DES-32c; which grades is still to ask her). On the voice: VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Then CUR-13 (every lesson holds 20, split by grade), content for Alex to review. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
 
 ## Epics
@@ -114,7 +114,7 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | BUG-38 | Luna's sight-word opening line shows the first word | Bug | P1 | S | Todo |
 | BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
-| GAME-13g | Comma Train's list colours: no green, pink or yellow, with a new teal | Story | P1 | S | Todo |
+| GAME-15 | Every game shows its ELA area, its skill and a description before it's opened | Story | P1 | M | Todo |
 | GAME-14 | Boat Race and Word Quest say clearly what just happened | Story | P1 | M | Todo |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |

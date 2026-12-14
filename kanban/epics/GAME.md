@@ -60,25 +60,6 @@ picked five.
 - **More like Boat Race (Alex, 2026-12-11):** "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)." What Boat Race has that the others don't (Claude's reading, for Alex to confirm): a board where every right answer moves you toward a goal you can see; power-ups and surprises on the board, seen ahead and opened where the child is looking (GAME-10e); a streak to chase; and other players or Luna to play against, in turns. A new game, or an extra for an old one, takes some of these while keeping its own idea.
 - **Luna explains once (Alex, 2026-12-11, of Word Quest):** a line that teaches (what a noun is) after every right answer is "a bit much"; say it the first time in a play, and again when a child misses.
 
-### GAME-13g · Comma Train's list colours: no green, pink or yellow, with a new teal
-
-Story · P1 · S · needs: —
-
-- **Why:** with the answer box green for right and red for missed (GAME-13f), a sage car or word reads as "right" and a blush one as "wrong" (Alex, 2026-12-13: "since we have green and red in the answer box I wonder if the train should have different colors than that?"). He picked colours with no green or pink, and then no yellow either ("surely there is another color other than butter and honey so we dont have to use yellow?"). From three sets shown on a missed sentence in light and dark, he picked the one with a new teal: "lets go with the teal".
-- **How:**
-  - The list's colours, in this order: sky, lilac, caramel, a new teal, stone. Most lists have 3 things (56 of 89 sentences), so the first three matter most, and stone shows only in the 3 lists of 5.
-  - Add the teal to the illustration palette (`_illustration.scss`, fixed in both modes), with its edge: fill `#A9D3D3`, edge `#5E9496`, the values in the preview Alex saw. It's a new primitive, OKed by Alex for this game.
-  - Today, `Train.module.scss` gives `.car` six tints (sage, sky, lilac, blush, butter, honey), shared by the sentence's train (`WordTrain`) and the class train (`ClassTrain`, `TrainStart`). Only the sentence's train and its words change: `WordTrain` marks its cars as the list's (e.g. `data-kind="list"`), and the list's five tints override the six. The class train keeps its six, since that screen shows no right or wrong.
-  - The coloured words (`CommaTrain.module.scss`, `.word[data-tint]`) take the same five. Today only tints 1–4 are set, so in a list of 5 the fifth word has no colour (from the code; 3 sentences). Set all five.
-  - A row in `docs/design-system/decisions.md`: a game's content colours stay clear of the feedback colours (green for right, red for missed), and the teal added; also the teal's row wherever `colour.md` lists drawn colours.
-- **Complete when:**
-  - the sentence's cars and coloured words are sky, lilac, caramel, teal, stone, in order, in light and dark, and the fifth word of a list of 5 is coloured;
-  - the class train's cars are unchanged;
-  - `comma-train-check` holds the list's colours and fails on the old ones;
-  - lint (the design and contrast checks) and the build pass;
-  - after shots of a missed sentence in light and dark;
-  - Alex OKs it.
-
 ### GAME-13d · Comma Train's trip: a track, surprise stops and Full steam
 Story · P2 · M · **Blocked:** waits for the teacher's answer (Alex messaged her the ideas, 2026-12-11; she'll try Comma Train as pushed that day, then say)
 - **Why:** Alex (2026-12-11): "She/kids really loved the boat race so … going forward we should have games more similar to that (although still distinct obviously)" (the epic's "More like Boat Race"). He liked all of Claude's ideas for Comma Train, and messaged the teacher about them; this waits for her answer. Hers (Comma Express) has none of this: it's the first time we add to one of her games rather than match it.
@@ -100,6 +81,22 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - **Take turns:** 2 to 5 players, each with their own engine on the track, taking sentences in turn, as Boat Race's start screen picks players.
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
+
+### GAME-15 · Every game shows its ELA area, its skill and a description before it's opened
+Story · P1 · M · needs: —
+- **Why:** Alex (2026-12-14): "Still would like to see before clicking into a game (similar to her site) the tags and descriptions for games." On her site, Comma Express's card shows its tags, grammar and commas in a series; we don't need her grades or "Promethean ready". For every game, not lessons, it shows: the ELA area (e.g. Grammar), the specific skill (e.g. Commas in a series), and a long paragraph, the description. Today a Play Shelf tile shows a game's name, one skill chip (`tag`, DES-33) and its time; the closest thing to a description, `objective`, shows only in the grown-ups' cheat sheet.
+- **How (settle the first two with Alex before building):**
+  - **The words:** each `GameDef` gets an `area` (one of a short list: Letters, Phonics, Vocabulary, Grammar, Reading) and a `description` (a paragraph of 3 to 5 sentences, in our own words: nothing of hers goes in the repo). `tag` stays the specific skill, made as specific as hers where it's vague (Comma Train's "Commas" becomes "Commas in a series"). The table of every game's area, skill and description goes to Alex first.
+  - **Where it shows:** on the Play Shelf, before a game is opened. Either A, on every tile, the shelf growing to fit, or B, a tap on a tile opens its card with the description and Play. Alex picks.
+  - The tile shows two kit `Chip`s, area then skill, and the description in the reading font a size down. It's read by grown-ups and isn't spoken, so there are no new voice lines, and it names no target (heard, never shown).
+  - `game-tag-check` holds every game to an area from the list, a skill and a description of 3 to 5 sentences, and finds all three on each tile.
+- **Complete when:**
+  - every game (not lessons) shows its area, its skill and its description before it's opened, on every grade's shelf;
+  - `game-tag-check` holds it, and fails with any of the three missing;
+  - `layout-audit` and `library-fit-check` pass at every size;
+  - shots in light and dark;
+  - build and lint pass;
+  - Alex OKs the words and the look.
 
 ### GAME-14 · Boat Race and Word Quest say clearly what just happened
 Story · P1 · M · needs: —
