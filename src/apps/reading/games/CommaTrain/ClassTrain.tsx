@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { storageService } from '@/utils/storage';
 import { soundManager } from '@/utils/audio';
+import { cx } from '@/utils/cx';
 import { ChunkyButton, Modal } from '@/components/kit';
 import { CARS, SEASON_NAME, TICKETS_PER_CAR } from './cars';
 import { carsOn, newTrain, trainSave, type TrainSave } from './save';
@@ -16,21 +17,35 @@ function useTrainSave(): TrainSave {
 }
 
 /**
+ * The 10 ticket spaces, the won ones filled: the tickets bar's, and a
+ * round's top row (GAME-13f), where they line up over the sentences' dots.
+ */
+export const TicketSlots: React.FC<{ tickets: number; size?: 'fit'; className?: string }> = ({ tickets, size, className }) => (
+  <span className={cx(styles.slots, className)} role="img" aria-label={`${tickets} of ${TICKETS_PER_CAR} tickets`}>
+    {Array.from({ length: TICKETS_PER_CAR }, (_, i) => (
+      <Ticket key={i} state={i < tickets ? 'won' : 'empty'} size={size} />
+    ))}
+  </span>
+);
+
+/** Every car on the train: the tickets wait, full, for the next season's car. */
+export const everyCarOn = (save: TrainSave): boolean => carsOn(save).length >= CARS.length;
+export const EVERY_CAR_ON = 'Every car is on your class train!';
+/** The same, short, for a round's top row, so it fits beside the tickets as "5 of 10 tickets" does (GAME-13f). */
+export const EVERY_CAR_ON_SHORT = 'Every car is on!';
+
+/**
  * The tickets bar (GAME-13c), as hers: 10 ticket spaces, filled as tickets
- * are won, and how many more add a car. On the start screen and the end.
+ * are won, and how many more add a car. On the start screen and the end; a
+ * round's top row has its own (CommaTrain.tsx).
  */
 export const TicketsBar: React.FC = () => {
   const save = useTrainSave();
-  const full = carsOn(save).length >= CARS.length;
   return (
     <div className={styles.bar} data-shot="tickets-bar">
-      <span className={styles.slots} role="img" aria-label={`${save.tickets} of ${TICKETS_PER_CAR} tickets`}>
-        {Array.from({ length: TICKETS_PER_CAR }, (_, i) => (
-          <Ticket key={i} state={i < save.tickets ? 'won' : 'empty'} />
-        ))}
-      </span>
+      <TicketSlots tickets={save.tickets} />
       <span className={styles.barNote}>
-        {full ? 'Every car is on your class train!' : `${save.tickets} of ${TICKETS_PER_CAR} tickets. ${TICKETS_PER_CAR} tickets add a new car to your class train!`}
+        {everyCarOn(save) ? EVERY_CAR_ON : `${save.tickets} of ${TICKETS_PER_CAR} tickets. ${TICKETS_PER_CAR} tickets add a new car to your class train!`}
       </span>
     </div>
   );

@@ -1,0 +1,51 @@
+// PopUp (GAME-13f): component tokens first. A lifted pill at the top of the
+// nearest positioned box, edged in the right green, since something good just
+// happened. It pops up with the shared pop, fades as it goes, and never takes
+// a tap.
+
+.root {
+  --popup-fill: var(--card);
+  --popup-edge: var(--right-edge);
+  --popup-ink: var(--ink);
+  --popup-top: var(--space-4);
+  --popup-gap: var(--space-2);
+
+  position: absolute;
+  inset-inline: 0;
+  top: var(--popup-top);
+  z-index: var(--z-float);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--popup-gap);
+  padding: var(--space-2) var(--space-6);
+  border: var(--border-thick) solid var(--popup-edge);
+  border-radius: var(--radius-chip);
+  background: var(--popup-fill);
+  box-shadow: var(--elevation-lifted);
+  color: var(--popup-ink);
+  // a child reads it: the reading font, bold (Fraunces is for titles only)
+  font: var(--text-read);
+  font-weight: 700;
+  animation: var(--motion-pop);
+  transition: opacity var(--dur-enter) var(--ease-standard);
+
+  &[data-state='leaving'],
+  &[data-state='gone'] {
+    opacity: 0;
+  }
+
+  &[data-state='gone'] {
+    visibility: hidden;
+  }
+}
+
+.art {
+  display: inline-flex;
+  flex: none;
+}

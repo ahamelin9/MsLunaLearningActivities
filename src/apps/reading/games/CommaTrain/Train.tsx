@@ -89,16 +89,17 @@ export const WordTrain: React.FC<{ list: ListSentence; commas: Gap[] }> = ({ lis
 };
 
 /**
- * A ticket (GAME-13c): won, or a dashed space still to win. Small, a round's
- * row has one for each sentence (Alex, 2026-12-11: "make these dots look
- * like tickets"): the one now, then green, honey or the try-again colour as
- * each went, a star on the ones that won a ticket.
+ * A ticket (GAME-13c): won, or a dashed space still to win, in the tickets
+ * bar. The row over a sentence was small tickets (Alex, 2026-12-11: "make
+ * these dots look like tickets"), until a ticket on a miss read as a ticket
+ * won: it's dots again, as hers, and the tickets are the bar over them
+ * (GAME-13f, Alex, 2026-12-13).
  */
-export type TicketState = 'won' | 'empty' | 'now' | 'first' | 'second' | 'missed';
-export const Ticket: React.FC<{ state: TicketState; size?: 'small'; 'data-shot'?: string }> = ({ state, size, ...rest }) => (
+export type TicketState = 'won' | 'empty';
+export const Ticket: React.FC<{ state: TicketState; size?: 'fit'; 'data-shot'?: string }> = ({ state, size, ...rest }) => (
   <svg className={styles.ticket} data-state={state} data-size={size} viewBox="0 0 40 26" aria-hidden="true" {...rest}>
     <path d="M4 3h32a3 3 0 0 1 3 3v4a3 3 0 0 0 0 6v4a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-4a3 3 0 0 0 0-6V6a3 3 0 0 1 3-3z" strokeWidth={2} />
-    {(state === 'won' || state === 'first' || state === 'second') && (
+    {state === 'won' && (
       <path className={styles.ticketStar} d="M20 7l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" />
     )}
   </svg>

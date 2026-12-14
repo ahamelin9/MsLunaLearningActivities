@@ -8,13 +8,15 @@
 //   start.png       the start screen, a fresh save: level 1, the comma needed, the class train's first car
 //   l1.png          level 1: three sentences to pick from
 //   l1-wrong.png    a wrong pick: greyed out, what's wrong under it
-//   l1-right.png    then right: the why, the train rolled in, Next sentence
+//   l1-won.png      as it's right: the pop-up at the top, "+1 ticket!" (GAME-13f)
+//   l1-right.png    then right: what happened and the why, the train rolled in, Next sentence
 //   l2.png          level 2: two commas tapped in, before Check
 //   l2-wrong.png    a wrong Check: the things coloured, the wrong comma marked
 //   l2-shown.png    a third wrong Check: the right commas put in, the why, the train
 //   l3.png          level 3: a list of longer things
 //   l3-two.png      level 3: a sentence of two things, solved with no comma
 //   l4.png          level 4: a broken train to fix
+//   won-car.png     from 9 tickets, a first-try right: "+2 tickets! A new car for your class train!"
 //   done.png        a round's end: the title, the boxes, the tickets bar, the sentences to look at again
 //   new-car.png     the round that filled the tickets bar: "A new car joined your train!"
 //   class-train.png the class train, full size, with the cars won named
@@ -162,6 +164,8 @@ await wait(300);
 await settle();
 await shot('l1-wrong');
 await answer(true);
+await wait(700);
+await shot('l1-won');
 await page.waitForSelector(`${at('train-next')}:not([disabled])`, { timeout: 30000 });
 await wait(1600);
 await shot('l1-right');
@@ -213,6 +217,13 @@ await shot('l3-two');
 await withSave({ level: 4, lastComma: 'needed', tickets: 4, cars: ['teddy', 'books'] });
 await start();
 await shot('l4');
+
+// what a right answer won pops up at the top (GAME-13f): from 9 tickets, a new car too
+await withSave({ level: 3, lastComma: 'needed', tickets: 9, cars: ['teddy', 'books'] });
+await start();
+await answer(true);
+await wait(700);
+await shot('won-car');
 
 // a round to its end, with a miss to look at again: level 1 from 9 tickets wins a car
 await withSave({ level: 1, lastComma: 'needed', tickets: 9, cars: ['teddy', 'books'] });

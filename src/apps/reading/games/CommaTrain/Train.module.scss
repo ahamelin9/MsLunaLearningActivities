@@ -232,33 +232,12 @@
     stroke-dasharray: none;
   }
 
-  // a round's row: one for each sentence, by how it went
-  &[data-size='small'] {
-    width: var(--space-6);
-  }
-
-  &[data-state='now'] path:first-child {
-    fill: var(--accent);
-    stroke: var(--accent-edge);
-    stroke-dasharray: none;
-  }
-
-  &[data-state='first'] path:first-child {
-    fill: var(--right);
-    stroke: var(--right-edge);
-    stroke-dasharray: none;
-  }
-
-  &[data-state='second'] path:first-child {
-    fill: var(--illo-squishy-honey);
-    stroke: var(--illo-squishy-honey-edge);
-    stroke-dasharray: none;
-  }
-
-  &[data-state='missed'] path:first-child {
-    fill: var(--try-again-soft);
-    stroke: var(--try-again-edge);
-    stroke-dasharray: none;
+  // a round's top row (GAME-13f): a size down on the short iPad, so its
+  // words fit beside it
+  &[data-size='fit'] {
+    @include bp(short) {
+      width: var(--space-6);
+    }
   }
 }
 

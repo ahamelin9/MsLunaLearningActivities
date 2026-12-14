@@ -1,6 +1,6 @@
 // Comma Train's start screen (GAME-13a, GAME-13c), in hers' order: the
-// tickets bar; the rule box; the four levels in a row; the comma switch with
-// Start beside it; the class train's strip across the foot. On a portrait
+// welcome line (GAME-13f); the tickets bar; the rule box; the four levels
+// in a row; the comma switch with Start beside it; the class train's strip across the foot. On a portrait
 // iPad the levels go two by two and Start under the switch. Kit buttons,
 // roles and the space scale only.
 
@@ -10,6 +10,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
+    'welcome welcome'
     'tickets tickets'
     'rule rule'
     'levels levels'
@@ -24,12 +25,21 @@
 
   @include bp(narrow) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'tickets' 'rule' 'levels' 'comma' 'go' 'train';
+    grid-template-areas: 'welcome' 'tickets' 'rule' 'levels' 'comma' 'go' 'train';
   }
 
   @include bp(short) {
     row-gap: var(--space-3);
   }
+}
+
+// the welcome line, first, as hers (GAME-13f)
+.welcome {
+  grid-area: welcome;
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+  color: var(--ink);
 }
 
 .tickets { grid-area: tickets; }

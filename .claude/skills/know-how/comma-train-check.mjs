@@ -6,29 +6,42 @@
 //
 // Needs Vite running on the port. With a fresh save, at 3rd & 4th:
 // - the start screen: the rule box, four level cards all open, level 1
-//   picked, the comma before "and" needed, "Start Level 1!" and "8 sentences
-//   a round", the tickets bar and the class train with its first car; a level
+//   picked, the comma before "and" needed, "Start Level 1!" and "10 sentences
+//   a round", a welcome line first, above the tickets bar (GAME-13f), the
+//   tickets bar and the class train with its first car; a level
 //   and "Either way is fine" picked are kept after a reload;
-// - level 1: "Sentence 1 of 8" and 8 dots; three sentences, one right; a
-//   wrong one greys out, says what's wrong and "Try another one!"; the right
-//   one then wins 1 ticket and shows the why and the train, a car a thing,
-//   and Luna says the why (after a miss, or the first time in a round; a
-//   first-try answer after that gets only a cheer);
+// - level 1: "Which sentence uses commas correctly?" on screen and said
+//   (GAME-13f); "Sentence 1 of 10" and 10 dots, plain dots with no ticket,
+//   the round's tickets apart from them, and the tickets bar over them,
+//   filling as each ticket is won and emptying at 10, with no ticket counted
+//   twice as the round ends; the two rows a grid, each dot under its ticket
+//   and the words lined up, on one line, at every iPad size, a window between
+//   them and a narrow one, the buttons beside or under by the room, and with
+//   every car on; three sentences, one right; a wrong one greys out, says
+//   what's wrong and "Try another one!"; the right one then wins 1 ticket,
+//   pops up "+1 ticket!" at the top and lets it go, and shows what happened
+//   in green ("Right on the second try! +1 ticket"), the why and the train,
+//   a car a thing, and Luna says the why (after a miss, or the first time in
+//   a round; a first-try answer after that gets only a cheer);
 // - level 2: a wrong Check colours each thing and marks the wrong comma, and
 //   says so; the second says "Last try"; the third puts the right commas in;
-//   right the first time wins 3 tickets; with the comma before "and" needed,
-//   leaving it out is "So close!", and either way it's right;
+//   right the first time wins 2 tickets, in green; a missed one says "Not
+//   this time" in red, with its dot red and no pop-up; a pick right on the
+//   third try says so, in red; from 9 tickets, a first-try right pops up a
+//   new car; with the comma before "and" needed, leaving it out is "So
+//   close!", and either way it's right;
 // - "Read it to me" says the sentence with its commas;
 // - a comma never starts a line apart from its word, at widths from 700
 //   to 1180 (each word and its space are kept together);
 // - level 3: a sentence of two things is right with no comma;
 // - level 4: every sentence starts with a mistake and a comma in it; Start
 //   over puts the mistakes back; only the right commas win;
-// - a round's end: the title, "N/8 right the first time", the tickets, the
-//   stars from right answers only (7 of 8, played quickly, is 2 stars and a
-//   good round's title, not the top one's), the sentences to look at again, Play again and Pick a different level; from
-//   9 tickets, a new car's pop-up, the car on the train and the rest of the
-//   tickets kept; a seasonal car only in its season;
+// - a round's end: the title, "N/10 right the first time", the tickets, the
+//   stars from right answers only (9 of 10, played quickly, is 2 stars and a
+//   good round's title, not the top one's), the sentences to look at again,
+//   Play again and Pick a different level; from 9 tickets, a new car's
+//   pop-up, the car on the train and the rest of the tickets kept; a
+//   seasonal car only in its season;
 // - the class train: the cars won named, the rest "???", the seasonal ones
 //   marked; Start a new train asks first, Keep my train keeps it, and Yes
 //   leaves the first car and no tickets;
@@ -38,9 +51,11 @@
 // - the train rolls in after an answer, and under Reduce Motion stands still
 //   with its words shown.
 // It fails with first-try tickets at 2 and with level 4 dealt already right
-// (2026-12-11). The right answers come from the game's own rule and data, imported in the
-// page. What Luna is asked to say is logged where the app says it
-// (pronunciation.say), clip or not, so the check holds once lines are rendered.
+// (2026-12-11), and on GAME-13f's code before (8 sentences, the old
+// question, no welcome, a ticket for each dot). The right answers come from
+// the game's own rule and data, imported in the page. What Luna is asked to
+// say is logged where the app says it (pronunciation.say), clip or not, so
+// the check holds once lines are rendered.
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
@@ -118,6 +133,8 @@ const start = async () => {
   await page.click(at('train-go'));
   await page.waitForSelector(at('train-question'));
   await wait(900);
+  // what Luna said as the round opened (its question), kept before the log is cleared
+  await page.evaluate(() => { window.__saidAtStart = window.__said.slice(); });
   await forget();
 };
 
@@ -170,6 +187,43 @@ const next = async () => {
 };
 const text = s => page.$eval(at(s), e => e.textContent.trim()).catch(() => null);
 const tickets = async () => Number((await text('train-round-tickets'))?.match(/\d+/)?.[0]);
+/** The tickets bar over a round's counts: its "N of 10" (GAME-13f). */
+const playBar = () => page.$eval('[data-shot="train-play"] [data-shot="tickets-bar"]', e => e.textContent.match(/\d+ of 10/)?.[0]).catch(() => null);
+// the play's bar just after the round's last answer, before the end screen
+let lastPlayBar = null;
+/** The pop-up for what was won (GAME-13f): its words, its state, and whether it can take a tap. */
+const popUp = () =>
+  page.evaluate(() => {
+    const p = document.querySelector('[data-shot="train-won"]');
+    return p ? { said: p.textContent.trim(), state: p.dataset.state, font: getComputedStyle(p).fontFamily.split(',')[0].replace(/["']/g, ''), taps: getComputedStyle(p.parentElement).pointerEvents !== 'none', top: Math.round(p.getBoundingClientRect().top - document.querySelector('[data-shot="train-play"]').getBoundingClientRect().top) } : null;
+  });
+/** The answer box once a sentence is over (GAME-13f): what happened, its colour, and the why. */
+const answerBox = () =>
+  page.evaluate(() => {
+    const box = document.querySelector('[data-shot="train-why"]');
+    if (!box) return null;
+    const happened = box.querySelector('[data-shot="train-happened"]');
+    const role = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const probe = document.createElement('i');
+    document.body.append(probe);
+    const colour = name => {
+      probe.style.color = role(name);
+      return getComputedStyle(probe).color;
+    };
+    const out = {
+      happened: happened?.textContent,
+      // what a child reads is in the reading font, Andika (foundations.md)
+      font: happened ? getComputedStyle(happened).fontFamily.split(',')[0].replace(/["']/g, '') : null,
+      whyFont: getComputedStyle(box).fontFamily.split(',')[0].replace(/["']/g, ''),
+      why: box.textContent.slice(happened?.textContent.length ?? 0),
+      state: box.dataset.state,
+      edge: getComputedStyle(box).borderTopColor,
+      green: colour('--right-edge'),
+      red: colour('--try-again-edge')
+    };
+    probe.style.display = 'none';
+    return out;
+  });
 /** Answers the sentence right: the right option, or the right commas and Check. */
 const solve = async () => {
   const s = await now();
@@ -183,11 +237,12 @@ const solve = async () => {
 };
 /** The rest of the round, every sentence right, to the end screen. */
 const finishRound = async () => {
-  for (let guard = 0; guard < 20; guard += 1) {
+  for (let guard = 0; guard < 30; guard += 1) {
     if (await page.$(at('train-summary'))) break;
     if (await page.$(at('train-next'))) {
       const last = (await text('train-next')).includes('results');
       await next();
+      if (last) lastPlayBar = await playBar();
       if (last) break;
     } else await solve();
   }
@@ -217,6 +272,9 @@ const startScreen = () =>
       either: q('train-comma-either')[0]?.getAttribute('aria-pressed'),
       go: q('train-go')[0]?.textContent.trim(),
       body: document.querySelector('[data-shot="train-start"]').textContent,
+      // the welcome line, and whether it comes before the tickets bar
+      welcome: q('train-welcome')[0]?.textContent ?? '',
+      welcomeFirst: q('train-start')[0]?.firstElementChild === q('train-welcome')[0] && !!(q('train-welcome')[0]?.compareDocumentPosition(q('tickets-bar')[0]) & Node.DOCUMENT_POSITION_FOLLOWING),
       bar: q('tickets-bar')[0]?.textContent ?? '',
       train: q('class-train')[0]?.textContent.match(/\d+ of \d+/)?.[0]
     };
@@ -225,7 +283,12 @@ let s0 = await startScreen();
 report(/three or more things/.test(s0.rule) && /Only two things\? No comma/.test(s0.rule), 'the start screen shows the rule box, with an example of each', s0.rule);
 report(s0.levels.length === 4 && s0.levels.every(l => !l.locked) && s0.levels[0].picked && s0.levels.filter(l => l.picked).length === 1, 'four level cards, all open, level 1 picked', s0.levels);
 report(s0.needed === 'true' && s0.either === 'false', 'the comma before "and" is needed at first', s0);
-report(s0.go === 'Start Level 1!' && /8 sentences a round/.test(s0.body), '"Start Level 1!" and "8 sentences a round"', s0.go);
+report(s0.go === 'Start Level 1!' && /\b10 sentences a round/.test(s0.body), '"Start Level 1!" and "10 sentences a round"', s0.go);
+report(
+  s0.welcomeFirst && /^All aboard!/.test(s0.welcome) && /tickets/.test(s0.welcome) && /right/.test(s0.welcome),
+  'the start screen opens with a welcome line, above the tickets bar, saying tickets come from right answers (GAME-13f)',
+  { welcome: s0.welcome, first: s0.welcomeFirst }
+);
 report(/0 of 10 tickets/.test(s0.bar) && s0.train === '1 of 16', 'the tickets bar at 0 of 10, the class train with its first car', { bar: s0.bar, train: s0.train });
 await (await page.$$(at('train-level')))[2].click();
 await page.click(at('train-comma-either'));
@@ -238,8 +301,70 @@ report(s0.levels[2].picked && s0.either === 'true' && s0.go === 'Start Level 3!'
 // ---- level 1 (GAME-13a)
 await withSave({ level: 1, lastComma: 'needed', tickets: 0, cars: [] });
 await start();
-const counts = await page.evaluate(() => ({ sentence: document.querySelector('[data-shot="train-counts"]').textContent, dots: document.querySelectorAll('[data-shot="train-dot"]').length }));
-report(/Sentence 1 of 8/.test(counts.sentence) && counts.dots === 8, 'a round: "Sentence 1 of 8" and 8 dots', counts);
+const counts = await page.evaluate(() => ({
+  sentence: document.querySelector('[data-shot="train-counts"]').textContent,
+  dots: document.querySelectorAll('[data-shot="train-dot"]').length,
+  // a dot is a dot, not a ticket, and nothing in the row of dots is one (GAME-13f)
+  ticketsInDots: document.querySelectorAll('[data-shot="train-dots"] svg').length + [...document.querySelectorAll('[data-shot="train-dot"]')].filter(d => d.tagName.toLowerCase() === 'svg').length,
+  question: document.querySelector('[data-shot="train-question"]')?.textContent.trim()
+}));
+report(/Sentence 1 of 10/.test(counts.sentence) && counts.dots === 10, 'a round: "Sentence 1 of 10" and 10 dots', counts);
+report(counts.ticketsInDots === 0, 'the dots are plain dots: no ticket among them (GAME-13f)', counts);
+// the round's top is a grid (Alex, 2026-12-13: "line up the spacing in a
+// better grid"): each dot centred under its ticket, the two rows' words
+// starting at one line, each on one line, and this round's count on the
+// tickets' row. It goes by its width (Alex, same day, on a browser window
+// between the iPads' sizes: "first picture looks great but second not so
+// much"): the buttons beside it while they fit, else under it on the left,
+// and in a narrow box each row's words above its graphic
+const topGrid = () =>
+  page.evaluate(() => {
+    const q = s => document.querySelector(`[data-shot="train-play"] [data-shot="${s}"]`);
+    const mid = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
+    const tickets = [...q('tickets-bar').querySelectorAll('svg')];
+    const dots = [...q('train-dots').querySelectorAll('[data-shot="train-dot"]')];
+    const words = [...document.querySelectorAll('[data-shot="train-play"] [data-shot="tickets-bar"] > :last-child, [data-shot="train-play"] [data-shot="train-counts"] > :last-child')];
+    const line = e => parseFloat(getComputedStyle(e).lineHeight) || 24;
+    return {
+      pairs: tickets.length === 10 && dots.length === 10,
+      offCentre: Math.max(...dots.map((d, i) => Math.abs(mid(d) - mid(tickets[i])))),
+      wordsLeft: words.map(w => Math.round(w.getBoundingClientRect().left)),
+      lines: words.map(w => Math.round(w.getBoundingClientRect().height / line(w))),
+      roundOnTicketsRow: q('tickets-bar').contains(q('train-round-tickets')),
+      ...(() => {
+        const p = q('train-progress').getBoundingClientRect();
+        const top = q('train-progress').parentElement.getBoundingClientRect();
+        const b = q('read-to-me').parentElement.getBoundingClientRect();
+        const under = b.top >= p.bottom - 1 && Math.abs(b.left - p.left) <= 1;
+        return {
+          buttons: under ? 'under, on the left' : b.left >= p.right && b.top < p.bottom ? 'beside' : 'elsewhere',
+          stacked: words[0].getBoundingClientRect().bottom <= tickets[0].getBoundingClientRect().top + 1 && words[1].getBoundingClientRect().bottom <= dots[0].getBoundingClientRect().top + 1,
+          inside: p.right <= top.right + 1 && b.right <= top.right + 1
+        };
+      })()
+    };
+  });
+const gridAt = async (width, height, buttons, stacked, what) => {
+  await page.setViewport({ width, height, deviceScaleFactor: 1, hasTouch: true });
+  await wait(400);
+  const g = await topGrid();
+  report(
+    g.pairs && g.offCentre <= 1 && g.wordsLeft.length === 2 && g.wordsLeft[0] === g.wordsLeft[1] && g.lines.every(n => n === 1) && g.roundOnTicketsRow && g.inside && g.buttons === buttons && g.stacked === stacked,
+    `${width}×${height}${what}: each dot under its ticket, the words lined up on one line each${stacked ? ', above them' : ''}, the buttons ${buttons} (GAME-13f)`,
+    g
+  );
+};
+await gridAt(1180, 820, 'beside', false, '');
+await gridAt(1024, 768, 'beside', false, '');
+await gridAt(960, 820, 'under, on the left', false, ', a window between the iPads');
+await gridAt(820, 1180, 'under, on the left', false, '');
+await gridAt(744, 1133, 'under, on the left', false, '');
+await gridAt(620, 1000, 'under, on the left', true, ', a narrow window');
+await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1, hasTouch: true });
+await wait(400);
+report((await playBar()) === '0 of 10', 'the tickets bar shows over the counts, at the save\'s 0 of 10 (GAME-13f)', await playBar());
+const askedAtStart = await page.evaluate(() => window.__saidAtStart ?? []);
+report(counts.question === 'Which sentence uses commas correctly?' && askedAtStart.includes('Which sentence uses commas correctly?'), 'level 1 asks "Which sentence uses commas correctly?", on screen and said (GAME-13f)', { question: counts.question, said: askedAtStart });
 let s = await now();
 report(s.options.length === 3 && s.mistakes.filter(m => m === null).length === 1, 'level 1: three sentences, one right', s.options);
 const wrongAt = s.mistakes.findIndex(m => m !== null);
@@ -252,14 +377,23 @@ const tryAnother = await saidSoon('Try another one!');
 const wrongSaid = await page.evaluate(async (m, j) => (await import('/src/apps/reading/games/CommaTrain/lines.ts')).whatsWrong(m, j).text, s.mistakes[wrongAt], s.joiner);
 report(afterMiss.faded && afterMiss.line === wrongSaid && tryAnother && (await said()).includes(wrongSaid), 'a wrong pick greys out, says what\'s wrong and "Try another one!"', { afterMiss, said: await said() });
 await page.evaluate(said => [...document.querySelectorAll('[data-shot="train-option"]')].find(o => o.getAttribute('aria-label') === said).click(), s.said);
+await wait(400);
+const popped = await popUp();
+report(popped?.said === '+1 ticket!' && popped.state === 'in' && !popped.taps && popped.top < 40, 'as it\'s right, a pop-up at the top says what it won, "+1 ticket!", and takes no tap (GAME-13f)', popped);
+report(popped?.font === 'Andika', '… in the reading font, not the title font (GAME-13f)', popped?.font);
 await settle();
 const won = await page.evaluate(() => ({
-  why: document.querySelector('[data-shot="train-why"]')?.textContent,
   cars: document.querySelectorAll('[data-shot="train-car"]').length,
   next: document.querySelector('[data-shot="train-next"]')?.textContent
 }));
-report(won.why === s.why && won.cars === s.n && /Next sentence/.test(won.next), 'the right one shows the why and the train, a car a thing, and Next sentence', won);
+const box = await answerBox();
+report(box?.why === s.why && won.cars === s.n && /Next sentence/.test(won.next), 'the right one shows the why and the train, a car a thing, and Next sentence', { ...won, why: box?.why });
+report(box?.happened === 'Right on the second try! +1 ticket' && box.state === 'right' && box.edge === box.green, 'the answer box says what happened, "Right on the second try! +1 ticket", in green (GAME-13f)', box);
+report(box?.font === 'Andika' && box.whyFont === 'Andika', '… in the reading font, as the why, not the title font (GAME-13f)', box && { font: box.font, whyFont: box.whyFont });
 report((await tickets()) === 1, 'right the second time wins 1 ticket', await tickets());
+await page.waitForFunction(() => document.querySelector('[data-shot="train-won"]')?.dataset.state === 'gone', { timeout: 6000 }).catch(() => {});
+report((await popUp())?.state === 'gone', 'the pop-up goes after a moment (GAME-13f)', await popUp());
+report((await playBar()) === '1 of 10', 'and the tickets bar fills with it: 1 of 10', await playBar());
 report(await saidSoon(s.why), 'Luna says the why after a miss', await said());
 
 // ---- level 2: misses, "Last try", the answer shown; 3 tickets; the comma before "and"
@@ -309,8 +443,12 @@ await check();
 await settle();
 const shownNow = await page.evaluate(() => [...document.querySelectorAll('[data-shot="train-comma"]')].map(c => Number(c.dataset.after)));
 report(shownNow.join() === s.right.join() && (await page.$(at('train-why'))) !== null && (await tickets()) === 0, 'the third puts the right commas in, with the why, and wins no ticket', { shownNow, right: s.right });
-const dot = await page.$eval(at('train-dot'), d => d.dataset.state);
-report(dot === 'missed', 'its dot is marked missed', dot);
+const missedBox = await answerBox();
+report(missedBox?.happened === 'Not this time. Here’s the right way:' && missedBox.state === 'missed' && missedBox.edge === missedBox.red && missedBox.why === s.why, 'the answer box says it was missed, "Not this time. Here’s the right way:", in red (GAME-13f)', missedBox);
+report((await popUp()) === null, 'a missed sentence pops up nothing: it won nothing (GAME-13f)', await popUp());
+const dot = await page.$eval(at('train-dot'), d => ({ state: d.dataset.state, tag: d.tagName.toLowerCase(), fill: getComputedStyle(d).backgroundColor, roundTickets: Number(document.querySelector('[data-shot="train-round-tickets"]')?.textContent.match(/\d+/)?.[0]) }));
+report(dot.state === 'missed' && dot.tag !== 'svg' && dot.roundTickets === 0, 'its dot is marked missed, a dot and not a ticket, and the round has no ticket for it (GAME-13f)', dot);
+report(dot.fill === missedBox?.red, 'a missed dot is filled red, the try-again edge, as a right one is green (GAME-13f)', { fill: dot.fill, red: missedBox?.red });
 // a new sentence: Luna asks its question, so her bubble no longer holds the last one's why
 await page.waitForSelector(`${at('train-next')}:not([disabled])`, { timeout: 20000 });
 await forget();
@@ -332,7 +470,14 @@ if (s.last !== null) {
 }
 await next();
 s = await solve();
-report((await tickets()) === 4, 'right the first time wins 3 tickets', await tickets());
+await wait(400);
+const poppedFirst = await popUp();
+report((await tickets()) === 3, 'right the first time wins 2 tickets (Alex, 2026-12-13; hers 3)', await tickets());
+// (solve waits for Check to be taken, so the pop-up may already be fading)
+report(poppedFirst?.said === '+2 tickets!' && poppedFirst.state !== 'gone', 'and pops up "+2 tickets!" (GAME-13f)', poppedFirst);
+await settle();
+const firstBox = await answerBox();
+report(firstBox?.happened === 'Right the first time! +2 tickets' && firstBox.state === 'right' && firstBox.edge === firstBox.green, 'the answer box says "Right the first time! +2 tickets", in green (GAME-13f)', firstBox);
 // the rule was said on the sentence before (a miss), so a first-try right
 // answer gets its cheer and no why (the GAME epic: Luna explains once)
 await wait(2500);
@@ -345,7 +490,7 @@ s = await now();
 await place(s.right.filter(g => g !== s.last));
 await check();
 await settle();
-report((await page.$(at('train-why'))) !== null && (await tickets()) === 3, 'either way: the comma before "and" left out is right the first time', await tickets());
+report((await page.$(at('train-why'))) !== null && (await tickets()) === 2, 'either way: the comma before "and" left out is right the first time', await tickets());
 
 // ---- level 3: a sentence of two things, right with no comma (GAME-13b)
 await withSave({ level: 3, lastComma: 'needed', tickets: 0, cars: [] });
@@ -385,7 +530,7 @@ for (let i = 0; i < 8 && !two; i += 1) {
     two = true;
     await check();
     await settle();
-    report((await page.$(at('train-why'))) !== null && (await tickets()) >= 3, 'level 3: a sentence of two things is right with no comma');
+    report((await page.$(at('train-why'))) !== null && (await tickets()) >= 2, 'level 3: a sentence of two things is right with no comma');
   } else {
     await solve();
     await next();
@@ -431,6 +576,18 @@ await settle();
 await (await page.$$(at('train-option')))[s.mistakes.findLastIndex(m => m !== null)].click();
 await settle();
 const missedSaid = s.said;
+report((await playBar()) === '9 of 10', 'from 9 tickets saved, the bar shows 9 of 10 while a missed sentence wins none', await playBar());
+await solve();
+await settle();
+const thirdBox = await answerBox();
+report(thirdBox?.happened === 'Third try. No tickets this time.' && thirdBox.state === 'missed' && thirdBox.edge === thirdBox.red && (await popUp()) === null, 'a pick right only on the third try: "Third try. No tickets this time.", in red, with no pop-up (GAME-13f)', thirdBox);
+await next();
+await solve();
+await wait(400);
+const poppedCar = await popUp();
+report(poppedCar?.said === '+2 tickets! A new car for your class train!', 'right the first time from 9: the pop-up says "+2 tickets! A new car for your class train!" (GAME-13f)', poppedCar);
+await settle();
+report((await playBar()) === '1 of 10', 'and the bar fills to 10 and empties, showing 1 of 10, as hers (GAME-13f)', await playBar());
 await finishRound();
 const popup = await page.$(at('new-car'));
 const popupText = popup ? await popup.evaluate(e => e.textContent) : '';
@@ -448,17 +605,18 @@ const end = await page.evaluate(() => ({
   change: document.querySelector('[data-shot="change-setup"]')?.textContent
 }));
 report(
-  /What a ride!/.test(end.title ?? '') && /7\/8\s*right the first time/.test(end.boxes ?? '') && /tickets/.test(end.boxes ?? ''),
-  'the end: "7/8 right the first time", the tickets, and the title of a good round, not the top one',
+  /What a ride!/.test(end.title ?? '') && /9\/10\s*right the first time/.test(end.boxes ?? '') && /tickets/.test(end.boxes ?? ''),
+  'the end: "9/10 right the first time", the tickets, and the title of a good round, not the top one',
   end
 );
 // stars from right answers only (Alex, 2026-12-11): a quick play's time lifts
-// none, so 7 of 8 is 2 stars, as the title says
-report(end.stars === '2 of 3 stars', 'the end: 7 of 8 right, played quickly, is 2 stars', end.stars);
+// none, so 9 of 10 is 2 stars, as the title says
+report(end.stars === '2 of 3 stars', 'the end: 9 of 10 right, played quickly, is 2 stars', end.stars);
 report(end.missed.length === 1 && end.missed[0] === missedSaid, 'the sentence missed is the one to look at again, written right', end.missed);
 report(/Play again/.test(end.again ?? '') && /Pick a different level/.test(end.change ?? ''), 'Play again and Pick a different level', end);
 const after = await save();
 report(after.cars.length >= 2 && after.cars[0] === 'teddy' && after.tickets < 10, 'the new car is kept on the device, and the tickets left over', after);
+report(lastPlayBar === `${after.tickets} of 10`, 'as the round ended, the play\'s bar showed what was kept, no ticket counted twice (GAME-13f)', { lastPlayBar, kept: after.tickets });
 const season = await page.evaluate(async () => {
   const { CARS, nextCar } = await import('/src/apps/reading/games/CommaTrain/cars.ts');
   const plain = CARS.filter(c => !c.season).map(c => c.id);
@@ -517,6 +675,21 @@ await solve();
 const still = await moving();
 const wordsShown = await page.$$eval(`${at('word-train')} ${at('train-car')}`, cars => cars.every(c => Number(getComputedStyle(c.firstElementChild ?? c).opacity) === 1));
 report(rolls.length > 0 && still.length === 0 && wordsShown, 'the train rolls in, and under Reduce Motion stands still with its words shown', { rolls, still, wordsShown });
+
+// every car on: the round's top says so in a few words, so the grid stays as
+// with tickets (the whole sentence put the buttons under on the 1024 iPad and
+// wrapped at 744)
+await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+const everyCar = await page.evaluate(async () => {
+  const { CARS, FIRST_CAR } = await import('/src/apps/reading/games/CommaTrain/cars.ts');
+  return CARS.map(c => c.id).filter(id => id !== FIRST_CAR);
+});
+await withSave({ level: 1, lastComma: 'needed', tickets: 10, cars: everyCar });
+await start();
+report(/^Every car is on!/.test((await text('tickets-bar')) ?? ''), 'every car on: the round\'s top says "Every car is on!" (GAME-13f)', await text('tickets-bar'));
+await gridAt(1024, 768, 'beside', false, ', every car on');
+await gridAt(744, 1133, 'under, on the left', false, ', every car on');
+await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1, hasTouch: true });
 
 await browser.close();
 console.log(failed ? '\nSOME FAILED' : '\nALL PASS');

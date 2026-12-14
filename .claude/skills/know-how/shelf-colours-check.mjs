@@ -16,6 +16,9 @@
 //     in the save (`shelfColours`) and after a reload;
 //   - Word Quest: the explorer, on the start screen's map and in My
 //     Explorers, wears the colour picked on the shelf, and a new pick too;
+//     and the other way (GAME-12f): a colour picked by its dot in My
+//     Explorers is worn by the explorer and shown on the shelf, and with
+//     "Unlock all" on every colour of every kind is a dot button there;
 //   - a game's done screen: its shelf shows the colours picked;
 //   - a new squishy won (through the app's own storage) shows in its own
 //     colour, over the one picked before;
@@ -145,6 +148,19 @@ await toShelf();
 await tapDot('Squish Ball', 'its rare color');
 await questStart();
 ok('and a new pick on the shelf too', (await explorerColour()) === 'blush', await explorerColour());
+// the other way (GAME-12f): a colour picked by its dot in My Explorers shows on the shelf
+await page.click(at('quest-explorers'));
+await page.waitForSelector(at('quest-explorers-panel'));
+await wait(400);
+await page.evaluate(() => [...document.querySelectorAll('[data-shot="quest-explorers-panel"] [data-shot="squishy-dot"]')].find(d => d.getAttribute('aria-label') === 'Show Squish Ball in super rare')?.click());
+await wait(400);
+await page.keyboard.press('Escape');
+await wait(400);
+ok('a colour picked in My Explorers: the explorer wears it', (await explorerColour()) === 'honey', await explorerColour());
+await toShelf();
+const fromQuest = await kind('Squish Ball');
+ok('and the Squishy Shelf shows it, ringed', fromQuest.colour === 'honey' && fromQuest.ringed === 2, JSON.stringify(fromQuest));
+await tapDot('Squish Ball', 'its rare color');
 
 // ---- a game's done screen ----
 await store('setGrade', 'kindergarten');
@@ -228,7 +244,9 @@ await questStart();
 await page.click(at('quest-explorers'));
 await page.waitForSelector(at('quest-explorers-panel'));
 await wait(400);
-for (const [width, height] of [[1180, 820], [1024, 768], [744, 1133], [910, 770], [960, 640]]) {
+const pickable = await page.$$eval('[data-shot="quest-explorers-panel"] [data-shot="shelf-kind"]', ks => ks.map(k => k.querySelectorAll('[data-shot="squishy-dot"]').length));
+ok('Unlock all on: in My Explorers too, every colour of every kind is a dot button (GAME-12f)', pickable.length === 18 && pickable.every(n => n === 3), pickable.join(''));
+for (const [width, height] of [[1180, 820], [1024, 768], [820, 1180], [744, 1133], [910, 770], [960, 640]]) {
   await page.setViewport({ width, height });
   await wait(400);
   const f = await fit(at('quest-explorers-panel'), at('quest-explorers-panel'));

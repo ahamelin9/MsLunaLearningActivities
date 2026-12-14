@@ -6,6 +6,10 @@
  * how to pick one and win more, and the shelf's planks, the ones found in
  * their colours and the rest as the shelf shows them still to find. Tapping a
  * found one makes it the explorer that walks the trail, kept on the device.
+ * Under each found one, the shelf's colour dots (GAME-12f, Alex: "It should
+ * look just like the shelf"): a colour found tapped makes that squishy, in
+ * it, the explorer. One colour a kind, shared with the shelf (`shelfColours`),
+ * so a pick here shows on the Squishy Shelf too, and the other way round.
  * At the foot, that it's all kept here, and Start over: it asks first,
  * then puts Word Quest back as new, world 1 only and no stars; the squishies
  * stay [ours: hers takes the explorers too]. It's on the start screen only:
@@ -17,6 +21,7 @@
 import React, { useState } from 'react';
 import { ChunkyButton, Modal, Squishy } from '@/components/kit';
 import { soundManager } from '@/utils/audio';
+import { storageService } from '@/utils/storage';
 import { ShelfRows } from '../../engine/ShelfRows/ShelfRows';
 import { SQUISHY_KINDS, kindsFound } from '../../engine/squishies';
 import { FIRST_EXPLORER, pickExplorer, startOver } from './quest';
@@ -73,6 +78,13 @@ export const Explorers: React.FC = () => {
             allPlanks
             picked={explorer === FIRST_EXPLORER ? undefined : explorer.kind}
             pickedLabel="Explorer"
+            dots
+            // a colour found tapped: that squishy, in it, explores, and the shelf shows it too (GAME-12f)
+            onChoose={(def, colour) => {
+              soundManager.playPop();
+              storageService.setShelfColour(def.kind, colour);
+              pickExplorer(def.kind);
+            }}
             onTap={(def, has) => {
               if (!has) return;
               soundManager.playPop();

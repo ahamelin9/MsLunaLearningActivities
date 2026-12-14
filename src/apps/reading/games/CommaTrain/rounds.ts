@@ -1,8 +1,9 @@
 // Comma Train's rounds (GAME-13a, GAME-13b), as hers: four levels, all open;
-// a round of 8 sentences mixed from the three kinds of list; 3 tickets for a
-// sentence right the first time, 1 the second, none after. No React and no
-// save here (save.ts): commas-check.mjs (know-how) deals rounds in Node and
-// holds them to the rule.
+// a round of 10 sentences mixed from the three kinds of list [hers has 8;
+// ours 10, Alex, 2026-12-13]; 2 tickets for a sentence right the first time,
+// 1 the second, none after [hers: 3 and 1; ours 2, Alex, same day]. No React
+// and no save here (save.ts): commas-check.mjs (know-how) deals rounds in
+// Node and holds them to the rule.
 
 import { LISTS, type CommaSentence, type ListKind } from '@/data/grade34/commas';
 import type { SpeechPart } from '@/utils/pronunciation';
@@ -11,7 +12,7 @@ import { starsFor } from '../../engine/stars';
 import { broken, parseList, rightCommas, twoWrong, whyOf, withCommas, type Gap, type LastComma, type ListSentence } from './commaRules';
 
 export const COMMA_TRAIN_ID = 'comma-train';
-export const SENTENCES_PER_ROUND = 8;
+export const SENTENCES_PER_ROUND = 10;
 
 /** How a level asks: pick the sentence written right, tap the gaps, or fix a broken train. */
 export type LevelMode = 'pick' | 'tap' | 'fix';
@@ -28,10 +29,10 @@ export interface Level {
 
 /** The levels, as hers [ours: their names]; 3 and 4 are GAME-13b's. */
 export const LEVELS: Level[] = [
-  { level: 1, name: 'Find the Train', note: 'Pick the sentence with its commas in the right places.', mode: 'pick', mix: { words: 4, longer: 2, two: 2 } },
-  { level: 2, name: 'Add the Hooks', note: 'Tap between the words to put the commas in.', mode: 'tap', mix: { words: 8 } },
-  { level: 3, name: 'Big Cars', note: 'Lists of longer things. Watch for lists of only two!', mode: 'tap', mix: { longer: 6, two: 2 } },
-  { level: 4, name: 'Train Repair', note: 'Some commas are missing or in the wrong place. Fix them.', mode: 'fix', mix: { words: 3, longer: 3, two: 2 } }
+  { level: 1, name: 'Find the Train', note: 'Pick the sentence that uses commas correctly.', mode: 'pick', mix: { words: 5, longer: 3, two: 2 } },
+  { level: 2, name: 'Add the Hooks', note: 'Tap between the words to put the commas in.', mode: 'tap', mix: { words: 10 } },
+  { level: 3, name: 'Big Cars', note: 'Lists of longer things. Watch for lists of only two!', mode: 'tap', mix: { longer: 8, two: 2 } },
+  { level: 4, name: 'Train Repair', note: 'Some commas are missing or in the wrong place. Fix them.', mode: 'fix', mix: { words: 4, longer: 4, two: 2 } }
 ];
 
 export const levelOf = (level: number): Level => LEVELS.find(l => l.level === level) ?? LEVELS[0];
@@ -76,7 +77,7 @@ function sentenceOf(level: Level, kind: ListKind, sentence: CommaSentence, rule:
 }
 
 /**
- * A round's 8 sentences at a level, its kinds mixed as hers. Each kind deals
+ * A round's 10 sentences at a level, its kinds mixed as hers. Each kind deals
  * from its own deck (engine/deck.ts), so every sentence comes before any
  * comes again, whatever the level.
  */
@@ -89,8 +90,12 @@ export function dealRound(levelNumber: number, rule: LastComma, rand: () => numb
   return { level: level.level, lastComma: rule, sentences: shuffle(picked, rand), firstCheer: Math.floor(rand() * 1000) };
 }
 
-/** The tickets a sentence wins (hers): right the first time, 3; the second, 1; after that, none. */
-export const ticketsFor = (tries: number): number => (tries === 1 ? 3 : tries === 2 ? 1 : 0);
+/**
+ * The tickets a sentence wins: right the first time, 2; the second, 1; after
+ * that, none. Hers gives 3 the first time; Alex made it 2 (GAME-13f) when one
+ * first-try sentence showed "this round: 3" beside one green dot.
+ */
+export const ticketsFor = (tries: number): number => (tries === 1 ? 2 : tries === 2 ? 1 : 0);
 
 /** How a sentence went, for its dot: right the first time, the second, or after that (or shown). */
 export type Went = 'first' | 'second' | 'missed';

@@ -43,6 +43,9 @@
 // tile, wrapping on a phone.
 // BUG-37: a Tile's time drops "about" (still read out) wherever its words
 // are too narrow for it, as on the iPad mini's Play Shelf, not only on a phone.
+// GAME-13f: PopUp pops up at the top of its box, centred, lifted, edged in
+// the right green and in the reading font, never taking a tap; it stays to be
+// read, then goes, and under reduced motion is simply there, for as long.
 // Start Vite on 5199 first (or name another port), then from the repo root:
 //   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
@@ -1127,6 +1130,60 @@ ok('… and stops when it ends', !(await moonAnim(moonFollower)).includes('luna-
 await page.evaluate(() => document.documentElement.setAttribute('data-reduced-motion', ''));
 await sleep(100);
 ok('reduced motion: the moon is still', (await moonAnim(moonTalker)) === 'none', await moonAnim(moonTalker));
+await page.evaluate(() => document.documentElement.removeAttribute('data-reduced-motion'));
+
+// ── PopUp (GAME-13f): what just happened, popped up at the top of a box ──
+const popUpNow = () => page.evaluate(() => {
+  const probe = (near, v) => {
+    const p = document.createElement('span');
+    p.style.color = `var(${v})`;
+    near.append(p);
+    const c = getComputedStyle(p).color;
+    p.style.display = 'none';
+    return c;
+  };
+  const one = shot => {
+    const pill = document.querySelector(`[data-shot="${shot}"]`);
+    const root = pill.parentElement;
+    const box = root.offsetParent.getBoundingClientRect();
+    const r = pill.getBoundingClientRect();
+    const s = getComputedStyle(pill);
+    return {
+      state: pill.dataset.state,
+      pop: s.animationName,
+      lifted: s.boxShadow !== 'none',
+      font: s.fontFamily.split(',')[0].replace(/["']/g, ''),
+      green: s.borderTopColor === probe(root, '--right-edge'),
+      taps: getComputedStyle(root).pointerEvents,
+      z: getComputedStyle(root).zIndex,
+      status: root.getAttribute('role'),
+      // where it sits, inside its box's border (its root: the pill scales as it pops)
+      atTop: root.offsetTop,
+      centred: Math.abs((r.left + r.right) / 2 - (box.left + box.right) / 2) <= 1,
+      seen: s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5
+    };
+  };
+  return { stays: one('kit-popup'), game: one('kit-popup-game') };
+});
+await clickText('Pop again');
+await new Promise(r => setTimeout(r, 100));
+let pops = await popUpNow();
+ok('PopUp pops up with the shared pop, lifted, edged in the right green, in the reading font, at the top of its box and centred', pops.stays.pop === 'luna-pop' && pops.stays.font === 'Andika' && pops.stays.lifted && pops.stays.green && pops.stays.atTop === 16 && pops.stays.centred && pops.stays.seen, JSON.stringify(pops.stays));
+ok('… it never takes a tap, on --z-float, and a screen reader hears it', pops.stays.taps === 'none' && pops.stays.z === '20' && pops.stays.status === 'status', JSON.stringify(pops.stays));
+await new Promise(r => setTimeout(r, 2000));
+pops = await popUpNow();
+ok('… as in a game it stays to be read (2 s in)', pops.game.state === 'in' && pops.game.seen, JSON.stringify(pops.game));
+await new Promise(r => setTimeout(r, 1500));
+pops = await popUpNow();
+ok('… then goes, left in place so nothing moves (3.5 s in)', pops.game.state === 'gone' && !pops.game.seen && pops.stays.seen, JSON.stringify(pops.game));
+await page.evaluate(() => document.documentElement.setAttribute('data-reduced-motion', ''));
+await clickText('Pop again');
+await new Promise(r => setTimeout(r, 1500));
+pops = await popUpNow();
+ok('reduced motion: PopUp is simply there, with no pop, and still stays to be read', pops.game.pop === 'none' && pops.game.state === 'in' && pops.game.seen, JSON.stringify(pops.game));
+await new Promise(r => setTimeout(r, 1300));
+pops = await popUpNow();
+ok('… then goes at once', pops.game.state === 'gone' && !pops.game.seen, JSON.stringify(pops.game));
 await page.evaluate(() => document.documentElement.removeAttribute('data-reduced-motion'));
 
 // ── the arch at any width (DES-26) ──

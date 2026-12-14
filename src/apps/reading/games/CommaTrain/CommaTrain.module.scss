@@ -1,12 +1,13 @@
 // A Comma Train round on the kit (GAME-13a), straight on the stage, one
-// column as hers: the counts (the sentence, its dots, the round's tickets)
-// with Read it to me and End round; the question; the sentence's picture and
-// level 1's three sentences as phrase Choices, or the sentence's words with a
-// gap to tap between each two, then Check and Start over; what was wrong;
-// and once it's answered, why, its train rolling in (Train.module.scss) and
-// the way on. The gaps are a game piece in the one answer language
-// (components.md): a comma placed pops in, the page wobbles on a wrong
-// check, and once solved the page and its commas turn right.
+// column as hers: the round's top, its tickets and its sentences' dots in a
+// grid with Read it to me and End round (GAME-13f); the question; the
+// sentence's picture and level 1's three sentences as phrase Choices, or
+// the sentence's words with a gap to tap between each two, then Check and
+// Start over; what was wrong; and once it's answered, why, its
+// train rolling in (Train.module.scss) and the way on. The gaps are a game
+// piece in the one answer language (components.md): a comma placed pops in,
+// the page wobbles on a wrong check, and once solved the page and its commas
+// turn right.
 
 @use 'styles/mixins' as *;
 
@@ -26,20 +27,73 @@
   }
 }
 
-// the counts on the left, the two buttons on the right
+// the round's top (GAME-13f): the progress, then the two buttons. It goes by
+// the width it has, not the screen's (Alex, 2026-12-13: a browser window
+// between the iPads' sizes squeezed the words onto three lines): the buttons
+// sit on the right while they fit beside the progress, and wrap under it, on
+// the left, when they don't.
 .top {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--target-gap);
+  gap: var(--space-2) var(--space-4);
 }
 
-.counts {
-  display: flex;
-  flex-wrap: wrap;
+// a grid of two rows, the tickets over the sentences' dots (each dot in a
+// cell a ticket wide, so it sits under one), and each row's words in one
+// column beside them, on one line. Narrower still, each row's words go above
+// its graphic, both rows at once so they stay lined up.
+.progress {
+  display: grid;
+  grid-template-areas:
+    'tickets tickets-words'
+    'dots dots-words';
   align-items: center;
   gap: var(--space-2) var(--space-4);
+
+  @include cq(train-top-stacked) {
+    grid-template-areas:
+      'tickets-words'
+      'tickets'
+      'dots-words'
+      'dots';
+    gap: var(--space-1);
+  }
+}
+
+// a row's graphic and words go straight into the progress grid
+.row {
+  display: contents;
+}
+
+.tickets {
+  grid-area: tickets;
+}
+
+.words {
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.tickets-words {
+  grid-area: tickets-words;
+}
+
+.dots-words {
+  grid-area: dots-words;
+
+  @include cq(train-top-stacked) {
+    margin-top: var(--space-2);
+  }
+}
+
+// the round's tickets, after the bar's count, a size down
+.this-round {
+  font: var(--text-label-small);
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .buttons {
@@ -48,16 +102,56 @@
   gap: var(--target-gap);
 }
 
-// a small ticket for each sentence (Train.tsx draws them)
+// the sentences' dots, spaced as the tickets over them (ClassTrain.module.scss)
 .dots {
+  grid-area: dots;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.tickets {
-  font: var(--text-label-small);
-  color: var(--ink-soft);
+// a ticket wide (Train.module.scss), so each dot sits under its ticket
+.dot-cell {
+  display: inline-flex;
+  justify-content: center;
+  width: var(--space-8);
+
+  @include bp(short) {
+    width: var(--space-6);
+  }
+}
+
+// a sentence's dot (GAME-13f, as hers): still to come an outline, the one
+// now ringed in the accent, then how it went: right the first time, the
+// second, or missed. It never carries a ticket
+.dot {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: none;
+  border: var(--border-regular) solid var(--edge);
+  border-radius: var(--radius-chip);
+  background: var(--card);
+
+  &[data-state='now'] {
+    border-color: var(--accent-edge);
+    background: var(--accent);
+  }
+
+  &[data-state='first'] {
+    border-color: var(--right-edge);
+    background: var(--right);
+  }
+
+  &[data-state='second'] {
+    border-color: var(--illo-squishy-honey-edge);
+    background: var(--illo-squishy-honey);
+  }
+
+  // filled in the try-again red, as the right ones are in green (GAME-13f)
+  &[data-state='missed'] {
+    border-color: var(--try-again-edge);
+    background: var(--try-again-edge);
+  }
 }
 
 // what's asked: the stage's own line of instruction
@@ -294,12 +388,21 @@
   font: var(--text-label);
   text-align: center;
 
-  // shown, not got: the show-me colours
-  &[data-state='shown'] {
-    border-color: var(--accent-edge);
-    background: var(--accent-soft);
-    color: var(--accent-text);
+  // missed: red for wrong, as a right one is green (Alex, 2026-12-13: "show
+  // red or green for wrong/right answers"; the red is the palette's clay)
+  &[data-state='missed'] {
+    border-color: var(--try-again-edge);
+    background: var(--try-again-soft);
+    color: var(--try-again-text);
   }
+}
+
+// what happened, first, on a line of its own (GAME-13f; screens.md, rule 10):
+// a child reads it, so it's the reading font, a size up from the why and bold
+.happened {
+  display: block;
+  font: var(--text-read);
+  font-weight: 700;
 }
 
 .rolling {

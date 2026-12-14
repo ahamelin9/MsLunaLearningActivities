@@ -24,3 +24,4 @@ export { TextField } from './TextField/TextField';
 export { Flower, type FlowerKind } from './Flower/Flower';
 export { Petals } from './Petals/Petals';
 export { MilestoneMoon, type MoonMood } from './MilestoneMoon/MilestoneMoon';
+export { PopUp, POP_UP_STAY_MS } from './PopUp/PopUp';

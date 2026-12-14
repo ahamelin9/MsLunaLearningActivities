@@ -3,8 +3,8 @@ import type { GameApi, GameDef } from '../../engine/types';
 import { pronunciation } from '@/utils/pronunciation';
 import { soundManager } from '@/utils/audio';
 import { afterMotion } from '@/utils/motion';
-import { dataState } from '@/utils/cx';
-import { Chip, Choice, ChunkyButton } from '@/components/kit';
+import { cx, dataState } from '@/utils/cx';
+import { Choice, ChunkyButton, PopUp } from '@/components/kit';
 import { GameSurface } from '../shared/GameSurface/GameSurface';
 import { StagePrompt } from '../shared/StagePrompt/StagePrompt';
 import { commasOf, mistakeOf, rightCommas, whyOf, type Gap, type Mistake } from './commaRules';
@@ -21,7 +21,7 @@ import {
   type RoundResult,
   type Went
 } from './rounds';
-import { addTickets, trainSave } from './save';
+import { addTickets, trainSave, withTickets, type TrainSave } from './save';
 import {
   CHEERS,
   COLOURED,
@@ -29,30 +29,35 @@ import {
   END_PRACTICE,
   END_TOP,
   FIX_ASK,
+  HAPPENED,
   LAST_TRY,
   PICK_ASK,
   SHOWN,
   SOME_NEED_NONE,
   TAP_ASK,
   TRY_ANOTHER,
-  whatsWrong
+  whatsWrong,
+  wonSaid
 } from './lines';
 import { Ticket, WordTrain } from './Train';
+import { EVERY_CAR_ON_SHORT, TicketSlots, everyCarOn } from './ClassTrain';
+import { TICKETS_PER_CAR } from './cars';
 import { TrainStart } from './TrainStart';
 import { RoundReview, RoundSummary } from './TrainEnd';
 import styles from './CommaTrain.module.scss';
 
 /**
  * Comma Train (GAME-13a), as hers: every list is a train, each thing in it a
- * car, and the commas the hooks between them. A round is 8 sentences, one
+ * car, and the commas the hooks between them. A round is 10 sentences, one
  * shell round. Level 1 picks the sentence written right, of three; levels 2
  * and 3 tap the gaps to put the commas in, then Check; level 4 (GAME-13b)
  * fixes a train that starts broken. A miss says what's wrong; at levels 2 to
  * 4 the first colours each thing in the list, the second says it's the last
  * try, and the third puts the right commas in. After every answer, why its
  * commas go where they do, and its train rolls in. Right the first time wins
- * 3 tickets, the second 1. The round ends on its own end screen
- * (TrainEnd.tsx), and its tickets go to the class train (cars.ts).
+ * 2 tickets, the second 1, and a pop-up says so (GAME-13f). The round ends
+ * on its own end screen (TrainEnd.tsx), and its tickets go to the class train
+ * (cars.ts).
  */
 
 /** How the sentence in hand stands. */
@@ -97,6 +102,10 @@ export const CommaTrainPlay: React.FC<{ round: Round; api: GameApi }> = ({ round
   const [step, setStep] = useState<Step>(() => freshStep(sentences[0].start));
   const [went, setWent] = useState<Went[]>([]);
   const [tickets, setTickets] = useState(0);
+  // the save as the round began: the tickets bar over the counts adds this round's to it (GAME-13f)
+  const [from] = useState<TrainSave>(trainSave);
+  // the pop-up for what the sentence in hand won, keyed by it (GAME-13f)
+  const [popped, setPopped] = useState<{ key: number; said: string } | null>(null);
   const [over, setOver] = useState(false);
   const done = useRef<RoundResult['done']>([]);
   // the cheers in turn, from the one the round picked
@@ -130,6 +139,12 @@ export const CommaTrainPlay: React.FC<{ round: Round; api: GameApi }> = ({ round
   const right = () => {
     const tries = step.misses + 1;
     count(tries, false);
+    // what it won pops up at the top, with a new car if the tickets just filled
+    const won = ticketsFor(tries);
+    if (won > 0) {
+      const car = withTickets(from, tickets + won).cars.length > withTickets(from, tickets).cars.length;
+      setPopped({ key: index, said: wonSaid(won, car) });
+    }
     setStep(st => ({ ...st, wrong: null, shake: false, ended: 'right', mistake: null }));
     soundManager.playTrainWhistle();
     // a cheer, then why its commas go where they do, said the first time
@@ -221,30 +236,66 @@ export const CommaTrainPlay: React.FC<{ round: Round; api: GameApi }> = ({ round
     api.say(ask.text);
   };
 
+  // the tickets bar's count: the round's start plus its tickets so far, emptied at 10 as the save will be (GAME-13f)
+  const shown = withTickets(from, tickets);
   const ended = step.ended !== null;
   const answer = rightCommas(list);
   // what the train carries once it's over: the commas as written, the last one as the child placed it where either is right
   const trainCommas = level.mode === 'pick' || step.ended === 'shown' ? answer : step.commas;
   const itemOf = (word: number) => list.items.findIndex(item => word >= item.first && word <= item.last);
+  // what happened, said at the top of the answer box, in green for right and red for missed (GAME-13f)
+  const happened =
+    step.ended === 'shown'
+      ? { said: HAPPENED.shown, state: 'missed' }
+      : went[index] === 'first'
+        ? { said: HAPPENED.first(ticketsFor(1)), state: 'right' }
+        : went[index] === 'second'
+          ? { said: HAPPENED.second(ticketsFor(2)), state: 'right' }
+          : { said: HAPPENED.third, state: 'missed' };
 
   return (
     // data-busy: taps are ignored while Luna answers (the checks wait for it to go)
     <GameSurface className={styles.surface} data-shot="train-play" data-busy={busy || undefined}>
+      {/* what was just won, at the top, for a moment (GAME-13f; screens.md, rule 10) */}
+      {popped && (
+        <PopUp key={popped.key} art={<Ticket state="won" />} data-shot="train-won">
+          {popped.said}
+        </PopUp>
+      )}
+      {/* both progresses, apart, as hers (GAME-13f): a grid of two rows, the
+          tickets over the sentences' dots, each dot under a ticket, and the
+          words for each lined up beside them (above them when the box is
+          narrow); the buttons beside it while they fit, else under it */}
       <div className={styles.top}>
-        <span className={styles.counts} data-shot="train-counts">
-          <Chip variant="count">
-            Sentence {Math.min(index + 1, SENTENCES_PER_ROUND)} of {sentences.length}
-          </Chip>
-          {/* a small ticket for each: the one now, then green, honey or the try-again colour as each went (hers had dots) */}
-          <span className={styles.dots} role="img" aria-label={`${went.filter(w => w === 'first').length} right the first time`} data-shot="train-dots">
-            {sentences.map((_, i) => (
-              <Ticket key={i} size="small" state={went[i] ?? (i === index ? 'now' : 'empty')} data-shot="train-dot" />
-            ))}
+        <div className={styles.progress} data-shot="train-progress">
+          {/* the tickets, filling as each is won, from the save the round
+              began with (as hers: it empties at 10, as the save will, and
+              counts none twice once the round's end has kept them) */}
+          <span className={styles.row} data-shot="tickets-bar">
+            <TicketSlots tickets={shown.tickets} size="fit" className={styles.tickets} />
+            <span className={cx(styles.words, styles.ticketsWords)}>
+              {everyCarOn(shown) ? EVERY_CAR_ON_SHORT : `${shown.tickets} of ${TICKETS_PER_CAR} tickets`}
+              <span className={styles.thisRound}>
+                {' · this round: '}
+                <span data-shot="train-round-tickets">{tickets}</span>
+              </span>
+            </span>
           </span>
-          <span className={styles.tickets} data-shot="train-round-tickets">
-            Tickets this round: {tickets}
+          {/* a dot for each sentence, as hers: the one now ringed, then green, honey or the try-again colour as each went.
+              Never a ticket (Alex: a ticket on a miss was confusing) */}
+          <span className={styles.row} data-shot="train-counts">
+            <span className={styles.dots} role="img" aria-label={`${went.filter(w => w === 'first').length} right the first time`} data-shot="train-dots">
+              {sentences.map((_, i) => (
+                <span key={i} className={styles.dotCell}>
+                  <span className={styles.dot} data-state={went[i] ?? (i === index ? 'now' : 'empty')} data-shot="train-dot" />
+                </span>
+              ))}
+            </span>
+            <span className={cx(styles.words, styles.dotsWords)}>
+              Sentence {Math.min(index + 1, SENTENCES_PER_ROUND)} of {sentences.length}
+            </span>
           </span>
-        </span>
+        </div>
         <span className={styles.buttons}>
           <ChunkyButton
             variant="prompt"
@@ -375,7 +426,10 @@ export const CommaTrainPlay: React.FC<{ round: Round; api: GameApi }> = ({ round
       {/* once it's answered: why, its train rolling in, and the way on */}
       {ended && (
         <div className={styles.after} data-shot="train-after">
-          <p className={styles.why} data-shot="train-why" data-state={step.ended}>
+          <p className={styles.why} data-shot="train-why" data-state={happened.state}>
+            <strong className={styles.happened} data-shot="train-happened">
+              {happened.said}
+            </strong>
             {whyOf(list)}
           </p>
           <div className={styles.rolling}>
@@ -419,7 +473,7 @@ export const commaTrain: GameDef<Round> = {
   grades: ['grade34'],
   skill: 'reading',
   mission: 'Every list is a train. Hook its cars together with commas, and win tickets for your class train!',
-  // a round of 8 sentences is one round of the shell's, as Word Quest's trip
+  // a round of 10 sentences is one round of the shell's, as Word Quest's trip
   roundsPerPlay: 1,
   roundSeconds: 240,
   shape: 'train',

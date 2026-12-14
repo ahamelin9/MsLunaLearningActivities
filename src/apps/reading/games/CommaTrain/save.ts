@@ -47,7 +47,17 @@ export function carsOn(save: TrainSave = trainSave()): string[] {
  * won on the train, the tickets wait, full, for the next season's car.
  */
 export function addTickets(tickets: number, date: Date = new Date(), rand: () => number = Math.random): string[] {
-  const save = trainSave();
+  const after = withTickets(trainSave(), tickets, date, rand);
+  keep({ tickets: after.tickets, cars: after.cars });
+  return after.newCars;
+}
+
+/**
+ * A save with tickets added, kept nowhere: what addTickets keeps, and what
+ * the tickets bar shows during a round, from the save the round started
+ * with plus its tickets so far (GAME-13f: hers fills as each is won).
+ */
+export function withTickets(save: TrainSave, tickets: number, date: Date = new Date(), rand: () => number = Math.random): TrainSave & { newCars: string[] } {
   let total = save.tickets + tickets;
   const won = [...save.cars];
   const newCars: string[] = [];
@@ -58,8 +68,7 @@ export function addTickets(tickets: number, date: Date = new Date(), rand: () =>
     newCars.push(car.id);
     total -= TICKETS_PER_CAR;
   }
-  keep({ tickets: Math.min(total, TICKETS_PER_CAR), cars: won });
-  return newCars;
+  return { ...save, tickets: Math.min(total, TICKETS_PER_CAR), cars: won, newCars };
 }
 
 /** "Start a new train": only the engine and the first car, and no tickets (hers). */

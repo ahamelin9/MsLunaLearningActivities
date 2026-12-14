@@ -37,6 +37,11 @@
 //   Escape, a tap outside and its close button close it. Start over asks
 //   first; Keep them keeps it all; Yes leaves world 1 only and no stars, at
 //   once on the start screen, and the shelf and the explorer as they were.
+// - The explorer's colour (GAME-12f): My Explorers shows each squishy's colour
+//   dots as the shelf does, a button for each colour found and none for one
+//   still to find; a colour tapped makes that squishy, in it, the explorer on
+//   the trail and on the button, kept in the shelf's one colour a kind
+//   (`shelfColours`). A second colour is added through the app's storage.
 // - My Explorers' place (GAME-12e): on the start screen only, beside "Start
 //   the trip!", never in the header, wearing the trail explorer's face, which
 //   changes with a pick; none mid-trip or at a trip's end.
@@ -580,6 +585,70 @@ await page.click(at('modal-close'));
 ok('its close button closes it', await shut());
 const kept = (await save()).record?.explorer;
 ok('the explorer is kept on the device', Boolean(kept) && p2.explorer.toLowerCase().includes(kept), `${kept} · ${p2.explorer}`);
+
+// ---- 7b. the explorer's colour (GAME-12f): the shelf's colour dots in My Explorers
+/** Every kind in the panel, in the shelf's order: its colours found (from the save), its dot buttons, the one ringed, the colour it shows. */
+const panelKinds = () =>
+  page.evaluate(async () => {
+    const { SQUISHY_KINDS, coloursOf } = await import('/src/apps/reading/engine/squishies.ts');
+    const p = (await import('/src/utils/storage.ts')).storageService.getProgress();
+    const els = [...document.querySelectorAll('[data-shot="quest-explorers-panel"] [data-shot="shelf-kind"]')];
+    return SQUISHY_KINDS.map((def, i) => {
+      const dots = [...(els[i]?.querySelectorAll('[data-shot="squishy-dot"]') ?? [])];
+      const colourOf = d => d.querySelector('[data-colour]').dataset.colour;
+      return {
+        kind: def.kind,
+        name: def.name,
+        found: coloursOf(def.kind).filter(c => p.stickers.includes(`${def.kind}:${c}`)),
+        dots: dots.map(colourOf),
+        ringed: dots.filter(d => d.getAttribute('aria-pressed') === 'true').map(colourOf),
+        shows: els[i]?.querySelector('button')?.dataset.colour ?? null,
+        chosen: p.shelfColours[def.kind] ?? null
+      };
+    });
+  });
+const tapColour = (kind, colour) =>
+  page.evaluate(async (kind, colour) => {
+    const { SQUISHY_KINDS } = await import('/src/apps/reading/engine/squishies.ts');
+    const i = SQUISHY_KINDS.findIndex(k => k.kind === kind);
+    const el = document.querySelectorAll('[data-shot="quest-explorers-panel"] [data-shot="shelf-kind"]')[i];
+    [...el.querySelectorAll('[data-shot="squishy-dot"]')].find(d => d.querySelector('[data-colour]').dataset.colour === colour)?.click();
+  }, kind, colour);
+const walkerColour = () => page.$eval(`${at('quest-explorer')} button`, b => b.dataset.colour).catch(() => null);
+// a second colour of the explorer's kind, through the app's own storage (a trip wins one squishy at a time)
+const second = await page.evaluate(async kind => {
+  const { coloursOf } = await import('/src/apps/reading/engine/squishies.ts');
+  const { storageService } = await import('/src/utils/storage.ts');
+  const colour = coloursOf(kind).find(c => !storageService.getProgress().stickers.includes(`${kind}:${c}`));
+  storageService.recordGameCompletion({ gameId: 'word-quest-check', starsEarned: 3, squishyId: `${kind}:${colour}` });
+  return colour;
+}, kept);
+await openPanel();
+const k1 = await panelKinds();
+const mine = k1.find(k => k.kind === kept);
+ok('My Explorers shows each squishy\'s colour dots as the shelf does: a button for each colour found, none for a colour or a kind still to find',
+  k1.every(k => k.dots.join() === k.found.join()) && mine.found.length === 2 && k1.some(k => !k.found.length),
+  k1.filter(k => k.found.length).map(k => `${k.kind} ${k.dots.join('/')}`).join(' · '));
+ok(`the colour showing is ringed: ${mine.name} in ${second}, just won`, mine.shows === second && mine.ringed.join() === second, `${mine.shows} · ringed ${mine.ringed.join()}`);
+const earlier = mine.found.find(c => c !== second);
+await tapColour(kept, earlier);
+await wait(400);
+const mine2 = (await panelKinds()).find(k => k.kind === kept);
+ok(`a colour found tapped (${earlier}): ${mine2.name} shows it, ringed, and is still the explorer`, mine2.shows === earlier && mine2.ringed.join() === earlier && (await panel()).explorer?.startsWith(mine2.name), `${mine2.shows} · ringed ${mine2.ringed.join()} · ${(await panel()).explorer}`);
+ok('it walks the trail in that colour at once', (await walkerColour()) === earlier, await walkerColour());
+ok('one colour a kind, shared with the shelf, and kept on the device', mine2.chosen === earlier && (await save()).record?.explorer === kept, `${mine2.chosen} · ${(await save()).record?.explorer}`);
+const another = k1.find(k => k.kind !== kept && k.found.length);
+await tapColour(another.kind, another.found[0]);
+await wait(400);
+ok(`another squishy's colour tapped makes it the explorer: ${another.name} in ${another.found[0]}`,
+  (await panel()).explorer?.startsWith(another.name) && (await walker()).includes(another.name) && (await walkerColour()) === another.found[0] && (await save()).record?.explorer === another.kind,
+  `${(await panel()).explorer} · ${await walker()} · ${await walkerColour()}`);
+await tapColour(kept, earlier);
+await wait(400);
+await page.keyboard.press('Escape');
+await shut();
+const at3 = await place();
+ok(`back to ${mine2.name} in ${earlier}: the button wears it, as the trail does`, (await walker()).includes(mine2.name) && at3.faceColour === earlier && at3.walkerColour === earlier, `${await walker()} · ${at3.faceColour}/${at3.walkerColour}`);
 
 // Start over asks first; Keep them keeps it all
 await openPanel();

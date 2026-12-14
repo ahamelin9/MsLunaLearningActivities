@@ -11,7 +11,7 @@ export interface Line {
 }
 
 /** Level 1's question, on screen and said as a round starts */
-export const PICK_ASK: Line = { text: 'Which sentence has its commas in the right places?' };
+export const PICK_ASK: Line = { text: 'Which sentence uses commas correctly?' };
 /** Levels 2 and 3 */
 export const TAP_ASK: Line = { text: 'Tap the spaces where the commas belong.' };
 /** Level 3 adds, on screen */
@@ -72,12 +72,35 @@ export const END_TITLE = { top: 'Star Conductor!', good: 'What a ride!', practic
 /** A new car's pop-up (GAME-13c): on screen, with the whistle */
 export const NEW_CAR = 'A new car joined your train!';
 export const ALL_ABOARD = 'All aboard!';
+/**
+ * The start screen's welcome, at its top, as hers opens with one under its
+ * title (GAME-13f) [ours: the words]. On screen only: Luna says the game's
+ * mission as it opens. It says where tickets come from: right answers only.
+ */
+export const WELCOME = 'All aboard! Commas hook the cars of a list together. Get a sentence right to win tickets: 2 on the first try, 1 on the second.';
+
+/** "+2 tickets", "+1 ticket" */
+const won = (tickets: number) => `+${tickets} ${tickets === 1 ? 'ticket' : 'tickets'}`;
+/**
+ * What happened, on screen as it happens (GAME-13f; screens.md, rule 10): at
+ * the top of the answer box. On screen only: Luna says the cheer, or what was
+ * wrong.
+ */
+export const HAPPENED = {
+  first: (tickets: number) => `Right the first time! ${won(tickets)}`,
+  second: (tickets: number) => `Right on the second try! ${won(tickets)}`,
+  // a pick right only on the third try (level 1)
+  third: 'Third try. No tickets this time.',
+  shown: 'Not this time. Here’s the right way:'
+} as const;
+/** The pop-up for what was won (GAME-13f), and a new car once the tickets fill mid-round */
+export const wonSaid = (tickets: number, car: boolean) => `${won(tickets)}!${car ? ' A new car for your class train!' : ''}`;
 /** "Start a new train" asks first (hers) */
 export const UNCOUPLE_ASK = 'Uncouple every car and start over?';
 
 /** A level's card tapped on the start screen: its name and what it asks */
 export const LEVEL_SAID: Line[] = [
-  { text: 'Level 1, Find the Train. Pick the sentence with its commas in the right places.' },
+  { text: 'Level 1, Find the Train. Pick the sentence that uses commas correctly.' },
   { text: 'Level 2, Add the Hooks. Tap between the words to put the commas in.' },
   { text: 'Level 3, Big Cars. Lists of longer things, and some sentences of only two things.' },
   { text: 'Level 4, Train Repair. Some commas are missing or in the wrong place. Fix them.' }

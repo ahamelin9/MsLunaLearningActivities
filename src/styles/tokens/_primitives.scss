@@ -225,4 +225,7 @@ $container-widths: (
   // a Play Shelf tile's words on the iPad mini (126px) show "15 min", the
   // portrait iPad's (145px) keep "about"
   time-short: '(width < 140px)',
+  // Comma Train's round top (GAME-13f) too narrow for its words beside the
+  // tickets and dots: they go above them instead
+  train-top-stacked: '(width < 640px)',
 );

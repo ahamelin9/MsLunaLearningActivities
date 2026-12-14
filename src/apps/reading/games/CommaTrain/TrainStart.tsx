@@ -5,17 +5,17 @@ import { ChunkyButton } from '@/components/kit';
 import type { LastComma } from './commaRules';
 import { LEVELS, SENTENCES_PER_ROUND } from './rounds';
 import { keep, trainSave, type TrainSave } from './save';
-import { LAST_EITHER, LAST_NEEDED, LEVEL_SAID } from './lines';
+import { LAST_EITHER, LAST_NEEDED, LEVEL_SAID, WELCOME } from './lines';
 import { ClassTrain, TicketsBar } from './ClassTrain';
 import { Car, Engine } from './Train';
 import styles from './TrainStart.module.scss';
 
 /**
  * Comma Train's start screen (GAME-13a, GAME-13c), as hers, top to bottom:
- * the tickets bar; "Commas in a series", the rule with a small train and an
- * example of each kind; "Pick a level", four cards, all open; the comma
+ * a welcome line (GAME-13f); the tickets bar; "Commas in a series", the
+ * rule with a small train and an example of each kind; "Pick a level", four cards, all open; the comma
  * before "and", needed or either way [ours: two buttons, the picked one
- * pressed, as Boat Race's picks]; "Start Level N!" and "8 sentences a
+ * pressed, as Boat Race's picks]; "Start Level N!" and "10 sentences a
  * round"; and the class train. The level and the switch are kept on the
  * device. Luna says the game's mission as it opens (the shell), a level's
  * name and what it asks when it's picked, and the switch's choice.
@@ -36,6 +36,10 @@ export const TrainStart: React.FC<StartProps> = ({ onStart, say }) => {
 
   return (
     <div className={styles.start} data-shot="train-start">
+      <p className={styles.welcome} data-shot="train-welcome">
+        {WELCOME}
+      </p>
+
       <div className={styles.tickets}>
         <TicketsBar />
       </div>

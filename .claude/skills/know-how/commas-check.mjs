@@ -26,12 +26,13 @@
 // and the lists are varied (Alex, 2026-12-11): at most half of a pool is
 // three things ending the sentence, with at least VARIETY's count of lists
 // of four or more, lists first, lists mid-sentence, "or" and questions.
-// Dealt rounds, at each level and with each setting: 8 sentences, mixed as
-// the level says, none twice; level 1's three sentences with exactly one
-// right under the setting, the two wrong ones with different mistakes when
-// there are, and never only the comma before "and" missing when it's either
-// way; level 4's train starting wrong, with a comma in it; "Read it to me"
-// and the why as one part each.
+// A round is 10 sentences (GAME-13f, Alex, 2026-12-13), and each level's mix
+// is the one GAME-13f set, adding up to 10. Dealt rounds, at each level and
+// with each setting: 10 sentences, mixed as the level says, none twice;
+// level 1's three sentences with exactly one right under the setting, the
+// two wrong ones with different mistakes when there are, and never only the
+// comma before "and" missing when it's either way; level 4's train starting
+// wrong, with a comma in it; "Read it to me" and the why as one part each.
 // A self-test plants one bad sentence per rule first, so a rule that stops
 // working fails too.
 
@@ -252,6 +253,15 @@ for (const p of setBad) {
   console.log(`❌ ${p}`);
 }
 if (!setBad.length) console.log(`✅ each kind has its count (${Object.entries(AT_LEAST).map(([k, n]) => `${k} ${n}`).join(', ')}), no id or sentence twice`);
+
+// ---- 10 a round, mixed as GAME-13f set (Alex, 2026-12-13)
+const MIXES = { 1: { words: 5, longer: 3, two: 2 }, 2: { words: 10 }, 3: { longer: 8, two: 2 }, 4: { words: 4, longer: 4, two: 2 } };
+const mixOf = m => JSON.stringify(Object.entries(m).sort(([a], [b]) => a.localeCompare(b)));
+const mixBad = LEVELS.filter(l => mixOf(l.mix) !== mixOf(MIXES[l.level] ?? {}) || Object.values(l.mix).reduce((a, b) => a + b, 0) !== SENTENCES_PER_ROUND);
+if (SENTENCES_PER_ROUND !== 10 || mixBad.length) {
+  failed = true;
+  console.log(`❌ a round of ${SENTENCES_PER_ROUND}, not 10, or a level's mix not GAME-13f's: ${mixBad.map(l => `level ${l.level} ${JSON.stringify(l.mix)}`).join('; ')}`);
+} else console.log('✅ a round is 10 sentences, each level mixed as GAME-13f set');
 
 // ---- dealt rounds
 for (const level of LEVELS) {

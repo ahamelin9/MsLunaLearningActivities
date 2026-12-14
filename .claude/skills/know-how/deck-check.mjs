@@ -96,12 +96,12 @@ const ANSWERS = {
   'boat-race': r => r.river.length - 1,
   // a trip: its 12 questions, as hers (GAME-12a)
   'word-quest': r => r.questions.length,
-  // a round: its 8 sentences, as hers (GAME-13a)
+  // a round: its 10 sentences (GAME-13a; 10, not hers' 8, GAME-13f)
   'comma-train': r => r.sentences.length
 };
 const ABOUT_20 = [16, 24];
 /** A game whose play is its own length, as hers, in place of about 20 (GAME-12a: a trip of at most 12 questions). */
-const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [8, 8] };
+const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [10, 10] };
 /**
  * Games whose pool holds two plays of its own at every grade and dial, so the
  * next play is all new (CUR-17a–c): Words Off the Page 40 sentences a tier,
