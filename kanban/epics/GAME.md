@@ -82,22 +82,6 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
 
-### GAME-15 · Every game shows its ELA area, its skill and a description before it's opened
-Story · P1 · M · needs: —
-- **Why:** Alex (2026-12-14): "Still would like to see before clicking into a game (similar to her site) the tags and descriptions for games." On her site, Comma Express's card shows its tags, grammar and commas in a series; we don't need her grades or "Promethean ready". For every game, not lessons, it shows: the ELA area (e.g. Grammar), the specific skill (e.g. Commas in a series), and a long paragraph, the description. Today a Play Shelf tile shows a game's name, one skill chip (`tag`, DES-33) and its time; the closest thing to a description, `objective`, shows only in the grown-ups' cheat sheet.
-- **How (settle the first two with Alex before building):**
-  - **The words:** each `GameDef` gets an `area` (one of a short list: Letters, Phonics, Vocabulary, Grammar, Reading) and a `description` (a paragraph of 3 to 5 sentences, in our own words: nothing of hers goes in the repo). `tag` stays the specific skill, made as specific as hers where it's vague (Comma Train's "Commas" becomes "Commas in a series"). The table of every game's area, skill and description goes to Alex first.
-  - **Where it shows:** on the Play Shelf, before a game is opened. Either A, on every tile, the shelf growing to fit, or B, a tap on a tile opens its card with the description and Play. Alex picks.
-  - The tile shows two kit `Chip`s, area then skill, and the description in the reading font a size down. It's read by grown-ups and isn't spoken, so there are no new voice lines, and it names no target (heard, never shown).
-  - `game-tag-check` holds every game to an area from the list, a skill and a description of 3 to 5 sentences, and finds all three on each tile.
-- **Complete when:**
-  - every game (not lessons) shows its area, its skill and its description before it's opened, on every grade's shelf;
-  - `game-tag-check` holds it, and fails with any of the three missing;
-  - `layout-audit` and `library-fit-check` pass at every size;
-  - shots in light and dark;
-  - build and lint pass;
-  - Alex OKs the words and the look.
-
 ### GAME-14 · Boat Race and Word Quest say clearly what just happened
 Story · P1 · M · needs: —
 - **Why:** Alex (2026-12-13), on the teacher's and the kids' tries: "her and the kids really like the games but sometimes dont know what is happening so we should have some kind of rule to ensure when something happens that it is super clear that something is happening". Comma Train gets it in GAME-13f (the `PopUp`, the answer box saying what happened, green for right and red for wrong), and the rule now stands in `docs/design-system/screens.md`. Boat Race and Word Quest come next.

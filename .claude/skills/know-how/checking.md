@@ -209,3 +209,32 @@ beside it, not on `document.body`.
   (`waitForFunction` on `data-state="gone"`).
 - **Check:** `comma-train-check.mjs`'s pop-up steps; `kit-check.mjs` times
   the stay and the going on the Kit page.
+
+## A fit check fails after a tile grows, though nothing moved
+
+*2026-12-14 · GAME-15*
+
+- **Symptom:** `library-fit-check` failed 2nd grade at 1180×820 ("the Play
+  Shelf 284px down, a third of the screen is 273px") once each game's tile
+  carried a description, though the shelf began where it always had.
+- **Cause:** the step measured the shelf to a third of its first tile. A
+  third of a short tile ended in its picture; a third of a tall one reached
+  into its paragraph.
+- **Fix:** measure what the bar means, not a fraction of a box that can
+  grow: the first tile's picture band (`firstElementChild`).
+- **Check:** all 54 steps pass, and the shelf's own top is unchanged in the
+  before and after shots.
+
+## A check for "no target in the words" flags plain English
+
+*2026-12-14 · GAME-15*
+
+- **Symptom:** `game-tag-check`'s "names no target" rule failed Bubble
+  Sounds' "A round needs 3 or 4 right pops", and missed "sh, ch, th".
+- **Cause:** it flagged any lone letter, so the article "A" counted; and a
+  letter pair isn't a lone letter.
+- **Fix:** `namesLetters()` lets "I" through, and "a" or "A" before a
+  lowercase word, and flags a two-letter word with no vowel. A plant for
+  each kind (a capital target written as "the big A.", a focus naming "sh")
+  keeps the self-test honest.
+- **Check:** the self-test catches every plant, and the 11 games pass.

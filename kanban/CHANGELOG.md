@@ -644,3 +644,12 @@ only record of them. One line each: date, ID, title, and `Done` or
   | 3rd | caramel |
   | 4th | teal |
   | 5th | stone |
+- **2026-12-14** — GAME-15 Every game shows its ELA area, its skill and a description before it's opened — Done, on Alex's OK ("Looks good, push it"). As on the teacher's site, with no tap, every game's tile on the Play Shelf shows what it teaches; lessons show none of it ("games only"). The paragraphs are plain, saying what students do and win ("some of these kind of read like AI"), and each grade's focus line comes from what that grade's level really deals, never naming the grade ("make it very general like 'Focuses on...'"). `game-tag-check` holds every game to the rule below and finds each part on the tiles; the library fit check now measures the first tile's picture, since a third of a tall tile reached into its paragraph.
+
+  | On a game's tile, in order | Rule |
+  |---|---|
+  | the ELA area | a Chip on the well: Letters, Phonics, Vocabulary, Grammar or Reading |
+  | the skill | the tag, as specific as hers ("Commas in a series") |
+  | the description | 150 to 400 letters, 2 sentences or more, in the reading font a size down, naming no target |
+  | the focus line | bold, "Focuses on …" for the shelf's grade, one per grade the game is on, naming no grade, letter or letter pair |
+  | the time | at the tile's foot |

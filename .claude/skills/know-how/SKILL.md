@@ -17,6 +17,7 @@ Most entries are below in this file. These have their own file next to it:
 |---|---|
 | Check a change: what to run, which checks a path wakes, quiet output, timing, adding a check | [`npm run check`: the one command](checking.md#npm-run-check-the-one-command) |
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
+| A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
 | A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
 | A perl one-liner broke a file; a shell command refused as a removal that deletes nothing | [tooling.md](tooling.md) |
 
