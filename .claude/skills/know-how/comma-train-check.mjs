@@ -25,6 +25,7 @@
 //   a round; a first-try answer after that gets only a cheer);
 // - level 2: a wrong Check colours each thing and marks the wrong comma, and
 //   says so; the second says "Last try"; the third puts the right commas in;
+//   the list's cars and words are sky, lilac, caramel, teal and stone (GAME-13g);
 //   right the first time wins 2 tickets, in green; a missed one says "Not
 //   this time" in red, with its dot red and no pop-up; a pick right on the
 //   third try says so, in red; from 9 tickets, a first-try right pops up a
@@ -443,6 +444,31 @@ await check();
 await settle();
 const shownNow = await page.evaluate(() => [...document.querySelectorAll('[data-shot="train-comma"]')].map(c => Number(c.dataset.after)));
 report(shownNow.join() === s.right.join() && (await page.$(at('train-why'))) !== null && (await tickets()) === 0, 'the third puts the right commas in, with the why, and wins no ticket', { shownNow, right: s.right });
+// the list's colours (GAME-13g): sky, lilac, caramel, teal, stone, in order,
+// on its cars and its words, so only the answer box's green and red mean
+// right and wrong
+const listColours = await page.evaluate(() => {
+  const probe = document.createElement('i');
+  document.body.append(probe);
+  const colour = v => {
+    probe.style.color = `var(${v})`;
+    return getComputedStyle(probe).color;
+  };
+  const want = ['--illo-squishy-sky', '--illo-squishy-lilac', '--illo-squishy-caramel', '--illo-train-teal', '--illo-stone'].map(colour);
+  probe.style.display = 'none';
+  const cars = [...document.querySelectorAll('[data-shot="train-car"]')].map(c => getComputedStyle(c.firstElementChild).backgroundColor);
+  const words = [...document.querySelectorAll('[data-shot="train-word"][data-tint]')].map(w => ({ tint: Number(w.dataset.tint), fill: getComputedStyle(w).backgroundColor }));
+  return { want, cars, words };
+});
+report(
+  listColours.want.every(c => c !== 'rgba(0, 0, 0, 0)' && c !== '') &&
+    listColours.cars.length >= 3 &&
+    listColours.cars.every((c, k) => c === listColours.want[k]) &&
+    listColours.words.length >= 3 &&
+    listColours.words.every(w => w.fill === listColours.want[w.tint - 1]),
+  'the list\'s cars and words are sky, lilac, caramel, teal and stone, in order: no green, pink or yellow (GAME-13g)',
+  listColours
+);
 const missedBox = await answerBox();
 report(missedBox?.happened === 'Not this time. Here’s the right way:' && missedBox.state === 'missed' && missedBox.edge === missedBox.red && missedBox.why === s.why, 'the answer box says it was missed, "Not this time. Here’s the right way:", in red (GAME-13f)', missedBox);
 report((await popUp()) === null, 'a missed sentence pops up nothing: it won nothing (GAME-13f)', await popUp());

@@ -66,6 +66,19 @@
   &[data-tint='4'] { --car-fill: var(--illo-squishy-blush); --car-edge: var(--illo-squishy-blush-edge); }
   &[data-tint='5'] { --car-fill: var(--illo-squishy-butter); --car-edge: var(--illo-squishy-butter-edge); }
   &[data-tint='6'] { --car-fill: var(--illo-squishy-honey); --car-edge: var(--illo-squishy-honey-edge); }
+
+  // a sentence's train (GAME-13g): the list's five colours, none green, pink
+  // or yellow, so only the answer box's green and red mean right and wrong
+  // (Alex, 2026-12-13). The class train keeps the six above.
+  &[data-kind='list'] {
+    --car-fill: var(--illo-squishy-sky);
+    --car-edge: var(--illo-squishy-sky-edge);
+
+    &[data-tint='2'] { --car-fill: var(--illo-squishy-lilac); --car-edge: var(--illo-squishy-lilac-edge); }
+    &[data-tint='3'] { --car-fill: var(--illo-squishy-caramel); --car-edge: var(--illo-squishy-caramel-edge); }
+    &[data-tint='4'] { --car-fill: var(--illo-train-teal); --car-edge: var(--illo-train-teal-edge); }
+    &[data-tint='5'] { --car-fill: var(--illo-stone); --car-edge: var(--illo-stone-edge); }
+  }
 }
 
 // its box, with what it carries: words in the reading type, or an emoji

@@ -35,7 +35,7 @@ export const Engine: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-/** A car in one of the train's six colours, carrying its words or its emoji. */
+/** A car in one of the class train's six colours, or with `data-kind="list"` one of a list's five (GAME-13g), carrying its words or its emoji. */
 export const Car: React.FC<{ tint: number; className?: string; children: React.ReactNode } & React.HTMLAttributes<HTMLSpanElement>> = ({
   tint,
   className,
@@ -78,7 +78,7 @@ export const WordTrain: React.FC<{ list: ListSentence; commas: Gap[] }> = ({ lis
         {list.items.map((_, k) => (
           <React.Fragment key={k}>
             <Hook comma={k > 0 && commas.includes(list.items[k - 1].last)} joiner={k === n - 1 ? list.joiner : undefined} />
-            <Car tint={k + 1} data-shot="train-car">
+            <Car tint={k + 1} data-kind="list" data-shot="train-car">
               {itemText(list, k)}
             </Car>
           </React.Fragment>

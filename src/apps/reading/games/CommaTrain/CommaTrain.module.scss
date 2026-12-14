@@ -275,10 +275,12 @@
     color: var(--illo-line);
   }
 
-  &[data-tint='1'] { background: var(--illo-squishy-sage); }
-  &[data-tint='2'] { background: var(--illo-squishy-sky); }
-  &[data-tint='3'] { background: var(--illo-squishy-lilac); }
-  &[data-tint='4'] { background: var(--illo-squishy-blush); }
+  // the list's five colours, as its train's cars (GAME-13g; Train.module.scss)
+  &[data-tint='1'] { background: var(--illo-squishy-sky); }
+  &[data-tint='2'] { background: var(--illo-squishy-lilac); }
+  &[data-tint='3'] { background: var(--illo-squishy-caramel); }
+  &[data-tint='4'] { background: var(--illo-train-teal); }
+  &[data-tint='5'] { background: var(--illo-stone); }
 }
 
 // a word and the space after it, kept on one line together
