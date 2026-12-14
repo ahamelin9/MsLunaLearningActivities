@@ -46,6 +46,9 @@
 // GAME-13f: PopUp pops up at the top of its box, centred, lifted, edged in
 // the right green and in the reading font, never taking a tap; it stays to be
 // read, then goes, and under reduced motion is simply there, for as long.
+// GAME-15: a Tile carries a game's area (Chip's area variant, filled with the
+// well, in the ink) before its skill, and its description under them, in the
+// reading font a size down, not bold, then the grade's focus line, bold.
 // Start Vite on 5199 first (or name another port), then from the repo root:
 //   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
@@ -1036,6 +1039,35 @@ ok('a Tile with a tag shows it under its name, above its time, inside the tile',
   ipadTag?.tag === 'Big and little letters' && ipadTag.placed, JSON.stringify(ipadTag));
 ok('… on a phone\'s Play Shelf tile it wraps and stays inside',
   phoneTag?.placed && phoneTag.h > ipadTag?.h * 1.5, JSON.stringify(phoneTag));
+// a game's area and description (GAME-15): the area Chip filled with the
+// well, in the full ink and the tag's corners, before the skill; the
+// description under them in the reading font, smaller than the name and not
+// bold, above the time
+const aboutTile = await page.$eval('[data-shot="kit-about-tile"]', t => {
+  const probe = v => { const i = document.createElement('i'); i.style.color = v; t.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+  const area = t.querySelector('[data-variant="area"]');
+  const skill = t.querySelector('[data-variant="skill"]');
+  const d = t.querySelector('[data-shot="tile-description"]');
+  const f = t.querySelector('[data-shot="tile-focus"]');
+  const name = getComputedStyle(t.querySelector('[data-shot="tile-title"]'));
+  if (!area || !skill || !d || !f) return { area: !!area, skill: !!skill, description: !!d, focus: !!f };
+  const fs = getComputedStyle(f), fr = f.getBoundingClientRect();
+  const a = getComputedStyle(area), ds = getComputedStyle(d);
+  const r = d.getBoundingClientRect(), time = t.querySelector('[data-variant="time"]').getBoundingClientRect();
+  return {
+    bg: a.backgroundColor === probe('var(--well)'), ink: a.color === probe('var(--ink)'), radius: a.borderTopLeftRadius,
+    first: !!(area.compareDocumentPosition(skill) & Node.DOCUMENT_POSITION_FOLLOWING),
+    font: ds.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), size: ds.fontSize, nameSize: name.fontSize, weight: ds.fontWeight,
+    placed: r.top >= skill.getBoundingClientRect().bottom - 1 && r.bottom <= time.top + 1,
+    focusFont: fs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), focusSize: fs.fontSize, focusWeight: fs.fontWeight,
+    focusPlaced: fr.top >= r.bottom - 1 && fr.bottom <= time.top + 1
+  };
+});
+ok('a Tile with an area, a description and a focus (GAME-15): the area Chip filled with the well in the ink, the tag\'s corners, before the skill; the description under them in the reading font, smaller than the name, not bold; the focus under it, the same size, bold; both above the time',
+  aboutTile.bg && aboutTile.ink && aboutTile.radius === '8px' && aboutTile.first && aboutTile.font === 'Andika' &&
+    parseFloat(aboutTile.size) < parseFloat(aboutTile.nameSize) && aboutTile.weight === '400' && aboutTile.placed &&
+    aboutTile.focusFont === 'Andika' && aboutTile.focusSize === aboutTile.size && aboutTile.focusWeight === '700' && aboutTile.focusPlaced,
+  JSON.stringify(aboutTile));
 
 // ── CountdownPie (CUR-16) ──────────────────────────────────────────────────
 // five specimens of 15 seconds: 15, 11.5, 7.5, 3.2 and 0.4 left (the phone's is apart)

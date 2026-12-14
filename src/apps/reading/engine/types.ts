@@ -148,6 +148,13 @@ export type GameShape =
 
 export type SkillArea = 'phonics' | 'letters' | 'vocabulary' | 'reading' | 'listening';
 
+/**
+ * A game's ELA area, the first chip on its Play Shelf tile (GAME-15), as on
+ * the teacher's classroom-games site: the big bucket its skill (`tag`) sits in.
+ */
+export const GAME_AREAS = ['Letters', 'Phonics', 'Vocabulary', 'Grammar', 'Reading'] as const;
+export type GameArea = (typeof GAME_AREAS)[number];
+
 export interface GameDef<TRound = never> {
   id: string;
   title: string;
@@ -164,6 +171,25 @@ export interface GameDef<TRound = never> {
    * "Letter m"). game-tag-check.mjs (know-how) holds every game to this.
    */
   tag: string;
+  /**
+   * Its ELA area, the chip before its skill on its Play Shelf tile (GAME-15).
+   * Every game has one, and its description; a lesson has neither (games
+   * only, Alex): game-tag-check.mjs (know-how) holds every game to both.
+   */
+  area?: GameArea;
+  /**
+   * What the game is, for the grown-ups, on its Play Shelf tile under its
+   * chips (GAME-15), as each game's card on the teacher's site has one: a
+   * short paragraph in our own words, never spoken, naming no target.
+   */
+  description?: string;
+  /**
+   * What it focuses on at each of its grades (GAME-15): a line under its
+   * description on that grade's Play Shelf, starting "Focuses on", from what
+   * the grade's level really deals (DIFFICULTY_TABLE, at Just right), never
+   * naming the grade (the teacher: no grades on the cards).
+   */
+  focus?: Partial<Record<GradeLevel, string>>;
   /**
    * The grades it's for (GAME-11): only these show it on their Play Shelf, in
    * Luna's Pick and in the cheat sheet. The K–2 games are for Kindergarten to

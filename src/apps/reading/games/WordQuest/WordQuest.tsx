@@ -373,6 +373,12 @@ export const wordQuest: GameDef<Round> = {
   objective:
     'Names the part of speech of a word in a sentence, and finds the word of a part of speech in a sentence: nouns, verbs and adjectives, then adverbs, pronouns, prepositions, conjunctions and interjections, a world for each (L.3.1a, L.4.1).',
   tag: 'Parts of speech',
+  area: 'Grammar',
+  description:
+    'Students name the part of speech of a word in a sentence, or find the word in a sentence that is a noun, a verb, and so on. Each right answer moves their explorer along the trail to the landmark. There is a world for each part of speech, and 2 or 3 stars on a trip win a squishy.',
+  focus: {
+    grade34: 'Focuses on all eight parts of speech, from nouns, verbs and adjectives to conjunctions and interjections.'
+  },
   grades: ['grade34'],
   skill: 'reading',
   mission: 'Every word has a job. Name its part of speech, and your explorer walks on to the landmark!',

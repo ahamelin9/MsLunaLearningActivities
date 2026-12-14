@@ -62,6 +62,7 @@
 // the name, and under it a game's time when it has one (PRG-6)
 .words {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
@@ -72,6 +73,26 @@
   font: var(--text-label);
 }
 
+// a game's area, then its skill (GAME-15): side by side, wrapping when narrow
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// a game's paragraph (GAME-15): read by the grown-ups, so the reading font a
+// size down, not bold
+.description {
+  font: var(--text-label-small);
+  font-weight: 400;
+}
+
+// what the game focuses on at this shelf's grade (GAME-15): under the
+// description, in the same size, bold, so it reads as this grade's line
+.focus {
+  font: var(--text-label-small);
+}
+
 // the time's row (BUG-37): a size container as wide as the words, which the
 // time asks; too narrow for "about" (Chip's time-short), it shows "N min".
 // Only this row is contained, so the name and the tag still size a tile that
@@ -80,4 +101,7 @@
   container-type: inline-size;
   display: flex;
   align-self: stretch;
+  // at the foot of the tile, so the times in a row line up however long the
+  // descriptions above them are (GAME-15)
+  margin-top: auto;
 }

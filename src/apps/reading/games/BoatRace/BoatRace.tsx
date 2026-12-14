@@ -650,6 +650,12 @@ export const boatRace: GameDef<Round> = {
   objective:
     'Reads a short nonfiction paragraph and finds its main idea, its best title, the details that support it and the sentence that doesn’t belong (RI.3.2, RI.4.2).',
   tag: 'Main idea',
+  area: 'Reading',
+  description:
+    'Students read a short nonfiction paragraph and answer a question about it: the main idea, the best title, a detail that supports the main idea, or the sentence that doesn’t belong. Each right answer moves their boat one space toward the flag, with mystery boxes and whirlpools along the river. One student races Luna’s boat, or 2 to 5 players take turns.',
+  focus: {
+    grade34: 'Focuses on the main idea of a nonfiction paragraph and the details that support it.'
+  },
   grades: ['grade34'],
   skill: 'reading',
   mission: 'Read each passage and answer to move your boat. The first boat to the flag wins!',

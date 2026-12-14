@@ -340,4 +340,11 @@ $skill-columns-narrow: 3;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: var(--space-4);
+
+  // each tile carries its description (GAME-15): on a portrait iPad four
+  // across leave a paragraph about 130px, so two across, as the teacher's
+  // site lays its game cards out
+  @include bp(narrow) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

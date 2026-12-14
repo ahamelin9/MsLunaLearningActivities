@@ -247,6 +247,14 @@ export const letterHunt: GameDef<Round> = {
   objective: 'Hears a letter’s name and finds it among letters that look alike.',
   // the library's skill, by its exact name (DES-33; Alex, 2026-12-01)
   tag: 'Letter shapes',
+  area: 'Letters',
+  description:
+    'Letters have escaped from the jar. Students hear a letter’s name and tap every copy of it, mixed in with letters that look alike. Harder levels hide more copies among more letters, and the lowercase letter counts too.',
+  focus: {
+    kindergarten: 'Focuses on 14 common capital letters, with 3 copies to find among 12 letters.',
+    grade1: 'Focuses on the whole alphabet, with 4 copies to find among 17 letters, capital or lowercase.',
+    grade2: 'Focuses on the whole alphabet, with 5 copies to find among 22 letters, capital or lowercase.'
+  },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',
   mission: 'They wriggled out of the jar again. Catch them all!',

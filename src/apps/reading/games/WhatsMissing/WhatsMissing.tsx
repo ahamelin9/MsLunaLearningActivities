@@ -181,6 +181,14 @@ export const whatsMissing: GameDef<Round> = {
   tagline: 'Memorize Luna’s desk. She takes one thing away.',
   objective: 'Remembers the pictures on Luna’s desk with their words, then finds the one she took away.',
   tag: 'New words',
+  area: 'Vocabulary',
+  description:
+    'Students look at the pictures on Luna’s desk and their words for a few seconds. Then Luna takes one away, and they pick the one that’s gone. Harder levels put more things on the desk, give less time to look, and ask for the answer as a word.',
+  focus: {
+    kindergarten: 'Focuses on remembering 4 things for 5 seconds, answering with a picture.',
+    grade1: 'Focuses on remembering 5 things for 4 seconds, answering with a word.',
+    grade2: 'Focuses on remembering 6 things for 3 seconds, answering with a word.'
+  },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'vocabulary',
   mission: 'Look hard at my desk… I am about to take something!',

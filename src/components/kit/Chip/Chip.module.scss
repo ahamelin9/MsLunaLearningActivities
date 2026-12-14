@@ -89,6 +89,14 @@
   --chip-wrap: normal;
 }
 
+// a game's ELA area (GAME-15): the chip before its skill, filled with the
+// well and in the full ink, so the bucket and the skill read apart
+.root[data-variant='area'] {
+  --chip-ink: var(--ink);
+  --chip-pad-start: var(--space-3); // no icon
+  --chip-radius: var(--radius-tag);
+}
+
 // rarity tags: a squishy's rare or super-rare colour, with its sparkle
 .root[data-variant='rare'] {
   --chip-bg: var(--rare-soft);

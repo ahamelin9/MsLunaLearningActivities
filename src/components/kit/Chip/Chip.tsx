@@ -3,7 +3,7 @@
  * "about N min" and "took N min".
  *
  * Props:  variant: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare'
- *         | 'skill' (default 'time') · icon?: IconName · children: the words
+ *         | 'skill' | 'area' (default 'time') · icon?: IconName · children: the words
  *         shimmer?: a light sweep across it (a rarity tag on the done screen)
  *         ground: 'card' | 'well' (default 'card'), what it sits on: a time
  *         chip on a well (a locked lesson) turns card so it still shows
@@ -16,7 +16,8 @@
  * States: none; the variant is its job. Shimmer sits on a ::after. skill is
  *         a game's skill tag (DES-33): a label, not a button (no fill, a ring,
  *         the tag's corners), and it wraps onto a second line when its box is
- *         narrow
+ *         narrow. area is a game's ELA area (GAME-15), the chip before its
+ *         skill: filled with the well, so the two read apart, the tag's corners
  * Tokens: --chip-bg, --chip-ink, --chip-ring, --chip-icon, --chip-font,
  *         --chip-pad, --chip-pad-start, --chip-radius, --chip-wrap; sets
  *         --icon-fill for a filled icon
@@ -44,7 +45,7 @@ import styles from './Chip.module.scss';
 type Ground = 'card' | 'well';
 
 interface ChipProps {
-  variant?: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare' | 'skill';
+  variant?: 'time' | 'took' | 'accent' | 'count' | 'rare' | 'super-rare' | 'skill' | 'area';
   icon?: IconName;
   shimmer?: boolean;
   ground?: Ground;

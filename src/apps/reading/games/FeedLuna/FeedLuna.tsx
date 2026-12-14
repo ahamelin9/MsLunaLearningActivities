@@ -313,6 +313,14 @@ export const feedLuna: GameDef<Round> = {
   tagline: 'She only eats the letter she asked for.',
   objective: 'Hears a letter’s name, its sound or a word, and finds that letter.',
   tag: 'Big and little letters',
+  area: 'Letters',
+  description:
+    'Luna asks for a letter, and students feed her the cookie that has it. She asks by the letter’s name, by its sound, or with a word that starts with it. Each plate holds four cookies, with uppercase and lowercase letters mixed together.',
+  focus: {
+    kindergarten: 'Focuses on 14 common letters: finding a letter’s lowercase cookie from its name, or a letter by its sound.',
+    grade1: 'Focuses on all 26 letters, found by name in uppercase or lowercase, or by sound.',
+    grade2: 'Focuses on all 26 letters, found by name in uppercase, by sound, or by the first sound of a word.'
+  },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',
   mission: 'I am SO hungry. Feed me the right letter cookie!',

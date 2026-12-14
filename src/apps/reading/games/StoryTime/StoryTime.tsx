@@ -294,6 +294,14 @@ export const storyTime: GameDef<Round> = {
   tagline: 'Read a tiny story, hunt a word, answer one question.',
   objective: 'Reads a tiny story, finds a word in it, and answers one question about it.',
   tag: 'Reading a story',
+  area: 'Reading',
+  description:
+    'Students read a very short story, find a word in it, then answer one question about what happened. A play is 10 stories, and harder stories come in at higher levels.',
+  focus: {
+    kindergarten: 'Focuses on stories of about 15 words.',
+    grade1: 'Focuses on stories of up to about 25 words.',
+    grade2: 'Focuses on stories of up to about 40 words.'
+  },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'reading',
   mission: 'Snuggle in. This one is short, I promise.',

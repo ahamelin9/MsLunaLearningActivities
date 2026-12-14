@@ -1,7 +1,8 @@
 // Chip on the Kit page (DES-7a, DES-7c): the variants on the ground and on a
 // card (where they sit on the boards), the rarity tags with their shimmer,
 // the TimeChip preset, on a card and on a well (a locked lesson), and a
-// game's skill tag, wrapping in a narrow box (DES-33).
+// game's skill tag, wrapping in a narrow box (DES-33), and a game's ELA area
+// (GAME-15).
 
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
 import { Chip, TimeChip } from './Chip';
@@ -17,6 +18,7 @@ export default function ChipKit() {
           <Specimen label="accent, with an icon"><Chip variant="accent" icon="clock">12 min today</Chip></Specimen>
           <Specimen label="count"><Chip variant="count" icon="star">9</Chip></Specimen>
           <Specimen label="skill"><Chip variant="skill">Letter sounds</Chip></Specimen>
+          <Specimen label="area"><Chip variant="area">Grammar</Chip></Specimen>
         </Specimens>
       ))}
       <Specimens title="skill: a game's skill tag, a label (DES-33)" on="card">

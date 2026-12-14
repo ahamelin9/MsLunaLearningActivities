@@ -9,8 +9,11 @@
 // library as a child would and checks:
 //   - it opens at its top (Luna and the welcome row showing), with the whole
 //     lesson card up next already on screen;
-//   - the top of the Play Shelf (its heading and a third of its first row) is
-//     at most a third of a screen further down.
+//   - the top of the Play Shelf (its heading and its first row's pictures) is
+//     at most a third of a screen further down. It was a third of the first
+//     row, which ended in the picture band; since GAME-15 a tile carries its
+//     paragraph, so a third of it reached into the words, and the bar is the
+//     picture band itself.
 // At the start of the path it also taps each skill in turn: its tray of
 // lessons must open in the row right under it, with the notch under its
 // middle (the "tab and tray"; on a portrait iPad the second row of skills
@@ -69,12 +72,13 @@ for (const grade of GRADES) {
         const bottom = box ? box.getBoundingClientRect().bottom : innerHeight;
         const screen = box ? box.clientHeight : innerHeight;
         const next = document.querySelector('[data-shot="lesson-tile"]:not([data-state~="done"]):not([data-state~="locked"])');
-        const shelf = document.querySelector('[data-shot="game-tile"]')?.getBoundingClientRect();
+        // the first game's picture band, as a third of a tile was before GAME-15
+        const shelf = document.querySelector('[data-shot="game-tile"]')?.firstElementChild?.getBoundingClientRect();
         return {
           screen,
           scrolled: Math.round(box ? box.scrollTop : scrollY),
           next: next ? Math.max(0, Math.round(next.getBoundingClientRect().bottom - bottom)) : null,
-          shelf: shelf ? Math.max(0, Math.round(shelf.top + shelf.height / 3 - bottom)) : null
+          shelf: shelf ? Math.max(0, Math.round(shelf.bottom - bottom)) : null
         };
       });
       const ok = r.scrolled === 0 && r.next === 0 && r.shelf !== null && r.shelf <= r.screen / 3;
