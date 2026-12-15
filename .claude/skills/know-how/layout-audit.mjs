@@ -30,6 +30,11 @@
 //
 //   node .claude/skills/know-how/layout-audit.mjs [port=5199] [grade=0|1|2|3]
 //
+// OPS-21: the sizes run at once, each on its own page, and each size's report
+// says how many screens it checked. Playing Lesson 1 through, a choice counts
+// as answered as soon as it shows wrong or right, so a wrong one costs a
+// moment, not an 8-second wait (Kindergarten took 26 minutes before).
+//
 // It needs Vite already running on the port (5199 is Claude's; 5173 is Alex's).
 // Exits 1 on any problem outside a game's stage, or anything that scrolls
 // mid-round. Problems inside the stage (`data-shot="stage"`: the games' and
@@ -199,16 +204,28 @@ function library() {
   return { nextLesson: whole(next), lunasPick: whole(pick), rug };
 }
 
-const browser = await puppeteer.launch({
-  executablePath: chromePath(),
-  headless: true,
-  args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']
-});
-
-let failing = 0;
-for (const size of SIZES) {
+// OPS-21: each size runs in its own Chrome, all at once, and its report is
+// printed in the sizes' order when all are done: the same screens, in a
+// fraction of the time (Alex, 2026-12-14: Kindergarten took 26 minutes).
+// One page per Chrome, so each is the page in front: four pages in one
+// Chrome left three in the background, slowed until a call timed out. The
+// switches keep a page that Chrome counts as hidden running at full speed.
+async function auditSize(size) {
+  const out = [];
+  let failing = 0;
   const { width, height } = size;
   const mayScroll = size.set === 'phone-landscape';
+  const browser = await puppeteer.launch({
+    executablePath: chromePath(),
+    headless: true,
+    args: [
+      '--mute-audio',
+      '--autoplay-policy=no-user-gesture-required',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding'
+    ]
+  });
   const page = await browser.newPage();
   await page.setViewport(viewportFor(size));
   // the macOS voice stays quiet if a line ever falls back to it
@@ -342,10 +359,21 @@ for (const size of SIZES) {
       const count = (await page.$$(at('lesson-choice'))).length;
       let moved = false;
       for (let c = 0; c < count && !moved; c++) {
-        const choice = (await page.$$(at('lesson-choice')))[c];
-        if (!choice) break;
-        await choice.click().catch(() => {});
-        for (let t = 0; t < 40 && !moved; t++) {
+        // OPS-21: tap until the tap registers (a tap while Luna says the last
+        // choice's name is ignored), then go by what the choice says: wrong
+        // is the next choice at once, not an 8-second wait for a round that
+        // a wrong answer never moves; right waits for the round to move
+        let answered = '';
+        for (let t = 0; t < 40 && !answered && !moved; t++) {
+          const choice = (await page.$$(at('lesson-choice')))[c];
+          if (!choice) break;
+          if (t % 3 === 0) await choice.click().catch(() => {});
+          await wait(150);
+          const state = await choice.evaluate(el => el.getAttribute('data-state') ?? '').catch(() => '');
+          answered = /\bwrong\b/.test(state) ? 'wrong' : /\bright\b/.test(state) ? 'right' : '';
+          moved = (await shownNow(`${at('win-garden')}, ${at('shell-reward')}`)) || (await round()) !== now;
+        }
+        for (let t = 0; t < 40 && answered === 'right' && !moved; t++) {
           await wait(200);
           moved = (await shownNow(`${at('win-garden')}, ${at('shell-reward')}`)) || (await round()) !== now;
         }
@@ -361,7 +389,7 @@ for (const size of SIZES) {
   }
   if (lessons !== has.lessons) results.push({ screen: 'library', problems: [{ text: `${lessons} lessons on it, ${has.lessons} in lessonsFor`, stage: false }] });
 
-  console.log(`\n=== ${width}×${height}, grade ${GRADE_NAMES[grade]}`);
+  out.push(`\n=== ${width}×${height}, grade ${GRADE_NAMES[grade]}`);
   // a grade with no lessons has no next lesson, and one with no games no
   // Luna's Pick (GAME-11); either that shows anyway is a problem
   const libraryProblems = [
@@ -372,19 +400,30 @@ for (const size of SIZES) {
   failing += libraryProblems.length;
   const fine = has.lessons ? "the next lesson and Luna's Pick show without scrolling"
     : has.games ? "no lessons, and Luna's Pick shows without scrolling" : "no lessons or games yet, so no next lesson or Luna's Pick";
-  console.log(`${libraryProblems.length ? '❌' : '✅'} library: ${libraryProblems.join('; ') || fine}`);
+  out.push(`${libraryProblems.length ? '❌' : '✅'} library: ${libraryProblems.join('; ') || fine}`);
+  // OPS-21: how many screens it looked at, so a faster run is seen to cover the same
+  out.push(`   ${new Set(results.map(r => r.screen)).size} screens checked: ${has.games} games, ${has.lessons} lessons${has.lessons ? ', and Lesson 1 played to its done screen' : ''}`);
   for (const r of results) {
     const hard = r.problems.filter(p => !p.stage);
     const soft = r.problems.filter(p => p.stage);
     failing += hard.length;
     if (!hard.length && !soft.length) continue;
-    console.log(`${hard.length ? '❌' : '  '} ${r.screen}`);
-    for (const p of hard) console.log(`     ${p.text}`);
-    for (const p of soft) console.log(`     (stage) ${p.text}`);
+    out.push(`${hard.length ? '❌' : '  '} ${r.screen}`);
+    for (const p of hard) out.push(`     ${p.text}`);
+    for (const p of soft) out.push(`     (stage) ${p.text}`);
   }
-  await page.close();
+  await browser.close();
+  return { out, failing };
 }
-await browser.close();
+
+const started = Date.now();
+const reports = await Promise.all(SIZES.map(auditSize));
+let failing = 0;
+for (const r of reports) {
+  console.log(r.out.join('\n'));
+  failing += r.failing;
+}
+console.log(`\n(${SIZES.length} sizes at once, in ${Math.round((Date.now() - started) / 1000)}s)`);
 
 console.log(
   failing
