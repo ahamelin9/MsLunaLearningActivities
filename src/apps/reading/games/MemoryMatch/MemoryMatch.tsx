@@ -264,12 +264,11 @@ export const memoryMatch: GameDef<Round> = {
   objective: 'Matches from memory: a big letter with its little one, or a picture with its word.',
   tag: 'Matching pairs',
   area: 'Vocabulary',
-  description:
-    'Students flip two cards at a time to find matching pairs: an uppercase letter and its lowercase letter, or a picture and its word. Each card is said aloud when it turns over, and cards that don’t match turn back, so students have to remember where they were.',
-  focus: {
-    kindergarten: 'Focuses on matching capital letters to their lowercase letters, 4 to 6 pairs a board.',
-    grade1: 'Focuses on matching pictures to their words, 5 pairs a board.',
-    grade2: 'Focuses on matching pictures to their words, with harder words mixed in, 4 to 6 pairs a board.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students flip cards to match capital letters with their lowercase letters.',
+    grade1: 'Students flip cards to match 5 vocab pictures with their words.',
+    grade2: 'Students flip cards to match vocab pictures with their words, including harder words.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'vocabulary',

@@ -48,7 +48,8 @@
 // read, then goes, and under reduced motion is simply there, for as long.
 // GAME-15: a Tile carries a game's area (Chip's area variant, filled with the
 // well, in the ink) before its skill, and its description under them, in the
-// reading font a size down, not bold, then the grade's focus line, bold.
+// reading font a size down, not bold. GAME-16: that one sentence is all
+// (the teacher: "less wordy"), with no bold focus line under it.
 // Start Vite on 5199 first (or name another port), then from the repo root:
 //   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
@@ -1042,31 +1043,32 @@ ok('… on a phone\'s Play Shelf tile it wraps and stays inside',
 // a game's area and description (GAME-15): the area Chip filled with the
 // well, in the full ink and the tag's corners, before the skill; the
 // description under them in the reading font, smaller than the name and not
-// bold, above the time
+// bold, above the time; and GAME-16: no bold focus line, nothing else bold
+// under the name but the chips
 const aboutTile = await page.$eval('[data-shot="kit-about-tile"]', t => {
   const probe = v => { const i = document.createElement('i'); i.style.color = v; t.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
   const area = t.querySelector('[data-variant="area"]');
   const skill = t.querySelector('[data-variant="skill"]');
   const d = t.querySelector('[data-shot="tile-description"]');
-  const f = t.querySelector('[data-shot="tile-focus"]');
-  const name = getComputedStyle(t.querySelector('[data-shot="tile-title"]'));
-  if (!area || !skill || !d || !f) return { area: !!area, skill: !!skill, description: !!d, focus: !!f };
-  const fs = getComputedStyle(f), fr = f.getBoundingClientRect();
+  const title = t.querySelector('[data-shot="tile-title"]');
+  const name = getComputedStyle(title);
+  if (!area || !skill || !d) return { area: !!area, skill: !!skill, description: !!d };
   const a = getComputedStyle(area), ds = getComputedStyle(d);
   const r = d.getBoundingClientRect(), time = t.querySelector('[data-variant="time"]').getBoundingClientRect();
+  // any words under the name, outside the chips, set bold: the old focus line was
+  const bold = [...t.querySelectorAll('span')].filter(e => e !== title && !e.closest('[data-variant]') && !e.children.length && e.textContent.trim() && Number(getComputedStyle(e).fontWeight) >= 600).map(e => e.textContent.trim());
   return {
     bg: a.backgroundColor === probe('var(--well)'), ink: a.color === probe('var(--ink)'), radius: a.borderTopLeftRadius,
     first: !!(area.compareDocumentPosition(skill) & Node.DOCUMENT_POSITION_FOLLOWING),
     font: ds.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), size: ds.fontSize, nameSize: name.fontSize, weight: ds.fontWeight,
     placed: r.top >= skill.getBoundingClientRect().bottom - 1 && r.bottom <= time.top + 1,
-    focusFont: fs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), focusSize: fs.fontSize, focusWeight: fs.fontWeight,
-    focusPlaced: fr.top >= r.bottom - 1 && fr.bottom <= time.top + 1
+    focusLine: !!t.querySelector('[data-shot="tile-focus"]'), bold
   };
 });
-ok('a Tile with an area, a description and a focus (GAME-15): the area Chip filled with the well in the ink, the tag\'s corners, before the skill; the description under them in the reading font, smaller than the name, not bold; the focus under it, the same size, bold; both above the time',
+ok('a Tile with an area and a description (GAME-15): the area Chip filled with the well in the ink, the tag\'s corners, before the skill; the description under them in the reading font, smaller than the name, not bold, above the time; and no bold focus line under it (GAME-16)',
   aboutTile.bg && aboutTile.ink && aboutTile.radius === '8px' && aboutTile.first && aboutTile.font === 'Andika' &&
     parseFloat(aboutTile.size) < parseFloat(aboutTile.nameSize) && aboutTile.weight === '400' && aboutTile.placed &&
-    aboutTile.focusFont === 'Andika' && aboutTile.focusSize === aboutTile.size && aboutTile.focusWeight === '700' && aboutTile.focusPlaced,
+    !aboutTile.focusLine && aboutTile.bold?.length === 0,
   JSON.stringify(aboutTile));
 
 // ── CountdownPie (CUR-16) ──────────────────────────────────────────────────

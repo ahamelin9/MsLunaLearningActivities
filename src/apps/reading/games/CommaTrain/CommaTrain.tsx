@@ -470,10 +470,9 @@ export const commaTrain: GameDef<Round> = {
     'Puts commas between the things in a list of three or more, and none between two: picks the sentence written right, adds the commas, and fixes them (L.3.2, L.4.2). The comma before "and" is needed or left to the child, by a switch on the start screen.',
   tag: 'Commas in a series',
   area: 'Grammar',
-  description:
-    'Each sentence has a list in it, and students decide where the commas go. They start by picking the correctly written sentence of two, then tap the commas in, then fix sentences with commas missing or in the wrong place. Lists of only two things get no comma. Right answers win tickets, and every 10 tickets add a car to the class train.',
-  focus: {
-    grade34: 'Focuses on commas in a series: lists of three or more get commas, and lists of two get none.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    grade34: 'Students pick, add and fix commas in lists of three or more, and leave them out of lists of two.'
   },
   // the teacher's pick for 3rd and 4th (GAME-13a)
   grades: ['grade34'],

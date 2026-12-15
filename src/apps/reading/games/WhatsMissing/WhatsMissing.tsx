@@ -182,12 +182,11 @@ export const whatsMissing: GameDef<Round> = {
   objective: 'Remembers the pictures on Luna’s desk with their words, then finds the one she took away.',
   tag: 'New words',
   area: 'Vocabulary',
-  description:
-    'Students look at the pictures on Luna’s desk and their words for a few seconds. Then Luna takes one away, and they pick the one that’s gone. Harder levels put more things on the desk, give less time to look, and ask for the answer as a word.',
-  focus: {
-    kindergarten: 'Focuses on remembering 4 things for 5 seconds, answering with a picture.',
-    grade1: 'Focuses on remembering 5 things for 4 seconds, answering with a word.',
-    grade2: 'Focuses on remembering 6 things for 3 seconds, answering with a word.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students memorize 4 vocab pictures before a 5-second timer goes off, then pick the one that disappears.',
+    grade1: 'Students memorize 5 vocab pictures before a 4-second timer goes off, then pick the word for the one that disappears.',
+    grade2: 'Students memorize 6 vocab pictures before a 3-second timer goes off, then pick the word for the one that disappears.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'vocabulary',

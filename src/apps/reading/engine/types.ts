@@ -179,17 +179,13 @@ export interface GameDef<TRound = never> {
   area?: GameArea;
   /**
    * What the game is, for the grown-ups, on its Play Shelf tile under its
-   * chips (GAME-15), as each game's card on the teacher's site has one: a
-   * short paragraph in our own words, never spoken, naming no target.
+   * chips (GAME-15), as each game's card on the teacher's site has one: one
+   * simple sentence for each of its grades (GAME-16; the teacher: "less
+   * wordy"), starting "Students", with what that grade's level really deals
+   * (DIFFICULTY_TABLE, at Just right) in it. Never spoken; it names no
+   * target, no grade and no Luna. game-tag-check.mjs holds every game to it.
    */
-  description?: string;
-  /**
-   * What it focuses on at each of its grades (GAME-15): a line under its
-   * description on that grade's Play Shelf, starting "Focuses on", from what
-   * the grade's level really deals (DIFFICULTY_TABLE, at Just right), never
-   * naming the grade (the teacher: no grades on the cards).
-   */
-  focus?: Partial<Record<GradeLevel, string>>;
+  description?: Partial<Record<GradeLevel, string>>;
   /**
    * The grades it's for (GAME-11): only these show it on their Play Shelf, in
    * Luna's Pick and in the cheat sheet. The K–2 games are for Kindergarten to

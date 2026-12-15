@@ -8,11 +8,10 @@
  *         under the name (DES-33; a label in the tile, not a button of its
  *         own: a tap anywhere still presses the tile) · area?: a game's ELA
  *         area, an area Chip before the tag, the two on one row that wraps
- *         (GAME-15) · description?: a game's paragraph under its chips, in the
+ *         (GAME-15) · description?: what a game is, under its chips, in the
  *         reading font a size down (GAME-15, as each game's card on the
- *         teacher's site has one) · focus?: a line under it, what the game
- *         focuses on at the shelf's grade, bold (GAME-15) · minutes?: "about N
- *         min" under the name and the tag
+ *         teacher's site has one): one simple sentence for the shelf's grade
+ *         (GAME-16) · minutes?: "about N min" under the name and the tag
  *         (a game's time, PRG-6; left out, none; "N min" where the tile is
  *         too narrow for "about": on a phone, DES-32a, and on the iPad
  *         mini's Play Shelf, BUG-37: the time's row is a size container,
@@ -45,11 +44,10 @@ interface TileProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tag?: string;
   area?: string;
   description?: string;
-  focus?: string;
   minutes?: number;
 }
 
-export function Tile({ name, picture, tint = 1, tag, area, description, focus, minutes, type = 'button', className, ...rest }: TileProps) {
+export function Tile({ name, picture, tint = 1, tag, area, description, minutes, type = 'button', className, ...rest }: TileProps) {
   return (
     <button {...rest} type={type} className={cx(styles.root, className)} data-tint={tint}>
       <span className={styles.picture} aria-hidden="true">{picture}</span>
@@ -63,16 +61,10 @@ export function Tile({ name, picture, tint = 1, tag, area, description, focus, m
             {tag && <Chip variant="skill">{tag}</Chip>}
           </span>
         )}
-        {/* what the game is, for the grown-ups (GAME-15) */}
+        {/* what the game is, for the grown-ups (GAME-15): one sentence (GAME-16) */}
         {description && (
           <span className={styles.description} data-shot="tile-description">
             {description}
-          </span>
-        )}
-        {/* what it focuses on at this shelf's grade (GAME-15) */}
-        {focus && (
-          <span className={styles.focus} data-shot="tile-focus">
-            {focus}
           </span>
         )}
         {/* a narrow tile's chip is "3 min": on a phone (DES-32a), and wherever

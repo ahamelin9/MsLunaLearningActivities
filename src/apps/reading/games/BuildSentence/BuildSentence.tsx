@@ -221,12 +221,11 @@ export const buildSentence: GameDef<Round> = {
   objective: 'Puts a sentence’s words back in the right order.',
   tag: 'Word order',
   area: 'Grammar',
-  description:
-    'The words of a sentence slid off the page in the wrong order. Students tap them back into order to rebuild the sentence, and Luna reads their sentence aloud so they can hear whether it sounds right.',
-  focus: {
-    kindergarten: 'Focuses on short sentences of 3 or 4 words.',
-    grade1: 'Focuses on sentences of 5 or 6 words.',
-    grade2: 'Focuses on sentences of 7 to 9 words, with one extra word that doesn’t belong.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students fix incorrect sentences that range from 3 to 4 words.',
+    grade1: 'Students fix incorrect sentences that range from 5 to 6 words.',
+    grade2: 'Students fix incorrect sentences that range from 7 to 9 words, with one extra word to leave out.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'reading',

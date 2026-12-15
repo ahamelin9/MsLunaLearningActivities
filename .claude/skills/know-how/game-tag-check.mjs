@@ -22,15 +22,19 @@
 //   - the tag is no button of its own: a tap on it starts the game;
 //   - GAME-15: each tile shows its game's area (an area Chip) before its
 //     skill, and its description under them, above its time, inside the
-//     tile, then the shelf's grade's focus line; no lesson shows one; and
-//     the same at 2nd grade's shelf and 3rd & 4th's;
+//     tile; no lesson shows one; and the same at 2nd grade's shelf and
+//     3rd & 4th's. GAME-16: the description is the shelf's grade's one
+//     sentence, and no bold focus line follows it;
 //   - the cheat sheet ("What they learn") shows the same tag for each game.
-// It fails on the commit before DES-33, which had no tags (root=), and on the
-// one before GAME-15, which had no areas or descriptions.
-// The data (GAME-15): every game has an area from the list below and a
-// description of 150 to 400 letters, two sentences or more, ending a
-// sentence, naming no target; and a "Focuses on" line for each of its
-// grades, naming no grade or target. A self-test plants each way to break it.
+// It fails on the commit before DES-33, which had no tags (root=), on the
+// one before GAME-15, which had no areas or descriptions, and on the one
+// before GAME-16, whose descriptions were a paragraph and a bold focus line.
+// The data (GAME-15, GAME-16): every game has an area from the list below
+// and, for each of its grades and no other, one simple sentence (the
+// teacher, 2026-12-14: "less wordy", "1 sentence very simple"): starting
+// "Students", 40 to 160 letters, ending in a full stop, naming no target,
+// no grade and no Luna ("whole dialogue of Luna does this I don't need").
+// A self-test plants each way to break it.
 
 import { build } from 'esbuild';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -104,68 +108,69 @@ ok('self-test: a game with no tag, a mis-cased skill, two targets, a sound and a
   caught.length === planted.length, `${caught.length} of ${planted.length}`);
 ok('self-test: the library\'s own "Magic E" passes', SKILLS.includes('Magic E') && tagProblems([{ title: 'Planted', tag: 'Magic E' }]).length === 0);
 
-// GAME-15: an area from the list, and a description, as each game's card on
-// the teacher's site has (hers run about 220 to 380 letters)
+// GAME-15: an area from the list, as each game's card on the teacher's site
+// has. GAME-16: a description for each of its grades, one simple sentence
 const AREAS = ['Letters', 'Phonics', 'Vocabulary', 'Grammar', 'Reading'];
 // A word that names letters, so a target: a letter on its own (but "I", and
-// "a" before a word) or a letter pair with no vowel, as a digraph is ("sh").
+// "a" before a word or a number, as in "a 5-second timer", GAME-16) or a
+// letter pair with no vowel, as a digraph is ("sh").
 const namesLetters = (w, next = '') =>
-  (/^[A-Za-z]$/.test(w) && w !== 'I' && !(/^[aA]$/.test(w) && /^[a-z]/.test(next))) || /^[b-df-hj-np-tv-xzB-DF-HJ-NP-TV-XZ]{2}$/.test(w);
+  (/^[A-Za-z]$/.test(w) && w !== 'I' && !(/^[aA]$/.test(w) && /^[a-z0-9]/.test(next))) || /^[b-df-hj-np-tv-xzB-DF-HJ-NP-TV-XZ]{2}$/.test(w);
 
 function aboutProblems(games) {
   const problems = [];
   for (const g of games) {
     if (!AREAS.includes(g.area)) problems.push(`${g.title}: area ${JSON.stringify(g.area)} isn't one of ${AREAS.join(', ')}`);
-    const d = g.description;
-    if (typeof d !== 'string' || !d.trim()) { problems.push(`${g.title}: no description`); continue; }
-    if (d.length < 150 || d.length > 400) problems.push(`${g.title}: its description is ${d.length} letters, not 150 to 400`);
-    if ((d.match(/[.!?](\s|$)/g) ?? []).length < 2) problems.push(`${g.title}: its description is under two sentences`);
-    if (!/[.!?]$/.test(d)) problems.push(`${g.title}: its description doesn't end a sentence`);
-    // a target: a letter on its own, a sound or a quote. "I" is a word, and
-    // so is "a" or "A" with a word after it ("A round needs…"), as in a tag
-    const ws = d.split(/[\s,;:.!?]+/).filter(Boolean);
-    const lone = ws.some((w, i) => namesLetters(w, ws[i + 1]));
-    if (lone || /[/"“”]/.test(d)) problems.push(`${g.title}: its description names a target (a letter on its own, a letter pair, a sound or a quote)`);
-    // a focus line for each of its grades, naming no grade
+    const by = g.description;
+    if (!by || typeof by !== 'object') { problems.push(`${g.title}: no description for each grade`); continue; }
     for (const grade of g.grades ?? []) {
-      const f = g.focus?.[grade];
-      if (typeof f !== 'string' || !f.startsWith('Focuses on ')) { problems.push(`${g.title}: no "Focuses on" line for ${grade}`); continue; }
-      if (f.length > 140 || !/\.$/.test(f)) problems.push(`${g.title}: ${grade}'s focus is over 140 letters or doesn't end a sentence`);
-      if (/kindergarten|grade|\b(1st|2nd|3rd|4th)\b/i.test(f)) problems.push(`${g.title}: ${grade}'s focus names a grade`);
-      const fw = f.split(/[\s,;:.!?]+/).filter(Boolean);
-      if (fw.some((w, i) => namesLetters(w, fw[i + 1])) || /[/"“”]/.test(f)) {
-        problems.push(`${g.title}: ${grade}'s focus names a target`);
-      }
+      const d = by[grade];
+      if (typeof d !== 'string' || !d.trim()) { problems.push(`${g.title}: no description for ${grade}`); continue; }
+      const why = [];
+      if (!d.startsWith('Students ')) why.push('doesn\'t start "Students"');
+      if (d.length < 40 || d.length > 160) why.push(`is ${d.length} letters, not 40 to 160`);
+      if (!/\.$/.test(d) || /[.!?]\s/.test(d)) why.push('isn\'t one sentence ending in a full stop');
+      if (/kindergarten|grade|\b(1st|2nd|3rd|4th)\b/i.test(d)) why.push('names a grade');
+      if (/\bLuna/.test(d)) why.push('names Luna');
+      // a target: a letter on its own, a letter pair, a sound or a quote. "I" is
+      // a word, and so is "a" or "A" with a word after it
+      const ws = d.split(/[\s,;:.!?]+/).filter(Boolean);
+      if (ws.some((w, i) => namesLetters(w, ws[i + 1])) || /[/"“”]/.test(d)) why.push('names a target (a letter on its own, a letter pair, a sound or a quote)');
+      if (why.length) problems.push(`${g.title}: ${grade}'s description ${why.join(', ')}`);
     }
-    for (const grade of Object.keys(g.focus ?? {})) {
-      if (!(g.grades ?? []).includes(grade)) problems.push(`${g.title}: a focus for ${grade}, a grade it isn't on`);
+    for (const grade of Object.keys(by)) {
+      if (!(g.grades ?? []).includes(grade)) problems.push(`${g.title}: a description for ${grade}, a grade it isn't on`);
     }
   }
   return problems;
 }
-const okAbout = 'Children hear a word and find it on the desk. It builds everyday vocabulary and memory, one desk at a time, with the words they use every day at school and at home.';
-const okFocus = { grades: ['grade1'], focus: { grade1: 'Focuses on 5 things to remember.' } };
+const okAbout = 'Students hear a word and pick its picture from 5 on the desk.';
+const ok1 = { area: 'Reading', grades: ['grade1'] };
 const plantedAbout = [
-  { title: 'Planted, no area', description: okAbout },
-  { title: 'Planted, an area not on the list', area: 'Spelling', description: okAbout },
-  { title: 'Planted, no description', area: 'Reading' },
-  { title: 'Planted, a short one', area: 'Reading', description: 'Children read. They answer.' },
-  { title: 'Planted, a long one', area: 'Reading', description: `${okAbout} ${okAbout} ${okAbout}` },
-  { title: 'Planted, one sentence', area: 'Reading', description: okAbout.replace('. It', ', and it') },
-  { title: 'Planted, a target', area: 'Letters', description: okAbout.replace('find it', 'find m') },
-  { title: 'Planted, a capital target', area: 'Letters', description: okAbout.replace('find it on the desk', 'find the big A') },
-  { title: 'Planted, no focus', area: 'Reading', description: okAbout, grades: ['grade1'], focus: undefined },
-  { title: 'Planted, a letter pair in its focus', area: 'Phonics', description: okAbout, grades: ['grade1'], focus: { grade1: 'Focuses on the sounds sh and ch.' } },
-  { title: 'Planted, a focus naming its grade', area: 'Reading', description: okAbout, grades: ['grade1'], focus: { grade1: 'Focuses on what 1st grade reads.' } },
-  { title: 'Planted, a focus for a grade it isn\'t on', area: 'Reading', description: okAbout, grades: ['grade1'], focus: { grade1: 'Focuses on 5 things.', grade2: 'Focuses on 6 things.' } }
-].map(g => ({ ...okFocus, ...g }));
+  { title: 'Planted, no area', area: undefined, description: { grade1: okAbout } },
+  { title: 'Planted, an area not on the list', area: 'Spelling', description: { grade1: okAbout } },
+  { title: 'Planted, no description' },
+  { title: 'Planted, the old paragraph for every grade', description: `${okAbout} It builds everyday vocabulary.` },
+  { title: 'Planted, none for one of its grades', grades: ['grade1', 'grade2'], description: { grade1: okAbout } },
+  { title: 'Planted, two sentences', description: { grade1: `${okAbout} Luna says each one.`.replace('Luna', 'A voice') } },
+  { title: 'Planted, too long', description: { grade1: okAbout.replace('.', ', and then they pick another one, and another, and another, until the desk is empty and every picture has its word again.') } },
+  { title: 'Planted, too short', description: { grade1: 'Students read.' } },
+  { title: 'Planted, not starting "Students"', description: { grade1: okAbout.replace('Students hear', 'They hear') } },
+  { title: 'Planted, Luna', description: { grade1: okAbout.replace('hear a word', 'hear Luna say a word') } },
+  { title: 'Planted, a grade', description: { grade1: okAbout.replace('from 5', 'from 1st grade\'s 5') } },
+  { title: 'Planted, a target', area: 'Letters', description: { grade1: 'Students hear a letter and find m among 12 letters.' } },
+  { title: 'Planted, a letter pair', area: 'Phonics', description: { grade1: 'Students hear the sounds sh and ch and pop their bubbles.' } },
+  { title: 'Planted, one for a grade it isn\'t on', description: { grade1: okAbout, grade2: okAbout } }
+].map(g => ({ ...ok1, ...g }));
 const caughtAbout = plantedAbout.filter(g => aboutProblems([g]).length === 1);
-ok('self-test (GAME-15): no area, an area off the list, no description, a short one, a long one, one sentence, two targets, no focus, a letter pair in a focus, a focus naming its grade and one for a grade it isn\'t on are each caught',
-  caughtAbout.length === plantedAbout.length && aboutProblems([{ ...okFocus, title: 'Planted', area: 'Reading', description: okAbout }]).length === 0,
-  `${caughtAbout.length} of ${plantedAbout.length}; ${plantedAbout.filter(g => !caughtAbout.includes(g)).map(g => `${g.title}: ${aboutProblems([g]).join(' | ') || 'passed'}`).join('; ')}`);
+// "a" before a number is a word, not a letter (What's Missing?'s "a 5-second timer")
+const aNumber = aboutProblems([{ ...ok1, title: 'Planted, a before a number', description: { grade1: 'Students memorize 4 pictures before a 5-second timer goes off.' } }]);
+ok('self-test (GAME-15, GAME-16): no area, an area off the list, no description, the old paragraph, none for one grade, two sentences, a long one, a short one, one not starting "Students", Luna, a grade, a target, a letter pair and one for a grade it isn\'t on are each caught',
+  caughtAbout.length === plantedAbout.length && aboutProblems([{ ...ok1, title: 'Planted', description: { grade1: okAbout } }]).length === 0 && aNumber.length === 0,
+  `${caughtAbout.length} of ${plantedAbout.length}; ${aNumber.join(' | ') || '"a 5-second" passes'}; ${plantedAbout.filter(g => !caughtAbout.includes(g)).map(g => `${g.title}: ${aboutProblems([g]).join(' | ') || 'passed'}`).join('; ')}`);
 const about = aboutProblems(GAMES);
-ok(`all ${GAMES.length} games have an area from the list, a description, and a focus line for each of their grades, naming none (GAME-15)`, about.length === 0, about.join('; '));
-console.log(`   the areas: ${GAMES.map(g => `${g.title} = ${g.area ?? '(none)'} · ${g.description?.length ?? 0} letters`).join(' · ')}`);
+ok(`all ${GAMES.length} games have an area from the list, and one simple sentence for each of their grades: starting "Students", 40 to 160 letters, naming no target, grade or Luna (GAME-15, GAME-16)`, about.length === 0, about.join('; '));
+console.log(`   the areas: ${GAMES.map(g => `${g.title} = ${g.area ?? '(none)'}`).join(' · ')}`);
 
 const problems = tagProblems(GAMES);
 ok(`all ${GAMES.length} games have a short tag that names a skill, never a target`, problems.length === 0, problems.join('; '));
@@ -184,7 +189,7 @@ if (!rootArg) {
   const url = `http://localhost:${port}/`;
   const KEY = 'ms_luna_learning_progress_v1';
   // the games at Kindergarten, the save's grade: its shelf and its cheat sheet (GAME-11)
-  const gamesOf = grade => GAMES.filter(g => g.grades.includes(grade)).map(g => ({ id: g.id, title: g.title, tag: g.tag, area: g.area, description: g.description, focus: g.focus?.[grade] }));
+  const gamesOf = grade => GAMES.filter(g => g.grades.includes(grade)).map(g => ({ id: g.id, title: g.title, tag: g.tag, area: g.area, description: g.description?.[grade] }));
   const tags = gamesOf('kindergarten');
   const SIZES = sizesFrom(['sizes=ipad,phone']).filter(s => [1180, 744, 390].includes(s.width));
   const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
@@ -206,7 +211,8 @@ if (!rootArg) {
 
   // GAME-15: each tile shows its game's area, then its skill, and its
   // description under them, above its time, inside the tile; and only the
-  // game tiles have one (no lesson card)
+  // game tiles have one (no lesson card). GAME-16: the description is the
+  // shelf's grade's sentence, not bold, and no bold focus line follows it
   const aboutOnTiles = async (page, games, where) => {
     const tiles = await page.$$eval(at('game-tile'), ts => ts.map(t => {
       const box = t.getBoundingClientRect();
@@ -220,9 +226,9 @@ if (!rootArg) {
         area: area?.textContent.trim(),
         first: !!(area && skill && area.compareDocumentPosition(skill) & Node.DOCUMENT_POSITION_FOLLOWING),
         description: desc?.textContent.trim(),
-        focus: t.querySelector('[data-shot="tile-focus"]')?.textContent.trim(),
-        focusUnder: !!(d && t.querySelector('[data-shot="tile-focus"]') && t.querySelector('[data-shot="tile-focus"]').getBoundingClientRect().top >= d.bottom - 1 && t.querySelector('[data-shot="tile-focus"]').getBoundingClientRect().bottom <= (time ? time.top + 1 : box.bottom)),
+        focusLine: !!t.querySelector('[data-shot="tile-focus"]'),
         font: desc ? getComputedStyle(desc).fontFamily.split(',')[0].replace(/['"]/g, '').trim() : null,
+        weight: desc ? getComputedStyle(desc).fontWeight : null,
         under: !!(d && skill && d.top >= skill.getBoundingClientRect().bottom - 1),
         above: !!(d && time && d.bottom <= time.top + 1),
         inside: !!(d && d.left >= box.left && d.right <= box.right && d.bottom <= box.bottom)
@@ -231,9 +237,9 @@ if (!rootArg) {
     const all = await page.$$eval('[data-shot="tile-description"]', ds => ds.length);
     const wrong = games.filter(g => {
       const t = tiles.find(x => x.title === g.title);
-      return !t || t.area !== g.area || !t.first || t.description !== g.description || t.font !== 'Andika' || !t.under || !t.above || !t.inside || t.focus !== g.focus || !t.focusUnder;
+      return !t || t.area !== g.area || !t.first || t.description !== g.description || t.font !== 'Andika' || t.weight !== '400' || !t.under || !t.above || !t.inside || t.focusLine;
     }).map(g => `${g.title}: ${JSON.stringify(tiles.find(x => x.title === g.title))}`);
-    ok(`${where}: each of the ${games.length} tiles shows its area, then its skill, its description under them in the reading font, and this grade's focus line under that, above its time, inside the tile; no lesson has one (GAME-15)`,
+    ok(`${where}: each of the ${games.length} tiles shows its area, then its skill, and this grade's one sentence under them in the reading font, not bold, above its time, inside the tile, with no bold focus line; no lesson has one (GAME-15, GAME-16)`,
       wrong.length === 0 && tiles.length === games.length && all === games.length, wrong.join('; ') || `${all} descriptions on the page`);
   };
 
@@ -264,7 +270,7 @@ if (!rootArg) {
     await aboutOnTiles(page, tags, `${size.what} (${size.width}x${size.height})`);
     await page.close();
   }
-  // a 2nd grade's shelf: the same games, each with 2nd grade's focus line
+  // a 2nd grade's shelf: the same games, each with 2nd grade's sentence
   {
     const page = await fresh(SIZES[0], 'grade2');
     await openLibrary(page);

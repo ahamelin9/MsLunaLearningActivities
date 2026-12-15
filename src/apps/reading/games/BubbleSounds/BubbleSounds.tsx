@@ -308,12 +308,11 @@ export const bubbleSounds: GameDef<Round> = {
   // the library's skill, by its exact name (DES-33)
   tag: 'Letter sounds',
   area: 'Phonics',
-  description:
-    'Students hear a letter sound and pop the bubbles with that letter before they float away. Bubbles with other letters float up too. A round needs 3 or 4 right pops, and the bubbles rise faster at harder levels.',
-  focus: {
-    kindergarten: 'Focuses on the sounds of 14 common letters, with slow bubbles, more of them the right letter.',
-    grade1: 'Focuses on the sounds of all 26 letters, with faster bubbles.',
-    grade2: 'Focuses on all 26 letter sounds and four common digraphs, with the fastest bubbles.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students hear a letter sound and pop the bubbles with that letter, from 14 common letters.',
+    grade1: 'Students hear a letter sound and pop the bubbles with that letter, from all 26 letters.',
+    grade2: 'Students hear a letter sound and pop the bubbles with that letter, from all 26 letters and 4 digraphs.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'phonics',

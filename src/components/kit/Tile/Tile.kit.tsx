@@ -65,16 +65,15 @@ export default function TileKit() {
           </div>
         </Specimen>
       </Specimens>
-      <Specimens title="with an area, a description and a focus: a game's, on the Play Shelf (GAME-15)">
-        <Specimen label="area, skill, description, the grade's focus and minutes, at a shelf tile's width">
+      <Specimens title="with an area and a description: a game's, on the Play Shelf (GAME-15, GAME-16)">
+        <Specimen label="area, skill, the grade's one sentence and minutes, at a shelf tile's width">
           <div style={{ width: 'calc(var(--space-16) * 4)' }}>
             <Tile
               name="Letter Cookies"
               tint={3}
               area="Letters"
               tag="Big and little letters"
-              description="Luna asks for a letter, and students feed her the cookie that has it. Each plate holds four cookies, with uppercase and lowercase letters mixed together."
-              focus="Focuses on all 26 letters, found by name in uppercase or lowercase, or by sound."
+              description="Students match all 26 letters, capital and lowercase, to their names and sounds."
               minutes={5}
               picture={<Icon name="star" size={32} />}
               data-shot="kit-about-tile"

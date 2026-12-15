@@ -248,12 +248,11 @@ export const letterHunt: GameDef<Round> = {
   // the library's skill, by its exact name (DES-33; Alex, 2026-12-01)
   tag: 'Letter shapes',
   area: 'Letters',
-  description:
-    'Letters have escaped from the jar. Students hear a letter’s name and tap every copy of it, mixed in with letters that look alike. Harder levels hide more copies among more letters, and the lowercase letter counts too.',
-  focus: {
-    kindergarten: 'Focuses on 14 common capital letters, with 3 copies to find among 12 letters.',
-    grade1: 'Focuses on the whole alphabet, with 4 copies to find among 17 letters, capital or lowercase.',
-    grade2: 'Focuses on the whole alphabet, with 5 copies to find among 22 letters, capital or lowercase.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students hear a capital letter’s name and find its 3 copies among 12 letters.',
+    grade1: 'Students hear a letter’s name and find its 4 copies, capital or lowercase, among 17 letters.',
+    grade2: 'Students hear a letter’s name and find its 5 copies, capital or lowercase, among 22 letters.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',

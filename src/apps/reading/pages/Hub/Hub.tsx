@@ -363,8 +363,7 @@ export const Hub: React.FC<HubProps> = ({
                 picture={<GamePicture shape={game.shape} />}
                 tag={game.tag}
                 area={game.area}
-                description={game.description}
-                focus={game.focus?.[grade]}
+                description={game.description?.[grade]}
                 minutes={timeOf(game, false)}
                 data-shot="game-tile"
                 onClick={() => startGame(game)}

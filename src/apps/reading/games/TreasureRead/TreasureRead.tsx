@@ -227,12 +227,11 @@ export const treasureRead: GameDef<Round> = {
   objective: 'Reads a short story, says whether a sentence is true or false, and fills in a missing word.',
   tag: 'Reading a story',
   area: 'Reading',
-  description:
-    'Students read a short story, then answer questions about it to move along the path to the treasure chest. First they decide whether a sentence about the story is true or false, then they choose the missing word in a sentence from it.',
-  focus: {
-    kindergarten: 'Focuses on stories of about 10 words, which Luna reads aloud with them.',
-    grade1: 'Focuses on reading stories of about 20 words on their own, with the story read to them after a wrong answer.',
-    grade2: 'Focuses on reading stories of 30 to 50 words on their own, with the story read to them after a wrong answer.'
+  // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
+  description: {
+    kindergarten: 'Students read stories of about 10 words, then answer true-or-false and fill-in-the-blank questions.',
+    grade1: 'Students read stories of about 20 words, then answer true-or-false and fill-in-the-blank questions.',
+    grade2: 'Students read stories of 30 to 50 words, then answer true-or-false and fill-in-the-blank questions.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'reading',
