@@ -97,7 +97,8 @@ files when its status changes; the status changes in the board row only. The
 
 Each ticket is two commits, split by path: its code first, then its
 close-out (changelog, board, section, map, decisions, know-how). Messages
-start with the ticket ID and end with the co-author line. One branch, `main`.
+are plain sentences starting with the ticket ID, with no co-author or other
+attribution line (Alex's rule for every project). One branch, `main`.
 Who runs git depends on where the session runs; the backlog hook's
 "Session:" line says which (OPS-10, 2026-10-13).
 
@@ -106,7 +107,19 @@ Who runs git depends on where the session runs; the backlog hook's
   `git add <paths>` and the message for each commit. His "pushed! next!" is
   his OK on the shots and his go for the next ticket; check `git log` and
   `git status` before starting it, and say once if a close-out is still
-  uncommitted.
+  uncommitted. When he asks Claude to commit and push ("commit/push as
+  needed"), do it as in a cloud session, below, for the tickets he OKed.
+- **Another ticket's unreviewed work in the same files** (2026-12-14: GAME-16
+  and OPS-21 were OKed while GAME-14 waited, sharing 9 files): commit only
+  what's OKed, since a push goes live. Stage whole files that hold only the
+  OKed ticket; for a shared file, rebuild it from `HEAD` plus only the OKed
+  parts (`git diff -U0 HEAD` splits it into parts) and stage that with
+  `git hash-object -w <file>` and `git update-index --cacheinfo
+  <mode>,<sha>,<path>`, leaving the working file alone. Then check the
+  staged copy on its own: `staged-check.sh <label> [checks…]`, next to this
+  file, exports the index, runs types, build and lint, and each named
+  know-how check against a Vite of it on 5198. A `git add` of `kanban/` in
+  one command with `node` is refused by the guard: run them apart.
 - **In a cloud session:** Alex can't run git there, so Claude does, with the
   same gates:
   1. after the build, send the review and stop for Alex's OK, as on the Mac;
