@@ -88,4 +88,28 @@ Story · P1 · M · needs: —
 - **How:**
   - Go through each game's moments (Boat Race: a right or wrong answer, a move, a mystery box, a whirlpool, a power-up, a streak, Luna's turn, a race won; Word Quest: a find, a gem, a world opened, a trip's end) and list, for each, what shows on screen as it happens. Where nothing does, or only a sound or Luna's voice, add the `PopUp` for what was won or lost, and the right green or try-again red for a right or wrong answer.
   - Show the list to Alex first, as a short table with a pick for each, before building. Split per game if it turns out L.
+- **Decided (Alex, 2026-12-14: "Yes, build your picks"):**
+  - **Boat Race:**
+
+    | Moment | Shows |
+    |---|---|
+    | right answer | green words over "Move my boat": "Right the first time!" or "You got it!" |
+    | first miss | red words in the same spot: "Not quite. Try once more!" |
+    | second miss | red words beside "Next player": "Not this time. No move." |
+    | a star, a rocket, a box's prize, a hot streak, a shield that holds | a `PopUp` of what was won ("Mystery box! A boost: +2 spaces!") |
+    | a whirlpool pulls a boat back | a `PopUp` in the try-again red ("Whirlpool! Back 1 space."), a new `lost` tone in the kit |
+    | the move, Luna's turn, the winner | as now, already said in words |
+
+  - **Word Quest:**
+
+    | Moment | Shows |
+    |---|---|
+    | right answer | its line in the reading font, green, and "Your explorer walks on!" |
+    | first miss | red words where the line goes: "Not quite. Try again!" |
+    | second miss | its line in red |
+    | the trip's end | as now: stars, the new world and the squishy are said |
+
+    There are no gems in Word Quest, so there's none to show. Words on screen only: no new lines for Luna.
+- **Built (2026-12-14), for Alex's OK:** how an answer went is a new kit piece, `Verdict` (green or the try-again red, in the reading font). In Boat Race it takes the tag's place beside whose turn it is, so the card's top row keeps its height at every iPad. PopUp has a `lost` tone (the try-again red) and can sit at the foot of its box. A child's move pops up at the card's foot, over the answers it's done with. Luna's pops up just under her line on the river, in place of the small line saying the same, since at 1024×768 there's no other room; on a portrait iPad it goes above the river. Neither covers a map.
+- **Blocked (2026-12-14):** built and checked, waiting for Alex's review. He went through it with the teacher and will bring her feedback on the pop-ups back here ("We will go through all of that popups stuff later"); GAME-16 goes first.
 - **Complete when:** the table is OKed; each moment in it shows on screen as it happens, in each game's check (`boat-race-check`, `word-quest-check`), each new step watched failing on the code before; before and after shots in light and dark; `layout-audit` passes at 3rd & 4th; build and lint pass; Alex OKs it.

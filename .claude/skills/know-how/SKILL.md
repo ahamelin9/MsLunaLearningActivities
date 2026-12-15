@@ -19,7 +19,7 @@ Most entries are below in this file. These have their own file next to it:
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
 | A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
 | A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
-| A perl one-liner broke a file; a shell command refused as a removal that deletes nothing | [tooling.md](tooling.md) |
+| A perl one-liner broke a file; a shell command refused as a removal that deletes nothing; a background wait loop that never ends; a browser check that takes half an hour | [tooling.md](tooling.md) |
 
 ## Adding an entry
 
@@ -492,6 +492,13 @@ missing, and none of the steps after it run. Write such taps `?.click()`, so
 the step after reads ❌ and the check goes on (GAME-12f, 2026-12-12: both
 `word-quest-check` and `shelf-colours-check` crashed this way before printing
 their failures).
+A planted style must win the cascade, or the check "passes" a plant that
+changed nothing. OPS-21 (2026-12-14) put `min-height: 160vh` at the top of
+the done screen's `.screen`, under which its own `min-height: 0` still
+won: the audit passed, a 4-minute run wasted. Append the plant as its own
+rule at the end of the file. And plant the fault, not a broken page: a
+40px scroller round the lesson choices clipped each one, so taps missed,
+and the audit's play-through waited out every timeout (over 25 minutes).
 
 - **Pitfall, Vite stopped seeing edits** (*2026-11-12, VOX-6*): after a long
   session the 5199 server went on serving a file's old transform, so the old

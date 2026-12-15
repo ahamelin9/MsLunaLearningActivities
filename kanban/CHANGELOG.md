@@ -653,3 +653,20 @@ only record of them. One line each: date, ID, title, and `Done` or
   | the description | 150 to 400 letters, 2 sentences or more, in the reading font a size down, naming no target |
   | the focus line | bold, "Focuses on …" for the shelf's grade, one per grade the game is on, naming no grade, letter or letter pair |
   | the time | at the tile's foot |
+- **2026-12-14** — GAME-16 A game's tile says what it is in one simple sentence — Done, on Alex's OK ("yes lets close both"). The teacher found GAME-15's paragraphs too wordy and wanted the bold "Focuses on" folded in ("keep it to like 1 sentence very simple"), so each game now has one sentence per grade it's on, with what that grade's level really deals in it, and the bold line is gone. The 3rd & 4th grade's sentences name every way the game plays. `game-tag-check` holds every game to it:
+
+  | A game's sentence, for each grade it's on | Rule |
+  |---|---|
+  | how it starts | "Students …" |
+  | how long | 40 to 160 letters, one sentence, ending in "." |
+  | what it holds | what that grade's level deals (DIFFICULTY_TABLE, at Just right): how many letters, words or pictures, how long the stories |
+  | what it never names | a grade, Luna, or a target (a letter, a letter pair or an answer word) |
+  | on the tile | under the chips, above the time, in the reading font a size down, not bold; nothing else on the tile is bold but the chips and the title |
+- **2026-12-14** — OPS-21 The layout audit in minutes, not half an hour — Done, on Alex's OK ("yes lets close both"). Alex: "the thing that is taking so long is our audits". `layout-audit.mjs` runs its sizes at once, each in its own Chrome, and plays Lesson 1 through without waiting 8 seconds after each wrong tap. Each size's report says how many screens it checked; the reports are the same as before, and planted faults still fail it.
+
+  | `layout-audit.mjs` | Before | After |
+  |---|---|---|
+  | Kindergarten, the four iPads | 26½ min | 3 min 37 s |
+  | Kindergarten, phones | 20½ min | 3 min 19 s |
+  | 1st and 2nd grade | about the same as Kindergarten | 3 min 3 s and 3 min 37 s |
+  | 3rd & 4th | 1¼ min | 22 s |

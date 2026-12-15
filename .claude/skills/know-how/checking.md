@@ -90,6 +90,12 @@ pace; then `layout-audit` 28½, `moon-check` 18, `practice-check` 15,
 `stars-check` 10½, `voice-audit` 7 min. Start it in the background as soon
 as the code is done.
 
+**`layout-audit` since OPS-21** (2026-12-14): about 3½ min for a grade with
+lessons at the four iPads (it was 26½), about 3 min at the phones, 22 s at
+3rd & 4th. It runs its sizes at once, four Chromes of its own, so it stays
+`slow` and waits for `--all`, where it no longer sets the pace (tooling.md,
+"A browser check takes half an hour").
+
 **A failure in `--all` that its own check doesn't show alone.** Rerun it
 by name before believing it. Two kinds came up (2026-12-02):
 - *A fixed wait under load.* With four browser checks at once, Luna's next
@@ -238,3 +244,7 @@ beside it, not on `document.body`.
   each kind (a capital target written as "the big A.", a focus naming "sh")
   keeps the self-test honest.
 - **Check:** the self-test catches every plant, and the 11 games pass.
+- **Again (2026-12-14, GAME-16):** What's Missing?'s "before a 5-second
+  timer" failed it: "a" before a number counted as a letter. "a" or "A"
+  before a lowercase word or a number is a word now, and a plant of it must
+  pass the self-test.
