@@ -9,9 +9,12 @@ import type { LessonPractice } from '@/types/user';
  * The rule, in one place: a lesson is learned after `goodPlays` good plays,
  * and a good play has at least `goodShare` of its rounds right the first time
  * (16 of 20, the usual classroom mastery line). So no child is ever stuck,
- * `anyPlays` plays of any kind also move the path on.
+ * `anyPlays` plays of any kind also move the path on. One play of either
+ * opens the next lesson (Alex, 2026-12-15: "unlock after doing it one time
+ * rather than 3 times"); it was 3 good plays or 6 of any kind. A good play
+ * says "Lesson learned!", any other "Lesson done!".
  */
-export const LEARN_RULE = { goodPlays: 3, goodShare: 0.8, anyPlays: 6 } as const;
+export const LEARN_RULE = { goodPlays: 1, goodShare: 0.8, anyPlays: 1 } as const;
 
 /**
  * How many rounds one play of a lesson deals, unless the lesson says otherwise

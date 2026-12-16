@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// A lesson is practiced until it's learned (CUR-6).
+// A lesson opens the next after one play (CUR-6's rule; one play since Alex,
+// 2026-12-15: "unlock after doing it one time rather than 3 times").
 //
 //   node .claude/skills/know-how/practice-check.mjs [port=5199]
 //
 // Needs Vite running on the port. Plays Kindergarten's lessons for real, reading
 // the right answer from React each round:
-//   - from a fresh save: 2 good plays leave the next lesson locked, a weak play
-//     doesn't count, and the 3rd good play opens it;
-//   - 6 plays of any kind open it too, so no child is stuck;
+//   - from a fresh save: one good play says "Lesson learned!" and opens the
+//     next lesson;
+//   - one weak play opens it too, saying "Lesson done!", so no child is stuck;
 //   - an older save's finished lessons stay done, and replaying one says so;
 //   - a play is 20 rounds (CUR-12): every question of the lesson once before any
 //     comes again, never one twice in a row, and a round missed comes back in
 //     the next play (asked twice there, since the lesson holds fewer than 20).
-// It fails on the commit before CUR-6, where one play opened the next lesson.
+// It fails with the rule set back to 3 good plays (the next lesson stays locked).
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
@@ -142,40 +143,23 @@ const rule = await (async () => {
   await startFrom({});
   return page.evaluate(async () => (await import('/src/apps/reading/engine/practice.ts')).LEARN_RULE).catch(() => null);
 })();
-ok('the rule is one constant: 3 good plays of 80%, or 6 of any kind', rule?.goodPlays === 3 && rule?.goodShare === 0.8 && rule?.anyPlays === 6, JSON.stringify(rule));
+ok('the rule is one constant: 1 good play of 80%, or 1 of any kind (Alex, 2026-12-15)', rule?.goodPlays === 1 && rule?.goodShare === 0.8 && rule?.anyPlays === 1, JSON.stringify(rule));
 
-// ---- 3 good plays, and a weak one that doesn't count ----
+// ---- one good play learns it, and opens the next lesson ----
 await startFrom({});
-const one = await play(clean);
-ok('a good play: "Nice practice!", 1 of 3, and it leads back into practice', one.done.title === 'Nice practice!' && /1 of 3 good plays/.test(one.done.practice ?? '') && one.done.primary === 'Practice again', JSON.stringify(one.done));
-ok('after it there is no way on: no "Next lesson", nothing opened', !one.done.hasNext && !one.done.opened);
-await back();
-ok('the next lesson stays locked after 1 good play', (await stateOf(2)) === 'locked', await stateOf(2));
-ok('the card shows the practice', /practice 1 of 3/.test((await cards())[0]), (await cards())[0]);
-
-const poor = await play(weak);
-ok('a weak play doesn\'t count: still 1 of 3, and it says what a good play is', /1 of 3 good plays/.test(poor.done.practice ?? '') && /A good play is \d+ of \d+ first try/.test(poor.done.practice ?? ''), poor.done.practice);
-await back();
-
-const two = await play(clean);
-ok('2 good plays: 2 of 3', /2 of 3 good plays/.test(two.done.practice ?? ''), two.done.practice);
-await back();
-ok('the next lesson stays locked after 2 good plays', (await stateOf(2)) === 'locked', await stateOf(2));
-
-const three = await play(clean);
-ok('the 3rd good play: "Lesson learned!", and Lesson 2 opens', three.done.title === 'Lesson learned!' && three.done.opened === 'Lesson 2 is open now', JSON.stringify(three.done));
-ok('its done screen has "Next lesson" and "Play again", and no practice bar', three.done.hasNext && three.done.primary === 'Play again' && three.done.practice === null, JSON.stringify(three.done));
+ok('before any play, the next lesson is locked', (await stateOf(2)) === 'locked', await stateOf(2));
+const good = await play(clean);
+ok('a good play: "Lesson learned!", and Lesson 2 opens', good.done.title === 'Lesson learned!' && good.done.opened === 'Lesson 2 is open now', JSON.stringify(good.done));
+ok('its done screen has "Next lesson" and "Play again", and no practice bar', good.done.hasNext && good.done.primary === 'Play again' && good.done.practice === null, JSON.stringify(good.done));
 await back();
 ok('the library agrees: Lesson 1 done, Lesson 2 up next', (await stateOf(1)) === 'done' && (await stateOf(2)) === 'next');
 
-// ---- no child is stuck ----
-await startFrom({ lessonPractice: { 'k-ms-m-s-b-t': { good: 0, plays: 4 } } });
-const fifth = await play(weak);
+// ---- one play of any kind moves on too: no child is stuck ----
+await startFrom({});
+const weakOne = await play(weak);
+ok('a weak play: "Lesson done!", not "learned", and Lesson 2 opens', weakOne.done.title === 'Lesson done!' && weakOne.done.opened === 'Lesson 2 is open now', JSON.stringify(weakOne.done));
 await back();
-ok('a 5th weak play still leaves it locked', (await stateOf(2)) === 'locked' && fifth.done.title === 'Nice practice!', fifth.done.title);
-const sixth = await play(weak);
-ok('the 6th play of any kind moves on: "Lesson done!", not "learned", and Lesson 2 opens', sixth.done.title === 'Lesson done!' && sixth.done.opened === 'Lesson 2 is open now', JSON.stringify(sixth.done));
-await back();
+ok('the library agrees after a weak play: Lesson 2 up next', (await stateOf(2)) === 'next', await stateOf(2));
 
 // ---- an older save ----
 // Letter sounds' Lessons 1 and 2 done (CUR-11: one skill's lessons in a row)

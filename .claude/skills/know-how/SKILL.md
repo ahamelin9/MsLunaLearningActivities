@@ -1180,9 +1180,11 @@ Pitfalls that cost time:
 
 - **Symptom:** a check that plays a lesson once expects the next lesson to open,
   and now it stays locked; or you need to know that practice really holds.
-- **Cause:** a lesson is learned after 3 good plays (4 of 5 rounds right the first
-  time), or 6 plays of any kind (`LEARN_RULE`, `engine/practice.ts`). `completedLessons`
-  means learned from now on.
+- **Cause:** a lesson was learned after 3 good plays, or 6 plays of any kind
+  (`LEARN_RULE`, `engine/practice.ts`). Since 2026-12-15 (Alex: "unlock after
+  doing it one time rather than 3 times") one play of any kind opens the next
+  lesson, so this symptom only comes back if the rule goes up again.
+  `completedLessons` means learned.
 - **Fix:** to test what happens *after* a lesson, seed the save so the next play
   finishes it, whatever it's like: `lessonPractice: { [id]: { good: 2, plays: 5 } }`,
   then reload. `onLastPlay` in `moon-check.mjs` and `lesson-order-check.mjs` does it.
