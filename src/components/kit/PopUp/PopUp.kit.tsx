@@ -21,6 +21,12 @@ export default function PopUpKit() {
       <Specimen label="words alone" frame>
         <PopUp key={round} stay={KIT_STAY_MS} data-shot="kit-popup-words">A new car for your class train!</PopUp>
       </Specimen>
+      <Specimen label="lost: the try-again red (GAME-14)" frame>
+        <PopUp key={round} tone="lost" stay={KIT_STAY_MS} data-shot="kit-popup-lost">Whirlpool! Back 1 space.</PopUp>
+      </Specimen>
+      <Specimen label="at the bottom of its box (GAME-14)" frame>
+        <PopUp key={round} at="bottom" stay={KIT_STAY_MS} data-shot="kit-popup-bottom">Hot streak! +2 spaces!</PopUp>
+      </Specimen>
       <Specimen label="as in a game: pops, stays, goes" frame>
         <PopUp key={round} art={<Icon name="star" />} data-shot="kit-popup-game">+1 ticket!</PopUp>
       </Specimen>

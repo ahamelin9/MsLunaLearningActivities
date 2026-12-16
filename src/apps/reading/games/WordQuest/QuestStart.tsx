@@ -24,7 +24,7 @@ export const worldKinds = (i: number) => WORLDS[i].kinds.map(plural).join(', ');
  * My Explorers sits beside "Start the trip!", wearing the explorer's face,
  * where a child looks before a trip (GAME-12e; it was in the header).
  */
-export const QuestStart: React.FC<StartProps> = ({ onStart, say }) => {
+export const QuestStart: React.FC<StartProps> = ({ onStart, say, openKey }) => {
   // the save as it is now: My Explorers' Start over shows here at once (GAME-12d)
   const { world, stars } = useQuest().save;
 
@@ -67,6 +67,13 @@ export const QuestStart: React.FC<StartProps> = ({ onStart, say }) => {
           <span className={styles.explorers}>
             <Explorers />
           </span>
+          {/* what a stop, the landmark and the stars are: the power-up key
+              (GAME-17), after My Explorers, so it stays beside Start (GAME-12e) */}
+          {openKey && (
+            <ChunkyButton icon="key" data-shot="key-open-start" onClick={openKey}>
+              See all power-ups!
+            </ChunkyButton>
+          )}
         </div>
         <p className={styles.note}>
           Each right answer moves your explorer one stop. Reach the landmark in {MOST_QUESTIONS} questions or fewer to finish the

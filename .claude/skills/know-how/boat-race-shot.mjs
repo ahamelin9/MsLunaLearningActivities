@@ -4,7 +4,8 @@
 //
 //   node .claude/skills/know-how/boat-race-shot.mjs <port> <outDir> <light|dark> <WxH> [name=game10] [only=box|whirl]
 //
-// only=box takes the mystery box's shots alone, only=whirl the whirlpool's;
+// only=box takes the mystery box's shots alone, only=whirl the whirlpool's
+// (whirl-popped: its red pop-up, GAME-14);
 // motion=reduce takes them as an iPad set to Reduce Motion. Each box shot
 // prints the prize's animation and the box's (none under Reduce Motion).
 //
@@ -34,12 +35,21 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 
-const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', label = 'game10'] = process.argv.slice(2);
+// the label as name=…, as the usage says, or as the fifth word
+const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', fifth] = process.argv.slice(2).filter(a => !/^only=/.test(a));
+const label = process.argv.find(a => a.startsWith('name='))?.slice(5) ?? (fifth && !fifth.includes('=') ? fifth : 'game10');
 const [W, H] = size.split('x').map(Number);
 const dir = join(outDir, `${label}-${theme}`, size);
 mkdirSync(dir, { recursive: true });
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/** "Start the race!", then past how to play (GAME-18a), straight to the race. */
+const startRace = async () => {
+  await page.click(at('race-go'));
+  await page.waitForSelector(`${at('howto-skip')}, ${at('shell-play')}`);
+  if (await page.$(at('howto-skip'))) await page.click(at('howto-skip'));
+};
 const shot = n => page.screenshot({ path: join(dir, `${n}.png`) });
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
@@ -86,7 +96,7 @@ const choose = (players, level, asks) =>
 async function card(kind) {
   await open();
   await choose(1, 'level2', [kind]);
-  await page.click(at('race-go'));
+  await startRace();
   await page.waitForSelector(at('race-card'));
   await wait(900);
 }
@@ -106,7 +116,7 @@ await open();
 await choose(3, 'level1', ['about', 'title', 'details', 'offTopic']);
 await wait(500);
 await shot('start');
-await page.click(at('race-go'));
+await startRace();
 await page.waitForSelector(at('race-ready-go'));
 await wait(900);
 await shot('ready');
@@ -164,6 +174,15 @@ await page.click(at('race-end'));
 await page.waitForSelector(at('race-podium'), { timeout: 30000 });
 await wait(2500);
 await shot('done');
+
+// a miss, then right: "You got it!" in the tag's place (GAME-14)
+await card('title');
+for (const b of await page.$$(`${at('race-choice')}:not([data-choice="right"])`)) { await b.click(); break; }
+await wait(1400);
+await right();
+await page.waitForSelector(at('race-move'));
+await wait(700);
+await shot('late');
 }
 
 // a mystery box opening (GAME-10e): Medium races alone on a river of boxes
@@ -205,7 +224,7 @@ if (!only || only === 'box') {
     await page.click(`${at('race-length-pick')}[aria-label^="Medium"]`);
     await wait(200);
     await page.evaluate(() => { const real = Math.random; Math.random = () => 0.6; setTimeout(() => { Math.random = real; }, 800); });
-    await page.click(at('race-go'));
+    await startRace();
     let last = 'other';
     for (let t = 0; t < 400 && (want.length || !lunaShot); t++) {
       const now = await phase();
@@ -254,7 +273,7 @@ if (!only || only === 'whirl') {
   await page.click(`${at('race-length-pick')}[aria-label^="Short"]`);
   await wait(200);
   await page.evaluate(() => { const real = Math.random; Math.random = () => 0.9; setTimeout(() => { Math.random = real; }, 800); });
-  await page.click(at('race-go'));
+  await startRace();
   let last = 'other';
   let caughtAt = -1;
   let taken = 0;
@@ -273,6 +292,15 @@ if (!only || only === 'whirl') {
       if (caughtAt < 0 && kinds[from + 1] === 'whirl') {
         await shot('whirl-before');
         taken = 1;
+        // what the whirlpool did, popped up in the try-again red as it happens (GAME-14)
+        for (let w = 0; w < 80; w++) {
+          if (await page.$eval(at('race-popped'), e => e.dataset.state === 'in').catch(() => false)) {
+            await wait(400);
+            await shot('whirl-popped');
+            break;
+          }
+          await wait(50);
+        }
         // her move: onto the whirlpool, back, and the whirlpool gone
         for (let w = 0; w < 80; w++) {
           const h = await where('Luna');

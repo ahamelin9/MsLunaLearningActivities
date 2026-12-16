@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { UserProgress } from '@/types/user';
 import type { GradeLevel } from '@/types/reading';
-import { gamesFor } from '@/apps/reading/games';
-import { bucketsFor, lessonCovers } from '@/apps/reading/engine/buckets';
+import type { GameDef } from '@/apps/reading/engine/types';
+import { GAMES, gamesFor } from '@/apps/reading/games';
+import { bucketsFor, lessonCovers, type Bucket } from '@/apps/reading/engine/buckets';
 import { GRADES } from '@/data/readingCurriculum';
 import { soundManager } from '@/utils/audio';
-import { Chip, ChunkyButton, Modal, ProgressBar } from '@/components/kit';
+import { Chip, ChunkyButton, Highlight, holdsAll, ListRow, Modal, ProgressBar, searchWords, TextField } from '@/components/kit';
 import styles from './CheatSheet.module.scss';
 
 interface CheatSheetProps {
@@ -15,27 +16,99 @@ interface CheatSheetProps {
   onClose: () => void;
 }
 
+// any game, any lesson: what the sidebar lists and the panel shows
+type AnyGame = GameDef<unknown>;
+type LessonItem = { grade: GradeLevel; bucket: Bucket; number: number; lesson: Bucket['lessons'][number]['lesson'] };
+type Picked = { kind: 'game'; id: string } | { kind: 'lesson'; id: string; grade: GradeLevel };
+
+const gradeTitle = (id: GradeLevel) => GRADES.find(g => g.id === id)?.title ?? id;
+const gradesOf = (game: AnyGame) => game.grades.map(gradeTitle).join(', ');
+
+// the words a search looks through: everything its row and its panel show
+const gameText = (game: AnyGame) =>
+  [game.title, game.tag, game.area, game.objective, gradesOf(game), ...Object.values(game.description ?? {})].join(' ');
+const lessonText = (item: LessonItem) =>
+  [item.lesson.title, lessonCovers(item.lesson), item.bucket.name, item.bucket.description, `Lesson ${item.number}`, gradeTitle(item.grade)].join(' ');
+
 /**
- * The teacher's cheat sheet (CUR-8): what every lesson and game teaches, in
- * its own wide window behind the grown-up gate (it opens from Settings' "What
- * they learn"). One grade at a time, opening on the one being played: a table
- * of its skills (the buckets), each with its lessons in path order, what each
- * covers, and a bar of the ones learned on this device; then the grade's
- * games, each with its skill tag as on its Play Shelf tile (DES-33). 3rd & 4th
- * has no lessons, so only its games (GAME-11). All
- * of it comes from the lessons' and games' own data, so a new lesson shows up
- * by itself (cheatsheet-check.mjs, know-how). It names the letters and words a
- * lesson covers, which no child's screen does (heard, never shown).
+ * The teacher's corner (CUR-8, DES-38): what every game and lesson teaches,
+ * in its own wide window behind the grown-up gate (it opens from Settings'
+ * "What they learn"), laid out as a Mac's settings: a sidebar to pick from
+ * and a panel of the one picked. The sidebar has the grade at its top, then
+ * the grade's games, then its lessons by skill, opening on the grade being
+ * played. A search at the top looks through every grade, narrows the
+ * sidebar to what holds all its words (each row saying its grade), and
+ * marks the words wherever they show (Highlight). On a portrait iPad or a
+ * phone the list comes first, and a row opens its panel, with a way back.
+ * All of it comes from the lessons' and games' own data, so a new one shows
+ * up by itself (cheatsheet-check.mjs, know-how). It names the letters and
+ * words a lesson covers, which no child's screen does (heard, never shown).
  */
 export const CheatSheet: React.FC<CheatSheetProps> = ({ open, progress, onBack, onClose }) => {
   const [grade, setGrade] = useState<GradeLevel>(progress.selectedGrade ?? GRADES[0].id);
-  const buckets = bucketsFor(grade);
-  const lessons = buckets.reduce((n, bucket) => n + bucket.lessons.length, 0);
-  // the grade's own games (GAME-11): 3rd & 4th's, or the K–2 ones
-  const games = gamesFor(grade);
-  const title = GRADES.find(g => g.id === grade)?.title;
-  const learned = (bucket: (typeof buckets)[number]) =>
-    bucket.lessons.filter(({ lesson }) => progress.completedLessons.includes(lesson.id)).length;
+  const [query, setQuery] = useState('');
+  const words = searchWords(query);
+  const searching = words.length > 0;
+  // narrow screens show one side at a time: the list, or the panel
+  const [view, setView] = useState<'list' | 'panel'>('list');
+  // a new search starts the list at its top, where it says what it found
+  const listRef = useRef<HTMLElement>(null);
+
+  const allLessons = useMemo(
+    () =>
+      GRADES.flatMap(g =>
+        bucketsFor(g.id).flatMap(bucket => bucket.lessons.map(({ number, lesson }) => ({ grade: g.id, bucket, number, lesson })))
+      ),
+    []
+  );
+  const firstOf = (id: GradeLevel): Picked => {
+    const game = gamesFor(id)[0];
+    if (game) return { kind: 'game', id: game.id };
+    const lesson = allLessons.find(l => l.grade === id);
+    return lesson ? { kind: 'lesson', id: lesson.lesson.id, grade: id } : { kind: 'game', id: GAMES[0].id };
+  };
+  const [picked, setPicked] = useState<Picked>(() => firstOf(grade));
+
+  // what the sidebar lists: the grade's, or every grade's matches
+  const games = searching ? GAMES.filter(g => holdsAll(gameText(g), words)) : gamesFor(grade);
+  const lessons = searching ? allLessons.filter(l => holdsAll(lessonText(l), words)) : allLessons.filter(l => l.grade === grade);
+  const found = games.length + lessons.length;
+
+  // a search that leaves the picked one out shows its first match instead
+  const shown: Picked =
+    searching && !(picked.kind === 'game' ? games.some(g => g.id === picked.id) : lessons.some(l => l.lesson.id === picked.id && l.grade === picked.grade))
+      ? games[0]
+        ? { kind: 'game', id: games[0].id }
+        : lessons[0]
+          ? { kind: 'lesson', id: lessons[0].lesson.id, grade: lessons[0].grade }
+          : picked
+      : picked;
+
+  const pick = (p: Picked) => {
+    soundManager.playPop();
+    setPicked(p);
+    // one found in another grade takes the sidebar to its grade, for when
+    // the search is cleared
+    if (p.kind === 'lesson') setGrade(p.grade);
+    const game = p.kind === 'game' ? GAMES.find(g => g.id === p.id) : undefined;
+    if (game && !game.grades.includes(grade)) setGrade(game.grades[0]);
+    setView('panel');
+  };
+
+  // the lessons listed, by skill, in their grade and path order
+  const bySkill: { key: string; grade: GradeLevel; bucket: Bucket; items: LessonItem[] }[] = [];
+  for (const item of lessons) {
+    const key = `${item.grade}/${item.bucket.id}`;
+    const group = bySkill.find(g => g.key === key);
+    if (group) group.items.push(item);
+    else bySkill.push({ key, grade: item.grade, bucket: item.bucket, items: [item] });
+  }
+
+  // a search that finds nothing leaves the panel empty
+  const none = searching && found === 0;
+  const shownGame = !none && shown.kind === 'game' ? GAMES.find(g => g.id === shown.id) : undefined;
+  const shownLesson = !none && shown.kind === 'lesson' ? allLessons.find(l => l.lesson.id === shown.id && l.grade === shown.grade) : undefined;
+  const mark = (text: string) => <Highlight text={text} find={words} />;
 
   return (
     <Modal open={open} onClose={onClose} title="What they learn" data-shot="teaches" className={styles.sheet}>
@@ -43,100 +116,153 @@ export const CheatSheet: React.FC<CheatSheetProps> = ({ open, progress, onBack, 
         <ChunkyButton icon="arrow-left" onClick={onBack} data-shot="sheet-back">
           Back
         </ChunkyButton>
-        <span className={styles.grades} role="group" aria-label="Grade">
-          {GRADES.map(g => (
-            <ChunkyButton
-              key={g.id}
-              aria-pressed={grade === g.id}
-              data-shot={`sheet-grade-${g.id}`}
-              onClick={() => {
-                soundManager.playPop();
-                setGrade(g.id);
-              }}
-            >
-              {g.title}
-            </ChunkyButton>
-          ))}
-        </span>
+        <TextField
+          className={styles.search}
+          label="Search every grade"
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder="a game, a lesson, a skill or a word"
+          value={query}
+          onChange={e => {
+            setQuery(e.target.value);
+            setView('list');
+            listRef.current?.scrollTo({ top: 0 });
+          }}
+          data-shot="sheet-search"
+        />
       </div>
 
-      {/* a grade with no lessons (3rd & 4th, GAME-11) shows only its games */}
-      {lessons > 0 && (
-        <section className={styles.part}>
-          <h3 className={styles.partName}>{title} lessons</h3>
-          <p className={styles.note}>
-            {lessons} lessons in {buckets.length} skills. They open one at a time, in order; a lesson is learned once
-            it has been practiced enough. The bars count what was learned on this device.
-          </p>
-          <table className={styles.table} data-shot="sheet-lessons">
-            <thead>
-              <tr>
-                <th scope="col">Skill</th>
-                <th scope="col">Its lessons, in order</th>
-              </tr>
-            </thead>
-            <tbody>
-              {buckets.map(bucket => (
-                <tr key={bucket.id} data-skill={bucket.id}>
-                  <th scope="row" className={styles.skill}>
-                    <span className={styles.stack}>
-                      <span className={styles.name}>
-                        <span aria-hidden="true">{bucket.icon}</span> {bucket.name}
-                      </span>
-                      <span className={styles.desc}>{bucket.description}</span>
-                      <ProgressBar done={learned(bucket)} total={bucket.lessons.length} className={styles.bar} />
-                    </span>
-                  </th>
-                  <td>
-                    <ol className={styles.lessons}>
-                      {bucket.lessons.map(({ number, lesson }) => (
-                        <li key={lesson.id} className={styles.lesson} data-lesson={lesson.id}>
-                          <span className={styles.number}>Lesson {number}</span>
-                          <span className={styles.name}>{lesson.title}</span>
-                          <span className={styles.desc}>{lessonCovers(lesson)}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </td>
-                </tr>
+      <div className={styles.split} data-view={view}>
+        <nav ref={listRef} className={styles.sidebar} aria-label="Games and lessons" data-shot="sheet-list">
+          {searching ? (
+            <p className={styles.found} data-shot="sheet-found" role="status">
+              {found === 0 ? `Nothing found for “${query.trim()}”.` : `${found} found in all grades`}
+            </p>
+          ) : (
+            <span className={styles.grades} role="group" aria-label="Grade">
+              {GRADES.map(g => (
+                <ChunkyButton
+                  key={g.id}
+                  aria-pressed={grade === g.id}
+                  data-shot={`sheet-grade-${g.id}`}
+                  onClick={() => {
+                    soundManager.playPop();
+                    setGrade(g.id);
+                    setPicked(firstOf(g.id));
+                  }}
+                >
+                  {g.title}
+                </ChunkyButton>
               ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+            </span>
+          )}
 
-      <section className={styles.part}>
-        <h3 className={styles.partName}>The games</h3>
-        {/* a grade whose games are still to come (3rd & 4th before GAME-10) */}
-        {games.length === 0 ? (
-          <p className={styles.note}>The games for {title} are on their way.</p>
-        ) : (
-          <table className={styles.table} data-shot="sheet-games">
-            <thead>
-              <tr>
-                <th scope="col">Game</th>
-                <th scope="col">What it practices</th>
-              </tr>
-            </thead>
-            <tbody>
+          {games.length > 0 && (
+            <section className={styles.group} data-shot="sheet-games">
+              <h3 className={styles.groupName}>Games</h3>
               {games.map(game => (
-                <tr key={game.id} data-game={game.id}>
-                  <th scope="row" className={styles.skill}>
-                    <span className={styles.stack}>
-                      <span className={styles.name}>
-                        <span aria-hidden="true">{game.emoji}</span> {game.title}
-                      </span>
-                      {/* its tag, as on its Play Shelf tile (DES-33) */}
-                      <Chip variant="skill" className={styles.tag}>{game.tag}</Chip>
-                    </span>
-                  </th>
-                  <td className={styles.desc}>{game.objective}</td>
-                </tr>
+                <ListRow
+                  key={game.id}
+                  icon={game.emoji}
+                  label={mark(game.title)}
+                  note={searching ? mark(gradesOf(game)) : undefined}
+                  picked={shown.kind === 'game' && shown.id === game.id}
+                  onClick={() => pick({ kind: 'game', id: game.id })}
+                  data-shot="sheet-row"
+                  data-game={game.id}
+                />
               ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+            </section>
+          )}
+          {/* a grade whose games are still to come */}
+          {!searching && games.length === 0 && <p className={styles.found}>The games for {gradeTitle(grade)} are on their way.</p>}
+
+          {bySkill.map(group => (
+            <section key={group.key} className={styles.group} data-shot="sheet-skill" data-skill={group.bucket.id}>
+              <h3 className={styles.groupName}>
+                <span aria-hidden="true">{group.bucket.icon}</span> {mark(group.bucket.name)}
+                {searching && <span className={styles.groupGrade}> · {gradeTitle(group.grade)}</span>}
+              </h3>
+              {group.items.map(item => (
+                <ListRow
+                  key={`${item.grade}/${item.lesson.id}`}
+                  label={mark(item.lesson.title)}
+                  note={mark(`Lesson ${item.number}`)}
+                  picked={shown.kind === 'lesson' && shown.id === item.lesson.id && shown.grade === item.grade}
+                  onClick={() => pick({ kind: 'lesson', id: item.lesson.id, grade: item.grade })}
+                  data-shot="sheet-row"
+                  data-lesson={item.lesson.id}
+                  data-grade={item.grade}
+                />
+              ))}
+            </section>
+          ))}
+        </nav>
+
+        <article className={styles.panel} data-shot="sheet-panel" data-game={shownGame?.id} data-lesson={shownLesson?.lesson.id}>
+          <ChunkyButton variant="quiet" icon="arrow-left" className={styles.toList} onClick={() => setView('list')} data-shot="sheet-to-list">
+            All games and lessons
+          </ChunkyButton>
+
+          {shownGame && (
+            <>
+              <header className={styles.head}>
+                <h3 className={styles.title}>
+                  <span aria-hidden="true">{shownGame.emoji}</span> {mark(shownGame.title)}
+                </h3>
+                <span className={styles.chips}>
+                  {shownGame.area && <Chip variant="area">{mark(shownGame.area)}</Chip>}
+                  <Chip variant="skill">{mark(shownGame.tag)}</Chip>
+                </span>
+              </header>
+              <section className={styles.part}>
+                <h4 className={styles.partName}>What it practices</h4>
+                <p className={styles.lead}>{mark(shownGame.objective)}</p>
+              </section>
+              <section className={styles.part}>
+                <h4 className={styles.partName}>At each grade</h4>
+                <table className={styles.table}>
+                  <tbody>
+                    {shownGame.grades.map(g => (
+                      <tr key={g} data-grade={g}>
+                        <th scope="row">{mark(gradeTitle(g))}</th>
+                        <td>{mark(shownGame.description?.[g] ?? '')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            </>
+          )}
+
+          {shownLesson && (
+            <>
+              <header className={styles.head}>
+                <span className={styles.number}>
+                  {mark(`Lesson ${shownLesson.number}`)} · {mark(gradeTitle(shownLesson.grade))}
+                </span>
+                <h3 className={styles.title}>{mark(shownLesson.lesson.title)}</h3>
+              </header>
+              <section className={styles.part}>
+                <h4 className={styles.partName}>What it covers</h4>
+                <p className={styles.lead}>{mark(lessonCovers(shownLesson.lesson))}</p>
+              </section>
+              <section className={styles.part} data-shot="sheet-lesson-skill">
+                <h4 className={styles.partName}>Its skill</h4>
+                <p className={styles.skillName}>
+                  <span aria-hidden="true">{shownLesson.bucket.icon}</span> {mark(shownLesson.bucket.name)}
+                </p>
+                <p className={styles.desc}>{mark(shownLesson.bucket.description)}</p>
+                <ProgressBar
+                  done={shownLesson.bucket.lessons.filter(({ lesson }) => progress.completedLessons.includes(lesson.id)).length}
+                  total={shownLesson.bucket.lessons.length}
+                  className={styles.bar}
+                />
+              </section>
+            </>
+          )}
+        </article>
+      </div>
     </Modal>
   );
 };

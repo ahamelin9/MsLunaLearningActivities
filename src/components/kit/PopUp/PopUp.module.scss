@@ -17,6 +17,19 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
+
+  // lost (GAME-14): something taken away, edged and written in the try-again
+  // red, as a missed answer is (screens.md, rule 10)
+  &[data-tone='lost'] {
+    --popup-edge: var(--try-again-edge);
+    --popup-ink: var(--try-again-text);
+  }
+
+  // at the bottom of its box (GAME-14), where what's under it is done with
+  &[data-at='bottom'] {
+    top: auto;
+    bottom: var(--popup-top);
+  }
 }
 
 .pill {

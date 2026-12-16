@@ -50,6 +50,10 @@
 //   offers them all on "What part of speech?", and opens the next; world 8,
 //   the last, opens nothing and offers only Try again and Pick a world. Their
 //   newest kinds come up often, as hers.
+// - How each answer went, said where it is (GAME-14; screens.md, rule 10): a
+//   right one in a green Verdict, "Yes!" or "You got it!", what the word is
+//   and "Your explorer walks on!"; a first miss "Not quite. Try again!" and a
+//   second "Not this time." and what it is, both in the try-again red.
 // With `fit`, it also holds the start screen, every question and the end
 // screen to the stage at each iPad size (light only), in world 8, the one with
 // the most kinds: nothing scrolls, runs past or spills out of its button.
@@ -86,6 +90,11 @@ await page.evaluateOnNewDocument(() => {
   window.speechSynthesis.speak = u => setTimeout(() => u.onend?.(), 30);
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+// the words shown, never said, of how an answer went (GAME-14)
+const WQ = await page.evaluate(async () => {
+  const m = await import('/src/apps/reading/games/WordQuest/lines.ts');
+  return { MISS_SHOWN: m.MISS_SHOWN, WALKS_ON: m.WALKS_ON };
+});
 await page.evaluate(() => localStorage.clear());
 await page.reload({ waitUntil: 'networkidle0' });
 
@@ -163,6 +172,7 @@ const readQuestion = () =>
       mode: tap ? 'tap' : 'which',
       kind,
       answer,
+      word: sentence?.words[answer]?.word ?? null,
       prompt,
       oneOfKind: sentence && kind ? sentence.words.filter(w => w.kind === kind).length === 1 && canTap(sentence, kind) : null,
       choices: [...document.querySelectorAll('[data-shot="quest-kind"]')].map(b => b.textContent.trim()),
@@ -197,6 +207,9 @@ const nextReady = () => until(() => page.evaluate(() => Boolean(document.querySe
 const nextLabel = () => page.$eval(at('quest-next'), b => b.textContent.trim());
 const startTrip = async () => {
   await page.click(at('quest-go'));
+  // 3rd & 4th games show how to play first (GAME-18a, 18c): step past it
+  await page.waitForSelector(`${at('howto-skip')}, ${at('quest-question')}`, { timeout: 5000 }).catch(() => {});
+  if (await page.$(at('howto-skip'))) await page.click(at('howto-skip'));
   await page.waitForSelector(at('quest-question'));
   await wait(700);
 };
@@ -230,6 +243,7 @@ async function trip(name, kinds, plan, checks = {}) {
     asked.push(q);
     const heard = checks.lines ? await page.evaluate(() => window.__lunaSaid?.length ?? 0) : 0;
     const how = plan(i);
+    q.how = how;
     if (how === 'right') {
       await answer(q, true);
     } else {
@@ -241,6 +255,9 @@ async function trip(name, kinds, plan, checks = {}) {
         ok(`${name}: on "What part of speech?", the wrong kind greys out`, greyed);
         const line = await bubble();
         ok(`${name}: and Luna says what to look at`, /Not quite/.test(line), line);
+        // and it says so where the answer is, in the try-again red (GAME-14)
+        const said = await page.$eval(at('quest-result'), e => ({ text: e.textContent.trim(), tone: e.dataset.tone })).catch(() => null);
+        ok(`${name}: and a first miss says "${WQ.MISS_SHOWN}" where the answer is, in red (GAME-14)`, said?.text === WQ.MISS_SHOWN && said?.tone === 'missed', JSON.stringify(said));
       } else await wait(1200);
       if (how === 'late') {
         await answer(q, true);
@@ -265,6 +282,8 @@ async function trip(name, kinds, plan, checks = {}) {
       await wait(400);
       q.luna = await page.evaluate(n => (window.__lunaSaid ?? []).slice(n), heard);
     }
+    // how it went, in words where the answer is (GAME-14)
+    q.verdict = await page.$eval(at('quest-result'), e => ({ text: e.textContent.trim(), tone: e.dataset.tone })).catch(() => null);
     const after = await readQuestion();
     q.moved = after.stop - q.stop;
     q.walkedAfter = after.walked;
@@ -292,6 +311,17 @@ async function trip(name, kinds, plan, checks = {}) {
   ok(`${name}: "Read it to me" is there from the start`, asked.every(x => x.readToMe));
   const prompts = asked.filter(x => (x.mode === 'tap' ? x.prompt !== `Tap the ${x.kind} in this sentence.` : !/^What part of speech is \w+\?$/.test(x.prompt)));
   ok(`${name}: each question asks as hers`, prompts.length === 0, prompts[0]?.prompt);
+  // how each went, said where the answer is (GAME-14; screens.md, rule 10):
+  // right in green, with the explorer walking on; a second miss in red
+  const saidWrong = asked.filter(x => {
+    const v = x.verdict;
+    if (!v) return true;
+    const what = `“${x.word}” is ${/^[aeiou]/.test(x.kind) ? 'an' : 'a'} ${x.kind}.`;
+    if (x.how === 'shown') return v.tone !== 'missed' || v.text !== `Not this time. ${what}`;
+    return v.tone !== 'right' || v.text !== `${x.how === 'right' ? 'Yes!' : 'You got it!'} ${what} ${WQ.WALKS_ON}`;
+  });
+  ok(`${name}: each answer says how it went where it is: right in green, "${WQ.WALKS_ON}"; a second miss in red (GAME-14)`, saidWrong.length === 0,
+    saidWrong.slice(0, 2).map(x => `${x.how} ${x.word}: ${JSON.stringify(x.verdict)}`).join(' · '));
   if (checks.lines) {
     const defs = await page.evaluate(async () =>
       Object.fromEntries(Object.entries((await import('/src/data/grade34/kindsOfWords.ts')).KINDS).map(([k, v]) => [k, v.definition.text])));

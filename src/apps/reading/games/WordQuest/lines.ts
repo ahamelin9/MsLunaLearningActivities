@@ -31,3 +31,11 @@ export const WORLD_SAID: Line[] = WORLDS.map(w => ({ text: w.name }));
 /** a locked world's card tapped */
 export const LOCKED: Line = { text: 'This world opens when you reach the landmark of the world before it.' };
 
+// ---- on screen only, never said (GAME-14; screens.md, rule 10) ----
+// How an answer went, in a Verdict where the answer is: plain words, not
+// `{ text }` parts, so the voice render passes them by.
+
+/** A first miss, in the try-again red until the next answer. */
+export const MISS_SHOWN = 'Not quite. Try again!';
+/** After a right answer's line: the explorer has just walked a stop, on the map. */
+export const WALKS_ON = 'Your explorer walks on!';

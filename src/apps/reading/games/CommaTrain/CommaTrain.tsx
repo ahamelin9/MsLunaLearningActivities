@@ -43,6 +43,8 @@ import { Ticket, WordTrain } from './Train';
 import { EVERY_CAR_ON_SHORT, TicketSlots, everyCarOn } from './ClassTrain';
 import { TICKETS_PER_CAR } from './cars';
 import { TrainStart } from './TrainStart';
+import { TRAIN_KEY } from './trainKey';
+import { TRAIN_HOW_TO } from './TrainHowTo';
 import { RoundReview, RoundSummary } from './TrainEnd';
 import styles from './CommaTrain.module.scss';
 
@@ -121,9 +123,8 @@ export const CommaTrainPlay: React.FC<{ round: Round; api: GameApi }> = ({ round
 
   // the question is said as a round opens, once the shell's start has had its say
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      if (!api.answered()) pronunciation.speakText(ask.text);
-    }, FIRST_ASK_MS);
+    // it waits while the power-up key is open (GAME-17)
+    const id = window.setTimeout(() => api.whenFree(() => !api.answered() && pronunciation.speakText(ask.text)), FIRST_ASK_MS);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -485,6 +486,8 @@ export const commaTrain: GameDef<Round> = {
   sticker: 'quill',
   noBar: true,
   Start: TrainStart,
+  howTo: TRAIN_HOW_TO,
+  powerUps: TRAIN_KEY,
   Summary: RoundSummary,
   Review: RoundReview,
   again: { same: 'Play again', change: 'Pick a different level' },

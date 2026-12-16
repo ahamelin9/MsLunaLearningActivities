@@ -81,18 +81,42 @@
   }
 }
 
-// the boat whose turn it is, big, and what it's doing
+// the boat whose turn it is, big, and what it's doing, level with the
+// boats' chips, so there's room under it for a pop-up (GAME-14)
 .turn {
   display: flex;
+  align-self: start;
   align-items: center;
   gap: var(--space-4);
 }
 
 .turn-words {
+  position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+
+  // portrait: the chips sit under the words, so a pop-up goes to the
+  // GameSurface's top, in the room above the river
+  @include bp(narrow) {
+    position: static;
+  }
+}
+
+// what Luna's boat's move won or lost (GAME-14), centred under her line: the
+// PopUp sits --popup-top (space-4) into this slot, so the slot starts space-2
+// above the line's foot, leaving space-2 between them. At 1024×768 that's the
+// only room the river screen has.
+.pop-slot {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - var(--space-2));
+
+  @include bp(narrow) {
+    display: contents;
+  }
 }
 
 .turn-line {

@@ -43,6 +43,9 @@
 // tile, wrapping on a phone.
 // BUG-37: a Tile's time drops "about" (still read out) wherever its words
 // are too narrow for it, as on the iPad mini's Play Shelf, not only on a phone.
+// GAME-14: PopUp's lost tone is the try-again red, at="bottom" sits it at
+// its box's foot, and Verdict says how an
+// answer went, right in green, missed in red, in the reading font, bold.
 // GAME-13f: PopUp pops up at the top of its box, centred, lifted, edged in
 // the right green and in the reading font, never taking a tap; it stays to be
 // read, then goes, and under reduced motion is simply there, for as long.
@@ -50,6 +53,13 @@
 // well, in the ink) before its skill, and its description under them, in the
 // reading font a size down, not bold. GAME-16: that one sentence is all
 // (the teacher: "less wordy"), with no bold focus line under it.
+// DES-38: ListRow, the teacher's corner's sidebar row: no fill idle, the
+// card held, the action look picked (aria-current), a tap picking it; and
+// Highlight marking every word searched, any case, inside words too, on the
+// accent in its ink, never changing the words.
+// GAME-17: KeyTable, the power-up key's rows: a card with an edge and a
+// ledge, at least a chrome target tall, its picture in a well, a speaker on
+// it; held, it sinks; heard, the soft accent; a tap marks it heard alone.
 // Start Vite on 5199 first (or name another port), then from the repo root:
 //   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
@@ -620,6 +630,173 @@ ok('the picked button in a row takes the action colour, the others don\'t', awai
   const picked = row.find(b => b.getAttribute('aria-pressed') === 'true');
   return row.length === 3 && bg(picked) === action && row.filter(b => b !== picked).every(b => bg(b) !== action);
 }));
+
+// ── ListRow and Highlight (DES-38) ─────────────────────────────────────────
+// a role's colour where an element is (the Kit page shows light and dark panels)
+const rowLook = () => page.evaluate(() => {
+  const probe = (near, prop, role) => {
+    const s = document.createElement('span');
+    s.style[prop] = `var(${role})`;
+    near.append(s);
+    const c = getComputedStyle(s)[prop];
+    s.remove();
+    return c;
+  };
+  const look = sel => [...document.querySelectorAll(`[data-shot="${sel}"]`)].map(el => ({
+    fill: getComputedStyle(el).backgroundColor,
+    ink: getComputedStyle(el).color,
+    height: el.getBoundingClientRect().height,
+    current: el.getAttribute('aria-current'),
+    action: probe(el.parentElement, 'backgroundColor', '--action'),
+    actionInk: probe(el.parentElement, 'color', '--action-ink'),
+    card: probe(el.parentElement, 'backgroundColor', '--card'),
+    target: parseFloat(probe(el.parentElement, 'width', '--target-chrome'))
+  }));
+  return { idle: look('kit-row-idle'), picked: look('kit-row-picked'), pressed: look('kit-row-pressed') };
+});
+const rows38 = await rowLook();
+ok('an idle ListRow has no fill of its own, and is at least a chrome target tall', rows38.idle.length > 0 && rows38.idle.every(r => r.fill === 'rgba(0, 0, 0, 0)' && r.height >= r.target && !r.current),
+  rows38.idle.map(r => `${r.fill} ${r.height}px`).join('; '));
+ok('the picked ListRow takes the action look, as a pick-one button does, and is the current one', rows38.picked.length > 0 && rows38.picked.every(r => r.fill === r.action && r.ink === r.actionInk && r.current === 'true'),
+  rows38.picked.map(r => `${r.fill} vs ${r.action}`).join('; '));
+ok('a held ListRow takes the card', rows38.pressed.length > 0 && rows38.pressed.every(r => r.fill === r.card), rows38.pressed.map(r => r.fill).join('; '));
+const pickedIn = () => page.$$eval('[data-shot="kit-list"]', lists => lists.map(l => [...l.querySelectorAll('button')].findIndex(b => b.getAttribute('aria-current') === 'true')));
+const before38 = await pickedIn();
+const listRows38 = await page.$$('[data-shot="kit-list"] button');
+await listRows38[1].evaluate(b => b.scrollIntoView({ block: 'center' }));
+await listRows38[1].click();
+await sleep(150);
+const after38 = await pickedIn();
+ok('tapping a ListRow picks it, and only it', before38[0] === 0 && after38[0] === 1, `${before38} → ${after38}`);
+
+const marks38 = await page.evaluate(() => {
+  const probe = (near, prop, role) => {
+    const s = document.createElement('span');
+    s.style[prop] = `var(${role})`;
+    near.append(s);
+    const c = getComputedStyle(s)[prop];
+    s.remove();
+    return c;
+  };
+  const LINE = 'Students pick, add and fix commas in lists of three or more, and leave them out of lists of two.';
+  const at = sel => [...document.querySelectorAll(`[data-shot="${sel}"]`)].map(p => ({
+    text: p.textContent,
+    marks: [...p.querySelectorAll('mark')].map(m => m.textContent),
+    looks: [...p.querySelectorAll('mark')].every(m => getComputedStyle(m).backgroundColor === probe(p, 'backgroundColor', '--accent')
+      && getComputedStyle(m).color === probe(p, 'color', '--accent-ink'))
+  }));
+  return { LINE, plain: at('kit-mark-plain'), one: at('kit-mark-one'), two: at('kit-mark-two'), inside: at('kit-mark-inside') };
+});
+const same38 = list => list.length > 0 && list.every(p => p.text === marks38.LINE);
+ok('Highlight never changes the words, only marks them', same38(marks38.plain) && same38(marks38.one) && same38(marks38.two) && same38(marks38.inside));
+ok('… with nothing searched, nothing is marked', marks38.plain.every(p => p.marks.length === 0));
+ok('… one word is marked everywhere it is, on the accent in its ink', marks38.one.every(p => p.marks.join() === 'lists,lists' && p.looks), JSON.stringify(marks38.one[0]?.marks));
+ok('… two words are marked whatever their case', marks38.two.every(p => p.marks.join() === 'commas,two' && p.looks), JSON.stringify(marks38.two[0]?.marks));
+ok('… and inside a longer word', marks38.inside.every(p => p.marks.join() === 'ix'), JSON.stringify(marks38.inside[0]?.marks));
+const tryField38 = await page.$('[data-shot="kit-mark-try"]');
+const tryInput38 = await tryField38.evaluateHandle(p => p.parentElement.querySelector('input'));
+await tryInput38.evaluate(i => i.scrollIntoView({ block: 'center' }));
+await tryInput38.click();
+await tryInput38.evaluate(i => i.select());
+await page.keyboard.type('THREE');
+await sleep(150);
+const typed38 = await tryField38.evaluate(p => ({ value: p.parentElement.querySelector('input').value, marks: [...p.querySelectorAll('mark')].map(m => m.textContent).join() }));
+ok('typing in the search box marks what it now finds', typed38.marks === 'three', JSON.stringify(typed38));
+
+
+// ── KeyTable (GAME-17) ─────────────────────────────────────────────────────
+const keyLook = () => page.evaluate(() => {
+  const probe = (near, prop, role) => {
+    const s = document.createElement('span');
+    s.style[prop] = `var(${role})`;
+    near.append(s);
+    const c = getComputedStyle(s)[prop];
+    s.remove();
+    return c;
+  };
+  const look = sel => [...document.querySelectorAll(`[data-shot="${sel}"] [data-shot="key-row"]`)].map(el => ({
+    fill: getComputedStyle(el).backgroundColor,
+    border: getComputedStyle(el).borderTopColor,
+    ledge: getComputedStyle(el).boxShadow,
+    sunk: getComputedStyle(el).transform,
+    height: el.getBoundingClientRect().height,
+    well: getComputedStyle(el.querySelector('[aria-hidden="true"]')).backgroundColor,
+    speaker: !!el.querySelector('svg:last-child'),
+    name: el.querySelector('[data-part="name"]')?.textContent,
+    line: el.querySelector('[data-part="line"]')?.textContent,
+    card: probe(el.parentElement, 'backgroundColor', '--card'),
+    edge: probe(el.parentElement, 'color', '--edge'),
+    soft: probe(el.parentElement, 'backgroundColor', '--accent-soft'),
+    wellRole: probe(el.parentElement, 'backgroundColor', '--well'),
+    target: parseFloat(probe(el.parentElement, 'width', '--target-chrome'))
+  }));
+  return { idle: look('kit-key-idle'), pressed: look('kit-key-pressed'), hearing: look('kit-key-hearing') };
+});
+const keys17 = await keyLook();
+ok('an idle KeyTable row is a card with an edge and a ledge, as tappable things are, and at least a chrome target tall',
+  keys17.idle.length > 0 && keys17.idle.every(r => r.fill === r.card && r.border === r.edge && r.ledge !== 'none' && r.height >= r.target),
+  keys17.idle.map(r => `${r.fill} ${r.border} ${r.ledge} ${r.height}px`).join('; '));
+ok('… its picture sits in a well, its name and line are shown, and a speaker says it can be heard',
+  keys17.idle.every(r => r.well === r.wellRole && r.name && r.line && r.speaker));
+ok('a held row sinks onto its ledge', keys17.pressed.length > 0 && keys17.pressed.every(r => r.sunk !== 'none'), keys17.pressed.map(r => r.sunk).join('; '));
+ok('the row being heard takes the soft accent', keys17.hearing.length > 0 && keys17.hearing.every(r => r.fill === r.soft), keys17.hearing.map(r => `${r.fill} vs ${r.soft}`).join('; '));
+const hearingIn = () => page.$$eval('[data-shot="kit-key-tap"]', ts => ts.map(t => [...t.querySelectorAll('[data-shot="key-row"]')].map(r => r.dataset.state ?? '').join('|')));
+const before17 = await hearingIn();
+const tapRows17 = await page.$$('[data-shot="kit-key-tap"] [data-shot="key-row"]');
+await tapRows17[1]?.evaluate(b => b.scrollIntoView({ block: 'center' }));
+await tapRows17[1]?.click();
+await sleep(150);
+const after17 = await hearingIn();
+ok('tapping a row marks it as the one being heard, and only it', before17[0] === '||' && after17[0] === '|hearing|', `${before17[0]} → ${after17[0]}`);
+
+// ── HowTo (GAME-18a) ───────────────────────────────────────────────────────
+const howLook = () => page.evaluate(() => {
+  const probe = (near, role) => {
+    const s = document.createElement('span');
+    s.style.backgroundColor = `var(${role})`;
+    near.append(s);
+    const c = getComputedStyle(s).backgroundColor;
+    s.remove();
+    return c;
+  };
+  return [0, 1, 2].map(at => {
+    const root = document.querySelector(`[data-shot="kit-howto-${at}"]`);
+    if (!root) return null;
+    const sections = [...root.querySelectorAll('[data-shot="howto-section"]')];
+    return {
+      step: Number(root.querySelector('[data-shot="howto"]')?.dataset.step),
+      fills: sections.map(s => getComputedStyle(s, '::before').backgroundColor),
+      tall: sections.map(s => s.getBoundingClientRect().height),
+      current: sections.findIndex(s => s.getAttribute('aria-current') === 'step'),
+      back: !!root.querySelector('[data-shot="howto-back"]'),
+      next: root.querySelector('[data-shot="howto-next"]')?.textContent.trim(),
+      line: root.querySelector('[data-shot="howto-line"]')?.textContent.trim(),
+      action: probe(root, '--action'),
+      well: probe(root, '--well'),
+      target: (() => { const s = document.createElement('span'); s.style.display = 'block'; s.style.width = 'var(--target-chrome)'; root.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; })()
+    };
+  });
+});
+const how18 = await howLook();
+const [first18, on18, last18] = how18;
+ok('HowTo: the bar is a section a step, each a chrome target tall to tap',
+  how18.every(h => h && h.fills.length === 3 && h.tall.every(t => t >= h.target)),
+  how18.map(h => h && `${h.fills.length} sections, ${h.tall.join('/')}px vs ${h.target}`).join('; '));
+ok('… done and current sections take the action fill, the rest the well',
+  how18.every(h => h && h.fills.every((f, i) => f === (i <= h.step ? h.action : h.well)) && h.current === h.step),
+  how18.map(h => h && h.fills.join(' | ')).join('; '));
+ok('… the step\'s line shows under the bar', how18.every(h => h && h.line && h.line.length > 10));
+ok('… no Back on the first step, Back after it', first18 && !first18.back && on18?.back && last18?.back);
+ok('… Next says "Next", and "Let\'s play!" on the last step',
+  first18?.next === 'Next' && on18?.next === 'Next' && last18?.next === 'Let’s play!', `${first18?.next} / ${on18?.next} / ${last18?.next}`);
+const firstSections = await page.$$('[data-shot="kit-howto-0"] [data-shot="howto-section"]');
+await firstSections[2]?.evaluate(b => b.scrollIntoView({ block: 'center' }));
+await firstSections[2]?.click();
+// past the fill's colour change (--dur-quick)
+await sleep(600);
+const tapped18 = (await howLook())[0];
+ok('… a section\'s tap opens its step, and the bar fills up to it',
+  tapped18?.step === 2 && tapped18.fills.every(f => f === tapped18.action) && tapped18.back, `step ${tapped18?.step}`);
 
 // ── the picked Tile (DES-9c, Grade Select) ─────────────────────────────────
 // the pick-one set; CUR-9's pick-many set carries data-set="many"
@@ -1204,6 +1381,34 @@ await new Promise(r => setTimeout(r, 100));
 let pops = await popUpNow();
 ok('PopUp pops up with the shared pop, lifted, edged in the right green, in the reading font, at the top of its box and centred', pops.stays.pop === 'luna-pop' && pops.stays.font === 'Andika' && pops.stays.lifted && pops.stays.green && pops.stays.atTop === 16 && pops.stays.centred && pops.stays.seen, JSON.stringify(pops.stays));
 ok('… it never takes a tap, on --z-float, and a screen reader hears it', pops.stays.taps === 'none' && pops.stays.z === '20' && pops.stays.status === 'status', JSON.stringify(pops.stays));
+// the lost tone (GAME-14): the try-again red, edge and words, as a miss is
+const lostPop = await page.evaluate(() => {
+  const pill = document.querySelector('[data-shot="kit-popup-lost"]');
+  const root = pill.parentElement;
+  const probe = v => {
+    const p = document.createElement('span');
+    p.style.color = `var(${v})`;
+    root.append(p);
+    const c = getComputedStyle(p).color;
+    p.remove();
+    return c;
+  };
+  const s = getComputedStyle(pill);
+  const won = getComputedStyle(document.querySelector('[data-shot="kit-popup"]'));
+  return {
+    red: s.borderTopColor === probe('--try-again-edge') && s.color === probe('--try-again-text'),
+    wonGreen: won.borderTopColor === probe('--right-edge'),
+    lifted: s.boxShadow !== 'none',
+    font: s.fontFamily.split(',')[0].replace(/["']/g, '')
+  };
+});
+ok('a lost PopUp (GAME-14) is edged and written in the try-again red, lifted, in the reading font; a won one stays green', lostPop.red && lostPop.wonGreen && lostPop.lifted && lostPop.font === 'Andika', JSON.stringify(lostPop));
+const lowPop = await page.evaluate(() => {
+  const root = document.querySelector('[data-shot="kit-popup-bottom"]').parentElement;
+  const box = root.offsetParent;
+  return { fromBottom: box.clientHeight - (root.offsetTop + root.offsetHeight), fromTop: root.offsetTop };
+});
+ok('… and at="bottom" sits at the bottom of its box, as far in as one at the top', lowPop.fromBottom === 16 && lowPop.fromTop > 16, JSON.stringify(lowPop));
 await new Promise(r => setTimeout(r, 2000));
 pops = await popUpNow();
 ok('… as in a game it stays to be read (2 s in)', pops.game.state === 'in' && pops.game.seen, JSON.stringify(pops.game));
@@ -1218,6 +1423,44 @@ ok('reduced motion: PopUp is simply there, with no pop, and still stays to be re
 await new Promise(r => setTimeout(r, 1300));
 pops = await popUpNow();
 ok('… then goes at once', pops.game.state === 'gone' && !pops.game.seen, JSON.stringify(pops.game));
+await page.evaluate(() => document.documentElement.removeAttribute('data-reduced-motion'));
+
+// ── Verdict (GAME-14): how an answer went, in green or red, where it is ──
+const verdictNow = () => page.evaluate(() => {
+  const one = (shot, fill, edge, ink) => {
+    const v = document.querySelector(`[data-shot="${shot}"]`);
+    const probe = name => {
+      const p = document.createElement('span');
+      p.style.color = `var(${name})`;
+      v.parentElement.append(p);
+      const c = getComputedStyle(p).color;
+      p.remove();
+      return c;
+    };
+    const s = getComputedStyle(v);
+    return {
+      colours: s.backgroundColor === probe(fill) && s.borderTopColor === probe(edge) && s.color === probe(ink),
+      font: s.fontFamily.split(',')[0].replace(/["']/g, ''),
+      size: s.fontSize,
+      bold: Number(s.fontWeight) >= 700,
+      pop: s.animationName,
+      status: v.getAttribute('role')
+    };
+  };
+  return {
+    right: one('kit-verdict-right', '--right-soft', '--right-edge', '--right-text'),
+    missed: one('kit-verdict-missed', '--try-again-soft', '--try-again-edge', '--try-again-text')
+  };
+});
+let verdicts = await verdictNow();
+ok('Verdict says how an answer went: right in the right green, missed in the try-again red, in the reading font, bold, popping up, heard by a screen reader',
+  verdicts.right.colours && verdicts.missed.colours && verdicts.right.font === 'Andika' && verdicts.right.size === '22px' &&
+    verdicts.right.bold && verdicts.missed.bold && verdicts.right.pop === 'luna-pop' && verdicts.right.status === 'status',
+  JSON.stringify(verdicts));
+await page.evaluate(() => document.documentElement.setAttribute('data-reduced-motion', ''));
+await new Promise(r => setTimeout(r, 100));
+verdicts = await verdictNow();
+ok('reduced motion: Verdict is simply there, with no pop', verdicts.right.pop === 'none' && verdicts.missed.pop === 'none', JSON.stringify(verdicts));
 await page.evaluate(() => document.documentElement.removeAttribute('data-reduced-motion'));
 
 // ── the arch at any width (DES-26) ──

@@ -1,0 +1,64 @@
+// Boat Race's how-to steps (GAME-18a): the question card's look in small
+// (a card, the passage, the question, four answers two by two) and the
+// river, each filling the steps' stage. Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--space-16) * 14);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
+
+.passage {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--well);
+  font: var(--text-read);
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  font: var(--text-label);
+  text-align: center;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--target-gap);
+}
+
+// under a power-up's river (GAME-18b): the boat's chip, as under the race's,
+// with what it holds, and the hot streak's "🔥 +2" beside it when it pays
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+// the river as wide as the stage, as in the race; its three rows as tall as
+// the race's, or shorter where the stage hasn't room for them and a turn's
+// chip under them (the smaller iPads). The steps' stage is a size container.
+.river {
+  --row: min(calc(var(--space-16) + var(--space-12)), calc((100cqh - var(--space-16) - var(--space-3)) / 3));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}

@@ -182,7 +182,12 @@ changed screens.
   The game's perch (her line, a no-tail bubble, "Hear my clue") and the
   stage's flash: `perch-check.mjs` (DES-22a), which also checks a won
   round's garden and petals (DES-11). Review shots of a win:
-  `win-shot.mjs` next to it.
+  `win-shot.mjs` next to it. The power-up key on the perch and the 3rd &
+  4th start pages (GAME-17): `powerup-key-check.mjs`, shots with
+  `powerup-key-shot.mjs` (know-how, "Does the power-up key match the game").
+  How to play, step by step (GAME-18a): `howto-check.mjs` (and
+  `--reduced-motion`), each step's first and last frame with
+  `howto-shot.mjs` (know-how, "Do the how-to steps go where they say").
 - Luna's icons (DES-31): `node .claude/skills/know-how/icon-make.mjs 5199 public`
   makes the tab's `icon.svg` and the home screen PNGs from the kit's Luna
   (her face, idle, on `--ground`); run it again whenever her drawing or her

@@ -11,6 +11,8 @@ export const SHAPES = {
   clock: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
   unlock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 7.6-1.8" /></>,
+  // the power-up key (GAME-17): a round bow, a shaft and two teeth
+  key: <><circle cx="7.5" cy="12" r="4" /><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5" /></>,
   'chevron-left': <path d="M15 5l-7 7 7 7" />,
   'chevron-right': <path d="M9 5l7 7-7 7" />,
   'arrow-left': <path d="M19 12H5M11 6l-6 6 6 6" />,

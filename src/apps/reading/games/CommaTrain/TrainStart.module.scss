@@ -1,21 +1,22 @@
 // Comma Train's start screen (GAME-13a, GAME-13c), in hers' order: the
 // welcome line (GAME-13f); the tickets bar; the rule box; the four levels
-// in a row; the comma switch with Start beside it; the class train's strip across the foot. On a portrait
-// iPad the levels go two by two and Start under the switch. Kit buttons,
+// in a row; the comma switch with the power-up key (GAME-17) and Start
+// beside it; the class train's strip across the foot. On a portrait iPad the
+// levels go two by two, and the key and Start under the switch. Kit buttons,
 // roles and the space scale only.
 
 @use 'styles/mixins' as *;
 
 .start {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    'welcome welcome'
-    'tickets tickets'
-    'rule rule'
-    'levels levels'
-    'comma go'
-    'train train';
+    'welcome welcome welcome'
+    'tickets tickets tickets'
+    'rule rule rule'
+    'levels levels levels'
+    'comma key go'
+    'train train train';
   align-items: center;
   gap: var(--space-4) var(--space-8);
   width: 100%;
@@ -23,9 +24,18 @@
   font-family: var(--font-read);
   color: var(--ink);
 
+  // the key beside Start, so the page is no taller than before it (on a
+  // phone's bigger type, beside the comma switch would stack its buttons)
   @include bp(narrow) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'welcome' 'tickets' 'rule' 'levels' 'comma' 'go' 'train';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'welcome welcome'
+      'tickets tickets'
+      'rule rule'
+      'levels levels'
+      'comma comma'
+      'key go'
+      'train train';
   }
 
   @include bp(short) {
@@ -52,6 +62,21 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
+
+  @include bp(narrow) {
+    justify-self: start;
+  }
+}
+
+// "See all power-ups!" (GAME-17)
+.key {
+  grid-area: key;
+  justify-self: center;
+
+  // in a portrait pair with Start, the two meet in the middle
+  @include bp(narrow) {
+    justify-self: end;
+  }
 }
 
 .train {

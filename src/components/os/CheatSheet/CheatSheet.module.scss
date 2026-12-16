@@ -1,25 +1,122 @@
-// The teacher's cheat sheet (CUR-8): the kit Modal holds it; this lays out its
-// grade row and tables with roles and the space scale. A table is a one-off
-// here, so it stays in this folder (components.md: twice makes a component).
+// The teacher's corner (CUR-8, DES-38): the kit Modal holds it; this lays
+// out its search row, the sidebar and the panel with roles and the space
+// scale, as a Mac's settings. The sidebar's rows are the kit's ListRow, and
+// the search's marks its Highlight; the grade table is a one-off here.
 
-// its own wide window: the Modal's width token, on its card (className is the
-// card's width only)
+@use 'styles/mixins' as *;
+
+// its own wide window, the screen's whole height: the Modal's width token
+// on its card, and the card's height (className is the card's layout only),
+// so the sidebar and the panel each scroll on their own
 .sheet {
   --modal-width: calc(var(--space-16) * 16);
+
+  height: 100%;
+  overflow: hidden;
 }
 
 .top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-end;
   gap: var(--space-3);
 }
 
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+.split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(var(--space-16) * 4.5) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.sidebar,
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+// the list on a well, as a Mac's sidebar is set apart from its page
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-tile);
+  background: var(--well);
+}
+
+// the four grades two by two, the list's width
 .grades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.found {
+  padding: var(--space-2) var(--space-3);
+  font: var(--text-label-small);
+  color: var(--ink-soft);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.groupName {
+  padding: var(--space-1) var(--space-3);
+  font: var(--text-tag);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-tag);
+  color: var(--ink-soft);
+}
+
+.groupGrade {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// only on narrow screens, where the panel stands alone
+.toList {
+  display: none;
+  align-self: flex-start;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font: var(--text-display-m);
+  color: var(--ink);
+}
+
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+// "Lesson 3 · Kindergarten", as on the library's lesson cards
+.number {
+  font: var(--text-tag);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-tag);
+  color: var(--accent-text);
 }
 
 .part {
@@ -37,58 +134,12 @@
   color: var(--accent-text);
 }
 
-.note {
-  font: var(--text-label-small);
-  color: var(--ink-soft);
+.lead {
+  font: var(--text-label);
+  color: var(--ink);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-
-  th,
-  td {
-    padding: var(--space-3);
-    vertical-align: top;
-  }
-
-  thead th {
-    padding-block: var(--space-2);
-    font: var(--text-tag);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-tag);
-    color: var(--ink-soft);
-    border-bottom: var(--border-regular) solid var(--edge);
-  }
-
-  tbody tr + tr {
-    border-top: var(--border-hair) solid var(--edge);
-  }
-
-  // the first column on the paper's edge, the rest from it
-  th:first-child {
-    padding-inline-start: 0;
-  }
-
-  td:last-child {
-    padding-inline-end: 0;
-  }
-}
-
-// wide enough for its bar and "1 of 5 lessons done" on one line
-.skill {
-  width: calc(var(--space-16) * 4);
-}
-
-// a cell's lines, one under the other (the cell itself stays a table cell)
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.name {
+.skillName {
   font: var(--text-label);
   color: var(--ink);
 }
@@ -98,36 +149,51 @@
   color: var(--ink-soft);
 }
 
-.lessons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
-}
-
-// its number in a narrow column, its title and what it covers beside it
-.lesson {
-  display: grid;
-  grid-template-columns: calc(var(--space-16) * 1.5) 1fr;
-  align-items: baseline;
-  column-gap: var(--space-2);
-}
-
-// "Lesson 3", as on the library's lesson cards
-.number {
-  grid-row: span 2;
-  font: var(--text-tag);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-tag);
-  color: var(--accent-text);
-}
-
-// under the skill's line, a little apart from it
 .bar {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
-// a game's tag (DES-33), under its name, as wide as its words
-.tag {
-  align-self: flex-start;
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    vertical-align: top;
+    font: var(--text-label-small);
+  }
+
+  th {
+    width: calc(var(--space-16) * 2);
+    padding-inline-start: 0;
+    color: var(--ink);
+  }
+
+  td {
+    padding-inline-end: 0;
+    color: var(--ink-soft);
+  }
+
+  tr + tr {
+    border-top: var(--border-hair) solid var(--edge);
+  }
+}
+
+// portrait iPads and phones: one side at a time, the list first, as on an
+// iPhone's Settings
+@include bp(narrow) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split[data-view='list'] .panel,
+  .split[data-view='panel'] .sidebar {
+    display: none;
+  }
+
+  .toList {
+    display: inline-flex;
+  }
 }

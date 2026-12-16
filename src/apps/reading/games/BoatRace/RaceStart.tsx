@@ -5,7 +5,6 @@ import { cx } from '@/utils/cx';
 import { soundManager } from '@/utils/audio';
 import { ChunkyButton } from '@/components/kit';
 import { ASKS, BOATS, BOAT_RACE_ID, LENGTHS, LEVELS, LUNA_BOAT, MOST_PLAYERS, pickBoat, setupOf, toggleAsk, type RaceSetup } from './race';
-import { SPACE_PICTURE } from './River';
 import { Boat } from './Boat';
 import { PLAYERS_SAID, SOLO_NOTE } from './lines';
 import styles from './RaceStart.module.scss';
@@ -17,7 +16,7 @@ import styles from './RaceStart.module.scss';
  * the device (`storageService.gameSetup`), so the next race opens on them.
  * Luna says the game's mission as it opens (the shell), and each player count.
  */
-export const RaceStart: React.FC<StartProps> = ({ onStart, say }) => {
+export const RaceStart: React.FC<StartProps> = ({ onStart, say, openKey }) => {
   const [setup, setSetup] = useState<RaceSetup>(() => setupOf(storageService.gameSetup(BOAT_RACE_ID)));
 
   const change = (next: RaceSetup) => {
@@ -157,14 +156,12 @@ export const RaceStart: React.FC<StartProps> = ({ onStart, say }) => {
           </div>
         </section>
 
-        {/* 5. what the river's spaces do, and the hot streak (GAME-10c) */}
-        <ul className={styles.key} aria-label="The river’s spaces" data-shot="race-key">
-          <li>{SPACE_PICTURE.star} ahead 2</li>
-          <li>{SPACE_PICTURE.rocket} ahead 3</li>
-          <li>{SPACE_PICTURE.box} a surprise</li>
-          <li>{SPACE_PICTURE.whirl} back 1</li>
-          <li>🔥 3 first tries in a row: 2 more</li>
-        </ul>
+        {/* 5. what the river's spaces, a box's prizes and the hot streak do: the power-up key (GAME-17) */}
+        {openKey && (
+          <ChunkyButton icon="key" className={styles.key} data-shot="key-open-start" onClick={openKey}>
+            See all power-ups!
+          </ChunkyButton>
+        )}
 
         <ChunkyButton
           variant="action"

@@ -1,0 +1,61 @@
+// ListRow (DES-38): component tokens first; pressed and picked swap only
+// these. It sits on a list's well, so idle has no fill of its own; the
+// picked row takes the action look, as a pick-one ChunkyButton's does, since
+// the soft accent stands only 1.05:1 off the well.
+
+@use 'styles/mixins' as *;
+
+.row {
+  --row-fill: transparent;
+  --row-ink: var(--ink);
+  --row-note: var(--ink-soft);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--target-chrome);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-tile);
+  background: var(--row-fill);
+  color: var(--row-ink);
+  font-family: var(--font-read);
+  text-align: start;
+  cursor: pointer;
+
+  &:active,
+  &[data-state~='pressed'] {
+    --row-fill: var(--card);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.row[data-state~='picked'] {
+  --row-fill: var(--action);
+  --row-ink: var(--action-ink);
+  --row-note: var(--action-ink);
+}
+
+.icon {
+  flex: none;
+  font: var(--text-label);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  font: var(--text-label);
+}
+
+.note {
+  font: var(--text-label-small);
+  color: var(--row-note);
+}

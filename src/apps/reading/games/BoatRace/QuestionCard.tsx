@@ -32,6 +32,10 @@ interface QuestionCardProps {
   race: React.ReactNode;
   /** whose turn it is, before the question */
   lead: React.ReactNode;
+  /** how the answer went, in green or red, in the tag's place beside whose turn (GAME-14) */
+  verdict?: React.ReactNode;
+  /** what a move just won or lost, popping up at the card's foot over the answers, done with by then, clear of the map and a box's prize (GAME-14) */
+  popUp?: React.ReactNode;
   /** once it's answered: "Move my boat 2!" (then what the boat is doing), or "Next player", in place of Hint and Read it to me */
   result: React.ReactNode;
   /** answers can't be tapped now (a line is being said, the boat is moving) */
@@ -62,6 +66,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   ask,
   race,
   lead,
+  verdict,
+  popUp,
   result,
   locked,
   onChoose,
@@ -111,15 +117,19 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         <div className={styles.aside}>
           <div className={styles.pills}>
             {lead}
-            {/* once it's answered, the kind gives way to the move, keeping its room so nothing jumps */}
-            <span
-              className={styles.tag}
-              data-shot={over ? undefined : 'race-tag'}
-              data-gone={over || undefined}
-              aria-hidden={over || undefined}
-            >
-              {def.name}
-            </span>
+            {/* how the answer went takes the kind's place, in a row that keeps
+                its height for it (GAME-14); once it's answered without one, the
+                kind gives way to the move, keeping its room so nothing jumps */}
+            {verdict ?? (
+              <span
+                className={styles.tag}
+                data-shot={over ? undefined : 'race-tag'}
+                data-gone={over || undefined}
+                aria-hidden={over || undefined}
+              >
+                {def.name}
+              </span>
+            )}
           </div>
           <span className={styles.side} data-shot="race-side">
             {over ? (
@@ -218,6 +228,10 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           ))}
         </p>
       )}
+
+      {/* what a move won or lost pops up at the foot, over the answers, which
+          are done with by then: clear of the map and a box's prize (GAME-14) */}
+      {popUp}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { WORLDS, kindLines, plural, type WordKind } from '@/data/grade34/kindsOf
 import { pronunciation, type SpeechPart } from '@/utils/pronunciation';
 import { afterMotion } from '@/utils/motion';
 import { dataState } from '@/utils/cx';
-import { Chip, Choice, ChunkyButton } from '@/components/kit';
+import { Chip, Choice, ChunkyButton, Verdict } from '@/components/kit';
 import { GameSurface } from '../shared/GameSurface/GameSurface';
 import { StagePrompt } from '../shared/StagePrompt/StagePrompt';
 import {
@@ -21,9 +21,11 @@ import {
   type Question,
   type TripResult
 } from './quest';
-import { GOT_IT, MISS_WHICH, NOT_THIS_TIME, SO_CLOSE, WHICH_ASK, YES } from './lines';
+import { GOT_IT, MISS_SHOWN, MISS_WHICH, NOT_THIS_TIME, SO_CLOSE, WALKS_ON, WHICH_ASK, YES } from './lines';
 import { WorldMap } from './WorldMap';
 import { QuestStart } from './QuestStart';
+import { QUEST_KEY } from './questKey';
+import { QUEST_HOW_TO } from './QuestHowTo';
 import { TripReview, TripSummary, nextWorld } from './QuestEnd';
 import styles from './WordQuest.module.scss';
 
@@ -106,9 +108,8 @@ export const WordQuestPlay: React.FC<{ round: Round; api: GameApi }> = ({ round,
   // each question is said as it opens; the first only once the shell's start has had its say
   useEffect(() => {
     const id = window.setTimeout(
-      () => {
-        if (index > 0 || !api.answered()) pronunciation.speakSequence(asked(q));
-      },
+      // it waits while the power-up key is open (GAME-17)
+      () => api.whenFree(() => (index > 0 || !api.answered()) && pronunciation.speakSequence(asked(q))),
       index === 0 ? FIRST_ASK_MS : 0
     );
     return () => window.clearTimeout(id);
@@ -204,6 +205,18 @@ export const WordQuestPlay: React.FC<{ round: Round; api: GameApi }> = ({ round,
 
   const nextLabel = stop >= STOPS ? 'Reach the landmark!' : index + 1 >= MOST_QUESTIONS ? 'See how far you got' : 'Next question';
   const solved = ask.ended !== null;
+  // how the answer went, in green or red where it is (GAME-14; screens.md,
+  // rule 10): a right one says the explorer walked on, a first miss to try
+  // again, and a second what it was
+  const an = /^[aeiou]/.test(q.kind) ? 'an' : 'a';
+  const went =
+    ask.ended === 'right'
+      ? { tone: 'right' as const, said: `${ask.misses === 0 ? YES.text : GOT_IT.text} “${word.word}” is ${an} ${q.kind}. ${WALKS_ON}` }
+      : ask.ended === 'shown'
+        ? { tone: 'missed' as const, said: `${NOT_THIS_TIME.text} “${word.word}” is ${an} ${q.kind}.` }
+        : ask.misses > 0
+          ? { tone: 'missed' as const, said: MISS_SHOWN }
+          : null;
 
   // what's asked of the marked word, said with it on screen: "What part of speech is “smiled”?"
   const marked = (
@@ -339,12 +352,13 @@ export const WordQuestPlay: React.FC<{ round: Round; api: GameApi }> = ({ round,
 
         {/* once it's answered: what it was, and the way on; the row keeps its room before */}
         <div className={styles.after} data-shot="quest-after">
+          {went && (
+            <Verdict key={went.said} tone={went.tone} className={styles.result} data-shot="quest-result">
+              {went.said}
+            </Verdict>
+          )}
           {solved && (
             <>
-              <p className={styles.result} data-shot="quest-result" data-state={ask.ended ?? undefined}>
-                {ask.ended === 'right' ? (ask.misses === 0 ? 'Yes! ' : 'You got it! ') : 'Not this time. '}“{word.word}” is{' '}
-                {/^[aeiou]/.test(q.kind) ? 'an' : 'a'} {q.kind}.
-              </p>
               {/* it waits for "Yes! … is a noun.": the next question can't be answered while the shell still says it */}
               <ChunkyButton
                 variant="action"
@@ -390,6 +404,8 @@ export const wordQuest: GameDef<Round> = {
   // no countdown: 3rd & 4th has none (GAME-11), and hers has no timer
   sticker: 'compass',
   Start: QuestStart,
+  howTo: QUEST_HOW_TO,
+  powerUps: QUEST_KEY,
   Summary: TripSummary,
   Review: TripReview,
   again: { same: 'Try again', change: 'Pick a world', next: nextWorld },

@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 ## How to read this
 
@@ -72,7 +72,7 @@ be pulled into Phase 1 for a break from styling.
 
 ### Now / Next
 
-- **Now:** Alex's next three tasks (2026-12-14), to be logged as he gives them. GAME-14 (Blocked): Boat Race and Word Quest say clearly what just happened, built and checked but not committed, waiting for Alex's review with the teacher's feedback on the pop-ups. GAME-16 is done (2026-12-14: each game's tile says what it is in one simple sentence for the shelf's grade, the teacher's "less wordy"), and OPS-21 (the layout audit in about 3½ minutes, not 26), GAME-15, GAME-13g, and GAME-12f and GAME-13f (2026-12-13). Everything built and pushed is with the teacher to try; the Blocked tickets that waited on her try closed on Alex's word (2026-12-12): "unless I come back with issues I will say all of those are good". Anything she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
+- **Now:** Alex's three tasks "to make the kids understanding better" (2026-12-14), decided ("yes lets go with all of this") and built in his away run (Run 13, `screenshots/review/HANDOVER.md`): DES-38 (the teacher's corner as a settings window, with a sidebar, a panel and search; Blocked, built and checked, waiting for his OK), and GAME-17 (a key that opens a table of what each power-up does, from the perch and the start page; Blocked, built and checked, waiting for his OK), then GAME-18a to GAME-18d (how to play, step by step, with an animation each, between the start page and the first round; GAME-18a, the stepper and Boat Race's turn, GAME-18b, the power-ups' steps, GAME-18c, Word Quest's steps, and GAME-18d, Comma Train's steps, are Blocked, built and checked, waiting for his OK; Alex (2026-12-15) pushes them all together, GAME-14 included, to try on the live site; his OK after trying them closes them, and what he finds comes back as tickets). GAME-17 and GAME-18 change Boat Race, Word Quest and Comma Train, where GAME-14 waits uncommitted. GAME-14 (Blocked): Boat Race and Word Quest say clearly what just happened, built and checked but not committed, waiting for Alex's review with the teacher's feedback on the pop-ups; one thing found for that review (2026-12-15): Luna's pop-up and a box's prize card overlap when her box is on the river's bottom row. GAME-16 is done (2026-12-14: each game's tile says what it is in one simple sentence for the shelf's grade, the teacher's "less wordy"), and OPS-21 (the layout audit in about 3½ minutes, not 26), GAME-15, GAME-13g, and GAME-12f and GAME-13f (2026-12-13). Everything built and pushed is with the teacher to try; the Blocked tickets that waited on her try closed on Alex's word (2026-12-12): "unless I come back with issues I will say all of those are good". Anything she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
 - **Next:** the teacher's picked games, made to play like hers (2026-12-08: she found the first builds "not even close", and wants hers in ours). Boat Race, Word Quest and Comma Train are done and pushed on Alex's OK (2026-12-11), with the 3rd & 4th grade's shelf (GAME-11), Unlock all (OPS-17), the squishy colours (DES-37) and Luna's clips served from R2 (OPS-18). Going forward, games lean toward Boat Race, which she and the kids loved (the GAME epic's "More like Boat Race"): Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e) wait for her answer after she tries it. The letter sounds and names are Luna's generated ones (VOX-11); Alex's recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Then DES-36 (the 1024 iPad's cut-short "Luna's Muddled Cards"; his pick first: hiding the round words there is recommended), DES-32c (laptops and the classroom's big screen; Blocked on Alex's pick of how, 2026-11-30: A, scale a wide window like a phone, is recommended), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). Alex's call on when: CLS-1 to CLS-3 (class games on the whiteboard, after DES-32c; which grades is still to ask her). On the voice: VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Then CUR-13 (every lesson holds 20, split by grade), content for Alex to review. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
 
 ## Epics
@@ -110,11 +110,18 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | DES-32b | Phones turned sideways | Story | P2 | S | Todo |
 | DES-28 | Works on a Chromebook | Story | P1 | M | Todo |
 | DES-36 | On the older iPad, "Luna's Muddled Cards" is cut short in its header | Story | P2 | S | Todo |
+| DES-38 | The teacher's corner as a settings window, with search | Story | P1 | M | Blocked |
+| DES-39 | On a phone, Comma Train's start page loses its top and bottom | Story | P2 | S | Todo |
 | **BUG** | **Bugs** | | | | |
 | BUG-38 | Luna's sight-word opening line shows the first word | Bug | P1 | S | Todo |
 | BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
 | GAME-14 | Boat Race and Word Quest say clearly what just happened | Story | P1 | M | Blocked |
+| GAME-17 | A key that opens a table of what each power-up does | Story | P1 | M | Blocked |
+| GAME-18a | How to play, step by step: the stepper, and Boat Race's turn | Story | P1 | M | Blocked |
+| GAME-18b | How to play: Boat Race's power-ups | Story | P1 | M | Blocked |
+| GAME-18c | How to play: Word Quest | Story | P1 | S | Blocked |
+| GAME-18d | How to play: Comma Train | Story | P1 | S | Blocked |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
 | **CLS** | **Class games: the group on one big screen** | Epic | **P1** | | |
@@ -130,3 +137,5 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | **OPS** | **Housekeeping** | Epic | **P2** | | || OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
 | OPS-16 | The know-how skill as a short index and topic files | Task | P2 | M | Todo |
 | OPS-20 | ui:shots at 3rd & 4th gets past Word Quest's start screen | Bug | P2 | S | Todo |
+| OPS-22 | deck-check's "soonest back" fails now and then at random | Bug | P3 | S | Todo |
+| OPS-23 | reveal-check crashes now and then, tapping a revealed bubble | Bug | P3 | S | Todo |

@@ -4,6 +4,8 @@ import type { Difficulty } from './content';
 import type { LunaMood } from './luna';
 import type { SpeechPart } from '../../../utils/pronunciation';
 import type { TimerKind } from './timer';
+import type { KeyItem } from '../../../components/kit/KeyTable/KeyTable';
+import type { HowToStep } from '../../../components/kit/HowTo/HowTo';
 
 export interface GameContext {
   grade: GradeLevel;
@@ -52,6 +54,11 @@ export interface StartProps {
   onStart: (setup: unknown) => void;
   /** Luna says a line on her perch, for a tap on one of its choices */
   say: (line: string) => void;
+  /**
+   * Opens the game's power-up key (GAME-17), for its "See all power-ups!":
+   * there for a game with `powerUps`, the same table as the perch's key.
+   */
+  openKey?: () => void;
 }
 
 /** What a game reported at its end (`api.report`), for its own done screen. */
@@ -120,6 +127,12 @@ export interface GameApi {
    * alone.
    */
   report: (result: unknown, score?: Score) => void;
+  /**
+   * Runs `fn` now, or, while the power-up key is open, once it closes
+   * (GAME-17): the game waits while a child reads it. A game's timed steps
+   * (a boat's move, Luna's turn, the next line) go through it.
+   */
+  whenFree: (fn: () => void) => void;
 }
 
 /** How a game with its own done screen scored a play (`report`). */
@@ -238,6 +251,20 @@ export interface GameDef<TRound = never> {
   startChoice?: StartChoice;
   /** its own start screen, in place of the shell's (GAME-10a) */
   Start?: React.FC<StartProps>;
+  /**
+   * Its special things, for the power-up key (GAME-17): each drawn as the
+   * game draws it, with what it does in one sentence, which Luna says when
+   * its row is tapped. A game with these gets the key on Luna's perch, and
+   * its start page a "See all power-ups!". The 3rd & 4th games have them.
+   */
+  powerUps?: readonly KeyItem[];
+  /**
+   * How to play, step by step (GAME-18a): shown after its start page's Start
+   * and before the first round, every time (the iPads are shared), with "Skip
+   * to game". Each step's `line` is Luna's, large at the top and said as it
+   * opens; a `{ text }` part where it's written, for the voice render.
+   */
+  howTo?: readonly HowToStep[];
   /**
    * Its own done screen (GAME-10a), from what it `report`ed: `Summary` takes
    * the place of the mark and the stars, and `Review` goes over the reward on

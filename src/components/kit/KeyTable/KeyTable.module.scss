@@ -1,0 +1,84 @@
+// KeyTable (GAME-17): component tokens first; hearing swaps only these.
+// Each row is a card with an edge and a ledge, pressed as a Choice is, so a
+// child sees it can be tapped; its picture sits in a well, as on a Tile.
+
+@use 'styles/mixins' as *;
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--ledge-small);
+  list-style: none;
+}
+
+.row {
+  --key-fill: var(--card);
+  --key-edge: var(--edge);
+  --key-speaker: var(--ink-soft);
+
+  @include press(var(--ledge-small), var(--key-edge));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-chrome);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-regular) solid var(--key-edge);
+  border-radius: var(--radius-tile);
+  background: var(--key-fill);
+  color: var(--ink);
+  font-family: var(--font-read);
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.row[data-state~='hearing'] {
+  --key-fill: var(--accent-soft);
+  --key-speaker: var(--accent-text);
+}
+
+// the thing as the game draws it, in a well the size of a chrome target
+.picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--target-chrome);
+  height: var(--target-chrome);
+  border-radius: var(--radius-tile);
+  background: var(--well);
+  font: var(--text-display-m);
+  line-height: 1;
+  white-space: nowrap;
+
+  svg {
+    width: 80%;
+    height: 80%;
+  }
+}
+
+.words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font: var(--text-label);
+}
+
+.line {
+  font: var(--text-read);
+  color: var(--ink);
+}
+
+.speaker {
+  flex: none;
+  color: var(--key-speaker);
+}

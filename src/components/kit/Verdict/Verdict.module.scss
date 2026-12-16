@@ -1,0 +1,29 @@
+// Verdict (GAME-14): component tokens first. How an answer just went, in a
+// box where the answer is: the right green, or the try-again red, as Comma
+// Train's answer box (GAME-13f). A child reads it: the reading font, bold.
+
+.root {
+  --verdict-fill: var(--right-soft);
+  --verdict-edge: var(--right-edge);
+  --verdict-ink: var(--right-text);
+  // one line in a box no taller than a header button (--target-chrome), so it
+  // takes a pill's place in a row that keeps its height (Boat Race, GAME-14)
+  --verdict-pad: var(--space-1) var(--space-4);
+
+  margin: 0;
+  padding: var(--verdict-pad);
+  border: var(--border-regular) solid var(--verdict-edge);
+  border-radius: var(--radius-card);
+  background: var(--verdict-fill);
+  color: var(--verdict-ink);
+  font: var(--text-read);
+  font-weight: 700;
+  text-align: center;
+  animation: var(--motion-pop);
+
+  &[data-tone='missed'] {
+    --verdict-fill: var(--try-again-soft);
+    --verdict-edge: var(--try-again-edge);
+    --verdict-ink: var(--try-again-text);
+  }
+}

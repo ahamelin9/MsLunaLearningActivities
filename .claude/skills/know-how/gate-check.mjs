@@ -124,16 +124,19 @@ await press('open-settings', 2300);
 await page.waitForSelector(at('settings'));
 await page.click(at('open-teaches'));
 await page.waitForSelector(at('teaches'));
-const teaches = await page.$eval(at('teaches'), el => el.textContent);
-const objectives = await page.evaluate(async () => {
+// its list (DES-38): a row for each of the grade's games and lessons, whose
+// panels say what each teaches (cheatsheet-check opens every one)
+const listed = await page.$$eval(`${at('sheet-list')} [data-game], ${at('sheet-list')} [data-lesson]`, rows => rows.map(r => r.dataset.game ?? r.dataset.lesson));
+const ids = await page.evaluate(async () => {
   const { gamesFor } = await import('/src/apps/reading/games/index.ts');
   const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
   const grade = JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1')).selectedGrade;
   // the grade's own games (GAME-11)
-  return [...gamesFor(grade), ...lessonsFor(grade)].map(x => x.objective);
+  return [...gamesFor(grade).map(g => g.id), ...lessonsFor(grade).map(l => l.lesson.id)];
 });
-const missing = objectives.filter(o => !teaches.includes(o));
-ok('past the gate, the cheat sheet says what every game and this grade\'s lessons teach (SET-5, CUR-8)', missing.length === 0, missing.join(' | '));
+const missing = ids.filter(id => !listed.includes(id));
+ok('past the gate, the cheat sheet lists every game and lesson of this grade (SET-5, CUR-8, DES-38)', missing.length === 0 && listed.length === ids.length,
+  missing.join(' | ') || `${listed.length} listed`);
 await page.click(at('sheet-back'));
 await wait(300);
 ok('… and "Back to settings" goes back', !(await shown(at('teaches'))) && (await shown(at('open-teaches'))));

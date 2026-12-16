@@ -4,7 +4,7 @@ import { BOX_ZOOM, riverGrid, type BoxPrize, type Racer, type SpaceKind } from '
 import { Boat } from './Boat';
 import styles from './River.module.scss';
 
-/** What each special space shows in place of its number (GAME-10c), on the river and in the start screen's key. */
+/** What each special space shows in place of its number (GAME-10c), on the river and in the power-up key (GAME-17). */
 export const SPACE_PICTURE: Record<'star' | 'rocket' | 'box' | 'whirl', string> = {
   star: '⭐',
   rocket: '🚀',
@@ -25,9 +25,10 @@ const SPACE_NAME: Record<SpaceKind, string> = {
 /**
  * What comes out of a mystery box, big on the river (GAME-10e): the spaces it
  * sails, with a little stop for each, or the Double Move or the shield by
- * name, as the boat's chip then shows it.
+ * name, as the boat's chip then shows it. The power-up key draws them so too
+ * (GAME-17).
  */
-const PRIZE_SHOWN: Record<BoxPrize, { big: string; name: string }> = {
+export const PRIZE_SHOWN: Record<BoxPrize, { big: string; name: string }> = {
   push: { big: '+1', name: '1 space ahead' },
   boost: { big: '+2', name: '2 spaces ahead' },
   mega: { big: '+4', name: '4 spaces ahead!' },

@@ -137,3 +137,35 @@ export const LUNA_WINS: Line = { text: 'I win this time! Want to race again?' };
 
 /** End race: the boat in front wins. */
 export const RACE_OVER: Line = { text: 'Race over! The boat in front wins.' };
+
+// ---- on screen only, never said (GAME-14; screens.md, rule 10) ----
+// How an answer went, in green or red in the tag's place, and what a move won
+// or lost, popped up over the question or the river. Luna says her own lines
+// above; these are plain words, not `{ text }` parts, so the voice render
+// passes them by.
+
+/** How an answer went, in a Verdict. */
+export const VERDICT = {
+  right: 'Right the first time!',
+  gotIt: 'You got it!',
+  miss: 'Not quite. Try once more!',
+  shown: 'Not this time. No move.'
+} as const;
+
+/** What a special space or a hot streak won or lost, in a PopUp: a whirlpool's is in the try-again red. */
+export const POPPED: Record<'star' | 'rocket' | 'whirl' | 'shielded' | 'streak', string> = {
+  star: 'A star! +2 spaces!',
+  rocket: 'A rocket! +3 spaces!',
+  whirl: 'Whirlpool! Back 1 space.',
+  shielded: 'The shield kept the boat safe!',
+  streak: 'Hot streak! +2 spaces!'
+};
+
+/** What a mystery box held, in a PopUp. */
+export const POPPED_BOX: Record<BoxPrize, string> = {
+  push: 'Mystery box! A little push: +1 space!',
+  boost: 'Mystery box! A boost: +2 spaces!',
+  mega: 'Mystery box! A mega boost: +4 spaces!',
+  double: 'Mystery box! A Double Move!',
+  shield: 'Mystery box! A Whirlpool Shield!'
+};

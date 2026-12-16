@@ -16,6 +16,8 @@
 // rows and Check. A 4th grade passage of six long sentences and its four
 // answers still fit the 1024 iPad's stage (measured, every passage)
 .card {
+  // what a move won or lost pops up at its foot (GAME-14)
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--target-gap);
@@ -60,8 +62,13 @@
   min-width: 0;
 }
 
-// whose turn and the tag, side by side where they fit
+// whose turn and the tag, side by side where they fit. As tall as a header
+// button from the start, so how an answer went (a Verdict, GAME-14) takes the
+// tag's place without the row growing: beside the map on a landscape iPad it
+// fits the map's height (measured: 124px of 126), and under it on a portrait
+// one it's there from the start
 .pills {
+  min-height: var(--target-chrome);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

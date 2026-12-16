@@ -52,6 +52,11 @@
 // from the river after (a Short race on a river of whirlpools gets through);
 // and the done screen's stars count first tries only (3 all, 2 at least
 // half, 1 fewer), however quick the race.
+// GAME-14: each answer says how it went in the tag's place (a Verdict:
+// "Right the first time!" or "You got it!" in green, "Not quite. Try once
+// more!" and "Not this time. No move." in red), and the longest keeps the
+// row's height at the four iPads; each special space a move meets, and a hot
+// streak, pops up its words (a whirlpool's in red), over neither map.
 // It fails with a right answer's move taken out of rightAnswer (no move);
 // with the old worths (the --rules steps and the tag after the hint); with
 // the box's prize never shown; with the stars left to the time lift; with a
@@ -282,6 +287,13 @@ const what = args.find(a => /^(fit|races)$/.test(a)) ?? 'all';
 const SIZES = [[1180, 820], [1024, 768], [820, 1180], [744, 1133]];
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/** "Start the race!", then past how to play (GAME-18a), straight to the race. */
+const startRace = async () => {
+  await page.click(at('race-go'));
+  await page.waitForSelector(`${at('howto-skip')}, ${at('shell-play')}`);
+  if (await page.$(at('howto-skip'))) await page.click(at('howto-skip'));
+};
 async function until(fn, ms = 15000, step = 100) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -390,6 +402,8 @@ async function answerRight() {
 // ---------------------------------------------------------------- fit
 /** The longest line a special space says, shown beside the card's map as a boat moves. */
 const LONGEST_LEG = [...Object.values(L.lines.SPACE), ...Object.values(L.lines.BOX)].map(l => l.text).sort((a, b) => b.length - a.length)[0];
+/** The longest words of how an answer went, in the tag's place beside whose turn (GAME-14). */
+const LONGEST_VERDICT = Object.values(L.lines.VERDICT).sort((a, b) => b.length - a.length)[0];
 /** In the page: every passage at its longest in the card showing now, measured as fit-check does. */
 async function fitEveryPassage() {
   await page.evaluate(`window.__measure = ${measure.toString()}`);
@@ -482,7 +496,7 @@ if (what === 'all' || what === 'fit') {
     await choose({ players: 5, length: 'long', level: 'level2' });
     const start = await fitsHere('own-start');
     ok(`${w}×${h}: the start screen fits with 5 players`, start.length === 0, start.join('; '));
-    await page.click(at('race-go'));
+    await startRace();
     await page.waitForSelector(at('race-ready-go'));
     await wait(500);
     const river = await fitsHere('stage');
@@ -490,7 +504,7 @@ if (what === 'all' || what === 'fit') {
     for (const kind of ['about', 'title', 'details', 'offTopic']) {
       await openStart(false);
       await choose({ players: 1, level: 'level2', asks: [kind] });
-      await page.click(at('race-go'));
+      await startRace();
       await page.waitForSelector(at('race-card'));
       await wait(500);
       const { bad, spare } = await fitEveryPassage();
@@ -508,7 +522,7 @@ if (what === 'all' || what === 'fit') {
       await answerRight();
       await page.waitForSelector(at('race-move'));
       await wait(300);
-      const { widest, moving } = await page.evaluate(async longest => {
+      const { widest, moving, worded } = await page.evaluate(async (longest, longestVerdict) => {
         const s = (await import('/src/apps/reading/games/BoatRace/BoatRace.module.scss')).default;
         const q = n => document.querySelector(`[data-shot="${n}"]`);
         const right = q('race-right');
@@ -541,6 +555,17 @@ if (what === 'all' || what === 'fit') {
           };
         };
         const widest = measure();
+        // the longest words of how it went, in the tag's place: one line, inside the aside (GAME-14)
+        const v = q('race-verdict');
+        let worded = null;
+        if (v) {
+          const was = v.textContent;
+          v.textContent = longestVerdict;
+          const aside = q('race-card').firstElementChild.children[1].getBoundingClientRect();
+          const b = v.getBoundingClientRect();
+          worded = { ...measure(), oneLine: b.height < 2 * parseFloat(getComputedStyle(v).lineHeight), inside: b.left >= aside.left - 1 && b.right <= aside.right + 1 };
+          v.textContent = was;
+        }
         // the longest special space's line, where "Move my boat" was
         const leg = document.createElement('span');
         leg.className = s.leg;
@@ -551,18 +576,21 @@ if (what === 'all' || what === 'fit') {
         const moving = measure();
         leg.remove();
         own.forEach(e => { e.style.display = ''; });
-        return { widest, moving };
-      }, LONGEST_LEG);
+        return { widest, moving, worded };
+      }, LONGEST_LEG, LONGEST_VERDICT);
       const left = Math.round(spare - (widest.h - asked.h));
       ok(`${w}×${h}: ${L.names[kind]} answered, at its widest, still fits`, left >= 0 && !widest.out, `${left}px to spare${widest.out ? ', but something runs out of its place' : ''}`);
       ok(`${w}×${h}: ${L.names[kind]}: the card's map keeps its width, and its row its height, from the question to "Move my boat" to the longest move line`,
         widest.river === asked.river && moving.river === asked.river && widest.h === asked.h && moving.h <= asked.h && !moving.out,
         `river ${asked.river} → ${widest.river} → ${moving.river}px, row ${asked.h} → ${widest.h} → ${moving.h}px`);
+      ok(`${w}×${h}: ${L.names[kind]}: how it went, at its longest ("${LONGEST_VERDICT}"), fits the tag's place on one line, the row its height (GAME-14)`,
+        !!worded && worded.oneLine && worded.inside && worded.h === asked.h && worded.river === asked.river,
+        worded ? `row ${asked.h} → ${worded.h}px, ${worded.oneLine ? 'one line' : 'wraps'}, ${worded.inside ? 'inside' : 'runs out'}` : 'no verdict shown');
     }
     // the done screen: End race at once, with 5 boats on the podium and the rest
     await openStart(false);
     await choose({ players: 5, length: 'short' });
-    await page.click(at('race-go'));
+    await startRace();
     await page.waitForSelector(at('race-end'));
     await page.click(at('race-end'));
     await page.waitForSelector(at('race-podium'), { timeout: 20000 });
@@ -679,6 +707,8 @@ async function watchMove(moving, name) {
   const onCard = [];
   // a mystery box's prize on the river: which, for how long, and where the boat was meanwhile
   const prize = { shown: null, from: 0, to: 0, boatAt: new Set() };
+  // each pop-up of what the move won or lost (GAME-14): its words, its tone, and whether it covers a map
+  const pops = new Map();
   const end = Date.now() + 30000;
   while (Date.now() < end) {
     // the chips first: the river shows them as the next turn or the winner comes
@@ -693,6 +723,22 @@ async function watchMove(moving, name) {
     if (seen.onCard && onCard.at(-1) !== seen.at) onCard.push(seen.at);
     const leg = await page.$eval(at('race-leg'), e => e.textContent).catch(() => null);
     if (leg) legs.add(leg);
+    const pop = await page.evaluate(() => {
+      const p = document.querySelector('[data-shot="race-popped"]');
+      if (!p || p.dataset.state === 'gone') return null;
+      const r = p.getBoundingClientRect();
+      // neither map, nor whose turn it is, how it went, Luna's line, a box's prize, the chips or End race
+      const covers = ['race-mini', 'race-river', 'race-whose', 'race-verdict', 'race-luna', 'race-winner', 'race-prize', 'race-chip', 'race-end'].flatMap(n => {
+        return [...document.querySelectorAll(`[data-shot="${n}"]`)].filter(e => {
+          const m = e.getBoundingClientRect();
+          return m.width > 0 && r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top;
+        }).map(() => n);
+      }).join(',') || false;
+      // on the river, the pop-up takes the small line's place (at 1024×768 the two would overlap)
+      const lineToo = !!document.querySelector('[data-view="river"] [data-shot="race-leg"]');
+      return { said: p.textContent.trim(), tone: p.parentElement.dataset.tone, covers, lineToo };
+    });
+    if (pop) pops.set(pop.said, { ...pop, covers: pop.covers || pops.get(pop.said)?.covers, lineToo: pop.lineToo || pops.get(pop.said)?.lineToo });
     const shownPrize = await page.$eval(at('race-prize'), e => e.dataset.prize).catch(() => null);
     if (shownPrize) {
       if (!prize.shown) prize.from = Date.now();
@@ -705,7 +751,7 @@ async function watchMove(moving, name) {
   }
   // the screen can turn to the river between the reads above: read the chips there
   if (await page.$(at('race-chip'))) last = await chips();
-  return { after: last, legs: [...legs], path, onCard, prize };
+  return { after: last, legs: [...legs], path, onCard, prize, pops: [...pops.values()] };
 }
 /** A boat shown on one space after another, never jumping one. */
 const stepwise = path => path.every((x, i) => i === 0 || Math.abs(x - path[i - 1]) === 1);
@@ -726,7 +772,7 @@ async function race(setup, howItEnds, { held = null } = {}) {
   // Medium river's 9), so the boxes stopped on show all five prizes; held at
   // 0.9, whirlpools, which trapped a boat moving 1 before they went once hit
   if (held) await page.evaluate(roll => { const real = Math.random; Math.random = () => roll; setTimeout(() => { Math.random = real; }, 800); }, held);
-  await page.click(at('race-go'));
+  await startRace();
   const solo = setup.players === 1;
   const names = solo ? ['Player 1', 'Luna'] : Array.from({ length: setup.players }, (_, i) => `Player ${i + 1}`);
   const model = names.map(name => ({ name, at: 0, streak: 0, double: false, shield: false, asked: 0, right: 0, firstTry: 0 }));
@@ -739,7 +785,7 @@ async function race(setup, howItEnds, { held = null } = {}) {
   let boxesHere = 0;
   let boxesSeen = 0;
   let calmsHere = 0;
-  const fails = { order: 0, marked: 0, worth: 0, line: 0, move: 0, hint: 0, miss: 0, shown: 0, luna: 0, card: 0, glide: 0, owls: 0, prize: 0, calm: 0 };
+  const fails = { order: 0, marked: 0, worth: 0, line: 0, move: 0, hint: 0, miss: 0, shown: 0, luna: 0, card: 0, glide: 0, owls: 0, prize: 0, calm: 0, verdict: 0, popped: 0 };
   const note = [];
   // the river's spaces, from the river or the card's map
   const readRiver = async () => {
@@ -767,6 +813,22 @@ async function race(setup, howItEnds, { held = null } = {}) {
     }
   };
   const fail = (what, detail) => { fails[what] += 1; if (note.length < 6) note.push(detail); };
+  // how the answer went, in words in the tag's place (GAME-14)
+  const verdict = () => page.$eval(at('race-verdict'), e => ({ text: e.textContent.trim(), tone: e.dataset.tone })).catch(() => null);
+  const verdictIs = async (text, tone, where) => {
+    const v = await verdict();
+    if (v?.text !== text || v?.tone !== tone) fail('verdict', `${where}: ${JSON.stringify(v)}, wanted "${text}" (${tone})`);
+  };
+  // each special space a move met popped up its words, a whirlpool's in red, over neither map (GAME-14)
+  const legPops = { ...Object.fromEntries(Object.entries(L.lines.SPACE).map(([k, l]) => [l.text, { said: L.lines.POPPED[k], tone: k === 'whirl' ? 'lost' : 'won' }])),
+    ...Object.fromEntries(Object.entries(L.lines.BOX).map(([k, l]) => [l.text, { said: L.lines.POPPED_BOX[k], tone: 'won' }])) };
+  const popsCheck = (legs, pops, where) => {
+    for (const leg of legs) {
+      const want = legPops[leg];
+      const got = pops.find(p => p.said === want?.said);
+      if (!want || !got || got.tone !== want.tone || got.covers) fail('popped', `${where}: "${leg}" popped ${got ? JSON.stringify(got) : 'nothing'}, wanted "${want?.said}" (${want?.tone})`);
+    }
+  };
   // a move that stopped on a whirlpool: one that pulled the boat back is gone
   // after, a plain stop on the screen and in the model; one a shield stopped
   // stays (GAME-10e)
@@ -811,7 +873,8 @@ async function race(setup, howItEnds, { held = null } = {}) {
       const before = { ...model[k] };
       await until(async () => /moves \d/.test(await page.$eval(at('race-luna'), e => e.textContent).catch(() => '')), 6000, 50);
       const n = Number((await page.$eval(at('race-luna'), e => e.textContent)).match(/moves (\d)/)?.[1]);
-      const { after, legs, path, prize } = await watchMove(['luna'], 'Luna');
+      const { after, legs, path, prize, pops } = await watchMove(['luna'], 'Luna');
+      popsCheck(legs, pops, 'Luna’s move');
       if (!stepwise(path)) fail('glide', `Luna’s boat showed on ${path.join(', ')}`);
       // her turn is short (1 space): on a slow machine the card can be back
       // before the chips are read, so where her boat was last seen stands in
@@ -820,6 +883,17 @@ async function race(setup, howItEnds, { held = null } = {}) {
       if (!mine) { fail('luna', `Luna’s turn went by unread, from ${before.at}`); turns += 1; k = (k + 1) % names.length; continue; }
       const could = landsOn(river, before.at, before.double ? n * 2 : n, before.shield);
       const lunaLand = Math.min(river.length - 1, before.at + (before.double ? n * 2 : n));
+      // what she stopped on pops up on the river, in the small line's place,
+      // its kind's words, a whirlpool's in red (GAME-14)
+      const landKind = river[lunaLand] === 'whirl' && before.shield ? 'shielded' : river[lunaLand];
+      if (['star', 'rocket', 'whirl', 'shielded', 'box'].includes(landKind)) {
+        const first = pops[0];
+        const kindOf = said => Object.entries(L.lines.POPPED).find(([, t]) => t === said)?.[0] ?? (Object.values(L.lines.POPPED_BOX).includes(said) ? 'box' : null);
+        if (!first || kindOf(first.said) !== landKind || first.tone !== (landKind === 'whirl' ? 'lost' : 'won') || pops.some(p => p.covers || p.lineToo))
+          fail('popped', `Luna’s ${landKind} at ${lunaLand} popped ${JSON.stringify(pops)}`);
+        else tally.lunaPops = (tally.lunaPops ?? 0) + 1;
+        pops.forEach(p => tally.specials.add(kindOf(p.said)));
+      }
       if (river[lunaLand] === 'box') boxesHere += 1;
       await calmCheck(lunaLand, before.shield, 'Luna');
       if (river[lunaLand] === 'box' && (!prize.shown || [...prize.boatAt].some(x => x !== lunaLand))) fail('prize', `Luna’s box at ${lunaLand}: prize ${prize.shown}, her boat at ${[...prize.boatAt].join(', ')} meanwhile`);
@@ -868,6 +942,7 @@ async function race(setup, howItEnds, { held = null } = {}) {
           const want = kind === 'details' ? L.lines.MISS_DETAILS.near.text : kind === 'offTopic' ? L.lines.MISS_ODD.text : L.lines.MISS[kind][what]?.text;
           if (line !== want) fail('miss', `${kind} (${what}): said "${line}"`);
           await settle();
+          await verdictIs(L.lines.VERDICT.miss, 'missed', `${kind}, a first miss`);
           const now = await states();
           if (now.some(c => c.state === 'right' || c.state === 'revealed')) fail('marked', `${kind}: the answer marked after one miss`);
         }
@@ -880,6 +955,7 @@ async function race(setup, howItEnds, { held = null } = {}) {
       const now = await states();
       const shownRight = kind === 'details' ? now.filter(c => c.what === 'own').every(c => c.state === 'revealed') : kind === 'offTopic' ? now.find(c => c.what === 'odd')?.state === 'revealed' : now.find(c => c.what === 'right')?.state === 'revealed';
       if (!shownRight || (await lastSaid()) !== L.lines.SHOWN[kind].text) fail('shown', `${kind}: answer shown ${shownRight}, said "${await lastSaid()}"`);
+      await verdictIs(L.lines.VERDICT.shown, 'missed', `${kind}, a second miss`);
       who.asked += 1;
       who.streak = 0;
       missed.push({ kind, who: who.name });
@@ -900,6 +976,15 @@ async function race(setup, howItEnds, { held = null } = {}) {
       const want = streak ? L.lines.HOT_STREAK.text : clean ? L.lines.RIGHT[n]?.text : L.lines.GOT_IT[n]?.text;
       await wait(150);
       if (!(await said()).includes(want)) fail('line', `${kind}: Luna didn’t say "${want}"`);
+      await verdictIs(clean ? L.lines.VERDICT.right : L.lines.VERDICT.gotIt, 'right', `${kind} ${policy}`);
+      if (streak) {
+        const p = await page.evaluate(() => {
+          const e = document.querySelector('[data-shot="race-popped"]');
+          return e && { said: e.textContent.trim(), tone: e.parentElement.dataset.tone };
+        });
+        if (p?.said !== L.lines.POPPED.streak || p?.tone !== 'won') fail('popped', `a hot streak popped ${JSON.stringify(p)}`);
+        else tally.streakPops = (tally.streakPops ?? 0) + 1;
+      }
       const before = { ...who };
       // a move that stops on a box: the check picks its prize, the five in turn
       const land = Math.min(river.length - 1, before.at + n);
@@ -907,7 +992,8 @@ async function race(setup, howItEnds, { held = null } = {}) {
       if (picked) { await rollNextBox(picked); boxesHere += 1; }
       await page.click(at('race-move'));
       // the move plays on the card, its boat a space at a time on the map
-      const { after, legs, path, onCard, prize } = await watchMove(['right', 'moving'], who.name);
+      const { after, legs, path, onCard, prize, pops } = await watchMove(['right', 'moving'], who.name);
+      popsCheck(legs, pops, `${who.name}’s move`);
       if (picked) {
         // it opened there and showed its prize long enough to read, the boat waiting on the box
         const ms = prize.to - prize.from;
@@ -947,6 +1033,8 @@ async function race(setup, howItEnds, { held = null } = {}) {
   ok(solo ? 'one Luna on the screen, riding in her boat' : 'one Luna on the screen', fails.owls === 0, note.filter(n => /Lunas/.test(n)).join('; '));
   if (tally.policies.has('hint')) ok('the hint crosses one out and gives its tip; the tag names the kind, with no worth', fails.hint === 0, note.filter(n => /crossed/.test(n)).join('; '));
   ok('a miss says what’s wrong with that answer', fails.miss === 0, note.filter(n => /said/.test(n)).join('; '));
+  ok('each answer says how it went in the tag’s place: “Right the first time!” or “You got it!” in green, “Not quite. Try once more!” and “Not this time. No move.” in red (GAME-14)', fails.verdict === 0, note.filter(n => /wanted "/.test(n) && /right|missed/.test(n)).join('; '));
+  ok('each star, rocket, whirlpool, shield and box a move meets pops up its words (a whirlpool’s in red), over neither map nor anything still in play; a hot streak pops up too (GAME-14)', fails.popped === 0, note.filter(n => /popped/.test(n)).join('; ') || `${tally.specials.size} kinds of space met so far`);
   if (missed.length) ok('a second miss moves nothing, and shows the answer', fails.shown === 0);
   if (solo) ok('Luna’s boat races a child playing alone, 1 space a turn', model[1].at > 0 && fails.luna === 0);
 
@@ -1049,6 +1137,7 @@ if ((what === 'all' || what === 'races') && !args.includes('solo')) {
   // the boxes a child's boat stopped on, each prize picked in turn (the river decides how many)
   ok('over the races: all five prizes opened and shown (each box’s picked in turn)', PRIZES.every(p => tally.prizes.has(p)), `${tally.boxes} opened: ${[...tally.prizes].join(', ') || 'none'}`);
   console.log(`   special spaces met: ${[...tally.specials].join(' · ') || 'none'}`);
+  console.log(`   pop-ups checked (GAME-14): ${tally.lunaPops ?? 0} on Luna's turns, ${tally.streakPops ?? 0} hot streaks`);
 }
 
 await browser.close();

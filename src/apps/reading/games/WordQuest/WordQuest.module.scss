@@ -240,15 +240,10 @@
   flex: none;
 }
 
+// how the answer went: a Verdict (GAME-14), green or red in the reading
+// font; here only its place, wrapping beside the way on
 .result {
   min-width: 0;
-  margin: 0;
-  font: var(--text-label);
-  text-align: center;
-
-  &[data-state='right'] {
-    color: var(--right-text);
-  }
 }
 
 // ---- the foot: the kinds' chips, and End trip ----

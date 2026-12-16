@@ -19,7 +19,8 @@ Most entries are below in this file. These have their own file next to it:
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
 | A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
 | A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
-| A perl one-liner broke a file; a shell command refused as a removal that deletes nothing; a background wait loop that never ends; a browser check that takes half an hour | [tooling.md](tooling.md) |
+| A pop-up covers the map, the question or the turn's words | [layout.md](layout.md#a-pop-up-covers-the-map-the-question-or-the-turns-words) |
+| A perl one-liner broke a file; a shell command refused as a removal that deletes nothing; a background wait loop that never ends; a browser check that takes half an hour; typing into a box added to its words | [tooling.md](tooling.md) |
 
 ## Adding an entry
 
@@ -955,6 +956,113 @@ Pitfalls that cost time:
   every one-shot animation before a shot, never shows the done screen's
   petals.
 
+## Does the power-up key match the game, and does the game wait? (GAME-17)
+
+*2026-12-15 · GAME-17*
+
+- **Symptom:** a 3rd & 4th game's rules changed (a star's spaces, a new prize,
+  the stars a trip earns), or its key's lines did, and you want to know the
+  table still tells the truth, is heard, and holds the game while it's open.
+- **Where it lives:** each game's things are data beside it (`BoatRace/raceKey.ts`,
+  `WordQuest/questKey.tsx`, `CommaTrain/trainKey.tsx`), shown by the kit's
+  `KeyTable` in the shell's `Modal`. The shell's `whenFree` holds whatever
+  falls due while it's open; a game's own timed steps go through
+  `api.whenFree` (Boat Race's `later` and `afterLine`, each game's first ask).
+  A new timer in one of these games must too, or it runs behind the table.
+- **Check:** `node .claude/skills/know-how/powerup-key-check.mjs 5199` (about a
+  minute): each game's rows against its rules, read from its own code (`ZOOM`,
+  `BOX_ZOOM`, `STREAK_*`, `STOPS`, `tripStars`, `ticketsFor`,
+  `TICKETS_PER_CAR`), so a rule changed without its line fails; the start
+  page's and the perch's tables the same; each row heard as shown; Luna
+  silent while it's open and asking once it shuts; a Boat Race boat set moving
+  held still, then moving on. `layout-audit` opens each key from the start page
+  as a window that may scroll. Shots: `powerup-key-shot.mjs <port> <outDir>
+  <light|dark> <WxH> [name=] [phone]`.
+- **Pitfall, every line heard twice:** `speakSequence` says its parts through
+  `say`, so a check that wraps both hears a sequence's line twice. Count each
+  line once (the check keeps a set).
+- **Pitfall, a start page grown past its stage:** a game's own start page is
+  centred in its stage, so a page that grows is cut at both ends, not just
+  the foot, and `layout-audit` only sees it if a tap target is pushed into
+  Luna's perch. Shoot the start at 1024×768, 744×1133 and a 390×660 phone
+  before adding a row to one; Comma Train's "See all power-ups!" found no
+  room under Start and went beside the comma switch instead (DES-39 makes the
+  audit see a clipped page).
+
+## Do the how-to steps go where they say, and show nothing real? (GAME-18a)
+
+*2026-12-15 · GAME-18a*
+
+- **Symptom:** a game's how-to steps changed (a new step, a new animation, a
+  line), or the kit's `HowTo` did, and you want to know the bar, Back, Next
+  and Skip still go where they say, each line is heard, each animation plays
+  and holds still under Reduce Motion, and no step shows a real round.
+- **Where it lives:** the kit's `HowTo` (the bar, the line, the stage, the
+  buttons); the shell's `'howto'` phase between the start page's Start and
+  `startPlay`, for a game with `howTo` steps; each game's steps beside it
+  (`BoatRace/RaceHowTo.tsx`), each a `{ text }` line and a stage of the game's
+  own pieces, made inert, looping with `useLoop` (`games/shared/howTo.ts`).
+- **Check:** `node .claude/skills/know-how/howto-check.mjs 5199` (and
+  `--reduced-motion`; about a minute each). Every string in the game's content
+  is walked (every level's list, named in its `content`), and no step may show
+  one. `layout-audit` audits each step as a screen: its buttons must be on
+  screen, and nothing in its stage may be cut off. `kit-check` holds the bar's
+  fills and taps. Shots of each step's first and last frame:
+  `howto-shot.mjs <port> <outDir> <light|dark> <WxH> [name=] [phone] [games=race]`.
+  Scripts that start a 3rd & 4th game press `howto-skip` when `howto` shows
+  (`boat-race-check.mjs`'s `startRace`).
+- **Pitfall, a check that only read level 1:** "nothing real shown" first read
+  `MAIN_IDEA_PASSAGES` alone and passed a level 2 main idea planted in a step.
+  Walk every list the game deals from, and fail when too little was read, so
+  a renamed export can't pass silently.
+- **Pitfall, the river's fixed rows:** Boat Race's river rows are 112px at
+  every size, so in a step, under its line and over Back and Next, it didn't
+  fit the 1024 iPad, and a chip under it was cut off by the stage, unseen by
+  the audit (nothing scrolls; the stage clips). The steps' stage is a size
+  container, and the river's rows take `--row` from it (`min(the race's,
+  (100cqh - room) / 3)`); the audit now names a step's cut-off pieces. An
+  oversized stage doesn't push Next off: its grid row is `minmax(0, 1fr)`, so
+  it overflows its own row instead. Plant a too-tall line to prove `must`.
+- **The power-ups' steps (GAME-18b):** each is made by the race's own
+  `moveBoat` and `rightAnswer` (`RaceHowTo.tsx`'s `moveFrames`; a box's prize
+  picked with a roll in the middle of its odds), so a rule changed in
+  `race.ts` changes its step. `howto-check` watches each step's whole loop
+  from what the river draws (`data-at`, `data-kind`, `data-prize`, the chip's
+  holds) against `race.ts`'s numbers, and each line against the power-up
+  key's (`raceKey.ts`). With Reduce Motion it checks the still frame shows the
+  result.
+- **Word Quest's steps (GAME-18c):** `WordQuest/QuestHowTo.tsx`, from the
+  trip's own classes (`WordQuest.module.scss`) and its `WorldMap`. The check
+  reads the explorer's stop from the stage's `data-at` and the map's label,
+  and the stars' bands from `tripStars`. `word-quest-check` and
+  `word-quest-shot` press `howto-skip` after Start, as Boat Race's scripts do.
+- **Comma Train's steps (GAME-18d):** `CommaTrain/TrainHowTo.tsx`, from the
+  round's own classes (`CommaTrain.module.scss`), `TicketSlots`, `Engine` and
+  `Car`. Its three ways, its broken train, its right commas, its tickets and
+  its new car come from `commaRules.ts`, `rounds.ts`'s `ticketsFor` and
+  `save.ts`'s `withTickets`, with a fixed roll so each play shows the same.
+  The stage says what it shows (`data-commas`, `data-solved`, `data-tickets`,
+  `data-cars`), and `howto-check` reads one loop of it: a tap's step changes
+  one comma, ending on `rightCommas`. `comma-train-check` and
+  `comma-train-shot` press `howto-skip` after Start, and the check forgets the
+  step's line so only the round's first line counts as "said at the start".
+- **The "not a round's" check compares letters only:** Word Quest's sentence
+  is split into tiles and Comma Train's content is written with `[brackets]`,
+  so a plain substring missed both. A planted real list ("We pack [warm
+  socks]…") is caught only since it compares lowercased letters.
+- **Pitfall, a word check that breaks another game's start page:** GAME-17's
+  "See all power-ups!" sat between Word Quest's Start and My Explorers and
+  pushed My Explorers off Start's line; only `word-quest-check` (GAME-12e's
+  line) saw it, a ticket later. After a change to a start page, run that
+  game's own check, not just the new ticket's.
+- **Pitfall, shot runs in parallel hang:** five `howto-shot.mjs` runs at once
+  each wrote all their shots, then hung in `browser.close()` for over ten
+  minutes. Run two at most, or give each a `timeout 300`.
+- **Pitfall, nine sections on a small screen:** each bar section is a tap
+  target wide, and nine of them beside "Skip to game" came to 43px each on the
+  iPad mini and the phones (`layout-audit`: "small: howto-section"). The bar
+  wraps Skip under itself, still at the right, when there's no room.
+
 ## Luna's clue says something that isn't true (BUG-33)
 
 *2026-11-13 · BUG-33*
@@ -1084,7 +1192,7 @@ Pitfalls that cost time:
   replay differs, with a missed round back first. It needs a lesson with at least 2
   plays' worth of rounds.
 
-## Is every lesson and game on the teacher's cheat sheet? (CUR-8)
+## Is every lesson and game on the teacher's cheat sheet? (CUR-8, DES-38)
 
 *2026-11-08 · CUR-8*
 
@@ -1093,18 +1201,31 @@ Pitfalls that cost time:
 - **Cause:** nothing to fix by hand: the sheet reads `bucketsFor` and
   `lessonCovers` (`engine/buckets.ts`) and `GAMES`. A new question type needs a
   case in `lessonCovers`, or its lessons show an empty "covers" line.
-- **Check:** `node .claude/skills/know-how/cheatsheet-check.mjs 5199`: every
-  grade's lessons once each, numbered as on the path, under their skill, with
-  title and a non-empty covers line; each skill's name, line and bar; every game;
-  "Back to settings". `layout-audit` visits the sheet too.
+- **Check:** `node .claude/skills/know-how/cheatsheet-check.mjs 5199` (about
+  20 s): every grade's lessons listed once each, numbered as on the path, under
+  their skill, and each one's panel (covers, skill, line, bar); every game and
+  its panel (what it practices, each grade's sentence); the search, through
+  every grade, listing exactly what holds its words and marking them; the
+  portrait iPad's list-then-panel; "Back". `layout-audit` visits it too,
+  measuring the list and the panel, which scroll on their own (DES-38).
+- **Five checks read it:** cheatsheet-check, layout-audit, gate-check,
+  game-tag-check and grade-shelf-check. DES-38 rewrote the first two and
+  `npm run check` caught the other three still reading the old tables. When
+  its markup changes, `grep -l "sheet-" .claude/skills/know-how/*.mjs` first.
+- **Pitfall, a skill listed twice** (*DES-38*): a grade's curriculum can list
+  the same skill more than once under one id, so group or count a skill's
+  lessons by `skill.id`, never by the skill object: comparing objects numbered
+  every lesson after a skill's first part wrong, and failed 60 good rows.
 - **Pitfalls:** read text with `textContent`, not `innerText`: `innerText` gives
   the CSS-uppercased "LESSON 3". A `<th>`/`<td>` with `display: flex` stops being
   a table cell, so stack a cell's lines in a `<span>` inside it. Auditing a window
   over a dimmed screen, pass `within` to `audit()`, or the buttons behind the dim
   count as overlaps.
-- **Shots of it** (*DES-33*): `ui:shots` doesn't reach it, behind the gate.
-  `node .claude/skills/know-how/cheatsheet-shot.mjs <outDir> [port] [sizes]`
-  opens it past the gate and shoots its games table in light and dark.
+- **Shots of it** (*DES-33, DES-38*): `ui:shots` doesn't reach it, behind the
+  gate. `node .claude/skills/know-how/cheatsheet-shot.mjs <outDir> [port]
+  [sizes] [grade=] [search=]` opens it past the gate and shoots, in light and
+  dark, the list and first panel, a lesson picked and a search (and on narrow
+  screens each panel alone).
 - **A game's skill tag** (*DES-33*): `tag` in each game's `GameDef` (required),
   shown on its tile and in the sheet. A game that practises a library skill
   uses the skill's exact name. `game-tag-check.mjs` holds every game to it.

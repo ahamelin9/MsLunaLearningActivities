@@ -120,6 +120,11 @@ const CHECKS = [
   // the start screen and its save, a round of each level with its misses, the
   // end, the tickets and a new car, the class train and Start a new train
   { name: 'comma-train-check', browser: true, cmd: kh('comma-train-check.mjs', 'PORT'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  // the power-up key (GAME-17): its table from the start page and the perch,
+  // matching each 3rd & 4th game's rules, heard, and the game waiting while it's open
+  // how to play, step by step (GAME-18a): the bar, Back, Next and Skip, each line heard, nothing real shown
+  { name: 'howto-check', browser: true, cmd: kh('howto-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords`, `${GAMES}CommaTrain/`, `${DATA}grade34/commas`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL, `${DATA}grade34/mainIdea`] },
+  { name: 'powerup-key-check', browser: true, cmd: kh('powerup-key-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${GAMES}CommaTrain/`, `${KIT}KeyTable/`, SHELL, `${DATA}grade34/kindsOfWords.ts`] },
   { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV', 'PORT'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
 ];
 // Not run here: speech-check.cjs (a template to copy), the *-shot.mjs and

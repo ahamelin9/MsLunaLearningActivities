@@ -68,3 +68,17 @@ Part of the `know-how` skill. The index is at the top of `SKILL.md`.
 - **Check:** Kindergarten in 3 min 37 s, with the same report as the slow run
   and "42 screens checked" at each size; a done screen planted too tall and
   lesson choices planted to scroll still fail it.
+
+## A check typed into a box, and its words were added to what was there
+
+*2026-12-14 · DES-38*
+
+- **Symptom:** a Puppeteer check clicked a text box three times to select
+  its words, typed "THREE", and the box read "lists commaTHREE".
+- **Cause:** a triple-click with `click({ clickCount: 3 })` didn't select an
+  `<input>`'s text in headless Chrome.
+- **Fix:** click the box, then select its text from the page:
+  `await input.click(); await input.evaluate(i => i.select());`, then type.
+  To empty it, press Backspace after the select.
+- **Check:** have the check print the box's value with its result, as
+  kit-check's Highlight line does.

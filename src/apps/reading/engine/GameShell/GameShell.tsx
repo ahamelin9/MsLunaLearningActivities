@@ -15,7 +15,7 @@ import { soundManager } from '@/utils/audio';
 import { pronunciation, type SpeechPart } from '@/utils/pronunciation';
 import { warmGameIntro } from '../warmup';
 import { storageService } from '@/utils/storage';
-import { Chip, ChunkyButton, Flower, Luna, Petals, SpeechBubble } from '@/components/kit';
+import { Chip, ChunkyButton, Flower, HowTo, KeyTable, Luna, Modal, Petals, SpeechBubble, type KeyItem } from '@/components/kit';
 import { AppHeader } from '@/components/os/AppHeader/AppHeader';
 import { GAME_TINTS, GamePicture } from '../../games/shared/GamePicture/GamePicture';
 import { DoneScreen, type LessonPath } from '../DoneScreen/DoneScreen';
@@ -23,7 +23,7 @@ import { RoundTimer } from './RoundTimer';
 import { cx } from '@/utils/cx';
 import styles from './GameShell.module.scss';
 
-type Phase = 'intro' | 'play' | 'reward';
+type Phase = 'intro' | 'howto' | 'play' | 'reward';
 
 interface GameShellProps {
   game: AnyGameDef;
@@ -221,10 +221,46 @@ export const GameShell: React.FC<GameShellProps> = ({
   );
   const recorded = useRef(false);
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timers.current.push(id);
+  // the power-up key (GAME-17): while it's open the game waits, and what
+  // falls due waits with it, to run as it closes
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [hearing, setHearing] = useState<string | null>(null);
+  const keyOpenRef = useRef(false);
+  const waiting = useRef<(() => void)[]>([]);
+  const whenFree = useCallback((fn: () => void) => {
+    if (keyOpenRef.current) waiting.current.push(fn);
+    else fn();
   }, []);
+  const openKey = useCallback(() => {
+    soundManager.playPop();
+    // Luna stops mid-line: the key is the child's to read and hear
+    soundManager.stopSpeaking();
+    keyOpenRef.current = true;
+    setKeyOpen(true);
+  }, []);
+  const closeKey = useCallback(() => {
+    soundManager.stopSpeaking();
+    keyOpenRef.current = false;
+    setKeyOpen(false);
+    setHearing(null);
+    const due = waiting.current;
+    waiting.current = [];
+    due.forEach(fn => fn());
+  }, []);
+  /** A row of the key tapped: Luna says what it does, its words as they're shown. */
+  const hearKey = useCallback((item: KeyItem) => {
+    soundManager.playPop();
+    setHearing(item.id);
+    pronunciation.speakSequence([{ text: item.line }]);
+  }, []);
+
+  const later = useCallback(
+    (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => whenFree(fn), ms);
+      timers.current.push(id);
+    },
+    [whenFree]
+  );
 
   useEffect(
     () => () => {
@@ -289,6 +325,20 @@ export const GameShell: React.FC<GameShellProps> = ({
     setAward(null);
     setMoon(null);
     setPhase('intro');
+  };
+
+  /**
+   * The start page's Start: how to play first, for a game with steps
+   * (GAME-18a), holding what was picked until "Let's play!" or "Skip to game".
+   */
+  const startFromStart = (chosen: unknown) => {
+    if (!game.howTo?.length) {
+      startPlay(difficulty, chosen);
+      return;
+    }
+    soundManager.playPop();
+    setSetup(chosen);
+    setPhase('howto');
   };
 
   const startPlay = (level: Difficulty, setupNow: unknown = setup) => {
@@ -515,12 +565,13 @@ export const GameShell: React.FC<GameShellProps> = ({
       saying.current = false;
       window.clearTimeout(watchdog);
       setAnswering(false);
-      react();
+      // with the power-up key open, what the answer does next waits (GAME-17)
+      whenFree(react);
     };
     const watchdog = window.setTimeout(settle, watchdogMs);
     timers.current.push(watchdog);
     pronunciation.speakSequence(say, { onEnd: settle });
-  }, []);
+  }, [whenFree]);
 
   const handleAnswer = useCallback(
     (opts: {
@@ -589,9 +640,10 @@ export const GameShell: React.FC<GameShellProps> = ({
       tick: handleTick,
       say: (text: string, m: LunaMood = 'happy') => speak(text, m),
       asking,
-      report
+      report,
+      whenFree
     }),
-    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, handleTick, speak, asking, report]
+    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, handleTick, speak, asking, report, whenFree]
   );
 
   // The done screen's side effects: save progress, the fanfare, Luna's
@@ -821,12 +873,27 @@ export const GameShell: React.FC<GameShellProps> = ({
               {round !== undefined && <PlayComponent key={roundIndex} round={round} api={api} />}
             </div>
           </div>
+        ) : phase === 'howto' && game.howTo ? (
+          // how to play, step by step (GAME-18a): Luna says each step's line
+          <div className={styles.stage} data-tint={GAME_TINTS[game.shape]} data-shot="shell-howto">
+            <div className={styles.inside}>
+              <HowTo
+                steps={game.howTo}
+                onStep={i => speak(game.howTo?.[i]?.line ?? '', 'happy')}
+                onDone={() => {
+                  soundManager.stopSpeaking();
+                  startPlay(difficulty, setup);
+                }}
+              />
+            </div>
+          </div>
         ) : game.Start ? (
           // a game's own start screen (GAME-10a), on the same stage
           <div className={styles.stage} data-tint={GAME_TINTS[game.shape]} data-shot="own-start">
             <div className={styles.inside}>
               <game.Start
-                onStart={chosen => startPlay(difficulty, chosen)}
+                onStart={startFromStart}
+                openKey={game.powerUps?.length ? openKey : undefined}
                 say={line => {
                   setBubble(line);
                   setMood('happy');
@@ -906,23 +973,26 @@ export const GameShell: React.FC<GameShellProps> = ({
           {!owlOnStage && (
             <Luna mood={inPlay ? mood : 'happy'} size={124} float={!inPlay} onClick={() => speak(bubble, mood)} />
           )}
-          <SpeechBubble
-            className={styles.bubble}
-            tail={owlOnStage ? 'none' : 'left'}
-            onLine={owlOnStage ? () => speak(bubble, mood) : undefined}
-            lineLabel={`Hear Ms. Luna again: ${bubble}`}
-            // from the second miss until the round is won, as on the board
-            onClue={
-              inPlay && hint && flash !== 'win'
-                ? () => {
-                    soundManager.playLetterTap();
-                    pronunciation.speakSequence(hint);
-                  }
-                : undefined
-            }
-          >
-            {bubble}
-          </SpeechBubble>
+          {/* how to play's line is large at the top, so not here too (GAME-18a) */}
+          {phase !== 'howto' && (
+            <SpeechBubble
+              className={styles.bubble}
+              tail={owlOnStage ? 'none' : 'left'}
+              onLine={owlOnStage ? () => speak(bubble, mood) : undefined}
+              lineLabel={`Hear Ms. Luna again: ${bubble}`}
+              // from the second miss until the round is won, as on the board
+              onClue={
+                inPlay && hint && flash !== 'win'
+                  ? () => {
+                      soundManager.playLetterTap();
+                      pronunciation.speakSequence(hint);
+                    }
+                  : undefined
+              }
+            >
+              {bubble}
+            </SpeechBubble>
+          )}
           {/* her voice is off, and the games need it: say so, and who can
               help; it names no target (SET-2) */}
           {!progress.settings.speechEnabled && (
@@ -932,7 +1002,25 @@ export const GameShell: React.FC<GameShellProps> = ({
               </Chip>
             </span>
           )}
+          {/* the power-up key (GAME-17), in the perch's corner while playing */}
+          {inPlay && game.powerUps?.length ? (
+            <ChunkyButton
+              variant="icon"
+              icon="key"
+              aria-label="See all power-ups"
+              className={styles.key}
+              onClick={openKey}
+              data-shot="key-open"
+            />
+          ) : null}
         </div>
+
+        {/* the key's table, from the perch or the start page: the game waits while it's open */}
+        {game.powerUps?.length ? (
+          <Modal open={keyOpen} onClose={closeKey} title="Power-ups" data-shot="key-table">
+            <KeyTable items={game.powerUps} hearing={hearing} onHear={hearKey} />
+          </Modal>
+        ) : null}
 
         {/* each win's petals drift down over the stage and the perch, and
             keep falling into the next round; they never take a tap (DES-11) */}

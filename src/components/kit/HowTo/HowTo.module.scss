@@ -1,0 +1,105 @@
+// HowTo (GAME-18a): component tokens first; a section's state swaps only these.
+// The steps fill the game's stage: the bar and Skip on top, the title, the
+// step's own stage taking the room left, and Back and Next at the foot.
+
+@use 'styles/mixins' as *;
+
+.howTo {
+  --section-height: var(--space-2);
+
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--ink);
+}
+
+// the bar and Skip on one line; where the bar's sections (each a tap target
+// wide) leave no room, Skip wraps under it, still at the right (nine steps on
+// an iPad mini or a phone)
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.skip {
+  margin-inline-start: auto;
+}
+
+// one section per step: the bar is thin, its tap target a chrome target tall
+.bar {
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  flex: 1;
+  display: flex;
+  min-width: var(--target-chrome);
+}
+
+.section {
+  --section-fill: var(--well);
+
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: var(--target-chrome);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    flex: 1;
+    height: var(--section-height);
+    border-radius: var(--radius-chip);
+    background: var(--section-fill);
+    transition: background-color var(--dur-quick) var(--ease-standard);
+  }
+
+  &[data-state~='done'],
+  &[data-state~='current'] {
+    --section-fill: var(--action);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.line {
+  margin: 0;
+  font: var(--text-display-m);
+  text-align: center;
+  text-wrap: balance;
+}
+
+// the step's own pieces, centred in the room left; a size container, so a
+// step's pieces can fit themselves to it (cqh)
+.stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.next {
+  margin-inline-start: auto;
+}

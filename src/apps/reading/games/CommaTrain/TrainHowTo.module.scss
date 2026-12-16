@@ -1,0 +1,66 @@
+// Comma Train's how-to steps (GAME-18d): the round's column as it plays (the
+// question, the three ways or the page, Check, the green why), and the
+// tickets and the class train, each filling the steps' stage. Roles and the
+// space scale only; the motion is the shared pop.
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--target-gap);
+  width: 100%;
+  max-width: calc(var(--space-16) * 14);
+}
+
+// the page as wide as the stage lets it be, so a short sentence keeps to one
+// line (its own width, worked out from its pieces, falls short: the spaces
+// reach under the words beside them)
+.wide {
+  width: 100%;
+}
+
+.grow {
+  flex: 1;
+}
+
+.stretch {
+  align-self: stretch;
+}
+
+// the tickets and the train: the bar, how many, the train, what was won
+.tickets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.count {
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.won {
+  animation: var(--motion-pop);
+}
+
+// the class train, small: the engine and its cars on one line
+.train {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.engine {
+  width: calc(var(--space-16) + var(--space-4));
+}
+
+.emoji {
+  font: var(--text-display-m);
+  line-height: 1;
+}
+
+// the new car pops on
+.joined {
+  animation: var(--motion-pop);
+}

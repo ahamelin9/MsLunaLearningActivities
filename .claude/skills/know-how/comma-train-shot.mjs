@@ -83,6 +83,11 @@ async function withSave(setup) {
 
 const start = async () => {
   await page.click(at('train-go'));
+  // 3rd & 4th games show how to play first (GAME-18a, 18d): step past it
+  await page.waitForSelector(`${at('howto-skip')}, ${at('train-question')}`, { timeout: 5000 }).catch(() => {});
+  if (await page.$(at('howto-skip'))) {
+    await page.click(at('howto-skip'));
+  }
   await page.waitForSelector(at('train-question'));
   await wait(1200);
 };

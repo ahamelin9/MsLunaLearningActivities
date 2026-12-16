@@ -315,10 +315,13 @@ if (!rootArg) {
     await page.waitForSelector(at('settings'));
     await page.click(at('open-teaches'));
     await page.waitForSelector(at('sheet-games'));
-    const rows = await page.$$eval(`${at('sheet-games')} tbody tr`, trs => trs.map(tr => ({
-      id: tr.dataset.game,
-      tags: [...tr.querySelectorAll('[data-variant="skill"]')].map(c => c.textContent.trim())
-    })));
+    // each game's tag is on its panel (DES-38): picked one by one
+    const rows = [];
+    for (const id of await page.$$eval(`${at('sheet-games')} [data-game]`, bs => bs.map(b => b.dataset.game))) {
+      await page.click(`${at('sheet-games')} [data-game="${id}"]`);
+      await wait(60);
+      rows.push({ id, tags: await page.$$eval(`${at('sheet-panel')} [data-variant="skill"]`, cs => cs.map(c => c.textContent.trim())) });
+    }
     const wrong = tags.filter(g => {
       const r = rows.find(x => x.id === g.id);
       return !r || r.tags.length !== 1 || r.tags[0] !== g.tag;

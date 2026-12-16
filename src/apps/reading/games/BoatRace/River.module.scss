@@ -54,7 +54,9 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), calc(var(--space-16) + var(--space-12)));
+  // a row's height: the race's, unless a parent sets --row (how to play's
+  // steps, GAME-18a, shorter to fit their stage)
+  grid-template-rows: repeat(var(--rows), var(--row, calc(var(--space-16) + var(--space-12))));
   margin: 0;
   padding: 0;
   list-style: none;

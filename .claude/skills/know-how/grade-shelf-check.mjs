@@ -238,8 +238,8 @@ for (const grade of gradeIds) {
     await page.click(at(`sheet-grade-${grade}`));
     await wait(300);
     const sheet = await page.evaluate(() => ({
-      games: [...document.querySelectorAll('[data-shot="sheet-games"] tbody tr')].map(tr => tr.dataset.game),
-      lessons: document.querySelectorAll('[data-shot="sheet-lessons"] [data-lesson]').length
+      games: [...document.querySelectorAll('[data-shot="sheet-games"] [data-game]')].map(b => b.dataset.game),
+      lessons: document.querySelectorAll('[data-shot="sheet-list"] [data-lesson]').length
     }));
     const want = gamesAt(grade).map(g => g.id);
     const stray = sheet.games.filter(id => !want.includes(id));

@@ -1,0 +1,14 @@
+// Highlight (DES-38): component tokens first. A match is marked on the
+// accent, whose job includes highlights, in the accent's own ink (a checked
+// pair in light and dark).
+
+.mark {
+  --mark-fill: var(--accent);
+  --mark-ink: var(--accent-ink);
+
+  background: var(--mark-fill);
+  color: var(--mark-ink);
+  border-radius: var(--radius-tag);
+  // a match broken over two lines keeps its corners on both
+  box-decoration-break: clone;
+}

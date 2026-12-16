@@ -20,7 +20,7 @@ import styles from './TrainStart.module.scss';
  * device. Luna says the game's mission as it opens (the shell), a level's
  * name and what it asks when it's picked, and the switch's choice.
  */
-export const TrainStart: React.FC<StartProps> = ({ onStart, say }) => {
+export const TrainStart: React.FC<StartProps> = ({ onStart, say, openKey }) => {
   const [save, setSave] = useState<TrainSave>(trainSave);
 
   const change = (next: Partial<TrainSave>) => {
@@ -129,6 +129,13 @@ export const TrainStart: React.FC<StartProps> = ({ onStart, say }) => {
         </ChunkyButton>
         <span className={styles.note}>{SENTENCES_PER_ROUND} sentences a round</span>
       </div>
+
+      {/* what tickets and a new car are: the power-up key (GAME-17), beside the comma switch */}
+      {openKey && (
+        <ChunkyButton icon="key" className={styles.key} data-shot="key-open-start" onClick={openKey}>
+          See all power-ups!
+        </ChunkyButton>
+      )}
 
       <div className={styles.train}>
         <ClassTrain />

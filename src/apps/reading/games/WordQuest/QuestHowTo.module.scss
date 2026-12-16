@@ -1,0 +1,50 @@
+// Word Quest's how-to steps (GAME-18c): the question's column as on a trip
+// (the question, the sentence on its well, the answers, how it went), the
+// world's picture, and the stars, each filling the steps' stage. The steps'
+// stage is a size container. Roles and the space scale only.
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--target-gap);
+  width: 100%;
+  max-width: calc(var(--space-16) * 12);
+}
+
+// the picture, as wide as the stage lets it be without turning into a band
+.map {
+  width: min(100%, calc(100cqh * 2));
+  height: 100%;
+}
+
+// a row for each band of trip lengths: how many questions, and its stars
+.stars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  opacity: 0.4;
+  transition: opacity var(--dur-quick) var(--ease-standard);
+
+  &[data-state~='shown'] {
+    opacity: 1;
+  }
+}
+
+.count {
+  font: var(--text-label);
+  color: var(--ink);
+}

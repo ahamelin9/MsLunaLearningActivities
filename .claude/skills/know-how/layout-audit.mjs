@@ -104,7 +104,8 @@ function audit({ screen, midRound, scrolls = false, within = null, must = null, 
     if (document.scrollingElement.scrollHeight > H + 1)
       problems.push({ text: `scrolls: the page by ${document.scrollingElement.scrollHeight - H}px`, stage: mayScroll, scroll: true });
     const shown = ['shell-play', 'stage', 'shell-reward'].map(n => document.querySelector(`[data-shot="${n}"]`)).filter(Boolean);
-    const taps = [...document.querySelectorAll('button, [role="button"]')].filter(visible);
+    // a how-to step's pieces only show (GAME-18a): inert, they can't be tapped
+    const taps = [...document.querySelectorAll('button, [role="button"]')].filter(visible).filter(el => !el.closest('[inert]'));
     for (const el of [...shown, ...taps]) {
       const b = el.getBoundingClientRect();
       if (b.bottom > H + 1 || b.right > W + 1)
@@ -113,7 +114,9 @@ function audit({ screen, midRound, scrolls = false, within = null, must = null, 
     }
   }
 
-  const taps = [...(within ? document.querySelector(within) : document).querySelectorAll('button, a[href], [role="button"], input, select')].filter(visible);
+  const taps = [...(within ? document.querySelector(within) : document).querySelectorAll('button, a[href], [role="button"], input, select')]
+    .filter(visible)
+    .filter(el => !el.closest('[inert]'));
   for (const el of taps) {
     const b = el.getBoundingClientRect();
     const answer = el.matches('[data-shot="lesson-choice"]');
@@ -265,11 +268,30 @@ async function auditSize(size) {
   await page.waitForSelector(at('teaches'));
   await wait(500);
   const sheet = await page.evaluate(audit, { screen: 'cheat sheet', midRound: false, scrolls: true, within: at('teaches') });
+  // the list and the panel scroll on their own (DES-38), so each is measured
+  // too, with the grade's first game and then its first lesson tapped; on a
+  // narrow screen the panel shows alone once a row is tapped, and goes back
+  const past = async (id, what) => {
+    for (const part of ['teaches', 'sheet-list', 'sheet-panel']) {
+      const wide = await page.$eval(at(part), el => (el.offsetParent === null ? 0 : el.scrollWidth - el.clientWidth));
+      if (wide > 1) sheet.problems.push({ text: `runs past its ${part === 'teaches' ? 'window' : part}: ${id}, ${what}, by ${wide}px`, stage: false });
+    }
+  };
   for (const id of GRADE_IDS) {
     await page.click(at(`sheet-grade-${id}`));
     await wait(300);
-    const wide = await page.$eval(at('teaches'), el => el.scrollWidth - el.clientWidth);
-    if (wide > 1) sheet.problems.push({ text: `runs past its window: ${id} by ${wide}px`, stage: false });
+    for (const [what, row] of [['its first game', '[data-game]'], ['its first lesson', '[data-lesson]']]) {
+      const tap = await page.$(`${at('sheet-list')} ${row}`);
+      if (!tap) continue;
+      await tap.click();
+      await wait(200);
+      await past(id, what);
+      const back = await page.$(at('sheet-to-list'));
+      if (await back.evaluate(el => el.offsetParent !== null)) {
+        await back.click();
+        await wait(200);
+      }
+    }
   }
   results.push(sheet);
   // this week's words (CUR-9), from Settings the same way: its buttons and word
@@ -301,8 +323,38 @@ async function auditSize(size) {
   // a game's own start screen (GAME-10a, GAME-12a) has its own Start button,
   // its data-shot ending in "-go" (race-go, quest-go), in place of the shell's
   const PLAY = `${at('play')}, ${at('own-start')} [data-shot$="-go"]`;
-  const play = async () => {
+  const play = async (title = '') => {
     await page.click(PLAY);
+    await page.waitForSelector(`${at('shell-play')}, ${at('howto')}`);
+    // how to play (GAME-18a): each step as a screen that mustn't scroll, then Skip
+    if (await page.$(at('howto'))) {
+      const steps = (await page.$$(at('howto-section'))).length;
+      for (let i = 0; i < steps; i++) {
+        if (i > 0) await page.click(at('howto-next'));
+        await wait(600);
+        const step = await page.evaluate(audit, {
+          screen: `${title}, how to play ${i + 1}`,
+          midRound: true,
+          must: [at('howto-section'), at('howto-skip'), at('howto-back'), at('howto-next')].join(', ')
+        });
+        // its stage clips what doesn't fit (a turn's chip under the river was
+        // cut off on the 1024 iPad): every piece of the step inside it
+        const cut = await page.evaluate(() => {
+          const stage = document.querySelector('[data-shot="howto-stage"]');
+          const s = stage.getBoundingClientRect();
+          return [...stage.querySelectorAll('*')]
+            .filter(el => !(el instanceof SVGElement) || el instanceof SVGSVGElement)
+            .map(el => [el, el.getBoundingClientRect()])
+            .filter(([, b]) => b.height > 0 && (b.top < s.top - 1 || b.bottom > s.bottom + 1 || b.left < s.left - 1 || b.right > s.right + 1))
+            .map(([el, b]) => `${el.dataset.shot ?? el.getAttribute('class')?.split('_')[1] ?? el.tagName.toLowerCase()} at ${Math.round(b.top - s.top)}–${Math.round(b.bottom - s.top)} of ${Math.round(s.height)}`);
+        });
+        for (const piece of cut.slice(0, 3)) step.problems.push({ text: `cut off in the step's stage: ${piece}`, stage: false });
+        results.push(step);
+      }
+      await (await page.$$(at('howto-section')))[0].click();
+      await wait(200);
+      await page.click(at('howto-skip'));
+    }
     await page.waitForSelector(at('shell-play'));
     await wait(1200);
   };
@@ -316,7 +368,25 @@ async function auditSize(size) {
   for (const [i, title] of games.entries()) {
     await open('game-tile', i);
     results.push(await page.evaluate(audit, { screen: `${title}, start`, midRound: false, must: PLAY }));
-    await play();
+    // the power-up key (GAME-17), opened from the start page, then shut
+    if (await page.$(at('key-open-start'))) {
+      await page.click(at('key-open-start'));
+      await page.waitForSelector(at('key-table'));
+      await wait(500);
+      // a window that may scroll, as the week words' does: only its own taps
+      // count, and its close and first row are on screen as it opens
+      results.push(await page.evaluate(audit, {
+        screen: `${title}, power-up key`,
+        midRound: false,
+        scrolls: true,
+        within: at('key-table'),
+        must: `${at('key-table')} ${at('modal-close')}, ${at('key-table')} li:first-child ${at('key-row')}`
+      }));
+      await page.click(`${at('key-table')} ${at('modal-close')}`);
+      await page.waitForSelector(at('key-table'), { hidden: true });
+      await wait(300);
+    }
+    await play(title);
     results.push(await page.evaluate(audit, { screen: `${title}, round 1`, midRound: true, mayScroll }));
     await back();
   }

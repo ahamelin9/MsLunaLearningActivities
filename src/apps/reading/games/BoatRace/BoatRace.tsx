@@ -6,7 +6,7 @@ import { soundManager } from '@/utils/audio';
 import { pronunciation } from '@/utils/pronunciation';
 import { afterMotion } from '@/utils/motion';
 import { storageService } from '@/utils/storage';
-import { ChunkyButton } from '@/components/kit';
+import { ChunkyButton, PopUp, Verdict } from '@/components/kit';
 import { GameSurface } from '../shared/GameSurface/GameSurface';
 import { starsFor } from '../../engine/stars';
 import {
@@ -46,11 +46,14 @@ import {
   MISS_DETAILS,
   MISS_ODD,
   PICK_TWO,
+  POPPED,
+  POPPED_BOX,
   QUESTION,
   RACE_OVER,
   RIGHT,
   SHOWN,
   SPACE,
+  VERDICT,
   WHICH_TWO,
   WINS,
   YOU_RE_UP
@@ -59,6 +62,8 @@ import { BoatChips, River } from './River';
 import { Boat } from './Boat';
 import { FRESH_ASK, QuestionCard, type AskState } from './QuestionCard';
 import { RaceStart } from './RaceStart';
+import { RACE_KEY } from './raceKey';
+import { RACE_HOW_TO } from './RaceHowTo';
 import { RaceReview, RaceSummary } from './RaceEnd';
 import styles from './BoatRace.module.scss';
 
@@ -174,6 +179,13 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
   const [opened, setOpened] = useState<{ at: number; prize: BoxPrize } | null>(null);
   const [winner, setWinner] = useState<number | null>(null);
   const missed = useRef<MissedQuestion[]>([]);
+  // what a move just won or lost, popped up (GAME-14; screens.md, rule 10):
+  // a new key each time, so each pops up, and only on the screen it popped on
+  // (a child's on the card, Luna's on the river), so a winning move's doesn't
+  // pop again as the river comes up
+  const [popped, setPopped] = useState<{ key: number; said: string; tone: 'won' | 'lost'; on: 'ask' | 'river' } | null>(null);
+  const pops = useRef(0);
+  const pop = (said: string, tone: 'won' | 'lost', on: 'ask' | 'river') => setPopped({ key: ++pops.current, said, tone, on });
 
   // timers and listeners still to run, dropped when the race leaves the screen
   const pending = useRef<(() => void)[]>([]);
@@ -183,8 +195,9 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
   };
   useEffect(() => clearPending, []);
 
+  // every step of a race waits while the power-up key is open (GAME-17)
   const later = (fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
+    const id = window.setTimeout(() => api.whenFree(fn), ms);
     pending.current.push(() => window.clearTimeout(id));
   };
 
@@ -197,7 +210,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
       if (done) return;
       done = true;
       stop();
-      then();
+      api.whenFree(then);
     };
     stop = pronunciation.onSpeaking(speaking => {
       if (speaking) heard = true;
@@ -216,9 +229,10 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
 
   // the first line: alone, the first question; in a race, whose turn it is
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      if (!api.answered()) api.say(solo ? QUESTION[questions[0].kind].text : YOU_RE_UP[0].text);
-    }, FIRST_LINE_MS);
+    const id = window.setTimeout(
+      () => api.whenFree(() => !api.answered() && api.say(solo ? QUESTION[questions[0].kind].text : YOU_RE_UP[0].text)),
+      FIRST_LINE_MS
+    );
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -246,6 +260,8 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
     setMoving(false);
     setLunaRoll(null);
     setOpened(null);
+    // the last move's pop-up has had its say; the next view mustn't pop it again
+    setPopped(null);
     const r = racersRef.current[k];
     if (r.player === undefined) {
       // Luna's boat plays its turn itself: 1 space, as a right answer moves
@@ -332,6 +348,8 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
       // a special space: Luna says what it does, and the boat goes on while she does
       const line = leg.kind === 'box' ? BOX[leg.prize] : SPACE[leg.kind];
       setLegLine(line.text);
+      // and it pops up, so it can't be missed: a whirlpool's in red (GAME-14)
+      pop(leg.kind === 'box' ? POPPED_BOX[leg.prize] : POPPED[leg.kind], leg.kind === 'whirl' ? 'lost' : 'won', racers[k].player === undefined ? 'river' : 'ask');
       if (leg.kind === 'box' || leg.kind === 'star' || leg.kind === 'rocket') soundManager.playStarChime();
       let left = 2;
       const both = () => {
@@ -401,6 +419,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
     setGain({ spaces, shown, clean, streak, double: racer.double });
     setAsk(a => ({ ...a, ended: 'right', wrong: [] }));
     soundManager.playCorrect();
+    if (streak) pop(POPPED.streak, 'won', 'ask');
     say(streak ? HOT_STREAK : clean ? RIGHT[shown] ?? RIGHT[8] : GOT_IT[shown] ?? GOT_IT[2], undefined, 'cheer');
   };
 
@@ -559,6 +578,29 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
       </span>
     ) : null;
 
+  // how the answer went, in words, in green or red (GAME-14; screens.md, rule 10)
+  const went =
+    ask.ended === 'right' && gain
+      ? { tone: 'right' as const, said: gain.clean ? VERDICT.right : VERDICT.gotIt }
+      : ask.ended === 'shown'
+        ? { tone: 'missed' as const, said: VERDICT.shown }
+        : ask.misses > 0
+          ? { tone: 'missed' as const, said: VERDICT.miss }
+          : null;
+  const verdict = went && (
+    <Verdict key={went.said} tone={went.tone} data-shot="race-verdict">
+      {went.said}
+    </Verdict>
+  );
+  // never over a map: at the foot of the card, over the answers it's done
+  // with; on the river, just under Luna's line (a portrait iPad's, in the
+  // room above the river)
+  const popUp = popped?.on === view && (
+    <PopUp key={popped.key} tone={popped.tone} at={view === 'ask' ? 'bottom' : 'top'} data-shot="race-popped">
+      {popped.said}
+    </PopUp>
+  );
+
   if (view === 'ask') {
     return (
       <GameSurface className={styles.race} data-view="ask">
@@ -567,6 +609,8 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
           ask={ask}
           race={<River mini river={river} racers={racers} shownAt={shownAt} turn={turn} winner={winner} opened={opened} />}
           lead={whose}
+          verdict={verdict}
+          popUp={popUp}
           result={result}
           locked={locked}
           onChoose={choose}
@@ -596,7 +640,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
               key={winner === null ? turn : `won-${winner}`}
             />
           )}
-          <span className={styles.turnWords}>
+          <div className={styles.turnWords}>
             {phase === 'ready' && current.player !== undefined && (
               <>
                 <span className={styles.turnLine} data-shot="race-ready">
@@ -625,12 +669,15 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
                 {racers[winner].player === undefined ? 'Luna wins this time!' : `${racers[winner].name} wins the race!`}
               </span>
             )}
-            {legLine && (
+            {/* the pop-up says it on the river, in the line's place: at 1024×768 there's no room for both */}
+            {legLine && !popUp && (
               <span className={styles.leg} data-shot="race-leg">
                 {legLine}
               </span>
             )}
-          </span>
+            {/* what Luna's boat's move won or lost pops up just under her line (GAME-14) */}
+            {popUp && <div className={styles.popSlot}>{popUp}</div>}
+          </div>
         </div>
 
         <div className={styles.side}>
@@ -667,6 +714,8 @@ export const boatRace: GameDef<Round> = {
   // no countdown: 3rd & 4th has none (GAME-11), and hers has no timer
   sticker: 'boat',
   Start: RaceStart,
+  powerUps: RACE_KEY,
+  howTo: RACE_HOW_TO,
   Summary: RaceSummary,
   Review: RaceReview,
   again: { same: 'Race again', change: 'Change players or questions' },

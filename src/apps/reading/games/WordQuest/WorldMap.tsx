@@ -154,3 +154,12 @@ export function WorldMap({ world, at, where, hopping, reached }: WorldMapProps) 
     </div>
   );
 }
+
+/** A won stop on its own, drawn as on the path, for the power-up key (GAME-17). */
+export function StopMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle className={styles.stop} data-state="walked" cx={12} cy={12} r={8} />
+    </svg>
+  );
+}

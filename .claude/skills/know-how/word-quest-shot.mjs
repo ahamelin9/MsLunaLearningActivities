@@ -26,7 +26,9 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 
-const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', label = 'game12a'] = process.argv.slice(2);
+// the label as name=…, as the usage says, or as the fifth word
+const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', fifth] = process.argv.slice(2).filter(a => !/^only=/.test(a));
+const label = process.argv.find(a => a.startsWith('name='))?.slice(5) ?? (fifth && !fifth.includes('=') ? fifth : 'game12a');
 const [W, H] = size.split('x').map(Number);
 const dir = join(outDir, `${label}-${theme}`, size);
 mkdirSync(dir, { recursive: true });
@@ -94,6 +96,9 @@ const next = async () => {
 };
 const start = async () => {
   await page.click(at('quest-go'));
+  // 3rd & 4th games show how to play first (GAME-18a, 18c): step past it
+  await page.waitForSelector(`${at('howto-skip')}, ${at('quest-question')}`, { timeout: 5000 }).catch(() => {});
+  if (await page.$(at('howto-skip'))) await page.click(at('howto-skip'));
   await page.waitForSelector(at('quest-question'));
   await wait(1200);
 };
