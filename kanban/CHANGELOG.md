@@ -670,3 +670,13 @@ only record of them. One line each: date, ID, title, and `Done` or
   | Kindergarten, phones | 20½ min | 3 min 19 s |
   | 1st and 2nd grade | about the same as Kindergarten | 3 min 3 s and 3 min 37 s |
   | 3rd & 4th | 1¼ min | 22 s |
+- **2026-12-21** — CUR-13 Every lesson holds at least 20 of its own — Won't do: split by grade into CUR-13a, CUR-13b and CUR-13c.
+- **2026-12-24** — DES-43 Ms. Luna as a pencil — Done, on Alex's OK ("Looks great!"). She was an owl. The teacher picked C, the little stub, as first drawn, over five other pencils and seven variations of it. She keeps her name, voice, eight moods, blink, talking and float; her lead is lighter in dark mode only, where her tip was lost on a dark card. The tab and home screen icons show her. In her lines and stories nobody flies, hoots or has a nest or feathers any more; an owl in a passage of facts stays. Checked: `kit-check`, `luna-talk-check`, `icon-check`, `answer-check` and `moon-check` whole on an awake Mac, `voice:audit`, build and lint.
+- **2026-12-24** — DES-44 The library's Squishy Shelf shows as many squishies as fit — Done, on Alex's OK ("looks great!"). The plank is measured, and holds as many of the latest squishies as fit, newest first, instead of three at most; only those are drawn, so the keyboard can't reach a hidden one. It shows on a portrait iPad again, and turning the iPad changes the number. A child with fewer still sees empty spots up to three. New check: `plank-check`, at the four iPads, a laptop and a big screen, at Kindergarten and 3rd & 4th.
+- **2026-12-24** — OPS-24 The checks skip what already passed — Done, asked for by Alex ("Yes, fix that") after a full check had run 33 minutes. Each pass is remembered with a fingerprint of the files that wake the check, and a run skips it while they stay the same. Proven: a change to a shared helper woke just the 18 checks that use it or cover it, and putting it back skipped them again; a check that failed isn't skipped; and a real run's passes were remembered. After this batch's checks, `--push` left only `boat-race-check`, which fails on one known line that waits for Alex's pick (GAME-14).
+
+  | Before a push | Before | Since |
+  |---|---|---|
+  | What runs | `--all`: every check, whatever changed | `--push`: what this push changes, slow ones too, less what already passed |
+  | Browser checks at once | 4, in the table's order | 6, the longest first |
+  | A second run with nothing changed | the same again | types and lint, about 8 seconds |

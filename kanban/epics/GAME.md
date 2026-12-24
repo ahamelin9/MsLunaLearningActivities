@@ -152,6 +152,81 @@ Story · P1 · S · needs: GAME-18a
 - **Complete when:** Word Quest's Start opens its steps, each heard and animated, Back, Next and Skip working; passes `layout-audit`; shots in light and dark; build, lint and `voice:audit` pass; Alex OKs it.
 - **Built (2026-12-15), waiting for Alex's OK:** five steps (`QuestHowTo.tsx`): a question about a marked word, answered; a question to tap the noun, tapped; the explorer stepping on a stop; the landmark reached; the stars, a row for each band of trip lengths from `tripStars`. Made-up sentences ("The little goat hopped over a log.", "The happy dog barked."). The map's three lines are the power-up key's; two lines are new.
 
+### GAME-19 · The key shows a mystery box's prizes inside it
+Story · P1 · S · needs: —
+- **Why:** Alex (2026-12-21): "it does not show that the things under the 'present' are things inside of the present, they should be indented and have an extra label or something."
+- **How:** a `KeyTable` row can hold others (`inside: { label, items }`): Boat Race's five prizes go under Mystery box, set in beside a line, below "Inside the mystery box"; the box's line says "any of the five things inside".
+- **Complete when:** exactly a box's prizes sit inside its row (`powerup-key-check`), set in with a label (`kit-check`); shots in light and dark; build, lint and `voice:audit` pass; Alex OKs it.
+
+### GAME-20 · A "learn how to play" page before the steps
+Story · P1 · S · needs: GAME-18a
+- **Why:** Alex (2026-12-21): "put a page between the instructions and instruction walkthrough where it says like lets learn how to play first."
+- **How:** `HowTo` opens on a page of its own: the game's picture, "Let’s learn how to play first!" (Luna says it), "Show me how" and "Skip to game". All three 3rd & 4th games get it from `GameShell`.
+- **Complete when:** each game's Start opens it, heard once, and both its buttons work (`howto-check`); it fits every size (`layout-audit`); shots in light and dark; build, lint and `voice:audit` pass; Alex OKs it.
+
+### GAME-21 · More Boat Race stories
+Story · P1 · M · needs: —
+- **Why:** Alex (2026-12-21): "Main idea boat race game needs more stories."
+- **How:** 10 more passages a level, on subjects it doesn't have yet: Level 1 goes from 20 to 30, Level 2 from 22 to 32. Each with both questions, its main idea, off-topic and near sentences.
+- **Complete when:** `main-idea-check` passes on all of them; `voice:audit`, build and lint pass; Alex OKs them.
+
+### GAME-22 · Mochi hide and seek, for 1st, 2nd and 3rd & 4th
+Story · P1 · L · needs: — · split before starting
+- **Why:** the teacher (2026-12-21): "add the game mochi hide and seek for 1, 2, 3/4."
+- **Found (2026-12-24):** it's "Mochi's Hide & Seek", on the site her other picks came from (its ELA games page): prepositions, with a kitten who hides in, on, under or behind things. From its start page:
+  - a round is 10 questions, one paw print each, and brings a new friend to a club of 20;
+  - one or more of five levels: 1, see the picture, pick the sentence (grades 1–2); 2, read the sentence, pick the picture (1–2); 3, tap the preposition (2–4); 4, tap the preposition, then its object (4–5); 5, is this word a preposition here or not (5);
+  - "Read to me" reads each question.
+- **How:** to write from playing it, as for her other picks. Likely split: the hiding scenes and levels 1–2 for 1st and 2nd, then levels 3–5 for 2nd and 3rd & 4th. To decide: how level 1 keeps "heard, never shown", since its answers are written sentences.
+- **Complete when:** this section has a How written from playing it, split into tickets with checkable points of their own, and Alex has OKed it.
+
+### GAME-23 · Sentence Builder Baker, in place of Words Off the Page
+Story · P1 · L · needs: — · split before starting
+- **Why:** the teacher (2026-12-21): "add game sentence builder baker instead of words of the page."
+- **Found (2026-12-24):** it's "Sentence Builder Bakery", on the site her other picks came from (its ELA games page), made for Kindergarten and 1st. From its start page:
+  - three ways to play: Build it (put the word cookies in order, the capital and period already there), Build & fix (order them, then make the first word a capital and add the period), and Which is right? (pick the sentence written the right way);
+  - short sentences (3–4 words), longer ones (5–6) or a mix;
+  - a batch is 6 sentences and bakes a new treat for a case of 20; a tap on a word cookie says it, and a speaker reads the whole sentence.
+- **How it gets written (Alex, 2026-12-24), as for her earlier picks:** Claude asks him about her game one question at a time and writes each answer here; then Claude plays it through once to find the gaps in those answers, and shows him what it adds. The plan is OKed before anything is built. It goes before GAME-22.
+- **Alex's answers so far:**
+  - **Replicate hers first** (2026-12-24): "for now lets try to replicate since that is what she asked for". He sees ways to improve it "down the line if needed (not right now)", so no extras go in: an idea becomes its own ticket.
+  - **The start page** (2026-12-24): the child picks the way to play and the sentences' length (short, longer, a mix), as on hers. There's no other difficulty to pick: the grade sets how hard it is.
+  - **The conveyor belt** (2026-12-24): "I like how the conveyor belt thing moves along with an animation as the cookies expand." Ours has to have it.
+  - **The capital step has to be very clear** (2026-12-24): "To me it is not clear you need to tap one of the cookies to make it capitol, in our game we should make it very clear." How, in his words: "maybe it is highlighting the cookies one at a time to show like which one should we tap to make capital? or maybe having the tap the word to make capital be highlighted, not sure something to draw the attention to that instruction". Proposed from that, for the plan: the instruction stands out first, then a highlight moves along the cookies one at a time, so they all look tappable and none is given away.
+  - **A miss says why, and never points at the answer** (2026-12-24): he likes the rest, but a glow on the first cookie after a miss "just gives them the answer? I think we should just say why that is wrong maybe and still let them figure it out?" So a wrong tap in the capital step says that word isn't the first one, and the child tries again. Proposed for the plan: the same in all three ways to play, so Build it has no early yellow glow either, and only the third miss shows the answer, as in our other games (FB-2).
+  - **A play is 20 sentences, in batches, with a choice of length** (2026-12-24): "lets do the batches thing that you mention but keep it to 20? Then follows our rule but there is an option to have it be a smaller or bigger batch as well?" Proposed for the plan: a new treat after every 5 sentences, and the start page offers 10, 20 (picked to start with) or 30.
+  - **Its own bakery case** (2026-12-24): "lets do our own bakery case but we can see some of the ideas in here of what they look like. Seems like many different kinds of cookies and maybe we can get some inspiration from crumbl cookie? They have good cookie designs I think". Hers is all cookies with faces: circles, hearts, stars and flowers with different icings, plus a few shapes for each season (2 each for spring, summer and fall in the picture). Ours takes the idea of big, thick cookies with swirls, drizzles, crumbs and fillings, in our own drawings and names, no brand's. They go to him on a page to pick from before any is built. The squishy at the end of a play stays.
+  - **1st and 2nd grade keep the countdown** (2026-12-24): "lets keep it, easier to remove than add right?" It starts afresh at each step (words, capital, end mark), and Kindergarten has none, as in our other games (CUR-16).
+  - **How to play, step by step, before the first round** (2026-12-24): "the instruction manual animation thing at the beginning of the game just like in 3/4 games we made" (GAME-18a's stepper, with GAME-20's page before it).
+  - **The step tracker has to be clear too** (2026-12-24): the one in the top left "also isnt super clear on first play that that is a progress tracker so we should make that pretty clear as well."
+- **Build it, from his pictures (2026-12-24):**
+  - **The start page:** the first way and short sentences come picked. Below is the case, "3 of 20": a treat baked shows its picture and name, one not baked yet is a gray shape, and the seasonal ones say which season they bake in.
+  - **A round:** a tag saying the job, 6 circles for the batch, a round picture with the speaker beside it, a line saying what to do, the belt, and the word cookies mixed up under it. The belt starts with only the period's cookie on it, and the first word already has its capital.
+  - **Placing:** a tapped cookie goes on the belt before the period, and the row widens from the middle. The words stand apart and the period sits close to the last one. The cookies left keep their places.
+  - **A miss:** the words that are right stay on the belt and the rest go back, with a line in red saying how many are right and to try the next one again. In one picture the next right cookie also glows yellow.
+  - **Solved:** the tag turns green, the line above the belt praises, a treat with a face says it's baked, and a button goes to the next sentence. The circle gets a gold star for no misses, a green check after a miss.
+  - **The end:** the new treat, large, with its name, how many of the 6 were perfect, and buttons for another batch or a different game.
+- **Build & fix, from his pictures (2026-12-24):** "basically the same as the first mode", with two steps after the words.
+  - **The tracker:** three tags in the top left, word order, capital letter and end mark. The one being done is yellow, a finished one green with a check, one to come gray.
+  - **1, word order:** as Build it, but the first word is in lowercase and the belt has no period.
+  - **2, capital letter:** the words stay on the belt, and a line says to tap the first word to make it a capital. Nothing on the cookies shows they can be tapped. A tap on another word gets a line in red saying to find the first one. A sentence starting with "I" skips this step, and a line in green says why.
+  - **3, end mark:** a period cookie and a question mark cookie under the belt. The question mark gets a line in red saying it ends an asking sentence and this one is telling.
+  - **The star:** a miss in any step costs the sentence its star. The end is the same as Build it's.
+- **Which is right?, from his pictures (2026-12-24):** "basically just picking the right sentence that is formatted properly". He doesn't "really get baking vibes from this one but for now at least lets build it this way", and the teacher decides whether it changes. He has ideas for bringing the baking in, for a ticket of their own if she wants it.
+  - **A round:** no belt and no cookies. The round picture, the speaker, a line asking which one is written the right way, and three wide answers under it: the same sentence each time, one right and two with something wrong. The pictures show no spaces between the words, and no period; the start page says capitals too.
+  - **A miss:** that answer turns red and stays, with what's wrong written small under it and again in a line below. The others can still be picked.
+  - **Solved:** the right one turns green, then the same treat, star and next button as the other two. The end is the same too.
+- **What Claude's playthrough added (2026-12-24; five batches' worth, all three ways):**
+  - **Placing:** the words are checked only once all of them are on the belt. A cookie on the belt goes back with a tap.
+  - **A miss in the word order:** with "Read to me" on, the child's own sentence is read back, asking if it sounds right. The second miss brings the glow on the next right cookie.
+  - **"Read to me"** reads the whole sentence when a round opens and again when it's solved, then each step's line and each miss's reason. The sentence is never written before it's built, so "heard, never shown" holds; in Which is right? the question is how it's written.
+  - **The end mark:** every sentence met was a telling one, so the question mark was never right. Alex's call in the plan: some asking sentences in ours, or none.
+  - **Which is right?:** the two wrong ones always have two different mistakes, out of three (a little letter at the start, no spaces, no period). One picked wrong can't be picked again.
+  - **The case:** it opens with 3 treats already baked. A batch bakes a new one however it went, even with none perfect. The same sentences come back within a few batches, which our decks avoid.
+  - **Not seen:** what a batch bakes once the case is full.
+- **How:** from those answers. It replaces Words Off the Page (`games/BuildSentence/`) at Kindergarten to 2nd grade, which stays on the shelf until this is ready.
+- **Complete when:** Alex's requirements are here, with checkable points of their own.
+
 ### GAME-18d · How to play: Comma Train
 Story · P1 · S · needs: GAME-18a
 - **Why:** as GAME-18a, for Comma Train.

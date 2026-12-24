@@ -11,11 +11,26 @@ sight words to run 100–250, but the Dolch list ends at 220. Which list goes
 on to 250 (Fry's is the usual one)? Words past 220 are a new ticket once she
 says.
 
-### CUR-13 · Every lesson holds at least 20 of its own
-Story · P1 · L · needs: — · split by grade before starting
-- **Why:** at 20 a play (CUR-12), a lesson of 10 deals each question twice a play, and 6 times over its 3 good plays. Practice should keep dealing new things (Alex: practice until learned; content is a baseline).
-- **How:**
-  - Grow every lesson below 20 questions to at least 20: 47 of the 55, the 5 story lessons (CUR-22a/b) and the sight lessons (CUR-27a–c) aside. Content follows CNT's rules: words come from the word bank, the picture matches the word, look-alikes stay apart (`LOOK_ALIKE`), and a lesson only uses what it teaches (a Magic E lesson, only Magic E words).
-  - Split into one ticket per grade (CUR-13a Kindergarten, CUR-13b 1st grade, CUR-13c 2nd grade), each written for Alex to review at once, as CUR-4b was, smallest lessons first.
-  - Render the new words and lines (`npm run voice:render`, `npm run voice:audit`).
-- **Complete when:** every lesson but the stories holds 20 questions or more; the content checks pass, covering the new items; `voice:audit`, build and lint pass; Alex has OKed each grade's list.
+### CUR-13a · Kindergarten's lessons hold 20 words or more each
+Story · P1 · M · needs: —
+- **Why:** Alex (2026-12-21): "Put more words in the lessons because they repeat often." At 20 a play, a lesson of 10 deals each question twice.
+- **How:** grow every Kindergarten lesson below 20 questions to at least 20: words from the word bank, the picture matches the word, look-alikes apart (`LOOK_ALIKE`), and only what the lesson teaches. Letter Hunt has 26 letters, so it grows by letters it doesn't have yet.
+- **Complete when:** every Kindergarten lesson holds 20 questions or more; the content checks, `voice:audit`, build and lint pass; Alex has OKed the list.
+
+### CUR-13b · 1st grade's lessons hold 20 words or more each
+Story · P1 · M · needs: —
+- **Why:** as CUR-13a.
+- **How:** as CUR-13a, for 1st grade: letter teams, blends, Magic E and the sentences (the story lessons hold 20 or more questions already, 4 a story).
+- **Complete when:** every 1st grade lesson but the stories holds 20 questions or more; the content checks, `voice:audit`, build and lint pass; Alex has OKed the list.
+
+### CUR-13c · 2nd grade's lessons hold 20 words or more each
+Story · P1 · M · needs: —
+- **Why:** as CUR-13a.
+- **How:** as CUR-13a, for 2nd grade: vowel teams, R vowels, compounds and the last sight lesson.
+- **Complete when:** every 2nd grade lesson but the stories holds 20 questions or more; the content checks, `voice:audit`, build and lint pass; Alex has OKed the list.
+
+### CUR-30 · Many more Story Corner stories
+Story · P1 · M · needs: —
+- **Why:** the teacher (2026-12-21): "story corner we need to add WAY more stories so we almost never cycle through the same ones."
+- **How:** 90 new stories in `src/data/stories.ts`, 38 to 128: 40 for Kindergarten (20 to 60), 26 more from 1st grade (9 to 35), 24 more from 2nd (9 to 33). A play is 10 stories from a grade's own level and the ones below, dealt through the deck, so none comes back for 6 plays at Kindergarten, 9 at 1st and 12 at 2nd. None says what Luna is (no flying, no hooting), so they hold if DES-43 makes her a pencil.
+- **Complete when:** `story-check`, `read-tense-check` and the Story Corner part of `fit-check` pass; `voice:audit`, build and lint pass; Alex OKs the stories.

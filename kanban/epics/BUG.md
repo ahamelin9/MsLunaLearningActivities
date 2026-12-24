@@ -6,6 +6,12 @@ Bug · P1 · S · needs: — · confirmed
 - **How:** decide with Alex: (a) **recommended:** a new line for the three sight-word lessons (`lessons.ts`, `LUNA_LINES`) whose words are in no sight-word list, checked by a script against `dolch.ts`, then `voice:render` and `voice:audit`; or (b) clear her bubble before a sight-word round starts, which hides a line she is still saying. New words need his OK first.
 - **Complete when:** no word of the sight-word lessons' opening line is in `K_DOLCH`, `G1_DOLCH` or `G2_DOLCH` (a check that fails on today's line); `sight-check --runs 20` passes; the line is rendered and `voice:audit` passes; build and lint pass.
 
+### BUG-40 · On the older iPad, a rare squishy pushes the done screen's buttons off the bottom
+Bug · P2 · S · needs: — · confirmed
+- **Why:** found shooting DES-43 (2026-12-21): at 1024×768, a rare-colour prize adds its tag and a line that wraps to two, so "Play again", "Another game" and "See my shelf" end at 791 of 768, over the card's edge and cut off. A usual colour fits (744). Not new: the done screen wasn't changed that day.
+- **How:** at that height, shorten the rare prize's words to one line or tighten the space above the shelf, from the kit and the space scale. `game-done-shot.mjs` measures it, but only when a rare colour happens to be dealt: give it a way to ask for one.
+- **Complete when:** `game-done-shot` passes at the four iPads with a usual, a rare and a super-rare prize, in light and dark, and fails at 1024×768 on today's screen; build and lint pass; Alex OKs the shots.
+
 ### BUG-39 · timer-check and record-check fail on main
 Bug · P2 · S · needs: — · confirmed
 - **Why:** found in the full check of 2026-12-02, both failing on main, not from that day's games:

@@ -119,6 +119,24 @@ Story · P1 · M · needs: —
 - **Built (2026-12-14), waiting for Alex's OK:** the sheet is a sidebar on a well (grade buttons two by two, then Games, then each skill's lessons, "Lesson N" under each) and a panel (a game's area and skill chips, what it practices, a table of its sentence at each grade; a lesson's "Lesson N · grade", what it covers, its skill with its line and bar). The search ("Search every grade") narrows the list to what holds every word typed, says "N found in all grades" at the list's top, notes each match's grade, and marks the words in the list and the panel; nothing found says so and empties the panel. Two new kit pieces: `ListRow` (the picked row in the action look, since the soft accent stood 1.05:1 off the well) and `Highlight` (on the accent, the role for highlights; no new role). No power-ups: GAME-17's key is in the games, not here (a game's panel showing it too would be a ticket of its own, Alex's call). A lesson's panel left out a line I had drafted about how lessons open, which the ticket didn't ask for.
 - **Complete when:** every game and lesson of every grade has its row and its panel (`cheatsheet-check`); a search narrows the sidebar across grades and marks the words in the panel (a check types a few); the list-then-panel works on a portrait iPad mini and a phone; passes `layout-audit`; before and after shots in light and dark; build and lint pass; Alex OKs it.
 
+### DES-40 · A simpler library: no Luna's Pick, "Lessons", only the lessons done
+Story · P1 · S · needs: —
+- **Why:** the teacher (2026-12-21): "get rid of luna picks", "get rid of 'Luna Lessons' instead for just 'Lessons'", "get rid of today 0 min reading just keep lessons done."
+- **How:** the Luna's Pick button and its lines go; "Another game" on a done screen, which picks a game too, stays. The heading says "Lessons". The Today card becomes "Lessons done, 3 of 20", and 3rd & 4th, with no lessons, has no card. The day's minutes are still saved, just not shown.
+- **Complete when:** `grade-shelf-check`, `time-check` and `layout-audit` pass with their new lines; before and after shots in light and dark; build and lint pass; Alex OKs it.
+
+### DES-41 · The home screen says ELA
+Story · P1 · S · needs: —
+- **Why:** the teacher (2026-12-21): "lets maybe have opening screen say ELA since we now have writing included."
+- **How:** the app's name under its icon goes from "Reading" to "ELA", and so does the browser tab's title. The library's own title stays "Luna's Library".
+- **Complete when:** the home screen says ELA; a shot; build and lint pass; Alex OKs it.
+
+### DES-42 · Day mode to start with
+Story · P1 · S · needs: —
+- **Why:** the teacher (2026-12-21): "Lets have day mode automatically on instead of 'system'."
+- **How:** a new device starts in day mode. A device already in use has "Match the system" saved only because it was the default, so it moves to day mode once; a picked Dark stays, and so does "Match the system" picked from now on. `index.html` and `gate.html` read it the same way.
+- **Complete when:** `theme-check` passes with its new lines (a new device, an older save, a picked Dark, on an iPad set to dark); build and lint pass; Alex OKs it.
+
 ### DES-39 · On a phone, Comma Train's start page loses its top and bottom
 Story · P2 · S · needs: — · confirmed
 - **Why:** found by GAME-17 (2026-12-15): on a 390×660 phone, Comma Train's start page is taller than its stage, which centres it and clips both ends: the welcome line's first line is hidden under the stage's top, and the class train's second row of cars under its foot. It's the same with GAME-17's "See all power-ups!" taken out, so it was there before. `layout-audit` doesn't see it: it checks taps, not a page clipped by its stage.
