@@ -16,6 +16,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { viewportFor } from '../../../scripts/ui/sizes.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const args = process.argv.slice(2);
 const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
@@ -40,7 +41,7 @@ for (const theme of ['light', 'dark']) {
   for (const [grade, title, size] of SHOTS) {
     const page = await browser.newPage();
     await page.setViewport(viewportFor(size));
-    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+    await setTheme(page, theme);
     await page.evaluateOnNewDocument(() => {
       window.speechSynthesis.speak = () => {};
     });

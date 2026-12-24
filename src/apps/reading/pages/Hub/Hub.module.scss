@@ -16,13 +16,13 @@
   font-family: var(--font-read);
 }
 
-// ---- the welcome row: Luna, the Squishy Shelf, Luna's Pick ----
+// ---- the welcome row: Luna, the Squishy Shelf, the lessons done ----
 .welcome {
   display: flex;
   align-items: center;
   gap: var(--space-4);
 
-  // on a portrait iPad Today drops to a slim row of its own (PRG-6)
+  // on a portrait iPad the lessons done drop to a slim row of its own (PRG-6)
   @include bp(narrow) {
     flex-wrap: wrap;
   }
@@ -43,8 +43,8 @@
   min-width: 0;
 }
 
-// today's reading (PRG-6): the minutes, and the grade's lessons done
-.today {
+// the grade's lessons done (DES-40; it was Today, with the minutes, PRG-6)
+.lessons-done {
   flex: none;
   display: flex;
   flex-direction: column;
@@ -59,14 +59,14 @@
   }
 }
 
-.today-label {
+.lessons-done-label {
   font: var(--text-tag);
   letter-spacing: var(--tracking-tag);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
-.today-minutes {
+.lessons-done-count {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -75,12 +75,6 @@
   strong {
     font: var(--text-display-m);
   }
-}
-
-.today-lessons {
-  font: var(--text-label-small);
-  font-weight: 400;
-  color: var(--ink-soft);
 }
 
 .tin-inside {
@@ -117,21 +111,16 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-
-  @include bp(narrow) {
-    display: none;
-  }
 }
 
-// One row, newest first: those that don't fit wrap onto a second row that's
-// cut off, so a narrower card shows fewer, never squeezed ones (PRG-5a). The
+// One row, newest first: Hub.tsx measures it and draws only as many as fit at
+// this gap, so a narrower card shows fewer, never squeezed ones (DES-44). The
 // top padding is room for a squish and a rare one's sparkle.
 .squishies {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-around;
   align-items: flex-end;
-  gap: var(--space-8) var(--space-2);
+  gap: var(--space-4);
   height: calc(var(--space-16) + var(--space-2));
   padding: var(--space-2) var(--space-2) 0;
   overflow: hidden;
@@ -156,27 +145,6 @@
   border-radius: var(--radius-tag);
   background: var(--soil);
   box-shadow: 0 var(--ledge-small) 0 var(--soil-deep);
-}
-
-.pick {
-  flex: none;
-}
-
-.pick-words {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-// on a portrait iPad the name alone, so the Squishy Shelf keeps its room
-.pick-sub {
-  font: var(--text-label-small);
-  font-weight: 400;
-
-  @include bp(narrow) {
-    display: none;
-  }
 }
 
 // ---- the lessons: the heading and one bar (DES-13), the skills, then the

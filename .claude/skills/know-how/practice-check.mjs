@@ -12,7 +12,8 @@
 //   - an older save's finished lessons stay done, and replaying one says so;
 //   - a play is 20 rounds (CUR-12): every question of the lesson once before any
 //     comes again, never one twice in a row, and a round missed comes back in
-//     the next play (asked twice there, since the lesson holds fewer than 20).
+//     the next play (once when the lesson holds 20 or more, as since CUR-13a;
+//     twice when it holds fewer).
 // It fails with the rule set back to 3 good plays (the next lesson stays locked).
 
 import puppeteer from 'puppeteer-core';
@@ -180,7 +181,7 @@ const lesson1 = await page.evaluate(async () => {
   const l = lessonsFor('kindergarten')[0];
   return { perPlay: l.roundsPerPlay, pool: READING_CURRICULUM.kindergarten.flatMap(s => s.lessons).find(x => x.id === l.id).questions.length };
 });
-ok(`a lesson's play is 20 rounds, more than its ${lesson1.pool} questions`, lesson1.perPlay === 20 && lesson1.pool < 20, JSON.stringify(lesson1));
+ok(`a lesson's play is 20 rounds, and it holds a play's worth (${lesson1.pool})`, lesson1.perPlay === 20 && lesson1.pool >= 20, JSON.stringify(lesson1));
 await startFrom({});
 let missedId = null;
 const first = await play((id, r) => { if (r === 0) { missedId = id; return 1; } return 0; });
@@ -190,7 +191,8 @@ const inARow = p => p.some((id, n) => n > 0 && id === p[n - 1]);
 ok('each play asked 20', first.asked.length === 20 && second.asked.length === 20, `${first.asked.length}, ${second.asked.length}`);
 ok('every question once before any comes again', onceFirst(first.asked) && onceFirst(second.asked), `${first.asked.join(' ')} → ${second.asked.join(' ')}`);
 ok('never the same question twice in a row', !inARow(first.asked) && !inARow(second.asked));
-ok('the round missed comes back in the next play, twice', second.asked.filter(id => id === missedId).length === 2, `missed ${missedId}`);
+const timesBack = lesson1.pool < 20 ? 2 : 1;
+ok(`the round missed comes back in the next play, ${timesBack === 2 ? 'twice' : 'once'}`, second.asked.filter(id => id === missedId).length === timesBack, `missed ${missedId}`);
 
 ok('no error on the page', errors.length === 0, errors[0] ?? '');
 await browser.close();

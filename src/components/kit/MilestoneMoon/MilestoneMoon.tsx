@@ -1,11 +1,11 @@
 /**
- * MilestoneMoon: the crescent in Luna's round black glasses, who visits now
+ * MilestoneMoon: the crescent in round black glasses, who visits now
  * and then to say "good job" for a big milestone (DES-17; round 2 Ms. Luna
- * board, moon 6, "Milestone moon"). The owl stays Luna.
+ * board, moon 6, "Milestone moon"). Luna is another character.
  *
  * Props:  mood: 'happy' | 'cheer' (default 'happy') · size: px (default 160)
  *         talking?: left out, her mouth follows the voice, moving only while
- *         a clip plays (as Luna's beak, DES-15); true or false holds it (the
+ *         a clip plays (as Luna's, DES-15); true or false holds it (the
  *         Kit page) · className is layout only
  * States: happy: open eyes that blink, a small smile; cheer: smiling eyes,
  *         a wide smile, rosier cheeks. She rocks gently in both; talking

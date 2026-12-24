@@ -15,8 +15,8 @@ const WHICH_ANIMAL = 'Tap any word to hear it. Which animal is in the sentence?'
 const WHAT_ABOUT = 'Tap any word to hear it. What is the sentence about?';
 
 export const G1_MORE_ROUNDS: Record<string, LessonQuestion[]> = {
-  'g1-ph-digraphs': blendRounds(['sh-e-ll', 'ch-i-ck', 'fl-a-g', 'cr-a-b', 'dr-u-m', 'st-o-p', 'sh-ee-p', 'tr-u-ck'], BLEND, { lesson: 'g1-ph', tier: 2 }),
-  'g1-bw-magic-e': readRounds(['game', 'bike', 'rose', 'nose', 'wave', 'five', 'rope'], 'Read this Magic E word!', MAGIC_E, { lesson: 'g1-bw', tier: 2 }),
+  'g1-ph-digraphs': blendRounds(['sh-e-ll', 'ch-i-ck', 'fl-a-g', 'cr-a-b', 'dr-u-m', 'st-o-p', 'sh-ee-p', 'tr-u-ck', 'cl-o-ck', 'pl-u-g', 'sl-e-d', 'br-i-ck', 'dr-e-ss', 'f-i-sh', 'sk-u-n-k', 'pl-a-n-t', 'sh-ar-k'], BLEND, { lesson: 'g1-ph', tier: 2 }),
+  'g1-bw-magic-e': readRounds(['game', 'bike', 'rose', 'nose', 'wave', 'five', 'rope', 'snake', 'plane', 'slide', 'nine', 'plate', 'vase', 'globe', 'grape', 'whale', 'flute'], 'Read this Magic E word!', MAGIC_E, { lesson: 'g1-bw', tier: 2 }),
   'g1-rs-happy-pets': sentenceRounds('g1-rs', [
     ['The big dog digs a hole.', WHICH_ANIMAL, ['dog', 'Dog digging'], ['cat', 'Cat on a bed'], ['duck', 'Duck in a pond']],
     ['A fat hen sits on her eggs.', WHICH_ANIMAL, ['hen', 'Hen on a nest'], ['pig', 'Pig in the mud'], ['fish', 'Fish in a bowl']],
@@ -25,7 +25,17 @@ export const G1_MORE_ROUNDS: Record<string, LessonQuestion[]> = {
     ['A red fox runs past the log.', WHICH_ANIMAL, ['fox', 'Fox running fast'], ['frog', 'Frog on a rock'], ['pig', 'Pig eating']],
     ['The pig rolls in the mud.', WHICH_ANIMAL, ['pig', 'Muddy pig'], ['duck', 'Duck swimming'], ['cat', 'Cat on a bed']],
     ['The fish swims in a bowl.', WHICH_ANIMAL, ['fish', 'Fish swimming'], ['bird', 'Bird flying'], ['bear', 'Bear sleeping']],
-    ['A bird sings in the tree.', WHICH_ANIMAL, ['bird', 'Bird singing'], ['frog', 'Frog jumping'], ['dog', 'Dog barking']]
+    ['A bird sings in the tree.', WHICH_ANIMAL, ['bird', 'Bird singing'], ['frog', 'Frog jumping'], ['dog', 'Dog barking']],
+    ['The sheep eats green grass.', WHICH_ANIMAL, ['sheep', 'Sheep eating'], ['lion', 'Lion resting'], ['monkey', 'Monkey climbing']],
+    ['A snake hides under the rock.', WHICH_ANIMAL, ['snake', 'Snake hiding'], ['swan', 'Swan swimming'], ['mouse', 'Mouse running']],
+    ['The rabbit has long, soft ears.', WHICH_ANIMAL, ['rabbit', 'Rabbit listening'], ['snail', 'Snail on a leaf'], ['crab', 'Crab on the sand']],
+    ['A crab walks on the sand.', WHICH_ANIMAL, ['crab', 'Crab at the beach'], ['cow', 'Cow in a field'], ['chick', 'Chick in a nest']],
+    ['The monkey eats a banana.', WHICH_ANIMAL, ['monkey', 'Monkey with a snack'], ['mouse', 'Mouse with cheese'], ['horse', 'Horse with hay']],
+    ['A bee lands on the flower.', WHICH_ANIMAL, ['bee', 'Bee on a flower'], ['bat', 'Bat in a cave'], ['bear', 'Bear by a river']],
+    ['The big bear looks for fish.', WHICH_ANIMAL, ['bear', 'Hungry bear'], ['bird', 'Bird in a tree'], ['ant', 'Ant on a log']],
+    ['A snail is very slow.', WHICH_ANIMAL, ['snail', 'Slow snail'], ['skunk', 'Striped skunk'], ['horse', 'Fast horse']],
+    ['The cow gives us milk.', WHICH_ANIMAL, ['cow', 'Cow on a farm'], ['crab', 'Crab by the sea'], ['lion', 'Lion in the grass']],
+    ['The horse runs to the barn.', WHICH_ANIMAL, ['horse', 'Horse running'], ['hen', 'Hen sitting'], ['fish', 'Fish swimming']]
   ])
 };
 
@@ -43,41 +53,41 @@ const lesson = (id: string, skillId: string, title: string, description: string,
 });
 
 export const G1_SH_CH = lesson('g1-ph-sh-ch', 'g1-digraphs', 'SH & CH Words', 'Sound out words with the letter teams SH and CH.', '🐚', blendRounds(
-  ['sh-i-p', 'sh-e-ll', 'sh-ee-p', 'sh-ar-k', 'sh-ir-t', 'sh-or-t-s', 'f-i-sh', 'ch-i-ck', 'ch-ee-se', 'ch-ai-n', 'b-ea-ch', 'p-ea-ch'],
+  ['sh-i-p', 'sh-e-ll', 'sh-ee-p', 'sh-ar-k', 'sh-ir-t', 'sh-or-t-s', 'f-i-sh', 'ch-i-ck', 'ch-ee-se', 'ch-ai-n', 'b-ea-ch', 'p-ea-ch', 'ch-e-ss', 'ch-e-ck', 'l-u-n-ch', 'br-u-sh', 'tr-a-sh', 'c-a-sh', 'sh-r-i-m-p', 'cr-a-sh'],
   BLEND,
   { lesson: 'g1-sc', tier: 2 }
 ));
 
 export const G1_TH_WH = lesson('g1-ph-th-wh-ck', 'g1-digraphs', 'TH, WH, CK & NG', 'Sound out words with more letter teams.', '🦆', blendRounds(
-  ['wh-ee-l', 'th-r-ee', 't-oo-th', 'd-u-ck', 's-o-ck', 'r-o-ck', 'l-o-ck', 'cl-o-ck', 'k-i-ng', 'r-i-ng', 'tr-u-ck'],
+  ['wh-ee-l', 'th-r-ee', 't-oo-th', 'd-u-ck', 's-o-ck', 'r-o-ck', 'l-o-ck', 'cl-o-ck', 'k-i-ng', 'r-i-ng', 'tr-u-ck', 'br-i-ck', 'ch-i-ck', 's-i-ck', 'ch-e-ck', 'tr-a-ck', 'b-a-th', 'm-a-th', 's-i-ng', 'st-r-i-ng'],
   BLEND,
   { lesson: 'g1-tw', tier: 2 }
 ));
 
 export const G1_L_BLENDS = lesson('g1-ph-l-blends', 'g1-digraphs', 'Blends with L', 'Read words that start with FL, PL, CL, GL and SL.', '🚩', [
-  ...blendRounds(['fl-a-g', 'pl-u-g', 'pl-a-n-t', 'sl-e-d', 'cl-o-ck'], BLEND, { lesson: 'g1-lb', tier: 2 }),
-  ...readRounds(['flower', 'plane', 'plate', 'cloud', 'glove', 'globe', 'slide', 'flute'], READ_IT, READ_BLEND, { lesson: 'g1-lb', tier: 2 })
+  ...blendRounds(['fl-a-g', 'pl-u-g', 'pl-a-n-t', 'sl-e-d', 'cl-o-ck', 'cl-a-p', 'bl-a-ck'], BLEND, { lesson: 'g1-lb', tier: 2 }),
+  ...readRounds(['flower', 'plane', 'plate', 'cloud', 'glove', 'globe', 'slide', 'flute', 'clown', 'fly', 'blue', 'glasses', 'sloth', 'flame'], READ_IT, READ_BLEND, { lesson: 'g1-lb', tier: 2 })
 ]);
 
 export const G1_R_BLENDS = lesson('g1-ph-r-blends', 'g1-digraphs', 'Blends with R', 'Read words that start with CR, DR, BR, FR, GR and TR.', '🥁', [
-  ...blendRounds(['cr-a-b', 'dr-u-m', 'dr-e-ss', 'br-i-ck', 'fr-o-g', 'tr-u-ck', 'tr-ee', 'br-oo-m', 'tr-ai-n'], BLEND, { lesson: 'g1-rb', tier: 2 }),
-  ...readRounds(['crown', 'crayon', 'dragon', 'bread', 'grape', 'bridge', 'trophy'], READ_IT, READ_BLEND, { lesson: 'g1-rb', tier: 2 })
+  ...blendRounds(['cr-a-b', 'dr-u-m', 'dr-e-ss', 'br-i-ck', 'fr-o-g', 'tr-u-ck', 'tr-ee', 'br-oo-m', 'tr-ai-n', 'br-u-sh', 'tr-a-sh', 'tr-a-ck'], BLEND, { lesson: 'g1-rb', tier: 2 }),
+  ...readRounds(['crown', 'crayon', 'dragon', 'bread', 'grape', 'bridge', 'trophy', 'pretzel', 'crane'], READ_IT, READ_BLEND, { lesson: 'g1-rb', tier: 2 })
 ]);
 
 export const G1_S_BLENDS = lesson('g1-ph-s-blends', 'g1-digraphs', 'Blends with S', 'Read words that start with ST, SN, SP, SK and SW.', '⭐', [
-  ...blendRounds(['st-o-p', 'st-ar', 'sn-ai-l', 'sp-oo-n', 'sk-u-n-k'], BLEND, { lesson: 'g1-sb', tier: 2 }),
-  ...readRounds(['snake', 'snow', 'spider', 'skate', 'ski', 'swan', 'store'], READ_IT, READ_BLEND, { lesson: 'g1-sb', tier: 2 })
+  ...blendRounds(['st-o-p', 'st-ar', 'sn-ai-l', 'sp-oo-n', 'sk-u-n-k', 'sl-e-d', 'sw-i-m', 'st-or-m'], BLEND, { lesson: 'g1-sb', tier: 2 }),
+  ...readRounds(['snake', 'snow', 'spider', 'skate', 'ski', 'swan', 'store', 'smile', 'snowman', 'sky', 'slide', 'scarf'], READ_IT, READ_BLEND, { lesson: 'g1-sb', tier: 2 })
 ]);
 
 export const G1_MAGIC_A = lesson('g1-bw-magic-a', 'g1-magic-e', 'Magic E with A', 'Read words where magic E makes the A say its name.', '🐍', readRounds(
-  ['cake', 'game', 'wave', 'vase', 'plate', 'plane', 'snake', 'whale', 'grape', 'skate', 'ape'],
+  ['cake', 'game', 'wave', 'vase', 'plate', 'plane', 'snake', 'whale', 'grape', 'skate', 'ape', 'lake', 'face', 'crane', 'page', 'race', 'cane', 'date', 'shake', 'cape'],
   'Read this Magic E word!',
   MAGIC_E,
   { lesson: 'g1-ma', tier: 2, wrong: 3 }
 ));
 
 export const G1_MAGIC_I_O = lesson('g1-bw-magic-i-o', 'g1-magic-e', 'Magic E with I, O & U', 'Read words where magic E makes the vowel say its name.', '🪁', readRounds(
-  ['kite', 'bike', 'five', 'nine', 'rice', 'slide', 'rose', 'nose', 'bone', 'rope', 'globe', 'flute'],
+  ['kite', 'bike', 'five', 'nine', 'rice', 'slide', 'rose', 'nose', 'bone', 'rope', 'globe', 'flute', 'ice', 'dice', 'smile', 'bride', 'phone', 'cone', 'note', 'hole'],
   'Read this Magic E word!',
   MAGIC_E,
   { lesson: 'g1-mi', tier: 2, wrong: 3 }
@@ -122,7 +132,17 @@ export const G1_SENTENCES_2 = lesson('g1-rs-home', 'g1-sentences', 'Sentences at
   ['The clock says it is time for lunch.', WHAT_ABOUT, ['clock', 'It tells the time'], ['book', 'It has a story'], ['soap', 'It makes bubbles']],
   ['I wash my hands with soap.', WHAT_ABOUT, ['soap', 'It gets me clean'], ['spoon', 'It helps me eat'], ['pen', 'It helps me write']],
   ['Sam has a book in bed.', WHAT_ABOUT, ['book', 'Pages with a story'], ['ball', 'Fun to kick'], ['drum', 'Fun to bang']],
-  ['The spoon is next to the bowl.', WHAT_ABOUT, ['spoon', 'For eating soup'], ['pen', 'For writing'], ['bell', 'For ringing']]
+  ['The spoon is next to the bowl.', WHAT_ABOUT, ['spoon', 'For eating soup'], ['pen', 'For writing'], ['bell', 'For ringing']],
+  ['I sit on the chair to eat.', WHAT_ABOUT, ['chair', 'A place to sit'], ['bed', 'A place to sleep'], ['tub', 'A place to wash']],
+  ['We sweep the floor with a broom.', WHAT_ABOUT, ['broom', 'It cleans up crumbs'], ['fan', 'It keeps us cool'], ['bell', 'It makes a sound']],
+  ['Dad cooks eggs in a pan.', WHAT_ABOUT, ['pan', 'For cooking food'], ['pen', 'For writing words'], ['lock', 'For closing a door']],
+  ['My socks are blue and red.', WHAT_ABOUT, ['sock', 'It keeps my foot warm'], ['glove', 'It keeps my hand warm'], ['hat', 'It keeps my head warm']],
+  ['The cookie is still warm.', WHAT_ABOUT, ['cookie', 'A sweet, round snack'], ['carrot', 'A crunchy orange snack'], ['corn', 'A yellow vegetable']],
+  ['I look out the window at the rain.', WHAT_ABOUT, ['window', 'You can see outside'], ['couch', 'You can rest on it'], ['book', 'You can read it']],
+  ['Mom puts a rose in the vase.', WHAT_ABOUT, ['vase', 'It holds flowers'], ['cup', 'It holds a drink'], ['purse', 'It holds money']],
+  ['Pizza is my favorite dinner.', WHAT_ABOUT, ['pizza', 'Hot and cheesy'], ['cherry', 'Small and red'], ['popcorn', 'Light and salty']],
+  ['The lamp gives us light at night.', WHAT_ABOUT, ['light', 'It helps us see'], ['key', 'It opens a lock'], ['drum', 'It goes boom']],
+  ['We sit on the couch and read.', WHAT_ABOUT, ['couch', 'A soft seat for many'], ['tub', 'It is full of water'], ['ladder', 'You climb up it']]
 ]));
 
 export const G1_SENTENCES_3 = lesson('g1-rs-outside', 'g1-sentences', 'Sentences Outside', 'Read sentences about going outside.', '🌳', sentenceRounds('g1-ro', [
@@ -135,7 +155,17 @@ export const G1_SENTENCES_3 = lesson('g1-rs-outside', 'g1-sentences', 'Sentences
   ['The rain makes big puddles.', WHAT_ABOUT, ['rain', 'A wet day'], ['sun', 'A sunny day'], ['star', 'A starry night']],
   ['A pink flower grows by the gate.', WHAT_ABOUT, ['flower', 'In the garden'], ['tree', 'Tall with a trunk'], ['rock', 'Hard and gray']],
   ['The moon is out at night.', WHAT_ABOUT, ['moon', 'Shining in the dark'], ['sun', 'Shining all day'], ['cloud', 'Soft and white']],
-  ['The train goes fast on the track.', WHAT_ABOUT, ['train', 'Rolling on the rails'], ['car', 'Driving down the road'], ['boat', 'Floating on the lake']]
+  ['The train goes fast on the track.', WHAT_ABOUT, ['train', 'Rolling on the rails'], ['car', 'Driving down the road'], ['boat', 'Floating on the lake']],
+  ['A red leaf falls from the tree.', WHAT_ABOUT, ['leaf', 'It grows on a branch'], ['rock', 'It is hard and gray'], ['shell', 'It is from the sea']],
+  ['We sleep in a tent at camp.', WHAT_ABOUT, ['tent', 'A little house of cloth'], ['nest', 'A home for a bird'], ['web', 'A home for a spider']],
+  ['The rainbow has many colors.', WHAT_ABOUT, ['rainbow', 'Red, yellow, green, and blue'], ['night', 'Dark with a few lights'], ['snow', 'White all over']],
+  ['I kick the ball to my friend.', WHAT_ABOUT, ['ball', 'Something round to play with'], ['rope', 'Something long to pull'], ['sled', 'Something to ride on snow']],
+  ['We dig in the sand at the beach.', WHAT_ABOUT, ['beach', 'A sunny day by the sea'], ['forest', 'A walk under the trees'], ['bridge', 'A way to cross a river']],
+  ['The stars shine in the sky.', WHAT_ABOUT, ['star', 'A tiny light up high'], ['leaf', 'Small and green'], ['road', 'Long and flat']],
+  ['A bird sits in its nest.', WHAT_ABOUT, ['nest', 'A home made of sticks'], ['igloo', 'A home made of ice'], ['shell', 'A home a snail carries']],
+  ['I slide down the slide at the park.', WHAT_ABOUT, ['slide', 'Go up, then zip down'], ['skate', 'Glide on the ice'], ['drum', 'Tap it with two sticks']],
+  ['The truck brings food to the store.', WHAT_ABOUT, ['truck', 'It carries big boxes'], ['plane', 'It flies over the clouds'], ['ship', 'It sails far away']],
+  ['We jump over the rope at recess.', WHAT_ABOUT, ['rope', 'Swing it and hop'], ['ball', 'Bounce it and catch'], ['kite', 'Fly it in the wind']]
 ]));
 
 export const G1_STORIES_1 = lesson('g1-story-little', 'g1-stories', 'Little Stories', 'Read a little story yourself, then answer some questions.', '📖', storyRounds('g1-st1', [
@@ -197,12 +227,12 @@ export const G1_STORIES_1 = lesson('g1-story-little', 'g1-stories', 'Little Stor
   {
     title: 'Luna’s Lunch',
     picture: '🍱',
-    lines: ['Ms. Luna has a lunch box.', 'In the box is a plum and a bun.', 'She munches the bun and then the plum.', 'Luna is full, so she naps on a branch.'],
+    lines: ['Ms. Luna has a lunch box.', 'In the box is a plum and a bun.', 'She munches the bun and then the plum.', 'Luna is full, so she naps on a bench.'],
     questions: [
-      { question: 'What does Luna do after lunch?', answers: ['She takes a nap', 'She goes for a swim', 'She rides a bus'], because: 'Yes! Luna is full, so she naps on a branch.' },
+      { question: 'What does Luna do after lunch?', answers: ['She takes a nap', 'She goes for a swim', 'She rides a bus'], because: 'Yes! Luna is full, so she naps on a bench.' },
       { question: 'What is in the lunch box?', answers: ['A bun and a plum', 'A cake and an egg', 'A fish and a nut'], because: 'Yes! There is a plum and a bun.' },
       { question: 'What does Luna eat first?', answers: ['The bun', 'The plum', 'An apple'], because: 'That’s right! She munches the bun first, then the plum.' },
-      { question: 'Where does Luna nap?', answers: ['Up in a tree', 'In a bed', 'On a boat'], because: 'Yes! She naps on a branch, up in her tree.' }
+      { question: 'Where does Luna nap?', answers: ['Outside on a seat', 'In a bed', 'On a boat'], because: 'Yes! A bench is a long seat.' }
     ]
   },
   {

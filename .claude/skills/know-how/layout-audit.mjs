@@ -6,11 +6,11 @@
 // every game's start screen and first round, the
 // first question of every lesson of one grade, and Lesson 1's done screen,
 // played through (DES-22d), and reports:
-//   - more than one owl on a screen: the kit's Luna and owl emoji (DES-12);
+//   - more than one Luna on a screen (DES-12);
 //   - anything that scrolls on a game or lesson screen (nothing may, mid-round),
 //     or runs past the screen: the shell clips what overflows, so a stage too
 //     tall for the screen is cut off rather than scrolled;
-//   - on the library, whether the next lesson and Luna's Pick show without
+//   - on the library, whether the next lesson shows without
 //     scrolling, and Play Shelf titles that sit on their pictures (since
 //     DES-21 a failure: every game is a kit Tile, its name under its picture);
 //   - tap targets that overlap, are under their target role (48px chrome, 64px
@@ -26,7 +26,6 @@
 // Lessons open in order (PRG-7), so before the lessons it marks every lesson
 // of the grade done, which keeps them all open. 3rd & 4th (grade 3, GAME-11)
 // has no lessons: no next lesson to find, and no lesson or done screen; and
-// while it has no games yet, no Luna's Pick either.
 //
 //   node .claude/skills/know-how/layout-audit.mjs [port=5199] [grade=0|1|2|3]
 //
@@ -175,11 +174,10 @@ function audit({ screen, midRound, scrolls = false, within = null, must = null, 
   }
 
   // one Luna per screen (DES-12): the kit's Luna (her root carries data-mood),
-  // and any owl emoji, which a child reads as her too. The milestone moon also
+  // and no second one beside her. The milestone moon also
   // has moods, and her visit is meant to share the screen with Luna.
   const lunas = [...document.querySelectorAll('[data-mood]')].filter(el => visible(el) && !el.closest('[data-shot="moon-visit"]')).length;
-  const owls = (document.body.innerText.match(/🦉/gu) ?? []).length;
-  if (lunas + owls > 1) problems.push({ text: `two owls: ${lunas} Luna${lunas === 1 ? '' : 's'} and ${owls} owl emoji`, stage: false });
+  if (lunas > 1) problems.push({ text: `${lunas} Lunas on one screen`, stage: false });
   return { screen, problems };
 }
 
@@ -192,7 +190,6 @@ function library() {
     const b = el.getBoundingClientRect();
     return b.top >= header - 1 && b.bottom <= H + 1 ? null : `cut off at ${Math.round(b.top)}–${Math.round(b.bottom)}`;
   };
-  const pick = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Luna’s Pick'));
   const rug = [...document.querySelectorAll('[data-shot="game-tile"]')]
     .filter(t => {
       const title = t.querySelector('[data-shot="tile-title"]').getBoundingClientRect();
@@ -204,7 +201,7 @@ function library() {
     .map(t => t.querySelector('[data-shot="tile-title"]').textContent.trim());
   // the lesson up next (its skill is the one open, CUR-7)
   const next = document.querySelector('[data-shot="lesson-tile"]:not([data-state~="done"]):not([data-state~="locked"])');
-  return { nextLesson: whole(next), lunasPick: whole(pick), rug };
+  return { nextLesson: whole(next), rug };
 }
 
 // OPS-21: each size runs in its own Chrome, all at once, and its report is
@@ -325,7 +322,18 @@ async function auditSize(size) {
   const PLAY = `${at('play')}, ${at('own-start')} [data-shot$="-go"]`;
   const play = async (title = '') => {
     await page.click(PLAY);
-    await page.waitForSelector(`${at('shell-play')}, ${at('howto')}`);
+    await page.waitForSelector(`${at('shell-play')}, ${at('howto-opening')}`);
+    // the page before the steps (GAME-20): it mustn't scroll either
+    if (await page.$(at('howto-opening'))) {
+      await wait(600);
+      results.push(await page.evaluate(audit, {
+        screen: `${title}, learn how to play first`,
+        midRound: true,
+        must: [at('howto-line'), at('howto-skip'), at('howto-begin')].join(', ')
+      }));
+      await page.click(at('howto-begin'));
+      await page.waitForSelector(at('howto'));
+    }
     // how to play (GAME-18a): each step as a screen that mustn't scroll, then Skip
     if (await page.$(at('howto'))) {
       const steps = (await page.$$(at('howto-section'))).length;
@@ -460,16 +468,13 @@ async function auditSize(size) {
   if (lessons !== has.lessons) results.push({ screen: 'library', problems: [{ text: `${lessons} lessons on it, ${has.lessons} in lessonsFor`, stage: false }] });
 
   out.push(`\n=== ${width}×${height}, grade ${GRADE_NAMES[grade]}`);
-  // a grade with no lessons has no next lesson, and one with no games no
-  // Luna's Pick (GAME-11); either that shows anyway is a problem
+  // a grade with no lessons has no next lesson (GAME-11); one that shows anyway is a problem
   const libraryProblems = [
     has.lessons ? lib.nextLesson && `next lesson ${lib.nextLesson}` : lib.nextLesson !== 'missing' && 'a next lesson at a grade with none',
-    has.games ? lib.lunasPick && `Luna's Pick ${lib.lunasPick}` : lib.lunasPick !== 'missing' && "Luna's Pick at a grade with no games",
     lib.rug.length && `Play Shelf titles on their pictures: ${lib.rug.join(', ')}`
   ].filter(Boolean);
   failing += libraryProblems.length;
-  const fine = has.lessons ? "the next lesson and Luna's Pick show without scrolling"
-    : has.games ? "no lessons, and Luna's Pick shows without scrolling" : "no lessons or games yet, so no next lesson or Luna's Pick";
+  const fine = has.lessons ? 'the next lesson shows without scrolling' : 'no lessons, so no next lesson';
   out.push(`${libraryProblems.length ? '❌' : '✅'} library: ${libraryProblems.join('; ') || fine}`);
   // OPS-21: how many screens it looked at, so a faster run is seen to cover the same
   out.push(`   ${new Set(results.map(r => r.screen)).size} screens checked: ${has.games} games, ${has.lessons} lessons${has.lessons ? ', and Lesson 1 played to its done screen' : ''}`);

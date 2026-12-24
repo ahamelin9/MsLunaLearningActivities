@@ -88,7 +88,7 @@ export const BOATS: Boat[] = [
  * Luna's boat, which races a child playing alone (hers races a computer
  * boat). Luna rides in it, drawn (`Boat`), and leaves her perch for it
  * (`ownLuna`), so the screen still has one Luna (DES-12). Its mark on a name
- * chip is her moon, as on its sail: an owl emoji there would be a second Luna.
+ * chip is her moon, as on its sail: a picture of her there would be a second Luna.
  */
 export const LUNA_BOAT: Boat = { id: 'luna', animal: '🌙', name: 'Luna', tint: 0 };
 

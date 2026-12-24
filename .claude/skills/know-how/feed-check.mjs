@@ -10,9 +10,9 @@
 //   - one wrong tap (a mouse press and release, which the browser also turns
 //     into a click) is one miss;
 //   - a wrong cookie chosen with the keyboard (Enter) is one miss;
-//   - dragging the right cookie to her beak feeds her (the round is won);
+//   - dragging the right cookie to her mouth feeds her (the round is won);
 //   - a tap on the right cookie feeds her too;
-//   - a drag let go away from her beak feeds nothing (with pointer capture,
+//   - a drag let go away from her mouth feeds nothing (with pointer capture,
 //     its release also fired a click, which fed her from anywhere).
 // It fails on the commit before BUG-2's fix, where the tap's pointer-up fed
 // the cookie and its click fed it again: two misses.
@@ -106,14 +106,14 @@ for (let i = 0; i < 30 && (await rounds(page)) === round; i++) await wait(300);
 ok('a tap on the right cookie feeds her (the round moves on)', (await rounds(page)) !== round, `${round} → ${await rounds(page)}`);
 await page.close();
 
-// ---- a drag of the right one to her beak ----
+// ---- a drag of the right one to her mouth ----
 page = await open();
 answer = await answerOf(page);
 round = await rounds(page);
 const drag = await cookieFor(page, l => l === answer);
 box = await drag.boundingBox();
 const zone = await page.evaluate(() => {
-  // the beak zone: the parent of the "drop here" span (the zone's own text is "drop here" too)
+  // the mouth zone: the parent of the "drop here" span (the zone's own text is "drop here" too)
   const el = [...document.querySelectorAll('[data-shot="stage"] span[aria-hidden="true"]')].find(e => e.textContent.trim() === 'drop here')?.parentElement;
   const r = el?.getBoundingClientRect();
   return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
@@ -126,11 +126,11 @@ for (let s = 1; s <= 10; s++) {
 }
 await page.mouse.up();
 for (let i = 0; i < 30 && (await rounds(page)) === round; i++) await wait(300);
-ok('dragging the right cookie to her beak feeds her', (await rounds(page)) !== round, `${round} → ${await rounds(page)}`);
+ok('dragging the right cookie to her mouth feeds her', (await rounds(page)) !== round, `${round} → ${await rounds(page)}`);
 ok('… and the drag counted no miss', (await misses(page)) === 0, `${await misses(page)} miss(es)`);
 await page.close();
 
-// ---- a drag let go far from her beak ----
+// ---- a drag let go far from her mouth ----
 page = await open();
 answer = await answerOf(page);
 round = await rounds(page);
@@ -144,7 +144,7 @@ for (let s = 1; s <= 10; s++) {
 }
 await page.mouse.up();
 await wait(1500);
-ok('a wrong cookie dragged and let go away from her beak feeds nothing', (await misses(page)) === 0 && (await rounds(page)) === round, `${await misses(page)} miss(es)`);
+ok('a wrong cookie dragged and let go away from her mouth feeds nothing', (await misses(page)) === 0 && (await rounds(page)) === round, `${await misses(page)} miss(es)`);
 
 await browser.close();
 const passed = results.every(Boolean);

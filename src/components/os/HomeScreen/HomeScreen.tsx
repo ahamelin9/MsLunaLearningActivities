@@ -30,7 +30,7 @@ interface HomeScreenProps {
 
 /**
  * The home screen, as on the round 2 Home board (DES-9a): the iPad feel in
- * sand and cocoa. A sky with the sun, dunes and pampas, the one Reading app
+ * sand and cocoa. A sky with the sun, dunes and pampas, the one app, ELA,
  * in the middle (room is left for ESL companion apps, WRT-1), and the home
  * indicator. The status bar sits over it (App). The night scene, the moon
  * and stars, shows in dark mode (DES-16): the scenery switches on
@@ -99,7 +99,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ apps, onLaunchApp }) => 
       </div>
 
       <main className={styles.apps}>
-        <button className={styles.app} onClick={() => onLaunchApp(readingApp)} data-shot="open-reading" aria-label="Open Reading">
+        <button className={styles.app} onClick={() => onLaunchApp(readingApp)} data-shot="open-reading" aria-label={`Open ${readingApp.name}`}>
           <span className={styles.icon}>
             {/* an open book under a moon, as on the Home board */}
             <svg viewBox="0 0 92 92" aria-hidden="true">

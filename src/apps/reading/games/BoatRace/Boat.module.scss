@@ -81,7 +81,7 @@
 .body {
   fill: var(--illo-tile-sage);
 
-  .boat[data-tint='0'] & { fill: var(--illo-luna-feather); }
+  .boat[data-tint='0'] & { fill: var(--illo-luna-paint); }
   .boat[data-tint='2'] & { fill: var(--illo-tile-caramel); }
   .boat[data-tint='3'] & { fill: var(--illo-tile-almond); }
   .boat[data-tint='4'] & { fill: var(--illo-tile-toffee); }

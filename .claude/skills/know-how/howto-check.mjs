@@ -81,6 +81,13 @@ async function openStart(title) {
   await wait(400);
 }
 
+/** Past the page before the steps (GAME-20), to the first step. */
+const begin = async () => {
+  await page.waitForSelector(at('howto-begin'), { timeout: 5000 }).catch(() => {});
+  await page.click(at('howto-begin')).catch(() => {});
+  await page.waitForSelector(at('howto'), { timeout: 5000 }).catch(() => {});
+};
+
 /** The step showing now. */
 const now = () =>
   page.evaluate(() => {
@@ -142,8 +149,19 @@ for (const game of GAMES) {
 
   await clearSaid();
   await page.click(at(game.go));
-  await page.waitForSelector(at('howto'), { timeout: 5000 }).catch(() => {});
-  ok(`${game.title}: Start opens how to play, not the round`, !!(await page.$(at('howto'))) && !(await page.$(at('shell-play'))));
+  // the page before the steps (GAME-20): its line shown and said, no step yet
+  await page.waitForSelector(at('howto-opening'), { timeout: 5000 }).catch(() => {});
+  await wait(400);
+  const opening = (await page.$(at('howto-line'))) ? await page.$eval(at('howto-line'), e => e.textContent.trim()) : null;
+  ok(
+    `${game.title}: Start opens "learn how to play first", not a step or the round`,
+    /learn how to play first/.test(opening ?? '') && !(await page.$(at('howto'))) && !(await page.$(at('shell-play'))),
+    `${opening}`
+  );
+  ok('… Luna says it, and her bubble stays away', (await said()).includes(opening) && !(await now()).bubble);
+  await clearSaid();
+  await begin();
+  ok('… "Show me how" opens the first step', !!(await page.$(at('howto'))) && !(await page.$(at('shell-play'))));
   await wait(400);
   let s = await now();
   ok(`… a section for each of its ${steps.length} steps, the first current`, s.sections.length === steps.length && s.current === 0 && s.step === 0, `${s.sections.length} sections, current ${s.current}`);
@@ -210,10 +228,18 @@ for (const game of GAMES) {
   // Skip, from the first step
   await openStart(game.title);
   await page.click(at(game.go));
-  await page.waitForSelector(at('howto'), { timeout: 5000 }).catch(() => {});
+  await begin();
   await page.click(at('howto-skip')).catch(() => {});
   await page.waitForSelector(at('shell-play'), { timeout: 5000 }).catch(() => {});
   ok('"Skip to game" starts the round from the first step', !!(await page.$(at('shell-play'))) && !(await page.$(at('howto'))));
+
+  // … and from the page before it
+  await openStart(game.title);
+  await page.click(at(game.go));
+  await page.waitForSelector(at('howto-opening'), { timeout: 5000 }).catch(() => {});
+  await page.click(`${at('howto-opening')} ${at('howto-skip')}`).catch(() => {});
+  await page.waitForSelector(at('shell-play'), { timeout: 5000 }).catch(() => {});
+  ok('… and from the page before the steps', !!(await page.$(at('shell-play'))) && !(await page.$(at('howto-opening'))));
 }
 
 // ── Boat Race's power-ups (GAME-18b) ──────────────────────────────────────
@@ -234,7 +260,7 @@ for (const game of GAMES) {
       STREAK_NEEDS: race.STREAK_NEEDS,
       STREAK_BOOST: race.STREAK_BOOST,
       RIGHT_SPACES: race.RIGHT_SPACES,
-      key: Object.fromEntries(RACE_KEY.map(r => [r.id, r.line]))
+      key: Object.fromEntries(RACE_KEY.flatMap(r => [r, ...(r.inside?.items ?? [])]).map(r => [r.id, r.line]))
     };
   });
   const mismatched = ['star', 'rocket', 'whirl', 'streak'].filter(id => steps.find(s => s.id === id)?.line !== rules.key[id]);
@@ -245,7 +271,7 @@ for (const game of GAMES) {
   ok('… and the mystery box\'s names every prize a box holds', unnamed.length === 0, `missing: ${unnamed.join(', ')}`);
 
   await page.click(at('race-go'));
-  await page.waitForSelector(at('howto'));
+  await begin();
   const open = async id => {
     const i = steps.findIndex(s => s.id === id);
     await (await page.$$(at('howto-section')))[i].click();
@@ -371,7 +397,7 @@ for (const game of GAMES) {
   ok('Word Quest: the walk\'s, the landmark\'s and the stars\' steps say their line in the power-up key', off.length === 0, off.join(', '));
 
   await page.click(at('quest-go'));
-  await page.waitForSelector(at('howto'));
+  await begin();
   const open = async id => {
     await (await page.$$(at('howto-section')))[steps.findIndex(s => s.id === id)].click();
     await page.waitForSelector(`[data-shot="howto-${id}"]`, { timeout: 5000 }).catch(() => {});
@@ -450,7 +476,7 @@ for (const game of GAMES) {
   ok('Comma Train: the tickets\' and the new car\'s steps say their line in the power-up key', off.length === 0, off.join(', '));
 
   await page.click(at('train-go'));
-  await page.waitForSelector(at('howto'));
+  await begin();
   const open = async id => {
     await (await page.$$(at('howto-section')))[steps.findIndex(s => s.id === id)].click();
     await page.waitForSelector(`[data-shot="howto-${id}"]`, { timeout: 5000 }).catch(() => {});

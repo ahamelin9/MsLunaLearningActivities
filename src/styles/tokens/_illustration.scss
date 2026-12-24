@@ -22,16 +22,19 @@ $fixed: (
   line: #3B2A20,                        // faces, outlines, pips
   shadow: rgba(59, 42, 32, 0.12),       // the soft shadow under a drawn thing
   shine: #FFFFFF,                       // eye glints, highlights
-  frames: #1E1916,                      // the round black glasses Luna and the moon wear
+  frames: #1E1916,                      // the round black glasses the moon wears
 
-  // Ms. Luna, the owl (DES-15)
-  luna-feather: #C4996A,
-  luna-feather-deep: #A0744B,           // ears and wings
-  luna-belly: #F5E6CF,
-  luna-eye: #FFFBF5,
-  luna-pupil: #2A1E17,
-  luna-cheek: #E2B9A6,
-  luna-beak: #7A5236,                   // beak and feet
+  // Ms. Luna, the pencil (DES-43)
+  luna-paint: #D9A766,
+  luna-paint-light: #EBC48E,            // the side in the light
+  luna-paint-deep: #BF8748,             // the side in the shade
+  luna-wood: #F3DDB8,                   // the bare wood of her point
+  luna-eraser: #D79C86,
+  luna-band: #C9AE8B,                   // the metal band over the eraser
+  luna-limb: #9A6B45,                   // arms, feet and the band's line
+  luna-pupil: #3B2A20,                  // eyes, and her mouth as a line
+  luna-cheek: #E3A08D,
+  luna-mouth: #7F4433,                  // her mouth when it's open
 
   // the moon: moon gold is only for the moon (colour.md)
   moon-gold: #F2CF63,                   // the night sky's moon, the Reading icon's moon
@@ -155,7 +158,7 @@ $fixed: (
   // its Rope Bridge's rope (GAME-12c)
   rope: #B08A5E,
 
-  // pictures on Play Shelf tiles and the Luna's Pick die (DES-21)
+  // pictures on Play Shelf tiles (DES-21)
   tile-cream: #FFFBF5,
   tile-caramel: #D2A878,
   tile-toffee: #9A6B45,
@@ -198,6 +201,9 @@ $scenery: (
   home-pill-edge: (#D9C4A6, #433629),   // the ledge under "Tap to play"
   home-glass: (rgba(255, 251, 245, 0.7), rgba(42, 33, 27, 0.85)), // behind the gear
   home-indicator: (rgba(59, 42, 32, 0.45), rgba(244, 234, 220, 0.5)),
+  // the lead of Ms. Luna's point: lighter at night, or her tip is lost on a
+  // dark card (DES-43)
+  luna-lead: (#3B2A20, #8C7462),
   // plants
   leaf: (#A9B391, #8E9A74),
   stem: (#5C6849, #A9B88C),

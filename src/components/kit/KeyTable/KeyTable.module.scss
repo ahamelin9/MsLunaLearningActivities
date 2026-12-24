@@ -13,6 +13,33 @@
   list-style: none;
 }
 
+// what a thing holds (GAME-19): set in under it, beside a line down from its
+// picture's middle, so the rows read as inside it
+.inside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  margin-inline-start: calc(var(--space-3) + var(--target-chrome) / 2);
+  padding-inline-start: var(--space-5);
+  border-inline-start: var(--border-regular) solid var(--accent);
+}
+
+.label {
+  margin: 0;
+  font: var(--text-label);
+  color: var(--accent-text);
+}
+
+.held {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--ledge-small);
+  list-style: none;
+}
+
 .row {
   --key-fill: var(--card);
   --key-edge: var(--edge);

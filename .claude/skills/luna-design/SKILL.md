@@ -171,7 +171,7 @@ changed screens.
   size is shot as a phone (touch, a mobile browser), so `index.html` scales
   the page and marks it `data-device="phone"` as on a real one. ui:shots
   plays at Kindergarten; `--grade grade34` shoots 3rd & 4th instead (GAME-11).
-- Does Luna's beak move only while a clip plays?
+- Does Luna's mouth move only while a clip plays?
   `node .claude/skills/know-how/luna-talk-check.mjs 5199` (Vite on 5199;
   DES-15). Her moods and blink are in `kit-check.mjs`, and so are the
   milestone moon's. Does the moon visit for the milestones only, once each,
@@ -207,8 +207,7 @@ changed screens.
 - Does a screen fit? `node .claude/skills/know-how/layout-audit.mjs 5199 <grade 0|1|2|3>`
   (Vite on 5199): nothing scrolls or is cut off mid-round, and no tap target
   outside a game's stage is small, overlapping or in the edge band (DES-10).
-  It also fails a screen with more than one owl, the kit's Luna or an owl
-  emoji (DES-12), and covers Grade Select (DES-9c); grade 3 is 3rd & 4th
+  It also fails a screen with more than one Luna (DES-12), and covers Grade Select (DES-9c); grade 3 is 3rd & 4th
   (GAME-11), with no lessons. Its "(stage)" lines are
   the games' and lessons' own pieces. Does the library stay short, the
   lesson up next and the Play Shelf within a screen at every point on the

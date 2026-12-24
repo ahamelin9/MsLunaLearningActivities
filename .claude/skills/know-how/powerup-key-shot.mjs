@@ -9,6 +9,7 @@
 // for each game (race, quest, train):
 //   <game>-start.png   its start page, with "See all power-ups!"
 //   <game>-key.png     the key, opened from the start page
+//   <game>-inside.png  scrolled to the row that holds others (Boat Race's box)
 //   <game>-heard.png   its second row tapped: the row Luna is saying
 //   <game>-perch.png   playing: the key on Luna's perch
 //   <game>-perch-key.png  the key, opened from the perch: the round waits
@@ -17,6 +18,7 @@ import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 const words = process.argv.slice(2).filter(a => !a.includes('=') && a !== 'phone');
 const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820'] = words;
@@ -31,7 +33,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: phone ? 2 : 1, hasTouch: true, isMobile: phone });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 const shot = n => page.screenshot({ path: join(dir, `${n}.png`) });
 
 const GAMES = [
@@ -57,6 +59,12 @@ for (const game of GAMES) {
   await page.waitForSelector(at('key-table'));
   await wait(700);
   await shot(`${game.id}-key`);
+  // a row that holds others (Boat Race's box), scrolled to it
+  if (await page.$(at('key-inside'))) {
+    await page.$eval('[data-key="box"]', e => e.scrollIntoView({ block: 'start' }));
+    await wait(200);
+    await shot(`${game.id}-inside`);
+  }
   await page.click(`${at('key-table')} li:nth-child(2) ${at('key-row')}`);
   await wait(300);
   await shot(`${game.id}-heard`);
@@ -77,5 +85,8 @@ for (const game of GAMES) {
   await shot(`${game.id}-perch-key`);
 }
 
-await browser.close();
+// closing can hang for minutes with other Chromes about: five seconds, then end it
+await Promise.race([browser.close(), wait(5000)]);
+browser.process()?.kill('SIGKILL');
 console.log(`shots in ${dir}`);
+process.exit(0);

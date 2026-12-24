@@ -60,7 +60,7 @@ use those names; they use roles.
 | `--soil`, `--soil-deep` | Planks, shelves and arches; the library's open skill and its tray of lessons (CUR-7), text on it in `--ink` |
 | `--ink` | All main text |
 | `--ink-soft` | Quiet text: captions, "about 5 min" |
-| `--accent` (with `-ink`, `-edge`) | Stars, Luna's Pick, highlights |
+| `--accent` (with `-ink`, `-edge`) | Stars, Luna's own button, highlights |
 | `--accent-soft`, `--accent-text` | Soft accent fills and the text on them: "Up next", the prompt pill, the revealed answer |
 | `--action` (with `-ink`, `-edge`) | The main button on a screen. `--action-edge` is its "pressed" ledge, an edge only, never text |
 | `--action-glow` | The glow that pulses round the main thing to do: the "up next" card, the listening "?" |
@@ -123,7 +123,7 @@ different jobs.
   things sky, lilac, caramel, teal (`--illo-train-teal`, the one colour they
   add) and stone, in that order; no yellow either, at Alex's pick.
 
-**How the names go:** by the thing, then its part: `--illo-luna-feather`,
+**How the names go:** by the thing, then its part: `--illo-luna-paint`,
 `--illo-moon-pale`, `--illo-squishy-blush-edge`, `--illo-petal-red`,
 `--illo-sky`. A few are shared by every drawing: `--illo-line` (faces and
 outlines), `--illo-shadow`, `--illo-shine` and `--illo-frames` (the black

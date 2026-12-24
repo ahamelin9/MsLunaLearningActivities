@@ -1,4 +1,4 @@
-// Ms. Luna's voice. She is a slightly dramatic librarian owl who loves mysteries,
+// Ms. Luna's voice. She is a slightly dramatic librarian, a pencil (DES-43), who loves mysteries,
 // keeps losing things in her own library, and is genuinely delighted when a child
 // figures something out. She talks in short bursts and never scolds.
 
@@ -65,7 +65,7 @@ export const GENERAL: Bank = {
   ],
   finish: [
     { text: 'You did the whole thing! I’m so proud of you.', mood: 'cheer' },
-    { text: 'Round finished. My feathers are all fluffed up!', mood: 'cheer' },
+    { text: 'Round finished. I feel as sharp as a new pencil!', mood: 'cheer' },
     { text: 'That was wonderful reading work.', mood: 'happy' }
   ],
   quirk: [
@@ -73,13 +73,7 @@ export const GENERAL: Bank = {
     { text: 'Okay, I definitely didn’t hide that one…', mood: 'oops' },
     { text: 'My tea is getting cold. Worth it.', mood: 'happy' },
     { text: 'A book just sneezed. Ignore it.', mood: 'surprise' },
-    { text: 'Don’t tell the other owls how fast you are.', mood: 'happy' }
-  ],
-  surprisePick: [
-    { text: 'Close your eyes… I’m picking!', mood: 'surprise' },
-    { text: 'Ooh! I have JUST the game.', mood: 'cheer' },
-    { text: 'Spinning the old library wheel…', mood: 'think' },
-    { text: 'Trust me on this one.', mood: 'happy' }
+    { text: 'Don’t tell the other pencils how fast you are.', mood: 'happy' }
   ]
 };
 

@@ -4,10 +4,10 @@
  * spoken, never written, and the line never holds the target.
  *
  * Props:  children: her line · tail: 'left' | 'bottom' | 'none' (default
- *         'left'), towards Luna; 'none' where no owl is beside it (a game
+ *         'left'), towards Luna; 'none' where no Luna is beside it (a game
  *         that draws her on its own stage, DES-12)
  *         onLine?: the line becomes a button that says it again (with no
- *         owl beside it, there's no Luna to tap; DES-22a) · lineLabel: what a
+ *         Luna beside it, there's none to tap; DES-22a) · lineLabel: what a
  *         screen reader hears for it (default "Hear Ms. Luna again")
  *         onClue?: shows the "Hear my clue" button · clueText (default
  *         'Hear my clue') · className is layout only

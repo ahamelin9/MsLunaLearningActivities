@@ -5,7 +5,9 @@
 //   node .claude/skills/know-how/theme-check.mjs [port=5199]
 //
 // Needs Vite running on the port. It expects:
-//   - with the iPad set to dark, the page opens dark before the app runs (the
+//   - a new device opens in day mode, and so does an older save that only had
+//     the old default, "match"; a picked dark stays dark (DES-42);
+//   - with "Match the system" picked and the iPad dark, the page opens dark before the app runs (the
 //     inline script), and back to light, it turns light with no reload;
 //   - home shows the moon and stars at night and the sun by day;
 //   - the stars twinkle, and stand still with reduced motion;
@@ -38,17 +40,29 @@ const moon = at('moon');
 const sun = at('sun');
 const star = at('star');
 
-// ---- the iPad set to dark, from a fresh start ----
+// ---- a fresh start is day, whatever the iPad says (DES-42) ----
+const KEY = 'ms_luna_learning_progress_v1';
+const save = settings => page.evaluate((k, st) => localStorage.setItem(k, JSON.stringify({ settings: st })), KEY, settings);
 await ipad('dark');
-// the inline script sets the mode before any module runs: read it at the first
-// moment the document exists
 await page.evaluateOnNewDocument(() => {
   document.addEventListener('readystatechange', () => {
     if (document.readyState === 'interactive' && !window.__firstTheme) window.__firstTheme = document.documentElement.getAttribute('data-theme');
   });
 });
+const first = () => page.evaluate(() => window.__firstTheme);
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
+await reload();
+ok('a new device opens in day mode, on an iPad set to dark', (await first()) === 'light' && (await theme()) === 'light', `first ${await first()}, then ${await theme()}`);
+await save({ theme: 'match' });
+await reload();
+ok('an older save\'s "match" (the old default) opens in day mode too', (await first()) === 'light' && (await theme()) === 'light', `first ${await first()}, then ${await theme()}`);
+await save({ theme: 'dark' });
+await reload();
+ok('an older save\'s picked dark stays dark', (await first()) === 'dark' && (await theme()) === 'dark');
+
+// ---- "Match the system" picked, on an iPad set to dark ----
+await save({ theme: 'match', dayFirst: true });
 await reload();
 ok('iPad dark: dark before the app runs (no flash)', (await page.evaluate(() => window.__firstTheme)) === 'dark', await page.evaluate(() => window.__firstTheme));
 ok('iPad dark: the app is dark', (await theme()) === 'dark');

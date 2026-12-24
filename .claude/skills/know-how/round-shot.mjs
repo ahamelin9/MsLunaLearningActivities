@@ -10,6 +10,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const [port, grade, kind, title, out] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const dark = process.argv.includes('--dark');
@@ -21,7 +22,7 @@ const g = ['kindergarten', 'grade1', 'grade2'][Number(grade)];
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1, hasTouch: true });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }]);
+await setTheme(page, dark ? 'dark' : 'light');
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());

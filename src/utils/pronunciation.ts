@@ -177,7 +177,7 @@ class PronunciationService {
 
   /**
    * True from the moment one of Luna's clips starts until the last one playing
-   * ends, so her beak moves only while a clip is playing (DES-15). A pause
+   * ends, so her mouth moves only while a clip is playing (DES-15). A pause
    * between the parts of a sequence closes it; the browser voice never opens it.
    */
   onSpeaking(listener: (speaking: boolean) => void): () => void {

@@ -150,9 +150,9 @@ const withCookie = (init = {}) => ({ ...init, headers: { ...(init.headers ?? {})
 
 res = await ask(env, '/', withCookie(page));
 title = await titleOf(res);
-ok('signed in: "/" is the app', title.includes('Reading & Phonics'), title);
+ok('signed in: "/" is the app', title.includes('· ELA'), title);
 res = await ask(env, '/some/where', withCookie(page));
-ok('signed in: a deep link is the app (single-page fallback)', (await titleOf(res)).includes('Reading & Phonics'));
+ok('signed in: a deep link is the app (single-page fallback)', (await titleOf(res)).includes('· ELA'));
 // Luna's clips from R2 (OPS-18)
 const onDisk = await readFile(join(voiceDir, clipFile));
 const sameBytes = async response => Buffer.from(await response.arrayBuffer()).equals(onDisk);
@@ -209,7 +209,7 @@ ok('unlock: with none set, an empty one unlocks nothing', res.status === 403, re
 res = await unlock(env, 'undefined');
 ok('unlock: with none set, "undefined" unlocks nothing', res.status === 403, res.status);
 res = await ask(unlockEnv, '/unlock', withCookie(page));
-ok('unlock: a page load of /unlock is still the app', (await titleOf(res)).includes('Reading & Phonics'));
+ok('unlock: a page load of /unlock is still the app', (await titleOf(res)).includes('· ELA'));
 
 // no password set
 const unset = { ASSETS };

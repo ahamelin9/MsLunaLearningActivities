@@ -2,6 +2,7 @@
 // Every game draws from this bank, so new words / sentences / letters
 // become available to all games at once, at three difficulty tiers.
 
+import { MORE_STORIES } from '@/data/stories';
 import type { GradeLevel } from '../../../types/reading';
 import type { SpeechPart } from '../../../utils/speechParts';
 
@@ -21,7 +22,8 @@ export interface WordItem {
   rime?: string;
   /**
    * In lessons only, never dealt by a game (CNT-2): an action, where the
-   * games' desks and cards hold things.
+   * games' desks and cards hold things, or a word a lesson was grown with
+   * (CUR-13), so the games' own sets stay as they were.
    */
   lessonOnly?: boolean;
 }
@@ -292,7 +294,158 @@ export const WORDS: WordItem[] = [
   { word: 'toy', emoji: '🧸', initial: 't', cat: 'toy', tier: 3 },
   { word: 'sky', emoji: '🌌', initial: 's', cat: 'nature', tier: 3 },
   { word: 'fly', emoji: '🪰', initial: 'f', cat: 'animal', tier: 3 },
-  { word: 'cry', emoji: '😭', initial: 'cr', cat: 'home', tier: 3, lessonOnly: true }
+  { word: 'cry', emoji: '😭', initial: 'cr', cat: 'home', tier: 3, lessonOnly: true },
+
+  // --- in lessons only (CUR-13a to 13c): the words that take each lesson to 20 ---
+  // kindergarten: short vowels
+  { word: 'sad', emoji: '😢', initial: 's', cat: 'home', tier: 1, lessonOnly: true },
+  { word: 'mad', emoji: '😠', initial: 'm', cat: 'home', tier: 1, lessonOnly: true },
+  { word: 'gas', emoji: '⛽', initial: 'g', cat: 'vehicle', tier: 1, lessonOnly: true },
+  { word: 'yam', emoji: '🍠', initial: 'y', cat: 'food', tier: 1, lessonOnly: true },
+  { word: 'hot', emoji: '🥵', initial: 'h', cat: 'home', tier: 1, lessonOnly: true },
+  { word: 'sick', emoji: '🤒', initial: 's', cat: 'home', tier: 1, lessonOnly: true },
+  { word: 'dig', emoji: '⛏️', initial: 'd', cat: 'home', tier: 1, lessonOnly: true },
+  { word: 'kiss', emoji: '😘', initial: 'k', cat: 'home', tier: 1, lessonOnly: true },
+  // 1st grade: letter teams and blends
+  { word: 'chess', emoji: '♟️', initial: 'ch', cat: 'toy', tier: 2, lessonOnly: true },
+  { word: 'check', emoji: '✅', initial: 'ch', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'lunch', emoji: '🍱', initial: 'l', cat: 'food', tier: 2, lessonOnly: true },
+  { word: 'brush', emoji: '🖌️', initial: 'br', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'trash', emoji: '🗑️', initial: 'tr', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'cash', emoji: '💵', initial: 'c', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'shrimp', emoji: '🦐', initial: 'shr', cat: 'animal', tier: 2, lessonOnly: true },
+  { word: 'crash', emoji: '💥', initial: 'cr', cat: 'vehicle', tier: 2, lessonOnly: true },
+  { word: 'bath', emoji: '🛀', initial: 'b', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'math', emoji: '➕', initial: 'm', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'sing', emoji: '🎤', initial: 's', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'string', emoji: '🧵', initial: 'str', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'track', emoji: '🛤️', initial: 'tr', cat: 'vehicle', tier: 2, lessonOnly: true },
+  { word: 'clap', emoji: '👏', initial: 'cl', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'black', emoji: '⚫', initial: 'bl', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'blue', emoji: '🔵', initial: 'bl', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'glasses', emoji: '👓', initial: 'gl', cat: 'clothes', tier: 2, lessonOnly: true },
+  { word: 'sloth', emoji: '🦥', initial: 'sl', cat: 'animal', tier: 2, lessonOnly: true },
+  { word: 'flame', emoji: '🔥', initial: 'fl', cat: 'nature', tier: 2, lessonOnly: true },
+  { word: 'pretzel', emoji: '🥨', initial: 'pr', cat: 'food', tier: 2, lessonOnly: true },
+  { word: 'swim', emoji: '🏊', initial: 'sw', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'smile', emoji: '😊', initial: 'sm', cat: 'home', tier: 2, lessonOnly: true },
+  // 1st grade: Magic E
+  { word: 'lake', emoji: '🏞️', initial: 'l', cat: 'nature', tier: 2, lessonOnly: true },
+  { word: 'face', emoji: '😀', initial: 'f', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'crane', emoji: '🏗️', initial: 'cr', cat: 'vehicle', tier: 2, lessonOnly: true },
+  { word: 'page', emoji: '📄', initial: 'p', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'race', emoji: '🏁', initial: 'r', cat: 'toy', tier: 2, lessonOnly: true },
+  { word: 'cane', emoji: '🦯', initial: 'c', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'date', emoji: '📅', initial: 'd', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'shake', emoji: '🤝', initial: 'sh', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'cape', emoji: '🦸', initial: 'c', cat: 'clothes', tier: 2, lessonOnly: true },
+  { word: 'ice', emoji: '🧊', initial: 'i', cat: 'nature', tier: 2, lessonOnly: true },
+  { word: 'dice', emoji: '🎲', initial: 'd', cat: 'toy', tier: 2, lessonOnly: true },
+  { word: 'bride', emoji: '👰', initial: 'br', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'phone', emoji: '📱', initial: 'ph', cat: 'home', tier: 2, lessonOnly: true },
+  { word: 'cone', emoji: '🍦', initial: 'c', cat: 'food', tier: 2, lessonOnly: true },
+  { word: 'note', emoji: '🎵', initial: 'n', cat: 'toy', tier: 2, lessonOnly: true },
+  { word: 'hole', emoji: '🕳️', initial: 'h', cat: 'nature', tier: 2, lessonOnly: true },
+  // 2nd grade: AI and AY
+  { word: 'mailbox', emoji: '📫', initial: 'm', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'brain', emoji: '🧠', initial: 'br', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'pail', emoji: '🪣', initial: 'p', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'mermaid', emoji: '🧜‍♀️', initial: 'm', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'raindrop', emoji: '💧', initial: 'r', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'subway', emoji: '🚇', initial: 's', cat: 'vehicle', tier: 3, lessonOnly: true },
+  { word: 'birthday', emoji: '🥳', initial: 'b', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'nail', emoji: '💅', initial: 'n', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'wait', emoji: '⏳', initial: 'w', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'runway', emoji: '🛬', initial: 'r', cat: 'vehicle', tier: 3, lessonOnly: true },
+  // 2nd grade: EE and EA
+  { word: 'eagle', emoji: '🦅', initial: 'e', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'seal', emoji: '🦭', initial: 's', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'teeth', emoji: '😁', initial: 't', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'sleep', emoji: '😴', initial: 'sl', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'jeep', emoji: '🚙', initial: 'j', cat: 'vehicle', tier: 3, lessonOnly: true },
+  { word: 'green', emoji: '🟢', initial: 'gr', cat: 'nature', tier: 3, lessonOnly: true },
+  // 2nd grade: OA and OW
+  { word: 'throw', emoji: '🤾', initial: 'th', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'rowboat', emoji: '🚣', initial: 'r', cat: 'vehicle', tier: 3, lessonOnly: true },
+  { word: 'yellow', emoji: '🟡', initial: 'y', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'arrow', emoji: '➡️', initial: 'a', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'blow', emoji: '🌬️', initial: 'bl', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'snowboard', emoji: '🏂', initial: 'sn', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'shadow', emoji: '👤', initial: 'sh', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'bowling', emoji: '🎳', initial: 'b', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'snowstorm', emoji: '🌨️', initial: 'sn', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'coast', emoji: '🏝️', initial: 'c', cat: 'nature', tier: 3, lessonOnly: true },
+  // 2nd grade: long I
+  { word: 'bright', emoji: '🔆', initial: 'br', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'fries', emoji: '🍟', initial: 'fr', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'spy', emoji: '🕵️', initial: 'sp', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'lightning', emoji: '🌩️', initial: 'l', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'flight', emoji: '🛫', initial: 'fl', cat: 'vehicle', tier: 3, lessonOnly: true },
+  { word: 'midnight', emoji: '🕛', initial: 'm', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'skyscraper', emoji: '🏢', initial: 'sk', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'shy', emoji: '🫣', initial: 'sh', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'dry', emoji: '🏜️', initial: 'dr', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'magnify', emoji: '🔍', initial: 'm', cat: 'home', tier: 3, lessonOnly: true },
+  // 2nd grade: OO
+  { word: 'school', emoji: '🏫', initial: 's', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'kangaroo', emoji: '🦘', initial: 'k', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'raccoon', emoji: '🦝', initial: 'r', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'rooster', emoji: '🐓', initial: 'r', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'cook', emoji: '🧑‍🍳', initial: 'c', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'noodles', emoji: '🍜', initial: 'n', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'scooter', emoji: '🛴', initial: 'sc', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'mushroom', emoji: '🍄', initial: 'm', cat: 'food', tier: 3, lessonOnly: true },
+  // 2nd grade: OU and OW
+  { word: 'count', emoji: '🔢', initial: 'c', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'loud', emoji: '🔊', initial: 'l', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'town', emoji: '🏘️', initial: 't', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'down', emoji: '⬇️', initial: 'd', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'brown', emoji: '🟤', initial: 'br', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'shout', emoji: '📣', initial: 'sh', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'fountain', emoji: '⛲', initial: 'f', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'tower', emoji: '🗼', initial: 't', cat: 'home', tier: 3, lessonOnly: true },
+  // 2nd grade: R vowels
+  { word: 'dart', emoji: '🎯', initial: 'd', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'art', emoji: '🖼️', initial: 'a', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'party', emoji: '🎉', initial: 'p', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'garlic', emoji: '🧄', initial: 'g', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'dark', emoji: '🌑', initial: 'd', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'barber', emoji: '💈', initial: 'b', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'cartwheel', emoji: '🤸', initial: 'c', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'sparkle', emoji: '✨', initial: 'sp', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'card', emoji: '🃏', initial: 'c', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'north', emoji: '🧭', initial: 'n', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'scorpion', emoji: '🦂', initial: 'sc', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'passport', emoji: '🛂', initial: 'p', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'tornado', emoji: '🌪️', initial: 't', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'report', emoji: '📊', initial: 'r', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'shortcake', emoji: '🍰', initial: 'sh', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'morning', emoji: '🌄', initial: 'm', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'snore', emoji: '😪', initial: 'sn', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'nurse', emoji: '🧑‍⚕️', initial: 'n', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'circus', emoji: '🎪', initial: 'c', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'surf', emoji: '🏄', initial: 's', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'purple', emoji: '🟣', initial: 'p', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'butter', emoji: '🧈', initial: 'b', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'first', emoji: '🥇', initial: 'f', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'hamster', emoji: '🐹', initial: 'h', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'turkey', emoji: '🦃', initial: 't', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'lobster', emoji: '🦞', initial: 'l', cat: 'animal', tier: 3, lessonOnly: true },
+  { word: 'computer', emoji: '🖥️', initial: 'c', cat: 'home', tier: 3, lessonOnly: true },
+  // 2nd grade: compounds
+  { word: 'skateboard', emoji: '🛹', initial: 'sk', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'peanut', emoji: '🥜', initial: 'p', cat: 'food', tier: 3, lessonOnly: true },
+  { word: 'volleyball', emoji: '🏐', initial: 'v', cat: 'toy', tier: 3, lessonOnly: true },
+  { word: 'toolbox', emoji: '🧰', initial: 't', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'sunrise', emoji: '🌅', initial: 's', cat: 'nature', tier: 3, lessonOnly: true },
+  { word: 'suitcase', emoji: '🧳', initial: 's', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'keyboard', emoji: '⌨️', initial: 'k', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'newspaper', emoji: '📰', initial: 'n', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'headphones', emoji: '🎧', initial: 'h', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'firefighter', emoji: '🧑‍🚒', initial: 'f', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'chopsticks', emoji: '🥢', initial: 'ch', cat: 'home', tier: 3, lessonOnly: true },
+  { word: 'wheelchair', emoji: '🦽', initial: 'wh', cat: 'vehicle', tier: 3, lessonOnly: true },
+  { word: 'blueberry', emoji: '🫐', initial: 'bl', cat: 'food', tier: 3, lessonOnly: true }
 ];
 
 /** What the games deal: everything but a lesson's own actions (CNT-2). */
@@ -1019,7 +1172,7 @@ export const PASSAGES: PassageItem[] = [
     emoji: '🎵',
     lines: [
       "Pip sings a song.",
-      "Luna claps her wings."
+      "Luna claps her hands."
     ],
     truth: [
       { claim: "Pip is singing.", isTrue: true },
@@ -1186,19 +1339,19 @@ export const PASSAGES: PassageItem[] = [
     id: 'g1-rainy-reading',
     grade: 'grade1',
     emoji: '📚',
-    lines: ['Rain falls on the library roof.', 'Luna stays inside and reads two books.', 'She keeps her feathers dry.'],
+    lines: ['Rain falls on the library roof.', 'Luna stays inside and reads two books.', 'She keeps her books dry.'],
     truth: [
       { claim: 'Luna reads while it rains.', isTrue: true },
       { claim: 'Luna gets wet in the rain.', isTrue: false },
       { claim: 'Luna reads one book.', isTrue: false }
     ],
-    blanks: [{ text: "Luna's feathers stay dry.", key: 'dry', decoys: ['wet', 'cold', 'muddy'], alsoFits: ['clean', 'warm', 'nice'] }]
+    blanks: [{ text: "Luna's books stay dry.", key: 'dry', decoys: ['wet', 'cold', 'muddy'], alsoFits: ['clean', 'warm', 'nice', 'safe'] }]
   },
   {
     id: 'g1-moon-pond',
     grade: 'grade1',
     emoji: '🌙',
-    lines: ['Luna flies to the pond at night.', 'She looks down at the water.', 'She sees the moon in the pond!'],
+    lines: ['Luna walks to the pond at night.', 'She looks down at the water.', 'She sees the moon in the pond!'],
     truth: [
       { claim: 'The moon shines on the pond.', isTrue: true },
       { claim: 'Luna goes to the pond in the day.', isTrue: false },
@@ -1600,7 +1753,7 @@ export const PASSAGES: PassageItem[] = [
     truth: [
       { claim: 'Luna learned about sea animals.', isTrue: true },
       { claim: 'Luna went to sleep late at night.', isTrue: true },
-      { claim: 'Luna flew outside because the night was calm.', isTrue: false }
+      { claim: 'Luna went outside because the night was calm.', isTrue: false }
     ],
     blanks: [
       {
@@ -1668,7 +1821,7 @@ export const PASSAGES: PassageItem[] = [
         text: "Luna's glasses were on her head the whole time.",
         key: 'head',
         decoys: ['pillow', 'teacup', 'foot'],
-        alsoFits: ['feathers']
+        alsoFits: ['nose', 'face']
       }
     ]
   },
@@ -2117,7 +2270,7 @@ export interface MiniStory {
  * takes one small step of thinking: it never repeats three words in a row
  * from a line, so it can't be found by matching (`story-check.mjs`, run by
  * voice:audit). Each picture matches its story. A baseline: more stories are
- * added here, and the checks cover them.
+ * added in src/data/stories.ts, and the checks cover them.
  */
 export const MINI_STORIES: MiniStory[] = [
   // ---- tier 1 ----
@@ -2140,7 +2293,7 @@ export const MINI_STORIES: MiniStory[] = [
     title: 'Pip’s Blue Cap',
     emoji: '🧢',
     tier: 1,
-    lines: ['Pip has a blue cap.', 'The wind took it up, up, up!', 'Luna flew and got it back.'],
+    lines: ['Pip has a blue cap.', 'The wind took it up, up, up!', 'Luna ran and got it back.'],
     question: 'How did Pip get his cap back?',
     answers: [
       { text: 'Luna brought it to him', correct: true },
@@ -2415,7 +2568,7 @@ export const MINI_STORIES: MiniStory[] = [
     emoji: '🌙',
     tier: 2,
     lines: [
-      'Luna flew up to the moon.',
+      'Luna took a rocket to the moon.',
       'She packed cheese and a warm bun.',
       'A little star shared her snack.'
     ],
@@ -2451,7 +2604,7 @@ export const MINI_STORIES: MiniStory[] = [
     lines: [
       'Pip made a kite out of paper.',
       'The wind lifted it high above the tree.',
-      'Luna flew up and waved to the kite.'
+      'Luna looked up and waved to the kite.'
     ],
     question: 'Where did the kite go?',
     answers: [
@@ -2485,12 +2638,12 @@ export const MINI_STORIES: MiniStory[] = [
     lines: [
       'Pip’s balloon flew up into a tall tree.',
       'Pip could not reach it and began to cry.',
-      'Luna flew up and brought it down.'
+      'Luna got a ladder and brought it down.'
     ],
-    question: 'Why could Luna get the balloon?',
+    question: 'How did Luna reach the balloon?',
     answers: [
-      { text: 'She has wings', correct: true },
-      { text: 'She is very tall', correct: false },
+      { text: 'She climbed up to it', correct: true },
+      { text: 'She jumped very high', correct: false },
       { text: 'The tree fell down', correct: false }
     ]
   },
@@ -2572,7 +2725,7 @@ export const MINI_STORIES: MiniStory[] = [
       'Rain tapped on the library window all morning.',
       // "reading", never past-tense "read": the voice can't tell the tense and
       // says "reed" (BUG-22)
-      'Luna could not fly outside, so she spent the morning reading three books.',
+      'Luna could not play outside, so she spent the morning reading three books.',
       'When the sun came back, a bright rainbow stretched over the tree.'
     ],
     question: 'Why did Luna stay inside?',
@@ -2657,12 +2810,12 @@ export const MINI_STORIES: MiniStory[] = [
     tier: 3,
     lines: [
       'Luna and Pip took a new path home and soon did not know where they were.',
-      'Luna flew up high and saw the library roof past the trees.',
+      'Luna climbed a tall hill and saw the library roof past the trees.',
       'She came back down and led Pip the right way.'
     ],
     question: 'How did Luna know the way?',
     answers: [
-      { text: 'She looked from up in the sky', correct: true },
+      { text: 'She looked from a high place', correct: true },
       { text: 'She asked a rabbit', correct: false },
       { text: 'She used a map', correct: false }
     ]
@@ -2709,7 +2862,7 @@ export const MINI_STORIES: MiniStory[] = [
     lines: [
       'Luna woke up with a sore throat and could not say a word.',
       'She wrote notes to tell the children which stories to choose.',
-      'By the end of the week, she could hoot and sing again.'
+      'By the end of the week, she could talk and sing again.'
     ],
     question: 'Why did Luna write notes?',
     answers: [
@@ -2717,7 +2870,9 @@ export const MINI_STORIES: MiniStory[] = [
       { text: 'She liked her new pen', correct: false },
       { text: 'The children could not hear well', correct: false }
     ]
-  }
+  },
+  // 90 more (CUR-30)
+  ...MORE_STORIES
 ];
 
 // ---------- helpers ----------

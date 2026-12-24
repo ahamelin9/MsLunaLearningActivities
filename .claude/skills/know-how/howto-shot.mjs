@@ -2,11 +2,13 @@
 // How to play's review shots (GAME-18a to 18d), at 3rd & 4th from a fresh
 // save. Needs Vite on the port.
 //
-//   node .claude/skills/know-how/howto-shot.mjs <port> <outDir> <light|dark> <WxH> [name=game18] [phone] [games=race,quest,train]
+//   node .claude/skills/know-how/howto-shot.mjs <port> <outDir> <light|dark> <WxH> [name=game18] [phone] [games=race,quest,train] [opening]
 //
+// "opening" shoots only the page before the steps.
 // "phone" shoots the size as a phone (touch, a mobile browser, scaled as on a
 // real one: scripts/ui/sizes.mjs). Writes <outDir>/<name>-<theme>/<WxH>/,
 // for each game that has steps:
+//   <game>-0-opening.png  "Let's learn how to play first!" (GAME-20)
 //   <game>-<n>-start.png  step n as it opens (its animation's first frame)
 //   <game>-<n>-end.png    step n on its last frame, where its point shows
 //   <game>-<n>-open.png   a step where a mystery box opens: its first prize
@@ -16,8 +18,9 @@ import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
-const words = process.argv.slice(2).filter(a => !a.includes('=') && a !== 'phone');
+const words = process.argv.slice(2).filter(a => !a.includes('=') && a !== 'phone' && a !== 'opening');
 const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820'] = words;
 const label = process.argv.find(a => a.startsWith('name='))?.slice(5) ?? 'game18';
 const only = process.argv.find(a => a.startsWith('games='))?.slice(6).split(',');
@@ -31,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: phone ? 2 : 1, hasTouch: true, isMobile: phone });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 const shot = n => page.screenshot({ path: join(dir, `${n}.png`) });
 
 const GAMES = [
@@ -55,11 +58,16 @@ for (const game of GAMES) {
   await page.waitForSelector(at('own-start'));
   await wait(600);
   await page.click(at(game.go));
-  await page.waitForSelector(`${at('howto')}, ${at('shell-play')}`);
-  if (!(await page.$(at('howto')))) {
+  await page.waitForSelector(`${at('howto-opening')}, ${at('shell-play')}`);
+  if (!(await page.$(at('howto-opening')))) {
     console.log(`${game.title}: no steps yet, skipped`);
     continue;
   }
+  await wait(700);
+  await shot(`${game.id}-0-opening`);
+  if (process.argv.includes('opening')) continue;
+  await page.click(at('howto-begin'));
+  await page.waitForSelector(at('howto'));
   const steps = (await page.$$(at('howto-section'))).length;
   for (let i = 0; i < steps; i++) {
     if (i > 0) await page.click(at('howto-next'));
@@ -94,5 +102,8 @@ for (const game of GAMES) {
   console.log(`${game.title}: ${steps} steps`);
 }
 
-await browser.close();
+// closing can hang for minutes with other Chromes about: five seconds, then end it
+await Promise.race([browser.close(), wait(5000)]);
+browser.process()?.kill('SIGKILL');
 console.log(`shots in ${dir}`);
+process.exit(0);

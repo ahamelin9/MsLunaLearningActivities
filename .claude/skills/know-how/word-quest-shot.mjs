@@ -25,6 +25,7 @@ import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 // the label as name=…, as the usage says, or as the fifth word
 const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', fifth] = process.argv.slice(2).filter(a => !/^only=/.test(a));
@@ -39,7 +40,7 @@ const shot = n => page.screenshot({ path: join(dir, `${n}.png`) });
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: 1, hasTouch: true });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 // a line with no clip yet falls back to the device's voice: end it at once
 await page.evaluateOnNewDocument(() => {
   window.speechSynthesis.speak = u => setTimeout(() => u.onend?.(), 30);

@@ -15,7 +15,7 @@ export const STICKERS: Sticker[] = [
   { id: 'bubble', emoji: '🫧', name: 'Bubble Popper', line: 'Soapy, sparkly, earned.' },
   { id: 'cookie', emoji: '🍪', name: "Luna's Snack", line: 'I saved you half. Mostly.' },
   { id: 'cards', emoji: '🃏', name: 'Memory Master', line: 'You remember better than I do!' },
-  { id: 'quill', emoji: '🪶', name: 'Sentence Builder', line: 'A feather from my very own wing.' },
+  { id: 'quill', emoji: '🪶', name: 'Sentence Builder', line: 'A feather pen for all your fine sentences.' },
   { id: 'lamp', emoji: '🔦', name: 'Sharp Eyes', line: 'Nothing disappears around you.' },
   { id: 'headphones', emoji: '🎧', name: 'Golden Ears', line: 'These ears are trained now.' },
   { id: 'chest', emoji: '💎', name: 'Treasure Reader', line: 'Straight from the chest. Shiny!' },

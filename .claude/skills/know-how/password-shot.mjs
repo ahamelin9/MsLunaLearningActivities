@@ -10,6 +10,7 @@
 import puppeteer from 'puppeteer-core';
 import { mkdir } from 'node:fs/promises';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 const [out, port = '5199'] = process.argv.slice(2);
 if (!out) {
@@ -22,7 +23,7 @@ const browser = await puppeteer.launch({ executablePath: chromePath(), headless:
 const page = await browser.newPage();
 let failed = 0;
 for (const theme of ['light', 'dark']) {
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+  await setTheme(page, theme);
   for (const [width, height] of SIZES) {
     await page.setViewport({ width, height });
     for (const state of ['open', 'wrong']) {

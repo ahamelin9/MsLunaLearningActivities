@@ -41,7 +41,7 @@
  *         --space-*
  * Board:  the Library and Round headers (Home, the gear), the Done screen's
  *         actions (Play again, Next lesson, the dashed See my shelf); accent:
- *         the Round board's "Hear my clue" and the Library's Luna's Pick;
+ *         the Round board's "Hear my clue";
  *         prompt: the Round board's "What letter makes this sound?" pill
  */
 

@@ -165,7 +165,7 @@ const ROCKET_MORE: StoryRow[] = [
       { question: 'When did Luna see the light?', answers: ['At night', 'In the morning', 'At lunch'], because: 'Yes! She saw it one night.' },
       { question: 'What was the bright light?', answers: ['A comet', 'A plane', 'A firefly'], because: 'That’s right! Pip said it was a comet.' },
       { question: 'What does a comet have?', answers: ['A long tail', 'Wings', 'Wheels'], because: 'Yes! A comet has a long, shiny tail.' },
-      { question: 'What did Luna wish for?', answers: ['One more comet', 'A rocket', 'A new nest'], because: 'Yes! She wished to see another comet soon.' }
+      { question: 'What did Luna wish for?', answers: ['One more comet', 'A rocket', 'A new hat'], because: 'Yes! She wished to see another comet soon.' }
     ]
   }
 ];
@@ -223,19 +223,19 @@ const STORIES_2: StoryRow[] = [
     ]
   },
   {
-    title: 'The Owl Who Could Not Sleep',
+    title: 'Luna Could Not Sleep',
     picture: '🌙',
     lines: [
       'Ms. Luna likes to stay up at night.',
       'One morning she could not fall asleep, as the sun was too bright.',
-      'She pulled her leaf blanket over her eyes.',
+      'She pulled her blanket over her eyes.',
       'A little bird sang her a quiet song.',
-      'Soon Luna was snoring softly in her tree.'
+      'Soon Luna was snoring softly in her bed.'
     ],
     questions: [
-      { question: 'Why could Luna not fall asleep?', answers: ['The sun was too bright', 'A dog was barking', 'Her tree was shaking'], because: 'That’s right! The bright sun kept her awake.' },
+      { question: 'Why could Luna not fall asleep?', answers: ['The sun was too bright', 'A dog was barking', 'Her bed was shaking'], because: 'That’s right! The bright sun kept her awake.' },
       { question: 'When does Luna like to be awake?', answers: ['At night', 'In the morning', 'At lunchtime'], because: 'Yes! Luna likes to stay up at night.' },
-      { question: 'What did Luna put over her eyes?', answers: ['A leaf blanket', 'A hat', 'Her wing'], because: 'That’s right! She pulled her leaf blanket over her eyes.' },
+      { question: 'What did Luna put over her eyes?', answers: ['Her blanket', 'A hat', 'Her hands'], because: 'That’s right! She pulled her blanket over her eyes.' },
       { question: 'Who helped Luna fall asleep?', answers: ['A bird that sang', 'Pip', 'The sun'], because: 'Yes! A little bird sang her a quiet song.' }
     ]
   },
@@ -329,16 +329,16 @@ const STORIES_2: StoryRow[] = [
     picture: '👓',
     lines: [
       'Luna could not find her glasses anywhere.',
-      'She looked in her nest and under the leaves.',
+      'She looked in her bag and under the books.',
       'Without them, every book looked blurry.',
       'Pip laughed and pointed at her head.',
       'Her glasses had been on top of her head the whole time!'
     ],
     questions: [
       { question: 'What did Luna lose?', answers: ['Her glasses', 'Her book', 'Her hat'], because: 'Yes! She lost her glasses.' },
-      { question: 'Why did she need them?', answers: ['To read her books', 'To fly at night', 'To keep warm'], because: 'That’s right! Without them, every book looked blurry.' },
+      { question: 'Why did she need them?', answers: ['To read her books', 'To ride her bike', 'To keep warm'], because: 'That’s right! Without them, every book looked blurry.' },
       { question: 'Who found them?', answers: ['Pip', 'Luna', 'A bird'], because: 'Yes! Pip pointed at them.' },
-      { question: 'Where were the glasses?', answers: ['On her head', 'In her nest', 'Under the leaves'], because: 'Yes! They were on top of her head the whole time.' }
+      { question: 'Where were the glasses?', answers: ['On her head', 'In her bag', 'Under the books'], because: 'Yes! They were on top of her head the whole time.' }
     ]
   }
 ];
@@ -400,14 +400,14 @@ const STORIES_3: StoryRow[] = [
     picture: '🎂',
     lines: [
       'It was Luna’s birthday, but nobody said a word.',
-      'She flew home feeling a little bit sad.',
+      'She walked home feeling a little bit sad.',
       'When she opened her door, the lights came on.',
       '“Surprise!” shouted Pip and all of her friends.',
       'There was a cake with a moon drawn on top.'
     ],
     questions: [
       { question: 'Why did nobody say a word about her birthday?', answers: ['They planned a surprise', 'They forgot about it', 'They were asleep'], because: 'That’s right! Her friends were hiding to surprise her.' },
-      { question: 'How did Luna feel on the way home?', answers: ['A little sad', 'Very happy', 'Angry'], because: 'Yes! She flew home feeling a little bit sad.' },
+      { question: 'How did Luna feel on the way home?', answers: ['A little sad', 'Very happy', 'Angry'], because: 'Yes! She walked home feeling a little bit sad.' },
       { question: 'What happened when she opened the door?', answers: ['Her friends jumped out', 'The house was empty', 'It started to rain'], because: 'That’s right! The lights came on, and they shouted, “Surprise!”' },
       { question: 'What was on top of the cake?', answers: ['A moon', 'A star', 'A candle'], because: 'Yes! A moon was drawn on top.' }
     ]
@@ -517,8 +517,8 @@ const STORIES_3: StoryRow[] = [
 ];
 
 export const G2_MORE_ROUNDS: Record<string, LessonQuestion[]> = {
-  'g2-wp-vowel-teams': readRounds(['rain', 'soap', 'tea', 'road', 'snail', 'peach', 'goat', 'coat', 'leaf'], TEAM, WALKING, { lesson: 'g2-wp', tier: 3 }),
-  'g2-bw-compounds': readRounds(['sunflower', 'popcorn', 'pancake', 'butterfly', 'football', 'ladybug', 'snowman', 'watermelon', 'pineapple'], 'Read this compound word!', COMPOUND, { lesson: 'g2-bw', tier: 3 }),
+  'g2-wp-vowel-teams': readRounds(['rain', 'soap', 'tea', 'road', 'snail', 'peach', 'goat', 'coat', 'leaf', 'sheep', 'feet', 'tree', 'mail', 'paint', 'beans', 'wheel', 'chain'], TEAM, WALKING, { lesson: 'g2-wp', tier: 3 }),
+  'g2-bw-compounds': readRounds(['sunflower', 'popcorn', 'pancake', 'butterfly', 'football', 'ladybug', 'snowman', 'watermelon', 'pineapple', 'flashlight', 'stoplight', 'mailbox', 'skateboard', 'peanut', 'volleyball', 'toolbox', 'sunrise', 'suitcase'], 'Read this compound word!', COMPOUND, { lesson: 'g2-bw', tier: 3 }),
   'g2-story-luna-space': storyRounds('g2-st1', ROCKET_MORE)
 };
 
@@ -536,43 +536,43 @@ const lesson = (id: string, skillId: string, title: string, description: string,
 });
 
 export const G2_AI_AY = lesson('g2-wp-ai-ay', 'g2-vowel-teams', 'AI & AY Words', 'Read words where AI and AY say the long A sound.', '🐌', readRounds(
-  ['train', 'rain', 'snail', 'mail', 'paint', 'chain', 'crayon', 'hay', 'daisy', 'rainbow'], TEAM, WALKING, { lesson: 'g2-ai', ...wordLesson }
+  ['train', 'rain', 'snail', 'mail', 'paint', 'chain', 'crayon', 'hay', 'daisy', 'rainbow', 'mailbox', 'brain', 'pail', 'mermaid', 'raindrop', 'subway', 'birthday', 'nail', 'wait', 'runway'], TEAM, WALKING, { lesson: 'g2-ai', ...wordLesson }
 ));
 
 export const G2_EE_EA = lesson('g2-wp-ee-ea', 'g2-vowel-teams', 'EE & EA Words', 'Read words where EE and EA say the long E sound.', '🐝', readRounds(
-  ['bee', 'tree', 'feet', 'sheep', 'cheese', 'seed', 'wheel', 'tea', 'meat', 'beans', 'peach', 'beach', 'leaf'], TEAM, WALKING, { lesson: 'g2-ee', ...wordLesson }
+  ['bee', 'tree', 'feet', 'sheep', 'cheese', 'seed', 'wheel', 'tea', 'meat', 'beans', 'peach', 'beach', 'leaf', 'teapot', 'eagle', 'seal', 'teeth', 'sleep', 'jeep', 'green'], TEAM, WALKING, { lesson: 'g2-ee', ...wordLesson }
 ));
 
 export const G2_OA_OW = lesson('g2-wp-oa-ow', 'g2-vowel-teams', 'OA & OW Words', 'Read words where OA and OW say the long O sound.', '🐐', readRounds(
-  ['boat', 'coat', 'goat', 'soap', 'road', 'snow', 'window', 'bowl', 'rainbow', 'snowman'], TEAM, WALKING, { lesson: 'g2-oa', ...wordLesson }
+  ['boat', 'coat', 'goat', 'soap', 'road', 'snow', 'window', 'bowl', 'rainbow', 'snowman', 'throw', 'rowboat', 'yellow', 'arrow', 'blow', 'snowboard', 'shadow', 'bowling', 'snowstorm', 'coast'], TEAM, WALKING, { lesson: 'g2-oa', ...wordLesson }
 ));
 
 export const G2_IGH = lesson('g2-wp-igh', 'g2-vowel-teams', 'IGH, IE & Y Words', 'Read words that say the long I sound.', '💡', readRounds(
-  ['light', 'night', 'pie', 'tie', 'fly', 'sky', 'cry', 'flashlight', 'stoplight', 'butterfly'], 'Read this long I word!', 'Read the word, then find its picture. Listen for the long I sound!', { lesson: 'g2-ig', ...wordLesson }
+  ['light', 'night', 'pie', 'tie', 'fly', 'sky', 'cry', 'flashlight', 'stoplight', 'butterfly', 'bright', 'fries', 'spy', 'lightning', 'flight', 'midnight', 'skyscraper', 'shy', 'dry', 'magnify'], 'Read this long I word!', 'Read the word, then find its picture. Listen for the long I sound!', { lesson: 'g2-ig', ...wordLesson }
 ));
 
 export const G2_OO = lesson('g2-wp-oo', 'g2-vowel-teams', 'OO Words', 'Read words with the letter team OO.', '🌙', readRounds(
-  ['moon', 'spoon', 'boot', 'broom', 'tooth', 'book', 'hook', 'balloon', 'notebook', 'cookie'], 'Read this OO word!', NEW_SOUND, { lesson: 'g2-oo', ...wordLesson }
+  ['moon', 'spoon', 'boot', 'broom', 'tooth', 'book', 'hook', 'balloon', 'notebook', 'cookie', 'school', 'igloo', 'kangaroo', 'raccoon', 'rooster', 'cook', 'noodles', 'scooter', 'mushroom', 'toothbrush'], 'Read this OO word!', NEW_SOUND, { lesson: 'g2-oo', ...wordLesson }
 ));
 
 export const G2_OU_OW = lesson('g2-wp-ou-ow', 'g2-vowel-teams', 'OU & OW Words', 'Read words where OU and OW make one sound, as in a loud ouch.', '🐭', readRounds(
-  ['mouse', 'house', 'cloud', 'couch', 'cow', 'mountain', 'crown', 'flower', 'clown', 'shower'], 'Read this word!', NEW_SOUND, { lesson: 'g2-ou', ...wordLesson }
+  ['mouse', 'house', 'cloud', 'couch', 'cow', 'mountain', 'crown', 'flower', 'clown', 'shower', 'sunflower', 'cowboy', 'count', 'loud', 'town', 'down', 'brown', 'shout', 'fountain', 'tower'], 'Read this word!', NEW_SOUND, { lesson: 'g2-ou', ...wordLesson }
 ));
 
 export const G2_AR = lesson('g2-wp-ar', 'g2-r-vowels', 'AR Words', 'Read words where R changes the sound of A.', '⭐', readRounds(
-  ['star', 'car', 'jar', 'shark', 'arm', 'cart', 'scarf', 'guitar', 'farmer', 'alarm'], 'Read this AR word!', BOSSY_R, { lesson: 'g2-ar', ...wordLesson }
+  ['star', 'car', 'jar', 'shark', 'arm', 'cart', 'scarf', 'guitar', 'farmer', 'alarm', 'yarn', 'dart', 'art', 'party', 'garlic', 'dark', 'barber', 'cartwheel', 'sparkle', 'card'], 'Read this AR word!', BOSSY_R, { lesson: 'g2-ar', ...wordLesson }
 ));
 
 export const G2_OR = lesson('g2-wp-or', 'g2-r-vowels', 'OR Words', 'Read words where R changes the sound of O.', '🌽', readRounds(
-  ['corn', 'fork', 'horn', 'horse', 'storm', 'store', 'shorts', 'popcorn', 'unicorn', 'forest', 'orange'], 'Read this OR word!', BOSSY_R, { lesson: 'g2-or', ...wordLesson }
+  ['corn', 'fork', 'horn', 'horse', 'storm', 'store', 'shorts', 'popcorn', 'unicorn', 'forest', 'orange', 'north', 'snowstorm', 'scorpion', 'passport', 'tornado', 'report', 'shortcake', 'morning', 'snore'], 'Read this OR word!', BOSSY_R, { lesson: 'g2-or', ...wordLesson }
 ));
 
 export const G2_ER_IR_UR = lesson('g2-wp-er-ir-ur', 'g2-r-vowels', 'ER, IR & UR Words', 'Read words where ER, IR and UR all sound the same.', '🐢', readRounds(
-  ['girl', 'bird', 'shirt', 'turtle', 'purse', 'hammer', 'ladder', 'burger', 'spider', 'tiger'], 'Read this word!', BOSSY_R, { lesson: 'g2-er', ...wordLesson }
+  ['girl', 'bird', 'shirt', 'turtle', 'purse', 'hammer', 'ladder', 'burger', 'spider', 'tiger', 'nurse', 'circus', 'surf', 'purple', 'butter', 'first', 'hamster', 'turkey', 'lobster', 'computer'], 'Read this word!', BOSSY_R, { lesson: 'g2-er', ...wordLesson }
 ));
 
 export const G2_COMPOUNDS_2 = lesson('g2-bw-compounds-2', 'g2-compounds', 'More Big Words', 'Read two little words joined into one big word.', '🎒', readRounds(
-  ['hotdog', 'backpack', 'firetruck', 'goldfish', 'jellyfish', 'sunglasses', 'teapot', 'cowboy', 'basketball', 'baseball', 'notebook', 'fireworks', 'toothbrush'],
+  ['hotdog', 'backpack', 'firetruck', 'goldfish', 'jellyfish', 'sunglasses', 'teapot', 'cowboy', 'basketball', 'baseball', 'notebook', 'fireworks', 'toothbrush', 'keyboard', 'newspaper', 'headphones', 'snowboard', 'firefighter', 'chopsticks', 'wheelchair', 'blueberry'],
   'Read this compound word!',
   COMPOUND,
   { lesson: 'g2-c2', ...wordLesson }

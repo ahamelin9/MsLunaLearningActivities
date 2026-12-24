@@ -43,7 +43,7 @@ export function gamesFor(grade: GradeLevel): AnyGameDef[] {
 }
 
 /**
- * Luna's own pick, from the grade's games: never the game you just played,
+ * Luna's pick for "Another game", from the grade's games: never the game you just played,
  * and she leans towards games you have played least. None when the grade has
  * no other game to pick (GAME-11: 3rd & 4th's shelf can be short).
  */

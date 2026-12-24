@@ -10,6 +10,8 @@ export interface UserSettings {
   reducedMotion: boolean;
   /** light or dark: "match" follows the iPad (DES-16) */
   theme: ThemeChoice;
+  /** saved since day became the start (DES-42): before it, "match" was only the default */
+  dayFirst: boolean;
   /** which Kokoro voice Ms. Luna speaks with; its accent comes with it (SET-3) */
   voiceId: string;
   /**

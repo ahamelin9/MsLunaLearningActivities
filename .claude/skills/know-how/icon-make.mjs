@@ -35,7 +35,7 @@ await page.emulateMediaFeatures([
 await page.goto(`http://localhost:${port}/?kit&tab=components&mode=light`, { waitUntil: 'networkidle0' });
 await wait(1500);
 
-const { owl, ground } = await page.evaluate(mood => {
+const { luna, ground } = await page.evaluate(mood => {
   // the kit's Luna in that mood, from the Kit page's light panel: her 200×200 drawing
   const light = document.querySelector('[data-theme="light"]');
   const svg = light.querySelector(`[data-mood="${mood}"] svg[viewBox="0 0 200 200"]`);
@@ -65,17 +65,17 @@ const { owl, ground } = await page.evaluate(mood => {
   light.append(probe);
   const ground = getComputedStyle(probe).backgroundColor;
   probe.remove();
-  return { owl: parts.join(''), ground };
+  return { luna: parts.join(''), ground };
 }, mood);
 
-// Her face: the drawing's square from her ear tips (y 28) down past her beak,
-// so her eyes and frames still read at a tab's 16 px. The ground's rect clips
-// the wings and belly at its edges.
-const FACE = { x: 24, y: 16, size: 152 };
+// Her face: the drawing's square from her point (y 8) down to her metal band,
+// so her eyes still read at a tab's 16 px. The ground's rect clips
+// her arms at its edges.
+const FACE = { x: 24, y: -2, size: 152 };
 const icon = rounded => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">` +
   `<defs><clipPath id="ground"><rect width="200" height="200"${rounded ? ' rx="44"' : ''}/></clipPath></defs>` +
   `<rect width="200" height="200"${rounded ? ' rx="44"' : ''} fill="${ground}"/>` +
-  `<g clip-path="url(#ground)"><g transform="scale(${200 / FACE.size}) translate(${-FACE.x} ${-FACE.y})">${owl}</g></g></svg>`;
+  `<g clip-path="url(#ground)"><g transform="scale(${200 / FACE.size}) translate(${-FACE.x} ${-FACE.y})">${luna}</g></g></svg>`;
 
 writeFileSync(join(out, 'icon.svg'), icon(true));
 for (const [name, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {

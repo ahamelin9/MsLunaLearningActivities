@@ -15,7 +15,7 @@
 //     miss: no moon (each once);
 //   - Letter Cookies with misses: no moon; its first 3 stars: a "3 stars in
 //     a game" line; 3 stars again: no moon (once per game);
-//   - while she's there, the done screen's Luna never moves her beak, and the
+//   - while she's there, the done screen's Luna never moves her mouth, and the
 //     moon's mouth moves while her clip plays; she leaves by herself;
 //   - with --reduced-motion, she appears and leaves without gliding;
 //   - nothing falls back to the browser voice (her clips are rendered).
@@ -44,7 +44,7 @@ if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', 
 await page.evaluateOnNewDocument(() => {
   window.__browserSpoke = [];
   window.speechSynthesis.speak = u => window.__browserSpoke.push(u.text);
-  // what happened while the moon was on screen: Luna's beak, the moon's mouth,
+  // what happened while the moon was on screen: Luna's mouth, the moon's mouth,
   // how she arrived, sampled on every frame
   window.__visit = { seen: false, lunaTalked: false, moonTalked: false, glide: new Set() };
   const look = fromTimer => {
@@ -215,7 +215,7 @@ let v = await visitAfter(0, true);
 ok('Lesson 1, the first ever (with a miss): the done screen shows', v.done);
 ok('… the moon visits', v.seen);
 ok('… saying a "first lesson" line', among(v.said, MOON.first), v.said.join(' | '));
-ok('… Luna\'s beak stays still while the moon is there', v.seen && !v.lunaTalked);
+ok('… Luna\'s mouth stays still while the moon is there', v.seen && !v.lunaTalked);
 ok('… the moon\'s mouth moves while her clip plays', v.moonTalked);
 ok('… and she leaves by herself', v.gone);
 ok(reduced ? '… appearing without gliding' : '… gliding in', reduced ? v.glide.every(n => n === 'none') : v.glide.some(n => n !== 'none'), v.glide.join(', '));

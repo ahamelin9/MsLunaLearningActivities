@@ -45,6 +45,7 @@ import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 import { chromePath } from '../chrome-path.cjs';
 import { sizesFrom, viewportFor } from './sizes.mjs';
+import { setTheme } from '../../.claude/skills/know-how/set-theme.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -505,11 +506,8 @@ async function shootViewport(browser, url, viewport, outDir, reduced = false, th
   await page.setViewport(viewportFor(viewport));
   await page.emulateTimezone('UTC');
   // DES-6: the iPad's own Reduce Motion, so every screen must stand still
-  // DES-16: the iPad's own light/dark setting, which the app follows by default
-  await page.emulateMediaFeatures([
-    { name: 'prefers-color-scheme', value: theme },
-    ...(reduced ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [])
-  ]);
+  // the app starts in day mode, so dark is set as its saved choice (DES-42)
+  await setTheme(page, theme, reduced ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : []);
   const moving = [];
   await page.evaluateOnNewDocument(installPageClock, { start: CLOCK_START, seed: RANDOM_SEED });
   // CSS animations would otherwise run on the browser's real clock; standing

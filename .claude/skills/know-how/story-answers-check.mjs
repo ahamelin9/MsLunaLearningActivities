@@ -19,6 +19,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { measure } from './fit-measure.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const args = process.argv.slice(2);
 const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
@@ -39,7 +40,7 @@ const mod = path => `(await import(performance.getEntriesByType('resource').map(
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 820, deviceScaleFactor: 1, hasTouch: true });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }]);
+await setTheme(page, dark ? 'dark' : 'light');
 await page.evaluateOnNewDocument(() => {
   window.__browserSpoke = [];
   window.speechSynthesis.speak = u => window.__browserSpoke.push(u.text);

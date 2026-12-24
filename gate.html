@@ -13,10 +13,11 @@
          Light or dark before the first paint, as index.html does; keep the two alike. -->
     <script>
       (function () {
-        var choice = 'match';
+        var choice = 'light';
         try {
           var saved = JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1') || '{}');
-          if (saved.settings && saved.settings.theme) choice = saved.settings.theme;
+          var set = saved.settings;
+          if (set && set.theme && (set.theme !== 'match' || set.dayFirst)) choice = set.theme;
         } catch (e) {}
         var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');

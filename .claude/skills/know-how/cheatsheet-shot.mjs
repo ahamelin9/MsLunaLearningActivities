@@ -20,6 +20,7 @@ import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { sizesFrom, viewportFor } from '../../../scripts/ui/sizes.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const outDir = process.argv[2];
 if (!outDir) throw new Error('usage: cheatsheet-shot.mjs <outDir> [port] [sizes=ipad|phone,…]');
@@ -37,7 +38,7 @@ for (const theme of ['light', 'dark']) {
   for (const size of SIZES) {
     const page = await browser.newPage();
     await page.setViewport(viewportFor(size));
-    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+    await setTheme(page, theme);
     await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
     await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.evaluate(g => {

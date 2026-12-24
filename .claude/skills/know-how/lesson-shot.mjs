@@ -9,6 +9,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const [number, out, theme = 'light', grade = '0'] = process.argv.slice(2);
 if (!number || !out) {
@@ -20,7 +21,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 for (const [width, height] of [[1180, 820], [744, 1133]]) {
   await page.setViewport({ width, height });
   await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });

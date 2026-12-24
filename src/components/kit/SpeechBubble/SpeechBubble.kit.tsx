@@ -1,6 +1,6 @@
 // SpeechBubble on the Kit page (DES-7b): the tail left and below, with and
 // without the "Hear my clue" button; and no tail, its line a button that says
-// it again, for a perch with no owl (DES-22a).
+// it again, for a perch with no Luna (DES-22a).
 
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
 import { SpeechBubble } from './SpeechBubble';

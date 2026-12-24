@@ -229,7 +229,7 @@ const Play: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) => {
             >
               <span className={styles.inner}>
                 <span className={styles.back} aria-hidden="true">
-                  {/* a book, not an owl: one Luna per screen (DES-12) */}
+                  {/* a book, not Luna: one Luna per screen (DES-12) */}
                   <Icon name="book" size={32} />
                 </span>
                 <span className={styles.face}>

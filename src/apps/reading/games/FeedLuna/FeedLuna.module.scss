@@ -1,5 +1,5 @@
 // Letter Cookies (Feed Luna) on the kit (DES-22b): Luna and the spot under her
-// beak, the kit ListenCue for what she wants, and her cookies, a game piece in
+// mouth, the kit ListenCue for what she wants, and her cookies, a game piece in
 // the one answer language (components.md). The cookies are chocolate chip,
 // drawn in the illustration palette, their chips in different spots (DES-14).
 
@@ -27,8 +27,8 @@ $chip-edge: calc(var(--space-1) * 1.5);
   align-items: center;
 }
 
-// where a dragged cookie goes: just under her beak
-.beak-zone {
+// where a dragged cookie goes: just under her mouth
+.mouth-zone {
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,6 +1,6 @@
 // Light and dark (DES-16): `data-theme` on <html> picks the role set
-// (src/styles/tokens/_roles.scss). The saved choice is "match" (follow the
-// iPad), "light" or "dark"; Settings and the home screen's sun/moon button both
+// (src/styles/tokens/_roles.scss). The saved choice is "light" (how the
+// app starts, DES-42), "dark" or "match" (follow the iPad); Settings and the home screen's sun/moon button both
 // change it. index.html's inline script resolves it the same way before the
 // first paint, so there's no flash: keep the two in step.
 

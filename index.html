@@ -41,17 +41,18 @@
         else upright.addListener(fit);
       })();
     </script>
-    <title>Ms. Luna's Learning Pad · Reading & Phonics</title>
+    <title>Ms. Luna's Learning Pad · ELA</title>
     <!-- Andika and Fraunces are served from public/fonts/ (src/styles/base/_fonts.scss) -->
     <!-- Light or dark before the first paint, so there's no flash (DES-16): the
-         saved choice, or the iPad's own setting for "match". src/utils/theme.ts
+         saved choice, else day (DES-42), or the iPad's own setting for "match". src/utils/theme.ts
          keeps it in step after that; keep the two alike. -->
     <script>
       (function () {
-        var choice = 'match';
+        var choice = 'light';
         try {
           var saved = JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1') || '{}');
-          if (saved.settings && saved.settings.theme) choice = saved.settings.theme;
+          var set = saved.settings;
+          if (set && set.theme && (set.theme !== 'match' || set.dayFirst)) choice = set.theme;
         } catch (e) {}
         var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');

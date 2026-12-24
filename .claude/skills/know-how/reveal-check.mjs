@@ -19,6 +19,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const port = process.argv.find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -34,7 +35,7 @@ async function open(title, lesson = false) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1180, height: 820 });
   // light unless THEME=dark: headless Chrome follows the Mac's own setting (DES-16)
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: process.env.THEME === 'dark' ? 'dark' : 'light' }]);
+  await setTheme(page, process.env.THEME === 'dark' ? 'dark' : 'light');
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());

@@ -50,7 +50,7 @@ opening an app on the same iPad, not visiting another website.
 
 Her tastes so far: light tans and browns, never rainbow. Simple and literal wins;
 she pushed back on anything that needs decoding (seeds growing into flowers). She
-loved the round-framed owl and prefers light mode, but dark has to be shown too.
+loved the round-framed owl (a pencil since 2026-12-21, DES-43) and prefers light mode, but dark has to be shown too.
 
 ## Where the look came from
 

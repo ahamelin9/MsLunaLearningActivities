@@ -12,6 +12,18 @@ const ITEMS: KeyItem[] = [
   { id: 'shield', picture: '🛡️', name: 'Whirlpool Shield', line: 'A Whirlpool Shield keeps your boat safe from the next whirlpool.' }
 ];
 
+// a thing that holds others: they sit under it, set in, with a label
+const HOLDS: KeyItem[] = [
+  {
+    id: 'box',
+    picture: '🎁',
+    name: 'Mystery box',
+    line: 'Land on a mystery box, and it opens a surprise.',
+    inside: { label: 'Inside the mystery box', items: ITEMS.slice(1) }
+  },
+  ITEMS[0]
+];
+
 function TapOne() {
   const [hearing, setHearing] = useState<string | null>(null);
   return <KeyTable items={ITEMS} hearing={hearing} onHear={item => setHearing(item.id)} />;
@@ -38,6 +50,11 @@ export default function KeyTableKit() {
       <Specimen label="tap to hear">
         <div data-shot="kit-key-tap">
           <TapOne />
+        </div>
+      </Specimen>
+      <Specimen label="a row that holds others">
+        <div data-shot="kit-key-inside">
+          <KeyTable items={HOLDS} onHear={() => {}} />
         </div>
       </Specimen>
     </Specimens>

@@ -606,5 +606,273 @@ export const MAIN_IDEA_LEVEL_2: MainIdeaPassage[] = [
     mainIdea: { text: 'Painters mix a few colors to make many new ones.' },
     offTopic: { text: 'Many children learn to tie their shoes before first grade.' },
     near: { text: 'Some paints dry in minutes, but others take days.' }
+  },
+  {
+    id: 'volcano',
+    emoji: '🌋',
+    lines: [
+      { text: 'Deep under the ground, it is so hot that some rock melts.' },
+      { text: 'This melted rock is called magma, and it slowly rises toward the surface.' },
+      { text: 'When enough magma and gas push up, a volcano can erupt.' },
+      { text: 'Hot melted rock, now called lava, flows down the sides.' },
+      { text: 'As the lava cools, it hardens into new rock.' },
+      { text: 'After many eruptions, the layers of rock can build a whole mountain.' }
+    ],
+    about: [
+      { text: 'how a volcano erupts and builds up new rock', kind: 'right' },
+      { text: 'the name for melted rock under the ground', kind: 'detail' },
+      { text: 'how all the land on Earth was made', kind: 'big' },
+      { text: 'how scientists stay safe near volcanoes', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'From Hot Rock to Mountain', kind: 'right' },
+      { text: 'What Magma Is', kind: 'detail' },
+      { text: 'The Story of Earth', kind: 'big' },
+      { text: 'A Scientist’s Dangerous Job', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Volcanoes erupt melted rock that cools and builds up.' },
+    offTopic: { text: 'Some families eat breakfast together every Sunday.' },
+    near: { text: 'Some volcanoes have not erupted for thousands of years.' }
+  },
+  {
+    id: 'fossils',
+    emoji: '🦴',
+    lines: [
+      { text: 'Fossils are what is left of plants and animals that lived long ago.' },
+      { text: 'When a dinosaur died near water, mud sometimes covered its bones.' },
+      { text: 'More and more mud piled up, and over time it turned to stone.' },
+      { text: 'The bones slowly turned to stone, too.' },
+      { text: 'Millions of years later, wind and rain wear the rock away.' },
+      { text: 'Then a lucky person might find the fossil.' }
+    ],
+    about: [
+      { text: 'how the bones of old animals become fossils', kind: 'right' },
+      { text: 'wind and rain wearing away rock', kind: 'detail' },
+      { text: 'everything about life long ago', kind: 'big' },
+      { text: 'what dinosaurs liked to eat', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Bones That Turn to Stone', kind: 'right' },
+      { text: 'Wind and Rain', kind: 'detail' },
+      { text: 'Life on Earth', kind: 'big' },
+      { text: 'A Dinosaur’s Dinner', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Fossils form when bones are buried and turn to stone.' },
+    offTopic: { text: 'A violin has four strings and is played with a bow.' },
+    near: { text: 'Many museums show fossils to visitors.' }
+  },
+  {
+    id: 'salmon-journey',
+    emoji: '🐟',
+    lines: [
+      { text: 'Salmon are fish that make an amazing journey.' },
+      { text: 'They hatch from eggs in a small, cool stream.' },
+      { text: 'When they are bigger, they swim down the river to the ocean.' },
+      { text: 'After a few years, they travel all the way back to their stream.' },
+      { text: 'They swim against the water and even leap up waterfalls.' },
+      { text: 'At last, they lay their own eggs, and the journey begins again.' }
+    ],
+    about: [
+      { text: 'the long journey of a salmon’s life', kind: 'right' },
+      { text: 'how salmon leap up waterfalls', kind: 'detail' },
+      { text: 'the many fish of the world', kind: 'big' },
+      { text: 'how people catch and cook salmon', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'There and Back Again', kind: 'right' },
+      { text: 'Leaping Up a Waterfall', kind: 'detail' },
+      { text: 'All Kinds of Fish', kind: 'big' },
+      { text: 'Fish for Dinner', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Salmon travel to the ocean and back to lay their eggs.' },
+    offTopic: { text: 'A good chair can last for many years.' },
+    near: { text: 'Bears often wait by rivers to catch fish.' }
+  },
+  {
+    id: 'bat-echoes',
+    emoji: '🦇',
+    lines: [
+      { text: 'Most bats hunt for insects in the dark, using sound.' },
+      { text: 'A flying bat makes very high squeaking sounds that people cannot hear.' },
+      { text: 'The sounds hit an insect and bounce back to the bat as echoes.' },
+      { text: 'The bat listens carefully to every echo with its large ears.' },
+      { text: 'The echoes tell the bat exactly where the insect is flying.' },
+      { text: 'In less than a second, the hungry bat can catch its dinner.' }
+    ],
+    about: [
+      { text: 'how bats use echoes to find food in the dark', kind: 'right' },
+      { text: 'the size of a bat’s ears', kind: 'detail' },
+      { text: 'how animals use their senses', kind: 'big' },
+      { text: 'why bats sleep upside down', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Hunting with Sound', kind: 'right' },
+      { text: 'Large Ears', kind: 'detail' },
+      { text: 'Animals and Their Senses', kind: 'big' },
+      { text: 'Sleeping Upside Down', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Bats use echoes to find and catch insects in the dark.' },
+    offTopic: { text: 'The first day of spring is in March in many places.' },
+    near: { text: 'Bats are the only mammals that can truly fly.' }
+  },
+  {
+    id: 'why-popcorn-pops',
+    emoji: '🍿',
+    lines: [
+      { text: 'A popcorn kernel looks dry, but there is a tiny drop of water inside.' },
+      { text: 'When the kernel gets hot, the water turns into steam.' },
+      { text: 'The hard shell traps the steam, so it pushes harder and harder.' },
+      { text: 'Finally, the shell breaks open with a loud pop.' },
+      { text: 'The soft inside puffs out and cools into a fluffy white shape.' }
+    ],
+    about: [
+      { text: 'why a popcorn kernel pops when it gets hot', kind: 'right' },
+      { text: 'the white color of popcorn', kind: 'detail' },
+      { text: 'how all foods change when they cook', kind: 'big' },
+      { text: 'the best movies to watch with a snack', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'The Secret Inside a Kernel', kind: 'right' },
+      { text: 'Fluffy and White', kind: 'detail' },
+      { text: 'The Science of Cooking', kind: 'big' },
+      { text: 'A Night at the Movies', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Steam trapped inside a kernel makes popcorn pop.' },
+    offTopic: { text: 'A kitten sleeps for most of the day.' },
+    near: { text: 'Many people like butter and salt on their popcorn.' }
+  },
+  {
+    id: 'guide-dogs',
+    emoji: '🦮',
+    lines: [
+      { text: 'Guide dogs help people who are blind travel safely.' },
+      { text: 'A puppy that will be a guide dog starts learning when it is young.' },
+      { text: 'Later, a trainer teaches it to stop at streets and walk around things.' },
+      { text: 'It also learns to stay calm in noisy, crowded places.' },
+      { text: 'When it is ready, the dog meets the person it will help.' },
+      { text: 'The two practice together until they are a strong team.' }
+    ],
+    about: [
+      { text: 'how guide dogs learn to help people who are blind', kind: 'right' },
+      { text: 'how a dog stays calm in noisy places', kind: 'detail' },
+      { text: 'all the animals that help people', kind: 'big' },
+      { text: 'how to give a dog a bath', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Training a Helpful Partner', kind: 'right' },
+      { text: 'Calm in a Crowd', kind: 'detail' },
+      { text: 'Animals That Help Us', kind: 'big' },
+      { text: 'Bath Time for Dogs', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Guide dogs are trained to help blind people travel safely.' },
+    offTopic: { text: 'Lemons grow on trees in warm, sunny places.' },
+    near: { text: 'You should always ask before you pet a guide dog.' }
+  },
+  {
+    id: 'moon-shapes',
+    emoji: '🌙',
+    lines: [
+      { text: 'The moon seems to change its shape, but it is always a round ball.' },
+      { text: 'It does not make its own light.' },
+      { text: 'We only see the part of the moon that the sun is shining on.' },
+      { text: 'As the moon travels around Earth, we see different amounts of that bright part.' },
+      { text: 'Sometimes we see a full circle, and sometimes only a thin curve.' },
+      { text: 'These shapes are called phases, and they repeat about once a month.' }
+    ],
+    about: [
+      { text: 'why the moon seems to change its shape', kind: 'right' },
+      { text: 'what we call the moon’s shapes', kind: 'detail' },
+      { text: 'everything we can see in the sky', kind: 'big' },
+      { text: 'how astronauts walked on the moon', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'The Changing Moon', kind: 'right' },
+      { text: 'A Word for Shapes', kind: 'detail' },
+      { text: 'Looking at the Sky', kind: 'big' },
+      { text: 'A Walk in Space', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'The moon’s shape seems to change as it travels around Earth.' },
+    offTopic: { text: 'Wool from sheep can be made into warm sweaters.' },
+    near: { text: 'The moon has many round holes called craters.' }
+  },
+  {
+    id: 'wind-power',
+    emoji: '🌬️',
+    lines: [
+      { text: 'People can use the wind to make electricity.' },
+      { text: 'Tall machines called wind turbines stand in windy places.' },
+      { text: 'When the wind blows, it turns their long blades.' },
+      { text: 'The turning blades spin a machine that makes electricity.' },
+      { text: 'Wires carry this power to homes and schools.' },
+      { text: 'Wind power is clean because it does not make smoke.' }
+    ],
+    about: [
+      { text: 'how turbines turn wind into electricity', kind: 'right' },
+      { text: 'the wires that carry power to homes', kind: 'detail' },
+      { text: 'all the ways people use machines', kind: 'big' },
+      { text: 'how to fly a kite on a windy day', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Power from the Wind', kind: 'right' },
+      { text: 'Wires to Our Homes', kind: 'detail' },
+      { text: 'Machines Everywhere', kind: 'big' },
+      { text: 'A Good Day for Kites', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Wind turbines use moving air to make electricity.' },
+    offTopic: { text: 'Most frogs begin their lives in water.' },
+    near: { text: 'Some wind turbines are taller than big buildings.' }
+  },
+  {
+    id: 'hummingbird',
+    emoji: '🌺',
+    lines: [
+      { text: 'Hummingbirds can fly in ways that other birds cannot.' },
+      { text: 'They beat their wings about fifty times each second.' },
+      { text: 'This lets them stay in one place in the air, like a helicopter.' },
+      { text: 'They can even fly backward and upside down.' },
+      { text: 'All this flying uses a lot of energy, so they must eat often.' },
+      { text: 'They visit hundreds of flowers a day to drink the sweet nectar.' }
+    ],
+    about: [
+      { text: 'the special way hummingbirds fly', kind: 'right' },
+      { text: 'the sweet nectar in flowers', kind: 'detail' },
+      { text: 'how all birds stay in the air', kind: 'big' },
+      { text: 'where hummingbirds build their nests', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'A Tiny Flying Star', kind: 'right' },
+      { text: 'Sweet Nectar', kind: 'detail' },
+      { text: 'Birds of Every Kind', kind: 'big' },
+      { text: 'Building a Nest', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Hummingbirds fly in special ways and need a lot of food.' },
+    offTopic: { text: 'The bus driver waits until everyone sits down.' },
+    near: { text: 'Hummingbird eggs are about the size of a small bean.' }
+  },
+  {
+    id: 'coral-reef',
+    emoji: '🪸',
+    lines: [
+      { text: 'A coral reef may look like colorful rocks, but it is full of life.' },
+      { text: 'It is built by tiny sea animals called corals.' },
+      { text: 'Each coral makes a hard cup around its soft body.' },
+      { text: 'New corals grow on top of old ones, so the reef slowly gets bigger.' },
+      { text: 'Fish, crabs, and sea stars find food and safe homes there.' }
+    ],
+    about: [
+      { text: 'how corals build a reef that is home to many animals', kind: 'right' },
+      { text: 'the hard cup around a coral', kind: 'detail' },
+      { text: 'every place where animals live', kind: 'big' },
+      { text: 'how to keep fish as pets', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'A City Under the Sea', kind: 'right' },
+      { text: 'A Hard Little Cup', kind: 'detail' },
+      { text: 'Homes Around the World', kind: 'big' },
+      { text: 'My New Pet Fish', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Tiny corals build reefs where many sea animals live.' },
+    offTopic: { text: 'Many people drink hot tea on a cold morning.' },
+    near: { text: 'Some people swim near reefs to take pictures.' }
   }
 ];

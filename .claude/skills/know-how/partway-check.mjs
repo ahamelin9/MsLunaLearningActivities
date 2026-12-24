@@ -12,7 +12,7 @@
 //   - the same after a reload;
 //   - finishing it: the bar is gone and the play counts towards learning it
 //     (CUR-6), with 3 stars (the 12 rounds won before count as first time);
-//   - "Practice again" on it, and opening it again from the library, start on
+//   - "Play again" on it, and opening it again from the library, start on
 //     round 1; a game always starts on round 1;
 //   - a save from before PRG-8 (no part-way field) loads with no error.
 // It fails on the commit before PRG-8, where leaving restarted the lesson.
@@ -20,6 +20,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -31,7 +32,7 @@ const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pas
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 820 });
-if (process.env.THEME) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: process.env.THEME }]);
+if (process.env.THEME) await setTheme(page, process.env.THEME);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
@@ -114,11 +115,11 @@ await wait(1200);
 const stars = await page.evaluate(() => document.querySelector('[aria-label$="of 3 stars"]')?.getAttribute('aria-label'));
 ok('finishing it: 3 stars, the rounds before counted as first time', stars === '3 of 3 stars', stars);
 let playAgain = null;
-for (const b of await page.$$('button')) if ((await b.evaluate(e => e.textContent.trim())) === 'Practice again') playAgain = b;
+for (const b of await page.$$('button')) if ((await b.evaluate(e => e.textContent.trim())) === 'Play again') playAgain = b;
 await playAgain.click();
 await page.waitForSelector(at('lesson-choice'));
 await wait(600);
-ok('"Practice again" starts on round 1', (await pips()) === first, await pips());
+ok('"Play again" starts on round 1', (await pips()) === first, await pips());
 await intoLibrary();
 const done = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
 ok('the play counted towards learning it, and nothing is part-way', Object.values(done.lessonPractice)[0]?.good === 1 && Object.keys(done.partway ?? {}).length === 0 && (await bar()) === null, JSON.stringify(done.partway));

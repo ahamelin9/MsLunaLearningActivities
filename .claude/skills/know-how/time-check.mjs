@@ -10,8 +10,8 @@
 //   - every lesson card shows "about N min", and every game tile too;
 //   - playing Lesson 1 with 2 minutes on screen and 1 minute hidden: the done
 //     screen says it took the on-screen time only ("You took N minutes",
-//     N from 2 minutes plus the real seconds), and the library's Today goes
-//     up by the same N, and Lesson 1's card says "took N min";
+//     N from 2 minutes plus the real seconds), and the day's saved minutes go
+//     up by the same N, the library's card counts the lesson, and Lesson 1's card says "took N min";
 //   - after a reload the card and Today still say so;
 //   - PRG-11: Lesson 2 left after a minute and one round raises Today by 1;
 //     picked up and finished after another minute, the done screen and the
@@ -74,7 +74,9 @@ await wait(600);
 const cardTimes = () =>
   allLessonCards(page, t => t.textContent.match(/(about|took) \d+ min/)?.[0] ?? t.getAttribute('aria-label').match(/took \d+ min/)?.[0] ?? null);
 const tileTimes = () => page.$$eval('[data-shot="game-tile"]', ts => ts.map(t => t.textContent.match(/about \d+ min/)?.[0] ?? null));
-const today = () => page.$eval('[data-shot="hub-today"]', e => Number(e.textContent.match(/(\d+)\s*min reading/)?.[1] ?? NaN)).catch(() => NaN);
+// still kept in the save, no longer on the library (DES-40)
+const today = () => page.evaluate(() => JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1') || '{}').today?.minutes ?? 0);
+const doneCard = () => page.$eval('[data-shot="hub-lessons-done"]', e => e.textContent).catch(() => '');
 
 let cards = await cardTimes();
 ok('every lesson card shows "about N min"', cards.length > 0 && cards.every(c => /^about \d+ min$/.test(c ?? '')), cards.join(' · '));
@@ -82,7 +84,7 @@ ok('… "about 7 min" for 20 rounds of about 20 seconds (CUR-12)', cards.every(c
 const tiles = await tileTimes();
 ok('every game tile shows "about N min"', tiles.length > 0 && tiles.every(Boolean), tiles.join(' · '));
 const today0 = await today();
-ok('Today shows the minutes read', today0 === 0, `${today0} min`);
+ok('the library shows the lessons done, and no minutes read', /^Lessons done0 of \d+$/.test(await doneCard()) && !(await page.$eval('[data-shot="hub"]', e => /min reading/.test(e.textContent))), await doneCard());
 
 // ---- Lesson 1: 2 minutes on screen, 1 hidden ----
 await (await lessonCard(page, 0)).click();
@@ -131,7 +133,8 @@ await page.click(at('shell-back'));
 await page.waitForSelector(at('hub'));
 await wait(600);
 const today1 = await today();
-ok('Today goes up by the same minutes', today1 - today0 === took, `${today0} → ${today1}`);
+ok('… and the card counts the lesson', /^Lessons done1 of/.test(await doneCard()), await doneCard());
+ok('the day\'s saved minutes go up by the same', today1 - today0 === took, `${today0} → ${today1}`);
 cards = await cardTimes();
 ok('Lesson 1\'s card says it took them', cards[0] === `took ${took} min`, cards[0]);
 

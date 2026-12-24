@@ -1,17 +1,17 @@
 // Luna on the Kit page (DES-15): her 8 moods, talking (held on here; in the app
-// her beak follows the voice), the float, and her sizes. Tap one to see her sink.
+// her mouth follows the voice), the float, and her sizes. Tap one to see her sink.
 
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
 import { Luna, type LunaMood } from './Luna';
 
 const MOODS: [LunaMood, string][] = [
   ['idle', 'idle: as drawn, blinks'],
-  ['happy', 'happy: smiling eyes, wings out'],
-  ['cheer', 'cheer: wings up, happy eyes, a pop'],
-  ['think', 'think: a tilt, a wing up, eyes up'],
+  ['happy', 'happy: a wide smile, arms out'],
+  ['cheer', 'cheer: arms up, happy eyes, a pop'],
+  ['think', 'think: a tilt, a hand by her cheek, eyes up'],
   ['oops', 'oops: eyes down, a blush, a wobble'],
-  ['surprise', 'surprise: wide eyes, beak open, a pop'],
-  ['listen', 'listen: a tilt, a wing by her ear'],
+  ['surprise', 'surprise: wide eyes, a round mouth, a pop'],
+  ['listen', 'listen: a tilt, a hand by her ear'],
   ['sleepy', 'sleepy: eyes closed, a z'],
 ];
 

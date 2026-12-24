@@ -197,6 +197,10 @@ for (const game of GAMES) {
   const extra = fromStart.filter(r => !want.some(w => w.id === r.id)).map(r => r.id);
   ok(`${game.title}: the table has its ${want.length} rows, each matching the game's rules`, wrong.length === 0 && extra.length === 0 && fromStart.length === want.length,
     [...wrong, extra.length && `extra ${extra.join(', ')}`].filter(Boolean).join(' | '));
+  if (game.title === 'Boat Race') {
+    const held = await page.$$eval(`${at('key-inside')}[data-in="box"] ${at('key-row')}`, rows => rows.map(r => r.dataset.key));
+    ok("Boat Race: exactly a mystery box's prizes sit inside its row, set in (GAME-19)", [...held].sort().join() === [...rules.prizes].sort().join(), held.join(', '));
+  }
   const uncovered = game.cover().filter(id => !fromStart.some(r => r.id === id));
   if (game.cover().length) ok(`${game.title}: every kind of space and every prize in a box has its row`, uncovered.length === 0, uncovered.join(', '));
 

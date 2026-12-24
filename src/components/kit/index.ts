@@ -25,7 +25,7 @@ export { ListRow } from './ListRow/ListRow';
 export { Highlight } from './Highlight/Highlight';
 export { searchWords, holdsAll } from './Highlight/search';
 export { KeyTable, type KeyItem } from './KeyTable/KeyTable';
-export { HowTo, type HowToStep } from './HowTo/HowTo';
+export { HowTo, type HowToOpening, type HowToStep } from './HowTo/HowTo';
 export { Flower, type FlowerKind } from './Flower/Flower';
 export { Petals } from './Petals/Petals';
 export { MilestoneMoon, type MoonMood } from './MilestoneMoon/MilestoneMoon';

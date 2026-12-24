@@ -48,7 +48,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     id: 'sound_explorer',
     title: 'Phonics Explorer',
     description: 'Practiced sounding out words with Ms. Luna!',
-    iconEmoji: '🦉',
+    iconEmoji: '✏️',
     category: 'skills',
     // a lesson that sounds out words, finished once; it counted 100 points
     // until points went (PRG-2)

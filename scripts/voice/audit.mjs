@@ -373,22 +373,6 @@ for (const check of ['distractor-check.mjs', 'passage-check.mjs', 'story-check.m
   }
 }
 
-// one owl per screen (DES-12): Luna is the owl, so none of what she teaches is
-// drawn as one. (A trophy can be: she isn't on that screen.)
-const owlPictures = [
-  ...content.WORDS.filter(w => w.emoji === '🦉').map(w => w.word),
-  ...content.SENTENCES.filter(s => s.emoji === '🦉').map(s => s.text),
-  ...content.PASSAGES.filter(p => p.emoji === '🦉').map(p => p.id),
-  ...content.MINI_STORIES.filter(s => s.emoji === '🦉').map(s => s.title),
-  ...Object.values(curriculum.READING_CURRICULUM).flat().flatMap(skill => skill.lessons).filter(l => JSON.stringify(l.questions).includes('🦉')).map(l => l.title)
-];
-if (owlPictures.length) {
-  failed = true;
-  console.error(`  ✗ an owl picture beside Luna (DES-12): ${owlPictures.join(', ')}`);
-} else {
-  console.log('  ✓ no owl pictures beside Luna');
-}
-
 // one picture per word: two words drawn the same can't be told apart, and the
 // stand-ins CNT-3 replaced stay gone (no emoji draws a mop, a table or a sleepy cat)
 const WRONG_PICTURES = { mop: '🧹', 'The little cat is sleeping.': '😴', 'The little cat is sleeping under the table.': '🛋️' };

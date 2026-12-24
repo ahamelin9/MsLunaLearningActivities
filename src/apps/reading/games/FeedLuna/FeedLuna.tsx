@@ -141,7 +141,7 @@ const Play: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) => {
   // "show me" (FB-2): the right cookie is pointed at from the third miss
   const [shown, setShown] = useState(false);
 
-  const beakRef = useRef<HTMLDivElement | null>(null);
+  const mouthRef = useRef<HTMLDivElement | null>(null);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const startRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -204,15 +204,15 @@ const Play: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) => {
 
   const onPointerUp = (e: React.PointerEvent) => {
     if (!dragging) return;
-    const beak = beakRef.current?.getBoundingClientRect();
+    const mouth = mouthRef.current?.getBoundingClientRect();
     const start = startRef.current;
     const moved = start ? Math.hypot(e.clientX - start.x, e.clientY - start.y) : 0;
     const overBeak =
-      beak &&
-      e.clientX > beak.left - 30 &&
-      e.clientX < beak.right + 30 &&
-      e.clientY > beak.top - 30 &&
-      e.clientY < beak.bottom + 30;
+      mouth &&
+      e.clientX > mouth.left - 30 &&
+      e.clientX < mouth.right + 30 &&
+      e.clientY > mouth.top - 30 &&
+      e.clientY < mouth.bottom + 30;
 
     const char = dragging.char;
     setDragging(null);
@@ -235,7 +235,7 @@ const Play: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) => {
       <div className={styles.top}>
         <div className={styles.luna}>
           <Luna mood={chewing ? 'cheer' : spat ? 'oops' : 'happy'} size={152} />
-          <div ref={beakRef} className={styles.beakZone}
+          <div ref={mouthRef} className={styles.mouthZone}
             data-state={dataState(dragging ? 'armed' : false, chewing ? 'chewing' : false)}>
             {chewing ? <Icon name="check" /> : <span aria-hidden="true">drop here</span>}
           </div>

@@ -71,7 +71,7 @@ button.root:active .svg {
   animation: var(--luna-blink);
 }
 
-.beakMove {
+.mouthMove {
   transform-box: fill-box;
   transform-origin: 50% 0;
   animation: var(--luna-talk);
@@ -79,19 +79,20 @@ button.root:active .svg {
 
 // ── her colours ────────────────────────────────────────────────────────────
 .shadow { fill: var(--illo-shadow); }
-.ear { fill: var(--illo-luna-feather-deep); stroke: var(--illo-luna-feather-deep); }
-.wing { fill: var(--illo-luna-feather-deep); }
-.body { fill: var(--illo-luna-feather); }
-.belly { fill: var(--illo-luna-belly); }
-.chevrons { fill: none; stroke: var(--illo-luna-feather); }
-.eyeWhite { fill: var(--illo-luna-eye); }
+.wood { fill: var(--illo-luna-wood); stroke: var(--illo-luna-wood); }
+.lead { fill: var(--illo-luna-lead); stroke: var(--illo-luna-lead); }
+.paint { fill: var(--illo-luna-paint); }
+.paintLight { fill: var(--illo-luna-paint-light); }
+.paintDeep { fill: var(--illo-luna-paint-deep); }
+.eraser { fill: var(--illo-luna-eraser); }
+.band { fill: var(--illo-luna-band); }
+.bandLine { stroke: var(--illo-luna-limb); }
+.arm { fill: none; stroke: var(--illo-luna-limb); }
+.foot { fill: var(--illo-luna-limb); }
 .pupil { fill: var(--illo-luna-pupil); }
 .glint { fill: var(--illo-shine); }
-.eyeLine { fill: none; stroke: var(--illo-luna-pupil); }
-.lid { fill: var(--illo-luna-feather); }
-.frame { fill: none; stroke: var(--illo-frames); }
+.line { fill: none; stroke: var(--illo-luna-pupil); }
 .cheek { fill: var(--illo-luna-cheek); }
-.beak { fill: var(--illo-luna-beak); stroke: var(--illo-luna-beak); }
-.foot { fill: var(--illo-luna-beak); }
+.mouth { fill: var(--illo-luna-mouth); stroke: var(--illo-luna-mouth); }
 // the sleepy "z" floats beside her, on the screen, so it takes a role that reads in both modes
 .zzz { fill: none; stroke: var(--ink-soft); }

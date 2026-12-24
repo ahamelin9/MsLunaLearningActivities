@@ -226,7 +226,7 @@ export interface GameDef<TRound = never> {
   shape: GameShape;
   /**
    * The game draws Luna on its own stage (Feed Luna), so the shell's perch
-   * shows her line without its owl: one Luna per screen (DES-12). A function
+   * shows her line without her: one Luna per screen (DES-12). A function
    * says so play by play, from the play's first round (Boat Race: only when
    * a child races Luna's boat, with her in it).
    */

@@ -312,11 +312,11 @@ export const G2_DOLCH: SightRow[][] = [
   ],
   // lesson 13: friend, people, should, thought, through
   [
-    ['friend', ['found', 'fried'], [['Pip is my best friend.', '🤝'], ['My friend has a red bike.', '🚲']]],
-    ['people', ['purple', 'puzzle'], [['Many people ride the bus.', '🚌'], ['People like to play in the park.', '🛝']]],
-    ['should', ['shout', 'shoulder'], [['You should wear a coat.', '🧥'], ['We should brush our teeth.', '🪥']]],
-    ['thought', ['though', 'through'], [['I thought it was a cat.', '🐱'], ['She thought about her friend.', '🤝']]],
-    ['through', ['though', 'throw'], [['The train goes through the hill.', '🚆'], ['We walk through the forest.', '🌲']]]
+    ['friend', ['found', 'fried'], [['Pip is my best friend.', '🤝'], ['My friend has a red bike.', '🚲'], ['I sit with my friend at lunch.', '🍎'], ['A good friend helps you.', '🧸']]],
+    ['people', ['purple', 'puzzle'], [['Many people ride the bus.', '🚌'], ['People like to play in the park.', '🛝'], ['Some people have a pet dog.', '🐶'], ['A lot of people came to the game.', '⚽']]],
+    ['should', ['shout', 'shoulder'], [['You should wear a coat.', '🧥'], ['We should brush our teeth.', '🪥'], ['You should drink water when it is hot.', '🥤'], ['We should be kind to animals.', '🐰']]],
+    ['thought', ['though', 'through'], [['I thought it was a cat.', '🐱'], ['She thought about her friend.', '🤝'], ['We thought the soup was good.', '🍲'], ['He thought of a funny story.', '📖']]],
+    ['through', ['though', 'throw'], [['The train goes through the hill.', '🚆'], ['We walk through the forest.', '🌲'], ['The ball went through the window.', '🪟'], ['The bird flew through the clouds.', '☁️']]]
   ]
 ];
 

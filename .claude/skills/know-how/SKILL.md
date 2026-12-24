@@ -18,6 +18,7 @@ Most entries are below in this file. These have their own file next to it:
 | Check a change: what to run, which checks a path wakes, quiet output, timing, adding a check | [`npm run check`: the one command](checking.md#npm-run-check-the-one-command) |
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
 | A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
+| Browser checks crawl or fail overnight, each time in a new place (the lid is closed) | [checking.md](checking.md#browser-checks-crawl-or-fail-overnight-each-time-in-a-new-place) |
 | A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
 | A pop-up covers the map, the question or the turn's words | [layout.md](layout.md#a-pop-up-covers-the-map-the-question-or-the-turns-words) |
 | A perl one-liner broke a file; a shell command refused as a removal that deletes nothing; a background wait loop that never ends; a browser check that takes half an hour; typing into a box added to its words | [tooling.md](tooling.md) |
@@ -924,7 +925,7 @@ Pitfalls that cost time:
 
 - **Symptom:** you need to know the start screen's Luna perches with a tailed
   bubble and says the mission; that a game with its own Luna (Feed Luna) gets
-  a perch with no owl and no tail whose line says itself again; that "Hear my
+  a perch without her and with no tail whose line says itself again; that "Hear my
   clue" shows from the second miss, plays the hint and goes on a win; and
   that the stage's edge turns try-again or right. A miss's flash lasts 500ms,
   too quick to catch by eye.
@@ -1057,7 +1058,18 @@ Pitfalls that cost time:
   game's own check, not just the new ticket's.
 - **Pitfall, shot runs in parallel hang:** five `howto-shot.mjs` runs at once
   each wrote all their shots, then hung in `browser.close()` for over ten
-  minutes. Run two at most, or give each a `timeout 300`.
+  minutes, and two at once did it again (2026-12-21). `howto-shot.mjs` and
+  `powerup-key-shot.mjs` now give the close five seconds, then end Chrome
+  themselves; copy those lines into any other shot script that hangs.
+- **Dark shots since DES-42:** the app starts in day mode, so setting the
+  browser's `prefers-color-scheme` no longer makes it dark. Call
+  `setTheme(page, 'dark')` from `set-theme.mjs` before the page opens.
+- **Never stop `voice:render` part-way (2026-12-21):** it records its finished
+  clips only at the end, so a stopped run does them all again. Have every
+  line final first (`read-tense-check` too), or run it again after.
+- **The page before the steps (GAME-20):** Start opens `howto-opening`, not
+  `howto`. A script that wants the steps clicks `howto-begin` first;
+  `howto-skip` works from either. `howto-shot.mjs … opening` shoots only it.
 - **Pitfall, nine sections on a small screen:** each bar section is a tap
   target wide, and nine of them beside "Skip to game" came to 43px each on the
   iPad mini and the phones (`layout-audit`: "small: howto-section"). The bar
@@ -1589,9 +1601,9 @@ Pitfalls that cost time:
 - **Fix:** `story-copy-check.py <list>` fails a right answer that copies
   three words in a row from its story (it reads an existing story's lines
   from `src/data` by its title). `sight-list-check.py <lists>` fails a
-  sight-word row without two look-alikes, two sentences holding the word, an
-  owl emoji (DES-12), or a word twice. The first draft of CUR-22b had two
-  copies ("crown and a", "water and seeds"); CUR-27b had an owl.
+  sight-word row without two look-alikes, two sentences holding the word, or
+  a word twice. The first draft of CUR-22b had two
+  copies ("crown and a", "water and seeds").
 - **The game's own rules come later, so bring them forward:** the OKed Dolch
   lists passed, then `distractor-check.mjs` failed 46 built questions: 21
   words whose look-alikes all started with another letter (all: ball, tall),
@@ -1758,7 +1770,8 @@ Pitfalls that cost time:
 - **Pitfall, the moon counts as a Luna** (*2026-11-06*): the milestone moon has
   `data-mood` too, so "two owls: 2 Lunas" on a done screen was her visit. The
   audit skips anything inside `[data-shot="moon-visit"]`. A real one, an owl
-  picture beside Luna, now fails `voice:audit` (no 🦉 in what she teaches).
+  picture beside Luna, failed `voice:audit` until she became a pencil
+  (DES-43): an owl is just an owl now.
 - **Check:** it passes at every grade today, and fails with GameShell's
   `.shell-stage { min-height }` set to 1400px for a moment.
 

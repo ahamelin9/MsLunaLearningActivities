@@ -593,5 +593,267 @@ export const MAIN_IDEA_PASSAGES: MainIdeaPassage[] = [
     mainIdea: { text: 'Snowflakes are made when water freezes high in the clouds.' },
     offTopic: { text: 'Teachers write on the board to help children learn.' },
     near: { text: 'Many children like to play in the snow.' }
+  },
+  {
+    id: 'beaver-dam',
+    emoji: '🦫',
+    lines: [
+      { text: 'Beavers are great builders.' },
+      { text: 'They cut down small trees with their strong front teeth.' },
+      { text: 'Then they pile up sticks, mud, and stones across a stream.' },
+      { text: 'This wall is called a dam, and it holds back the water.' },
+      { text: 'Soon there is a deep pond where the beavers can live safely.' }
+    ],
+    about: [
+      { text: 'how beavers build a dam to make a pond', kind: 'right' },
+      { text: 'the strong front teeth of a beaver', kind: 'detail' },
+      { text: 'all the animals that live near water', kind: 'big' },
+      { text: 'how beavers take care of their babies', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Builders in the Stream', kind: 'right' },
+      { text: 'Sharp Front Teeth', kind: 'detail' },
+      { text: 'Animals in the Wild', kind: 'big' },
+      { text: 'A Beaver Learns to Swim', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Beavers build dams to make safe ponds to live in.' },
+    offTopic: { text: 'My aunt likes to paint pictures of flowers.' },
+    near: { text: 'A beaver has thick brown fur that keeps it warm.' }
+  },
+  {
+    id: 'spider-web',
+    emoji: '🕷️',
+    lines: [
+      { text: 'Many spiders spin webs to catch their food.' },
+      { text: 'A spider makes thin, strong thread called silk inside its body.' },
+      { text: 'It pulls the silk back and forth to build a web.' },
+      { text: 'Some of the thread is sticky, so bugs get stuck in it.' },
+      { text: 'The spider feels the web shake and runs to its meal.' }
+    ],
+    about: [
+      { text: 'how spiders use webs to catch food', kind: 'right' },
+      { text: 'how some of the thread is sticky', kind: 'detail' },
+      { text: 'all the bugs in the world', kind: 'big' },
+      { text: 'how many eyes a spider has', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'A Sticky Trap', kind: 'right' },
+      { text: 'Back and Forth', kind: 'detail' },
+      { text: 'The World of Bugs', kind: 'big' },
+      { text: 'Counting Spider Eyes', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Spiders spin webs to catch food.' },
+    offTopic: { text: 'The baker puts warm bread on the shelf each morning.' },
+    near: { text: 'Spiders have eight legs, but insects have only six.' }
+  },
+  {
+    id: 'giraffe-neck',
+    emoji: '🦒',
+    lines: [
+      { text: 'A giraffe is the tallest animal on land.' },
+      { text: 'Its long neck helps it in many ways.' },
+      { text: 'It can reach the green leaves at the top of a tree.' },
+      { text: 'It can also look far away and see a lion coming.' },
+      { text: 'Other animals watch the giraffes to know when to run.' }
+    ],
+    about: [
+      { text: 'how a long neck helps a giraffe', kind: 'right' },
+      { text: 'leaves at the top of a tree', kind: 'detail' },
+      { text: 'every tall thing in the world', kind: 'big' },
+      { text: 'where giraffes go to sleep', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'The Help of a Long Neck', kind: 'right' },
+      { text: 'Leaves Up High', kind: 'detail' },
+      { text: 'Animals of the World', kind: 'big' },
+      { text: 'Sleepy Giraffes', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'A long neck helps a giraffe eat and stay safe.' },
+    offTopic: { text: 'We mix red paint and white paint to make pink.' },
+    near: { text: 'No two giraffes have the same pattern of spots.' }
+  },
+  {
+    id: 'kangaroo-pouch',
+    emoji: '🦘',
+    lines: [
+      { text: 'A baby kangaroo is called a joey.' },
+      { text: 'When it is born, it is as small as a bean.' },
+      { text: 'It crawls into a warm pocket on its mother’s belly, called a pouch.' },
+      { text: 'There it drinks milk and grows for many months.' },
+      { text: 'When it is big enough, the joey hops out to play.' }
+    ],
+    about: [
+      { text: 'how a joey grows in its mother’s pouch', kind: 'right' },
+      { text: 'how small a joey is when it is born', kind: 'detail' },
+      { text: 'how all animals raise their babies', kind: 'big' },
+      { text: 'how far a kangaroo can jump', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Safe in a Pouch', kind: 'right' },
+      { text: 'As Small as a Bean', kind: 'detail' },
+      { text: 'Animal Mothers', kind: 'big' },
+      { text: 'The Longest Jump', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'A joey grows in its mother’s warm pouch.' },
+    offTopic: { text: 'The library is closed on some holidays.' },
+    near: { text: 'A kangaroo uses its big tail to keep its balance.' }
+  },
+  {
+    id: 'recycling',
+    emoji: '♻️',
+    lines: [
+      { text: 'Old things can be made into new things.' },
+      { text: 'This is called recycling.' },
+      { text: 'People put paper, cans, and bottles in a special bin.' },
+      { text: 'A truck takes them to a place where they are cleaned and sorted.' },
+      { text: 'Then old paper becomes new paper, and old cans become new cans.' },
+      { text: 'Recycling means there is less trash.' }
+    ],
+    about: [
+      { text: 'how old things are recycled into new things', kind: 'right' },
+      { text: 'a truck that picks up old cans', kind: 'detail' },
+      { text: 'every way to help the Earth', kind: 'big' },
+      { text: 'how to plant a tree at school', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Old Things Made New', kind: 'right' },
+      { text: 'The Big Truck', kind: 'detail' },
+      { text: 'Taking Care of the Earth', kind: 'big' },
+      { text: 'Planting a Tree', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Recycling turns old things into new things.' },
+    offTopic: { text: 'A horse can sleep while it is standing up.' },
+    near: { text: 'Recycling bins are often blue or green.' }
+  },
+  {
+    id: 'farmers-market',
+    emoji: '🧺',
+    lines: [
+      { text: 'On Saturday, farmers bring their food to a market in town.' },
+      { text: 'They set up tables with fresh corn, eggs, and berries.' },
+      { text: 'Families walk around and choose what they want to buy.' },
+      { text: 'They can ask the farmers how the food was grown.' },
+      { text: 'The food is fresh because it comes from farms close by.' }
+    ],
+    about: [
+      { text: 'how people buy fresh food from farmers at a market', kind: 'right' },
+      { text: 'eggs on a table', kind: 'detail' },
+      { text: 'all the jobs people do in a town', kind: 'big' },
+      { text: 'how to cook corn for dinner', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Fresh Food in Town', kind: 'right' },
+      { text: 'A Table of Eggs', kind: 'detail' },
+      { text: 'Jobs in Our Town', kind: 'big' },
+      { text: 'Corn for Dinner', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'At a market, people buy fresh food right from farmers.' },
+    offTopic: { text: 'The moon looks round on some nights.' },
+    near: { text: 'Some markets also have music for families to enjoy.' }
+  },
+  {
+    id: 'bike-safety',
+    emoji: '🚲',
+    lines: [
+      { text: 'Riding a bike is fun, but you need to stay safe.' },
+      { text: 'Always wear a helmet to protect your head.' },
+      { text: 'Wear bright colors so that drivers can easily see you.' },
+      { text: 'Stop and look both ways before you cross a street.' },
+      { text: 'Check that your brakes work before you ride.' }
+    ],
+    about: [
+      { text: 'how to stay safe when you ride a bike', kind: 'right' },
+      { text: 'wearing bright colors', kind: 'detail' },
+      { text: 'all the ways people travel', kind: 'big' },
+      { text: 'how to fix a flat tire', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Ride Safely', kind: 'right' },
+      { text: 'Bright Colors', kind: 'detail' },
+      { text: 'Ways to Travel', kind: 'big' },
+      { text: 'Fixing a Flat Tire', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'There are many ways to stay safe on a bike.' },
+    offTopic: { text: 'Butter melts when it gets warm.' },
+    near: { text: 'Some bikes have a basket for carrying things.' }
+  },
+  {
+    id: 'ant-teamwork',
+    emoji: '🐜',
+    lines: [
+      { text: 'Ants are tiny, but they get a lot done by working together.' },
+      { text: 'Some ants dig tunnels, and some take care of the babies.' },
+      { text: 'Other ants go out to look for food.' },
+      { text: 'When one ant finds food, it leaves a smell on the ground.' },
+      { text: 'The other ants follow the smell and help carry the food home.' }
+    ],
+    about: [
+      { text: 'how ants work together as a team', kind: 'right' },
+      { text: 'how an ant leaves a smell on the ground', kind: 'detail' },
+      { text: 'all the animals that live under the ground', kind: 'big' },
+      { text: 'how to keep ants out of a kitchen', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'A Tiny Team', kind: 'right' },
+      { text: 'Follow That Smell', kind: 'detail' },
+      { text: 'Life Under the Ground', kind: 'big' },
+      { text: 'Ants in the Kitchen', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Ants work together to get their jobs done.' },
+    offTopic: { text: 'My grandfather keeps his old stamps in a box.' },
+    near: { text: 'There are ants in almost every part of the world.' }
+  },
+  {
+    id: 'lighthouse',
+    emoji: '⚓',
+    lines: [
+      { text: 'A lighthouse is a tall tower that stands beside the sea.' },
+      { text: 'It has a very powerful light at the top.' },
+      { text: 'During the night or in heavy fog, sailors look for the light.' },
+      { text: 'It is a warning that land and dangerous rocks are close.' },
+      { text: 'Then the sailors can turn their ships away and stay safe.' }
+    ],
+    about: [
+      { text: 'how a lighthouse helps keep ships safe', kind: 'right' },
+      { text: 'how tall the tower is', kind: 'detail' },
+      { text: 'all the ways people use the sea', kind: 'big' },
+      { text: 'how to build a sand castle', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'A Light for Sailors', kind: 'right' },
+      { text: 'A Tall Tower', kind: 'detail' },
+      { text: 'All About the Sea', kind: 'big' },
+      { text: 'Castles in the Sand', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'A lighthouse helps ships stay safe near land.' },
+    offTopic: { text: 'Rabbits like to eat fresh green grass.' },
+    near: { text: 'Some people visit old lighthouses on vacation.' }
+  },
+  {
+    id: 'making-friends',
+    emoji: '👋',
+    lines: [
+      { text: 'It can be hard to be new at school.' },
+      { text: 'You can help a new student feel welcome.' },
+      { text: 'Say hello and tell them your name.' },
+      { text: 'Show them where everyone eats lunch and where to play.' },
+      { text: 'Invite them to join your game at recess.' },
+      { text: 'Little acts of kindness can be the beginning of a new friendship.' }
+    ],
+    about: [
+      { text: 'how to help a new student feel welcome', kind: 'right' },
+      { text: 'where to eat lunch', kind: 'detail' },
+      { text: 'everything that happens at school', kind: 'big' },
+      { text: 'how to do your homework', kind: 'notSaid' }
+    ],
+    title: [
+      { text: 'Welcome to Our School', kind: 'right' },
+      { text: 'Time for Lunch', kind: 'detail' },
+      { text: 'All About School', kind: 'big' },
+      { text: 'Homework Time', kind: 'notSaid' }
+    ],
+    mainIdea: { text: 'Kind acts can help a new student feel welcome.' },
+    offTopic: { text: 'Clouds are made of tiny drops of water.' },
+    near: { text: 'Some schools have more than five hundred students.' }
   }
 ];

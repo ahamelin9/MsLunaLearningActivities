@@ -14,6 +14,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 const outDir = process.argv[2];
 if (!outDir) throw new Error('usage: teacher-corner-shot.mjs <outDir> [port] [words]');
@@ -30,7 +31,7 @@ for (const theme of ['light', 'dark']) {
   for (const [w, h] of SIZES) {
     const page = await browser.newPage();
     await page.setViewport({ width: w, height: h, hasTouch: true });
-    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+    await setTheme(page, theme);
     await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.evaluate(ws => {
       localStorage.clear();

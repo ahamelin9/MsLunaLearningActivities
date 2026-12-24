@@ -41,7 +41,7 @@ src/
     registry.ts                    the apps on the home screen
     reading/
       ReadingApp.tsx               picks the screen: Grade Select, the library or a game
-      pages/Hub/                   the library (Luna's Lessons by skill, the Play Shelf)
+      pages/Hub/                   the library (the lessons by skill, the Play Shelf)
       pages/GradeSelect/
       engine/GameShell/            the frame every game and lesson plays in:
                                    the start screen, the stage and Luna's perch;

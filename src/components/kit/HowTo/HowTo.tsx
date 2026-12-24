@@ -6,16 +6,19 @@
  * Luna says), a large stage for its animation, Back bottom left (not on the
  * first step) and Next bottom right ("Let's play!" on the last). The stage
  * is the step's own: it starts again each time the step opens, and the game
- * holds it still under Reduce Motion.
+ * holds it still under Reduce Motion. An opening page can come before the
+ * first step (GAME-20): a picture, one large line and "Show me how", with
+ * "Skip to game" where it is on the steps.
  *
- * Props:  steps: { id, line, stage }[] · onStep(i): a step opened, the first
- *         as it mounts (the game has Luna say its line) · onDone(): "Let's
- *         play!" or "Skip to game" · at?: the step to open on (the Kit page)
+ * Props:  steps: { id, line, stage }[] · opening?: { line, picture } · onSay
+ *         (line): the opening or a step opened, the first as it mounts (the
+ *         game has Luna say it) · onDone(): "Let's play!" or "Skip to game" ·
+ *         at?: the step to open on, past the opening (the Kit page)
  * States: the bar's sections: done and current (the action fill; current
  *         also aria-current), to come (the well) · focus (the ring)
  * Tokens: --section-fill, --section-height
  * Reads:  --action, --well, --ink, --radius-chip, --target-chrome,
- *         --text-display-m, --space-*
+ *         --text-display-m, --text-display-l, --space-*
  * Board:  none (GAME-18a); Alex OKs it on the Kit page and in Boat Race
  */
 
@@ -32,22 +35,59 @@ export interface HowToStep {
   stage: ReactNode;
 }
 
+/** The page before the first step (GAME-20). */
+export interface HowToOpening {
+  /** large in the middle, which Luna says as it opens */
+  line: string;
+  /** the game's own picture, over the line */
+  picture: ReactNode;
+}
+
 interface HowToProps {
   steps: readonly HowToStep[];
-  onStep: (index: number) => void;
+  opening?: HowToOpening;
+  onSay: (line: string) => void;
   onDone: () => void;
   at?: number;
 }
 
-export function HowTo({ steps, onStep, onDone, at = 0 }: HowToProps) {
-  const [step, setStep] = useState(at);
+/** The opening page's place, before step 0. */
+const OPENING = -1;
+
+export function HowTo({ steps, opening, onSay, onDone, at }: HowToProps) {
+  const [step, setStep] = useState(at ?? (opening ? OPENING : 0));
   const last = step === steps.length - 1;
 
-  // each step's line, as it opens (and the first, as the steps open)
+  // each page's line, as it opens
   useEffect(() => {
-    onStep(step);
+    onSay(step === OPENING ? opening?.line ?? '' : steps[step].line);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
+
+  const skip = (
+    <ChunkyButton variant="quiet" iconAfter="arrow-right" className={styles.skip} data-shot="howto-skip" onClick={onDone}>
+      Skip to game
+    </ChunkyButton>
+  );
+
+  if (step === OPENING && opening) {
+    return (
+      <div className={styles.opening} data-shot="howto-opening">
+        <div className={styles.top}>{skip}</div>
+        <div className={styles.welcome}>
+          <span aria-hidden="true">
+            {opening.picture}
+          </span>
+          <p className={styles.title} data-shot="howto-line">
+            {opening.line}
+          </p>
+          <ChunkyButton variant="action" size={64} iconAfter="arrow-right" data-shot="howto-begin" onClick={() => setStep(0)}>
+            Show me how
+          </ChunkyButton>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.howTo} data-shot="howto" data-step={step}>
@@ -67,9 +107,7 @@ export function HowTo({ steps, onStep, onDone, at = 0 }: HowToProps) {
             </li>
           ))}
         </ol>
-        <ChunkyButton variant="quiet" iconAfter="arrow-right" className={styles.skip} data-shot="howto-skip" onClick={onDone}>
-          Skip to game
-        </ChunkyButton>
+        {skip}
       </div>
 
       <p className={styles.line} data-shot="howto-line">

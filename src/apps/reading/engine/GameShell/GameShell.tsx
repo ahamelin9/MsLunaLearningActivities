@@ -23,6 +23,9 @@ import { RoundTimer } from './RoundTimer';
 import { cx } from '@/utils/cx';
 import styles from './GameShell.module.scss';
 
+/** The page between a game's start page and its steps, said and shown (GAME-20). */
+const LEARN_FIRST = { text: 'Let’s learn how to play first!' };
+
 type Phase = 'intro' | 'howto' | 'play' | 'reward';
 
 interface GameShellProps {
@@ -34,7 +37,7 @@ interface GameShellProps {
   onPlayAnother?: () => void;
   /** what that button says: "Another game", or "Next lesson" */
   playAnotherLabel?: string;
-  /** Luna's Pick skips the start screen and drops straight into play. */
+  /** "Another game" skips the start screen and drops straight into play. */
   autoStart?: boolean;
   startDifficulty?: Difficulty;
   /** a lesson's place on the path: its start screen shows the number */
@@ -160,7 +163,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   const asking = useCallback(() => setAsked(true), []);
 
   // dealt as a play starts, not as its start screen opens: a deal uses up what
-  // it deals (GAME-8), and the dial may still change. Luna's Pick starts at once
+  // it deals (GAME-8), and the dial may still change. "Another game" starts at once
   const [rounds, setRounds] = useState<unknown[]>(() =>
     autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.roundsPerPlay, choice: initialChoice(game) }) : []
   );
@@ -274,7 +277,7 @@ export const GameShell: React.FC<GameShellProps> = ({
    * Luna's line in the bubble, spoken. `then` follows it aloud without
    * joining the bubble: a hint, or a new squishy's line. Speaking it as its own
    * part also means it plays a clip that exists, where the two glued into one
-   * string would be a sentence nobody rendered. Her beak follows the clips by
+   * string would be a sentence nobody rendered. Her mouth follows the clips by
    * itself (the kit's Luna, DES-15).
    */
   const speak = useCallback((text: string, nextMood: LunaMood = 'happy', then: SpeechPart[] = []) => {
@@ -833,7 +836,7 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   const inPlay = phase === 'play';
   // one Luna per screen (DES-12): a game with its own Luna on the stage gets
-  // her line on the perch with no owl and no tail, and the line says itself
+  // her line on the perch without her and with no tail, and the line says itself
   // again. On the start screen she isn't on the stage yet, so she perches.
   const owlOnStage =
     inPlay && (typeof game.ownLuna === 'function' ? rounds.length > 0 && game.ownLuna(rounds[0]) : Boolean(game.ownLuna));
@@ -879,7 +882,15 @@ export const GameShell: React.FC<GameShellProps> = ({
             <div className={styles.inside}>
               <HowTo
                 steps={game.howTo}
-                onStep={i => speak(game.howTo?.[i]?.line ?? '', 'happy')}
+                opening={{
+                  line: LEARN_FIRST.text,
+                  picture: (
+                    <span className={styles.picture}>
+                      <GamePicture shape={game.shape} size="large" />
+                    </span>
+                  )
+                }}
+                onSay={line => speak(line, 'happy')}
                 onDone={() => {
                   soundManager.stopSpeaking();
                   startPlay(difficulty, setup);

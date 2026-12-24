@@ -1,5 +1,5 @@
 // HowTo on the Kit page (GAME-18a): three steps with plain stages, opened on
-// the first (no Back), the second (the bar filled to it) and the last
+// the opening page (GAME-20), the first (no Back), the second (the bar filled to it) and the last
 // ("Let's play!"); its buttons work here, and nothing is said.
 
 import { Specimen, Specimens } from '@/dev/KitPage/Specimen';
@@ -19,10 +19,15 @@ const STEPS: HowToStep[] = [
 export default function HowToKit() {
   return (
     <Specimens title="Steps (tap the bar, Back, Next)" on="card">
+      <Specimen label="the opening page">
+        <div style={FRAME} data-shot="kit-howto-opening">
+          <HowTo steps={STEPS} opening={{ line: 'Let’s learn how to play first!', picture: '⛵' }} onSay={() => {}} onDone={() => {}} />
+        </div>
+      </Specimen>
       {[0, 1, 2].map(at => (
         <Specimen key={at} label={at === 0 ? 'the first step' : at === 1 ? 'a step on' : 'the last step'}>
           <div style={FRAME} data-shot={`kit-howto-${at}`}>
-            <HowTo steps={STEPS} at={at} onStep={() => {}} onDone={() => {}} />
+            <HowTo steps={STEPS} at={at} onSay={() => {}} onDone={() => {}} />
           </div>
         </Specimen>
       ))}

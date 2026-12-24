@@ -529,10 +529,10 @@ for (const m of MOODS) frames.push(await (await luna(m)).evaluate(b => b.querySe
 const same = [];
 for (let i = 0; i < MOODS.length; i++) for (let j = i + 1; j < MOODS.length; j++) if (frames[i] === frames[j]) same.push(`${MOODS[i]} = ${MOODS[j]}`);
 ok('her 8 moods all look different', same.length === 0, same.join(', '));
-ok('her feathers come from the illustration palette', await (await luna('idle')).evaluate(b => {
-  const body = b.querySelector('svg g ellipse:nth-of-type(3)');
+ok('her paint comes from the illustration palette', await (await luna('idle')).evaluate(b => {
+  const body = b.querySelector('svg g path:nth-of-type(3)');
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  probe.style.fill = 'var(--illo-luna-feather)';
+  probe.style.fill = 'var(--illo-luna-paint)';
   b.querySelector('svg').append(probe);
   const want = getComputedStyle(probe).fill;
   probe.remove();
@@ -551,8 +551,8 @@ const fig = l => page.evaluateHandle(l => [...document.querySelectorAll('figure'
 const talker = await fig('talking (only while');
 const floater = await fig('float (off-round');
 const follower = await fig('follows the voice');
-ok('held talking moves her beak', (await animOf(talker)).includes('luna-talk'), await animOf(talker));
-ok('not talking, her beak is still', !idleAnim.includes('luna-talk'));
+ok('held talking moves her mouth', (await animOf(talker)).includes('luna-talk'), await animOf(talker));
+ok('not talking, her mouth is still', !idleAnim.includes('luna-talk'));
 ok('float bobs her with the shared float', (await animOf(floater)).includes('luna-float'));
 // the app's own instance: after a hot reload Vite serves it as …/pronunciation.ts?t=…,
 // and a bare import('/src/utils/pronunciation.ts') would load a second copy
@@ -749,6 +749,19 @@ await sleep(150);
 const after17 = await hearingIn();
 ok('tapping a row marks it as the one being heard, and only it', before17[0] === '||' && after17[0] === '|hearing|', `${before17[0]} → ${after17[0]}`);
 
+// a row that holds others (GAME-19): they sit under it, further in, with a label
+const inside19 = await page.$$eval('[data-shot="kit-key-inside"]', els => els.map(el => {
+  const box = el.querySelector('[data-key="box"]').getBoundingClientRect();
+  const group = el.querySelector('[data-shot="key-inside"]');
+  const label = group?.querySelector('[data-part="label"]');
+  const held = [...(group?.querySelectorAll('[data-shot="key-row"]') ?? [])].map(r => r.getBoundingClientRect());
+  const after = [...el.querySelectorAll('[data-shot="key-row"]')].at(-1).getBoundingClientRect();
+  return { label: label?.textContent, labelY: label?.getBoundingClientRect().top, bottom: box.bottom, left: box.left, right: box.right, held: held.map(h => [h.left, h.right, h.top]), after: after.left };
+}));
+ok('a KeyTable row that holds others shows them under it, set in, below a label, and the next row is back out',
+  inside19.length > 0 && inside19.every(g => g.label && g.labelY >= g.bottom && g.held.length === 2 && g.held.every(([l, r, t]) => l >= g.left + 24 && r <= g.right + 1 && t > g.labelY) && Math.abs(g.after - g.left) < 1),
+  JSON.stringify(inside19));
+
 // ── HowTo (GAME-18a) ───────────────────────────────────────────────────────
 const howLook = () => page.evaluate(() => {
   const probe = (near, role) => {
@@ -789,6 +802,16 @@ ok('… the step\'s line shows under the bar', how18.every(h => h && h.line && h
 ok('… no Back on the first step, Back after it', first18 && !first18.back && on18?.back && last18?.back);
 ok('… Next says "Next", and "Let\'s play!" on the last step',
   first18?.next === 'Next' && on18?.next === 'Next' && last18?.next === 'Let’s play!', `${first18?.next} / ${on18?.next} / ${last18?.next}`);
+const opening20 = await page.$$eval('[data-shot="kit-howto-opening"]', els => els.map(el => ({
+  line: el.querySelector('[data-shot="howto-line"]')?.textContent.trim(),
+  skip: !!el.querySelector('[data-shot="howto-skip"]'),
+  sections: el.querySelectorAll('[data-shot="howto-section"]').length
+})));
+await page.$eval('[data-shot="kit-howto-opening"] [data-shot="howto-begin"]', b => b.click());
+await sleep(200);
+const begun20 = await page.$eval('[data-shot="kit-howto-opening"] [data-shot="howto"]', e => e.dataset.step).catch(() => null);
+ok('… its opening page has a line and Skip and no steps yet, and "Show me how" opens the first (GAME-20)',
+  opening20.length > 0 && opening20.every(o => o.line && o.skip && o.sections === 0) && begun20 === '0', `${JSON.stringify(opening20)} → ${begun20}`);
 const firstSections = await page.$$('[data-shot="kit-howto-0"] [data-shot="howto-section"]');
 await firstSections[2]?.evaluate(b => b.scrollIntoView({ block: 'center' }));
 await firstSections[2]?.click();

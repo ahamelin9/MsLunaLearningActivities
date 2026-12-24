@@ -216,7 +216,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
           )}
           </>
           )}
-          {/* while the moon visits, only she talks: Luna watches, beak still (DES-17) */}
+          {/* while the moon visits, only she talks: Luna watches, mouth still (DES-17) */}
           <span className={styles.luna} data-shot="done-luna">
             <Luna mood="cheer" size={96} onClick={onLuna} label="Hear Ms. Luna again" talking={moon ? false : undefined} />
           </span>

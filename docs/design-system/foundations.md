@@ -259,5 +259,5 @@ What the moments look like:
   (DES-8). It stays at the top while the screen under it scrolls. Inside an
   app there's no status bar and no home-indicator strip; the home screen keeps
   both.
-- **The library:** the next lesson and Luna's Pick show without scrolling, and
+- **The library:** the next lesson shows without scrolling, and
   the Play Shelf sits on one even grid (DES-10).

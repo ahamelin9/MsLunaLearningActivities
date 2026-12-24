@@ -18,6 +18,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { setTheme } from './set-theme.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const shotDir = process.env.SHOT;
@@ -32,7 +33,7 @@ const page = await browser.newPage();
 // WIDTH=744 shoots a portrait iPad mini
 const width = Number(process.env.WIDTH ?? 1180);
 await page.setViewport(width < 1000 ? { width, height: 1133 } : { width, height: 820 });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 await page.evaluateOnNewDocument(() => {
   window.speechSynthesis.speak = () => {};
   window.__skip = 0;

@@ -15,6 +15,7 @@ import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 const [port = '5199', outDir = 'screenshots', theme = 'light', size = '1180x820', label = 'game12f'] = process.argv.slice(2);
 const [W, H] = size.split('x').map(Number);
@@ -31,7 +32,7 @@ const STICKERS = ['ball:oat', 'ball:blush', 'ball:honey', 'cat:caramel', 'cat:bu
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: 1, hasTouch: true });
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = u => setTimeout(() => u.onend?.(), 30); });
 await page.goto(url, { waitUntil: 'networkidle0' });
 await page.evaluate(async stickers => {

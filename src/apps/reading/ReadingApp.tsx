@@ -60,9 +60,9 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     setActiveGame(active);
   };
 
-  // Luna's Pick, from this grade's games (GAME-11); a grade with none to pick
-  // shows no Luna's Pick, so nothing calls this there
-  const handleSurprise = (excludeId?: string) => {
+  // the done screen's "Another game": Luna picks one of this grade's others
+  // (GAME-11), and it starts at once
+  const anotherGame = (excludeId: string) => {
     if (!currentGrade) return;
     const game = surprisePick(progress.gamePlays || {}, currentGrade, excludeId);
     if (!game) return;
@@ -72,8 +72,8 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     begin({ game, autoStart: true, difficulty });
   };
 
-  // a game opens on the dial last picked for it, or "Just right" (LVL-2); Luna's
-  // Pick above rolls its own and doesn't change it
+  // a game opens on the dial last picked for it, or "Just right" (LVL-2);
+  // "Another game" above rolls its own and doesn't change it
   const play = (game: AnyGameDef) =>
     begin({ game, autoStart: false, difficulty: progress.gameDifficulty?.[game.id] ?? 2 });
 
@@ -96,7 +96,7 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     const nextOpen = next >= 0 && lessonStates(lessons, progress.completedLessons, progress.settings.unlockAll)[next] !== 'locked';
     const nextLesson = nextOpen ? lessons[next] : undefined;
     // "Another game" only when the grade has another game to pick (GAME-11)
-    const anotherGame = gamesFor(currentGrade).some(g => g.id !== game.id);
+    const hasAnother = gamesFor(currentGrade).some(g => g.id !== game.id);
     return (
       <GameShell
         key={`${game.id}-${activeGame.autoStart}-${activeGame.difficulty}`}
@@ -116,7 +116,7 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
           setOnShelf(true);
         }}
         onPlayAnother={
-          game.lesson ? (nextLesson ? () => play(nextLesson) : undefined) : anotherGame ? () => handleSurprise(game.id) : undefined
+          game.lesson ? (nextLesson ? () => play(nextLesson) : undefined) : hasAnother ? () => anotherGame(game.id) : undefined
         }
         playAnotherLabel={game.lesson ? 'Next lesson' : 'Another game'}
       />
@@ -170,7 +170,6 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
         lessons={lessons}
         greet={greet}
         onPlayGame={play}
-        onSurprise={() => handleSurprise()}
         onOpenShelf={() => {
           setGreet(false);
           setOnShelf(true);

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Does Luna's beak move only while one of her clips is playing? (DES-15)
+// Does Luna's mouth move only while one of her clips is playing? (DES-15)
 //
 //   node .claude/skills/know-how/luna-talk-check.mjs [port=5199]
 //
 // Needs Vite running on the port. In a muted Chrome it logs every clip as it
 // starts and ends (AudioBufferSourceNode), and every 20ms whether a Luna on
 // screen is talking (`[data-mood][data-state~="talking"]`) and whether her
-// beak's animation is running. She speaks on the library (tapped), on Letter
+// mouth's animation is running. She speaks on the library (tapped), on Letter
 // Jar's start screen (the mission) and in its first round (the cue, then an
 // answer). Fails if she talks with no clip playing, allowing one frame either
 // side for React to catch up. Works on the old LunaOwl too, which also set
@@ -58,11 +58,11 @@ await page.evaluateOnNewDocument(() => {
   setInterval(() => {
     const lunas = [...document.querySelectorAll('[data-mood]')];
     const talking = lunas.some(el => /\btalking\b/.test(el.getAttribute('data-state') ?? ''));
-    // the beak's wrapper: the group around her beak path (new Luna), if any
-    const beakMoving = lunas.some(el =>
+    // the mouth's wrapper: the group around her mouth path (new Luna), if any
+    const mouthMoving = lunas.some(el =>
       [...el.querySelectorAll('g')].some(g => g.getAnimations().some(a => a.playState === 'running' && a.animationName === 'luna-talk'))
     );
-    window.__samples.push({ t: performance.now(), clips: window.__clips, sinceEnd: performance.now() - window.__lastClipEnd, talking, beakMoving });
+    window.__samples.push({ t: performance.now(), clips: window.__clips, sinceEnd: performance.now() - window.__lastClipEnd, talking, mouthMoving });
   }, 20);
 });
 
@@ -97,7 +97,7 @@ await browser.close();
 const clipTime = samples.filter(s => s.clips > 0).length;
 const talkTime = samples.filter(s => s.talking).length;
 const bad = samples.filter(s => s.talking && s.clips === 0 && s.sinceEnd > GRACE_MS);
-const beakWithoutTalking = samples.filter(s => s.beakMoving && !s.talking);
+const mouthWithoutTalking = samples.filter(s => s.mouthMoving && !s.talking);
 const covered = samples.filter(s => s.clips > 0 && s.talking).length;
 
 console.log(`${samples.length} samples every 20ms: a clip playing in ${clipTime}, Luna talking in ${talkTime}, both in ${covered}`);
@@ -106,8 +106,8 @@ if (bad.length) {
   const first = bad[0].t;
   console.log(`❌ talking with no clip playing in ${bad.length} samples (${bad.length * 20}ms), first at ${Math.round(first)}ms`);
 }
-if (beakWithoutTalking.length) console.log(`❌ the beak moving while not talking in ${beakWithoutTalking.length} samples`);
-const ok = !bad.length && !beakWithoutTalking.length && clipTime > 0 && covered > 0;
-if (ok) console.log('✅ her beak moved only while a clip was playing');
+if (mouthWithoutTalking.length) console.log(`❌ the mouth moving while not talking in ${mouthWithoutTalking.length} samples`);
+const ok = !bad.length && !mouthWithoutTalking.length && clipTime > 0 && covered > 0;
+if (ok) console.log('✅ her mouth moved only while a clip was playing');
 else if (!clipTime) console.log('❌ no clip played at all: nothing was proven');
 process.exit(ok ? 0 : 1);

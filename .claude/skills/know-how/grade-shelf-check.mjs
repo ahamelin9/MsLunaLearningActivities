@@ -10,17 +10,16 @@
 //   - the data, read through Vite: every game has `grades`, only known grade
 //     ids, and none is for both a K–2 grade and 3rd & 4th; the 8 K–2 games
 //     are for Kindergarten, 1st and 2nd; 3rd & 4th has no lessons; gamesFor
-//     and Luna's Pick (surprisePick, many tries) give only a grade's own
+//     and "Another game" (surprisePick, many tries) give only a grade's own
 //     games, never the one just played, and nothing where there's none;
 //   - a self-test plants a game for both kinds of grade, one with no grades
 //     and one with an unknown grade first, so a rule that stops working fails;
 //   - Grade Select offers "3rd & 4th", and picking it opens its Reading
 //     screen: Luna, the Squishy Shelf and the Play Shelf, and no lessons (no
-//     skill cards, lesson cards, "Luna's Lessons" or "lessons done");
+//     skill cards, lesson cards, "Lessons");
 //   - at each grade, the Play Shelf shows exactly the games for it, and
-//     Luna's Pick opens only those, even when every other game has been
-//     played less (she leans to the least played, so one let through would
-//     win); a grade with no games has an empty shelf note and no Luna's Pick;
+//     no Luna's Pick (the teacher had it taken out, DES-40); a grade with no
+//     games has an empty shelf note;
 //   - the cheat sheet ("What they learn") lists, at each grade, exactly its
 //     games, and at 3rd & 4th no lessons; the Teacher's corner's grade list
 //     offers "3rd & 4th" and picks it.
@@ -42,7 +41,6 @@ const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pas
 const K2 = ['kindergarten', 'grade1', 'grade2'];
 const G34 = 'grade34';
 const K2_GAMES = ['letter-hunt', 'bubble-sounds', 'feed-luna', 'memory-match', 'build-sentence', 'whats-missing', 'treasure-read', 'story-time'];
-const PICKS = 3;
 
 /** Every broken grade rule in a list of games, as lines. */
 function gradeProblems(games, gradeIds) {
@@ -135,7 +133,7 @@ for (const grade of gradeIds) {
   const { seen, excludedBack, none } = data.picked[grade];
   const stray = seen.filter(id => id !== '(none)' && !want.includes(id));
   const nothing = want.length <= 1 ? true : !seen.includes('(none)');
-  ok(`${grade}: Luna's Pick, 400 tries, picks only its games and never the one just played`,
+  ok(`${grade}: "Another game", 400 tries, picks only its games and never the one just played`,
     stray.length === 0 && excludedBack === 0 && nothing && none === (want.length === 0),
     [stray.length && `stray ${stray.join(', ')}`, excludedBack && `${excludedBack} picked the one just played`,
       none !== (want.length === 0) && (none ? 'picked nothing at a grade with games' : 'picked a game at a grade with none')].filter(Boolean).join('; ') || `picked ${seen.join(', ')}`);
@@ -166,17 +164,17 @@ for (const grade of gradeIds) {
       playShelf: !!hub.querySelector('[data-shot="hub-rug"]'),
       skills: hub.querySelectorAll('[data-shot="skill-card"]').length,
       lessonCards: hub.querySelectorAll('[data-shot="lesson-tile"]').length,
-      lessonWords: ['Luna’s Lessons', 'lessons done', 'Up next'].filter(w => text.includes(w))
+      lessonWords: ['Lessons', 'Up next'].filter(w => text.includes(w))
     };
   });
   ok('its Reading screen has Luna, the Squishy Shelf card and the Play Shelf', screen.lunas === 1 && screen.shelfCard && screen.playShelf, JSON.stringify(screen));
-  ok('… and no lessons: no skill cards, lesson cards, "Luna’s Lessons", "lessons done" or "Up next"',
+  ok('… and no lessons: no skill cards, lesson cards, "Lessons" or "Up next"',
     screen.skills === 0 && screen.lessonCards === 0 && screen.lessonWords.length === 0,
     `${screen.skills} skills, ${screen.lessonCards} lesson cards${screen.lessonWords.length ? `, says ${screen.lessonWords.join(', ')}` : ''}`);
   await page.close();
 }
 
-// ---- each grade's Play Shelf and Luna's Pick
+// ---- each grade's Play Shelf
 for (const grade of gradeIds) {
   const mine = gamesAt(grade);
   // every game for this grade played 5 times and the rest never, so a pick
@@ -192,28 +190,9 @@ for (const grade of gradeIds) {
   ok(`${grade}: the Play Shelf shows exactly its ${mine.length} games`, stray.length === 0 && missing.length === 0 && tiles.length === mine.length,
     [stray.length && `not for ${grade}: ${stray.join(', ')}`, missing.length && `missing ${missing.join(', ')}`].filter(Boolean).join('; ') || tiles.join(', ') || 'none');
 
-  const pickButton = () => page.evaluateHandle(() => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Luna’s Pick')) ?? null);
-  if (mine.length === 0) {
-    const empty = await page.$(at('play-shelf-empty'));
-    const pick = (await pickButton()).asElement();
-    ok(`${grade}: no games yet, so a quiet note on the shelf and no Luna's Pick`, !!empty && !pick, `${empty ? 'a note' : 'no note'}, ${pick ? 'a Luna\'s Pick' : 'no Luna\'s Pick'}`);
-  } else {
-    const opened = [];
-    for (let i = 0; i < PICKS; i++) {
-      const pick = (await pickButton()).asElement();
-      if (!pick) { opened.push('(no Luna\'s Pick)'); break; }
-      await pick.click();
-      const into = await page.waitForSelector(`${at('shell-play')}, ${at('shell-intro')}`, { timeout: 8000 }).then(() => true, () => false);
-      if (!into) { opened.push('(nothing opened)'); break; }
-      await wait(300);
-      opened.push(await page.$eval('header h1', el => el.textContent.trim()));
-      await page.click(at('shell-back'));
-      await page.waitForSelector(at('hub'));
-      await wait(500);
-    }
-    const wrong = opened.filter(t => !mine.some(g => g.title === t));
-    ok(`${grade}: Luna's Pick opens only its games (${PICKS} picks, the others played less)`, wrong.length === 0, opened.join(', '));
-  }
+  const pick = await page.evaluate(() => document.querySelector('[data-shot="hub"]').textContent.includes('Pick'));
+  ok(`${grade}: no Luna's Pick on the library (the teacher, 2026-12-21)`, !pick);
+  if (mine.length === 0) ok(`${grade}: no games yet, so a quiet note on the shelf`, !!(await page.$(at('play-shelf-empty'))));
   await page.close();
 }
 

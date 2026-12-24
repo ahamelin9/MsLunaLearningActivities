@@ -11,11 +11,11 @@ const SOUND_OUT = 'Sound out';
 /** The first six lessons' new rounds, by lesson id. */
 export const K_MORE_ROUNDS: Record<string, LessonQuestion[]> = {
   'k-ms-m-s-b-t': [
-    ...soundRounds('M', ['milk', 'monkey'], 'k-ms'),
-    ...soundRounds('S', ['sun', 'sock'], 'k-ms'),
-    ...soundRounds('B', ['ball', 'bug'], 'k-ms'),
-    ...soundRounds('T', ['tent', 'top'], 'k-ms'),
-    ...soundRounds('A', ['apple', 'ant', 'ax'], 'k-ms')
+    ...soundRounds('M', ['milk', 'monkey', 'moon'], 'k-ms'),
+    ...soundRounds('S', ['sun', 'sock', 'soap'], 'k-ms'),
+    ...soundRounds('B', ['ball', 'bug', 'bed'], 'k-ms'),
+    ...soundRounds('T', ['tent', 'top', 'tiger'], 'k-ms'),
+    ...soundRounds('A', ['apple', 'ant', 'ax', 'alligator'], 'k-ms')
   ],
   'k-lh-easy': huntRounds('k-lh', [
     ['B', 'Letter B has two bumps on its side!', 'D', 'P', 'R'],
@@ -24,20 +24,30 @@ export const K_MORE_ROUNDS: Record<string, LessonQuestion[]> = {
     ['W', 'Letter W looks like two valleys side by side!', 'M', 'V', 'N'],
     ['E', 'Letter E has three arms on one side!', 'F', 'B', 'L'],
     ['F', 'Letter F has two arms on top, and none at the bottom!', 'E', 'P', 'T'],
-    ['O', 'Letter O is a big round circle!', 'Q', 'C', 'D']
+    ['O', 'Letter O is a big round circle!', 'Q', 'C', 'D'],
+    ['C', 'Letter C is a circle with its mouth open!', 'O', 'D', 'S'],
+    ['H', 'Letter H looks like two posts and a bridge!', 'A', 'N', 'W'],
+    ['I', 'Letter I is one straight line, with a top and a bottom!', 'T', 'L', 'H'],
+    ['K', 'Letter K has one post and two arms kicking out!', 'R', 'H', 'A'],
+    ['L', 'Letter L is a tall line with a foot!', 'E', 'T', 'F'],
+    ['P', 'Letter P is a post with one bump on top!', 'D', 'B', 'F'],
+    ['T', 'Letter T is a tall post with a flat top!', 'I', 'F', 'L'],
+    ['U', 'Letter U looks like a cup!', 'V', 'O', 'C'],
+    ['X', 'Letter X is two lines that cross!', 'K', 'A', 'Z'],
+    ['Z', 'Letter Z zigs and zags!', 'N', 'E', 'S']
   ]),
-  'k-bw-animals': blendRounds(['b-a-t', 'r-a-t', 'h-e-n', 'f-o-x', 'p-u-p', 'b-u-g', 'd-u-ck', 'r-a-m', 'a-n-t'], SOUND_OUT, {
+  'k-bw-animals': blendRounds(['b-a-t', 'r-a-t', 'h-e-n', 'f-o-x', 'p-u-p', 'b-u-g', 'd-u-ck', 'r-a-m', 'a-n-t', 'o-x', 'w-e-b', 'n-u-t', 't-a-g', 't-u-b', 'l-e-g', 'h-u-g', 'r-u-n'], SOUND_OUT, {
     lesson: 'k-bw',
     tier: 1
   }),
   // four pictures: a step up, as this lesson's first rounds are (CUR-5)
   'k-bw-everyday': blendRounds(
-    ['b-o-x', 'p-e-n', 'j-a-m', 'c-a-p', 'm-a-p', 'n-e-t', 'f-a-n', 'v-a-n', 'b-u-s', 'p-o-t', 'p-a-n', 'c-a-n', 'b-a-g', 'l-o-g', 'm-u-g', 't-u-b'],
+    ['b-o-x', 'p-e-n', 'j-a-m', 'c-a-p', 'm-a-p', 'n-e-t', 'f-a-n', 'v-a-n', 'b-u-s', 'p-o-t', 'p-a-n', 'c-a-n', 'b-a-g', 'l-o-g', 'm-u-g', 't-u-b', 'b-e-ll'],
     SOUND_OUT,
     { lesson: 'k-bw', tier: 1, wrong: 3 }
   ),
   'k-rh-pairs': rhymeRounds(
-    [['bat', 'rat', 'hat'], ['bun', 'sun'], ['dog', 'log'], ['bug', 'mug'], ['hen', 'pen', 'ten'], ['map', 'cap']],
+    [['bat', 'rat', 'hat'], ['bun', 'sun'], ['dog', 'log'], ['bug', 'mug'], ['hen', 'pen', 'ten'], ['map', 'cap'], ['pan', 'van', 'man'], ['jet', 'net']],
     'k-rh'
   )
 };
@@ -56,33 +66,33 @@ const lesson = (id: string, skillId: string, title: string, description: string,
 });
 
 export const K_SOUNDS_2 = lesson('k-ms-p-n-c-d-i', 'k-match-sounds', 'Sounds: P, N, C, D & I', 'Listen to five new letter sounds and find each letter.', '🎶', [
-  ...soundRounds('P', ['pig', 'pan', 'pen'], 'k-s2'),
-  ...soundRounds('N', ['nut', 'net', 'nest'], 'k-s2'),
-  ...soundRounds('C', ['cat', 'cup', 'car'], 'k-s2', 'k'),
-  ...soundRounds('D', ['dog', 'duck', 'doll'], 'k-s2'),
-  ...soundRounds('I', ['igloo', 'insect', 'ink'], 'k-s2')
+  ...soundRounds('P', ['pig', 'pan', 'pen', 'pizza'], 'k-s2'),
+  ...soundRounds('N', ['nut', 'net', 'nest', 'nose'], 'k-s2'),
+  ...soundRounds('C', ['cat', 'cup', 'car', 'cake'], 'k-s2', 'k'),
+  ...soundRounds('D', ['dog', 'duck', 'doll', 'door'], 'k-s2'),
+  ...soundRounds('I', ['igloo', 'insect', 'ink', 'itch'], 'k-s2')
 ]);
 
 export const K_SOUNDS_3 = lesson('k-ms-f-g-h-l-o', 'k-match-sounds', 'Sounds: F, G, H, L & O', 'Listen to five more letter sounds and find each letter.', '🎶', [
-  ...soundRounds('F', ['fox', 'fan', 'fish'], 'k-s3'),
-  ...soundRounds('G', ['goat', 'gift', 'girl'], 'k-s3'),
-  ...soundRounds('H', ['hat', 'hen', 'hand'], 'k-s3'),
-  ...soundRounds('L', ['lion', 'leaf', 'lemon'], 'k-s3'),
-  ...soundRounds('O', ['ox', 'octopus', 'olive'], 'k-s3')
+  ...soundRounds('F', ['fox', 'fan', 'fish', 'foot'], 'k-s3'),
+  ...soundRounds('G', ['goat', 'gift', 'girl', 'game'], 'k-s3'),
+  ...soundRounds('H', ['hat', 'hen', 'hand', 'house'], 'k-s3'),
+  ...soundRounds('L', ['lion', 'leaf', 'lemon', 'lamp'], 'k-s3'),
+  ...soundRounds('O', ['ox', 'octopus', 'olive', 'otter'], 'k-s3')
 ]);
 
 export const K_SOUNDS_4 = lesson('k-ms-j-k-r-v-u', 'k-match-sounds', 'Sounds: J, K, R, V & U', 'Listen to five more letter sounds and find each letter.', '🎶', [
-  ...soundRounds('J', ['jam', 'jet', 'juice'], 'k-s4'),
-  ...soundRounds('K', ['key', 'king', 'kite'], 'k-s4'),
-  ...soundRounds('R', ['rabbit', 'ring', 'robot'], 'k-s4'),
-  ...soundRounds('V', ['van', 'vase', 'vest'], 'k-s4'),
-  ...soundRounds('U', ['umbrella', 'up', 'under'], 'k-s4')
+  ...soundRounds('J', ['jam', 'jet', 'juice', 'jump'], 'k-s4'),
+  ...soundRounds('K', ['key', 'king', 'kite', 'kangaroo'], 'k-s4'),
+  ...soundRounds('R', ['rabbit', 'ring', 'robot', 'rain'], 'k-s4'),
+  ...soundRounds('V', ['van', 'vase', 'vest', 'violin'], 'k-s4'),
+  ...soundRounds('U', ['umbrella', 'up', 'under', 'uncle'], 'k-s4')
 ]);
 
 export const K_SOUNDS_5 = lesson('k-ms-w-y-z-e-q-x', 'k-match-sounds', 'Sounds: W, Y, Z, E, Q & X', 'Listen to the last letter sounds and find each letter.', '🎶', [
-  ...soundRounds('W', ['web', 'wolf', 'window'], 'k-s5'),
-  ...soundRounds('Y', ['yarn', 'yes', 'yellow'], 'k-s5'),
-  ...soundRounds('Z', ['zebra', 'zoo', 'zipper'], 'k-s5'),
+  ...soundRounds('W', ['web', 'wolf', 'window', 'water'], 'k-s5'),
+  ...soundRounds('Y', ['yarn', 'yes', 'yellow', 'yogurt'], 'k-s5'),
+  ...soundRounds('Z', ['zebra', 'zoo', 'zipper', 'zigzag'], 'k-s5'),
   ...soundRounds('E', ['egg', 'elephant', 'elbow'], 'k-s5'),
   ...soundRounds('Q', ['queen', 'quilt', 'quiet'], 'k-s5'),
   ...soundRounds('X', ['box', 'fox', 'six'], 'k-s5')
@@ -104,7 +114,11 @@ export const K_HUNT_2 = lesson('k-lh-more', 'k-letter-hunter', 'More Letter Hunt
   ['Y', 'Letter Y has two arms up and one leg down!', 'V', 'X', 'T'],
   ['Z', 'Letter Z zigs and zags!', 'N', 'S', 'X'],
   ['I', 'Letter I is one straight line, with a top and a bottom!', 'L', 'T', 'J'],
-  ['J', 'Letter J is a line with a hook at the bottom!', 'L', 'U', 'I']
+  ['J', 'Letter J is a line with a hook at the bottom!', 'L', 'U', 'I'],
+  ['B', 'Letter B has two bumps on its side!', 'P', 'R', 'E'],
+  ['D', 'Letter D has one big round belly!', 'O', 'P', 'Q'],
+  ['N', 'Letter N has two posts and a slanted line!', 'V', 'M', 'Z'],
+  ['W', 'Letter W looks like two valleys side by side!', 'V', 'M', 'Y']
 ]));
 
 export const K_HUNT_3 = lesson('k-lh-little', 'k-letter-hunter', 'Little Letters', 'Hear a letter’s name and spot its little letter.', '🔎', huntRounds('k-lh3', [
@@ -122,17 +136,27 @@ export const K_HUNT_3 = lesson('k-lh-little', 'k-letter-hunter', 'Little Letters
   ['t', 'Little T looks like a little cross!', 'f', 'l', 'i'],
   ['f', 'Little F has a hook on top and a line across!', 't', 'l', 'j'],
   ['r', 'Little R is a short stick with a little arm!', 'n', 'v', 't'],
-  ['y', 'Little Y has a tail going down!', 'v', 'g', 'j']
+  ['y', 'Little Y has a tail going down!', 'v', 'g', 'j'],
+  ['c', 'Little C is round with its mouth open!', 'e', 'o', 'a'],
+  ['i', 'Little I is a short stick with a dot on top!', 'j', 't', 'r'],
+  ['j', 'Little J has a dot on top and a hook at the bottom!', 'i', 'g', 'y'],
+  ['k', 'Little K has a tall stick and two little arms!', 'h', 'x', 't'],
+  ['o', 'Little O is a small round circle!', 'c', 'a', 'e'],
+  ['s', 'Little S curves like a snake!', 'z', 'c', 'e'],
+  ['v', 'Little V comes to a point at the bottom!', 'w', 'y', 'u'],
+  ['w', 'Little W has two points at the bottom!', 'v', 'm', 'n'],
+  ['x', 'Little X is two lines that cross!', 'k', 'z', 'y'],
+  ['z', 'Little Z zigs and zags!', 's', 'x', 'v']
 ]));
 
 export const K_SHORT_A = lesson('k-bw-short-a', 'k-blend-words', 'Short A Words', 'Sound out words with the short A sound.', '🎒', blendRounds(
-  ['b-a-g', 'c-a-b', 'c-a-n', 'f-a-n', 'h-a-t', 'j-a-m', 'm-a-n', 'm-a-p', 'p-a-n', 'r-a-t', 't-a-g', 'v-a-n', 'b-a-t', 'c-a-p', 'c-a-t'],
+  ['b-a-g', 'c-a-b', 'c-a-n', 'f-a-n', 'h-a-t', 'j-a-m', 'm-a-n', 'm-a-p', 'p-a-n', 'r-a-t', 't-a-g', 'v-a-n', 'b-a-t', 'c-a-p', 'c-a-t', 'r-a-m', 'a-x', 'a-n-t', 'h-a-n-d', 's-a-d', 'm-a-d', 'g-a-s', 'y-a-m'],
   SOUND_OUT,
   { lesson: 'k-sa', tier: 1 }
 ));
 
 export const K_SHORT_I_O = lesson('k-bw-short-i-o', 'k-blend-words', 'Short I & O Words', 'Sound out words with the short I and O sounds.', '📦', blendRounds(
-  ['p-i-g', 'p-i-n', 'l-i-p', 's-i-x', 'k-i-d', 'b-o-x', 'd-o-g', 'f-o-x', 'l-o-g', 'p-o-t', 'r-o-ck', 's-o-ck', 'l-o-ck', 'o-x'],
+  ['p-i-g', 'p-i-n', 'l-i-p', 's-i-x', 'k-i-d', 'b-o-x', 'd-o-g', 'f-o-x', 'l-o-g', 'p-o-t', 'r-o-ck', 's-o-ck', 'l-o-ck', 'o-x', 'd-o-ll', 'm-i-l-k', 'g-i-f-t', 'f-i-sh', 'h-o-t', 's-i-ck', 'd-i-g', 'k-i-ss'],
   SOUND_OUT,
   { lesson: 'k-sio', tier: 1 }
 ));

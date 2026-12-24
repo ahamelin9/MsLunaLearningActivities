@@ -37,8 +37,6 @@ for path in sys.argv[1:]:
         for s in said:
             if not re.search(r"(?<![A-Za-z'])" + re.escape(word) + r"(?![A-Za-z'])", s.replace("’", "'"), re.I):
                 problems.append(f"{word}: not in \"{s}\"")
-        if "🦉" in line:
-            problems.append(f"{word}: an owl emoji")
     problems += [f"{w}: twice in the list" for w, n in seen.items() if n > 1]
     failed |= bool(problems)
     for p in problems:

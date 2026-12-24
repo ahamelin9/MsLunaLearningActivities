@@ -8,6 +8,7 @@
 // Needs Vite on 5199. Saves <outPrefix>-<width>-<theme>.png.
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { setTheme } from './set-theme.mjs';
 
 const [out, theme = 'light', ...ids] = process.argv.slice(2);
 if (!out) {
@@ -16,7 +17,7 @@ if (!out) {
 }
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
-await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
+await setTheme(page, theme);
 for (const [width, height] of [[1180, 820], [1024, 768], [744, 1133]]) {
   await page.setViewport({ width, height });
   await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
