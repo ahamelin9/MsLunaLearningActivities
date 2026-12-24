@@ -8,7 +8,8 @@ Part of the `know-how` skill. The index is at the top of `SKILL.md`.
 
 ```bash
 npm run check                         # types and lint, plus the checks for what git diff shows
-npm run check -- --all                # every check: before a push
+npm run check -- --push               # before a push: everything not pushed yet, slow checks too
+npm run check -- --all                # every check, whatever changed or passed (rarely needed)
 npm run check -- gate perch           # the quick checks plus these (part of a name will do)
 npm run check -- src/components/kit/Luna   # the quick checks plus what that path wakes
 npm run check -- --which              # which checks this change would run, without running them
@@ -27,20 +28,36 @@ runs stay where they are, next to their skills. How it stays lean:
   so does a helper it imports (`library.mjs`, `sizes.mjs`,
   `chrome-path.cjs`). A doc or a backlog edit wakes none. `--list` prints
   the table; the table is the one home for it.
+- **Never twice on the same files** (OPS-24, 2026-12-24; Alex: "how come we
+  are checking EVERY game if we didnt really make changes to the games?").
+  Each pass is kept in `node_modules/.cache/luna-check.json`, with a
+  fingerprint of the files that wake the check. While they stay the same, a
+  change's run and `--push` skip it, and the summary says how many. A failure
+  is never skipped, a check named by hand always runs, and so does
+  everything under `--all`. Deleting the file only runs things again.
+- **Before a push: `--push`.** It takes everything changed since
+  `origin/main`, committed or not, and the slow checks with it. A change to
+  `package-lock.json` or `vite.config.ts` wakes every check.
+- **So each row's paths must be complete.** A path left out means a check is
+  skipped when it shouldn't be: `practice-check` didn't list the lessons'
+  data, so CUR-13a's longer lessons broke it and nothing but `--all` saw it.
+  When `--all` or a person finds what a row missed, add the path.
 - **Always:** types (`tsc -b`) and lint (`npm run lint`: ESLint, the design
   check, contrast and spelling). There are no unit tests. The checks that
   need no browser (deck, distractor, passage, story…) take seconds, and wake
   with their paths like the rest.
 - **Slow checks wait.** A row marked `slow` (`layout-audit`, `practice-check`:
-  15 minutes or more) isn't run for a change; the summary names it as "left
-  for --all". `--all` or its name runs it.
-- **Side by side.** The quick checks, the no-browser checks and four browser
-  checks run at once. The browser checks share one Vite on 5199, started for
+  many minutes) isn't run for a change; the summary names it as "left
+  for --push". `--push`, `--all` or its name runs it.
+- **Side by side.** The quick checks, the no-browser checks and six browser
+  checks run at once, the longest first by their last times (it was four, in
+  the table's order, until OPS-24: the Mac sat 60% idle, and the 7-minute
+  games started last). The browser checks share one Vite on 5199, started for
   the run and stopped after. Never 5173, Alex's. If something already
   answers on 5199, it stops and says so: wait, stop that server, or pass
   `--port 5198`.
 - **Quiet.** One summary line. Only a failure prints more: its ❌ lines (or
-  the tail of its output) and the path of its full log. `--all` also names
+  the tail of its output) and the path of its full log. `--push` and `--all` also name
   the log folder, whose `timings.txt` has each check's time.
 - **The build goes first** when `password-check` runs: `vite build` writes
   `dist/*.html`, and a new `.html` anywhere in the repo reloads every page
@@ -248,3 +265,21 @@ beside it, not on `document.body`.
   timer" failed it: "a" before a number counted as a letter. "a" or "A"
   before a lowercase word or a number is a word now, and a plant of it must
   pass the self-test.
+
+## Browser checks crawl or fail overnight, each time in a new place
+
+*2026-12-22 · DES-43*
+
+- **Symptom:** `answer-check` found no answers in one game ("0 of 0"), a
+  different game each run, and `moon-check` said the moon stayed away after a
+  3-star Letter Cookies. A 5-minute check took 2 to 3 hours.
+- **Cause:** the Mac's lid was closed. It sleeps, waking for a minute or two
+  about every 15, and the page's clock counts the sleep: `answer-check`'s
+  2 minutes a game ran out, and a play that "took" over 3 times its estimate
+  loses a star (PRG-10), so there were no 3 stars to visit for.
+- **Fix:** none in the app. Open the lid and run the check again.
+  `ioreg -r -k AppleClamshellState | grep -m1 ClamshellState` says "Yes" when
+  it's closed; `pmset -g log | grep -E " (Sleep|DarkWake)  " | tail` lists
+  the sleeps.
+- **Check:** the same check passes on an awake Mac. If it fails there too,
+  in the same place, it's a real bug.

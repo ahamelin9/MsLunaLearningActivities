@@ -13,7 +13,7 @@ on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 | What to work on, and how a ticket is done, closed and committed | the `backlog` skill and `kanban/` (`README.md` has Now/Next and the board) |
 | Anything visual | the `luna-design` skill, then `docs/design-system/` |
 | A problem that may have been solved before | the `know-how` skill |
-| Checking a change: `npm run check` runs only what it touches (`--all` before a push) | the `know-how` skill, `checking.md` |
+| Checking a change: `npm run check` runs only what it touches and hasn't already passed (`-- --push` before a push) | the `know-how` skill, `checking.md` |
 | Where a learning, preference or decision goes; the end of a session | the `wrap-up` skill |
 | Whether a request fits the agenda | the `focus` skill |
 | Luna's lines waiting to be rendered on the Mac | the `voice-queue` skill |

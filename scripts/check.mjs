@@ -1,7 +1,8 @@
 // npm run check: the checks a change needs, quietly (OPS-15).
 //
 //   npm run check                         types and lint, plus the checks for the files changed (git diff)
-//   npm run check -- --all                every check (before a push)
+//   npm run check -- --push               before a push: the checks for everything not pushed yet, slow ones too
+//   npm run check -- --all                every check, whatever changed or passed (rarely needed)
 //   npm run check -- --fast               types and lint only
 //   npm run check -- gate perch           the quick checks plus these (part of a name will do)
 //   npm run check -- src/components/kit/Luna   the quick checks plus what that path wakes
@@ -11,12 +12,16 @@
 //   npm run check -- --list               each check, what wakes it, and the command to run it by hand
 //   npm run check -- --which              which checks this change would run, without running them
 //
-// Everything runs side by side, the browser checks four at a time on one Vite
-// on 5199, started here and stopped after. The output is one summary line,
+// A check that already passed on the very files it covers is skipped (OPS-24);
+// one named by hand always runs, and so does everything under --all.
+//
+// Everything runs side by side, the browser checks six at a time, longest
+// first, on one Vite on 5199, started here and stopped after. The output is one summary line,
 // plus details for anything that failed; full logs are kept in a temp folder.
 // The know-how skill, checking.md, says how it works and how to add a check.
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir, availableParallelism } from 'node:os';
 
@@ -31,8 +36,9 @@ const SHELL = `${ENGINE}GameShell/`;
 // matches. A check's own script, or a helper it names (library.mjs,
 // sizes.mjs, chrome-path.cjs), wakes it too. `browser` checks share the
 // Vite; `cmd` uses PORT, LOG (the log folder) and WAV (a stand-in clip).
-// `slow` marks a check of many minutes: a change wakes it only under --all
-// or by name. Add a row here when you add a check.
+// `slow` marks a check of many minutes: a change wakes it only under --push,
+// --all or by name. Add a row here when you add a check, with every path that
+// can change its answer: a path left out means a run skips it when it shouldn't.
 const node = (file, ...args) => ['node', file, ...args];
 const kh = (file, ...args) => node(`${KNOW_HOW}/${file}`, ...args);
 const CHECKS = [
@@ -80,7 +86,7 @@ const CHECKS = [
   { name: 'game-tag-check', browser: true, cmd: kh('game-tag-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${DATA}readingCurriculum.ts`, `${KIT}Chip/`, `${KIT}Tile/`, `${PAGES}Hub/`, `${OS}CheatSheet/`] },
   { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, `${APP}ReadingApp.tsx`] },
   { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`] },
-  { name: 'practice-check', browser: true, slow: true, cmd: kh('practice-check.mjs', 'PORT'), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${LESSONS}shared/`] },
+  { name: 'practice-check', browser: true, slow: true, cmd: kh('practice-check.mjs', 'PORT'), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] },
   { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
   { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
   { name: 'reveal-check', browser: true, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
@@ -93,6 +99,7 @@ const CHECKS = [
   { name: 'moon-check', browser: true, cmd: kh('moon-check.mjs', 'PORT'), on: [`${KIT}MilestoneMoon/`, `${ENGINE}milestones.ts`, `${ENGINE}DoneScreen/`] },
   { name: 'shelf-check', browser: true, cmd: kh('shelf-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${KIT}Squishy/`, `${ENGINE}squishies.ts`] },
   { name: 'shelf-colours-check', browser: true, cmd: kh('shelf-colours-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${ENGINE}squishies.ts`, `${KIT}Squishy/`, `${UTILS}storage.ts`, 'src/types/user.ts', `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${GAMES}WordQuest/WorldMap.tsx`, SHELL] },
+  { name: 'plank-check', browser: true, cmd: kh('plank-check.mjs', 'PORT'), on: [`${KIT}Squishy/`, `${KIT}PaperCard/`, `${PAGES}Hub/`] },
   { name: 'squeeze-check', browser: true, cmd: kh('squeeze-check.mjs', 'PORT'), on: [`${KIT}Squishy/`, `${ENGINE}firstSqueeze.ts`, `${PAGES}Shelf/`] },
   { name: 'trophy-check', browser: true, cmd: kh('trophy-check.mjs', 'PORT'), on: [`${OS}TrophyModal/`, `${ENGINE}squishies.ts`] },
   { name: 'read-first-check', browser: true, cmd: kh('read-first-check.mjs', 'PORT'), on: [`${LESSONS}SentenceReader/`, `${LESSONS}StoryReader/`, `${LESSONS}ReadAndMatch/`, `${LESSONS}shared/`] },
@@ -141,7 +148,7 @@ if (PORT === '5173') { console.error('check: 5173 is Alex\'s dev server; use 519
 const rest = args.filter((a, i) => !a.startsWith('--') && (portAt === -1 || i !== portAt + 1));
 const asPath = a => a.includes('/') || /\.\w+$/.test(a);
 const names = rest.filter(a => !asPath(a)), paths = rest.filter(asPath);
-const all = flag('--all'), fast = flag('--fast'), shots = flag('--shots'), serial = flag('--serial');
+const all = flag('--all'), push = flag('--push'), fast = flag('--fast'), shots = flag('--shots'), serial = flag('--serial');
 const secs = ms => `${Math.round(ms / 1000)}s`;
 
 const wakes = (check, file) =>
@@ -176,10 +183,41 @@ function handCommand(c) {
 }
 
 // ---- Which checks
-const changedFiles = () => {
-  const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).split('\n').filter(Boolean);
-  return [...new Set([...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')])];
-};
+const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=off', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean);
+const changedFiles = since => [...new Set([...git('diff', '--name-only', since), ...git('ls-files', '--others', '--exclude-standard')])];
+// a new package or Vite setup can change any check's answer
+const EVERY = ['package-lock.json', 'vite.config.ts'];
+
+// ---- What already passed (OPS-24): each check's last pass, with a
+// fingerprint of the files that wake it, and how long it took. On this Mac
+// only; losing the file just runs the checks again.
+const PASSED = 'node_modules/.cache/luna-check.json';
+const passed = existsSync(PASSED) ? JSON.parse(readFileSync(PASSED, 'utf8')) : {};
+const hashOf = lines => createHash('sha1').update(lines.join('\n')).digest('hex');
+let contents;
+/** Every file git knows or would add, as [path, its content's hash]; Luna's clips, thousands of them, count as one. */
+function fileContents() {
+  if (contents) return contents;
+  const files = new Map(git('ls-files', '-s').map(l => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]));
+  const edited = [...new Set([...git('ls-files', '-m'), ...git('ls-files', '--others', '--exclude-standard')])];
+  const here = edited.filter(f => existsSync(f));
+  const hashes = here.length ? execFileSync('git', ['hash-object', '--stdin-paths'], { input: here.join('\n'), encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n') : [];
+  for (const f of edited) files.delete(f);
+  here.forEach((f, i) => files.set(f, hashes[i]));
+  const CLIPS = 'public/voice/';
+  const clips = [...files].filter(([f]) => f.startsWith(CLIPS)).map(e => e.join(' ')).sort();
+  contents = [...files].filter(([f]) => !f.startsWith(CLIPS));
+  if (clips.length) contents.push([CLIPS, hashOf(clips)]);
+  return contents;
+}
+const fingerprint = c => hashOf(fileContents().filter(([f]) => EVERY.includes(f) || wakes(c, f)).map(e => e.join(' ')).sort());
+/** Keeps a check's time, and its pass; a failure forgets the pass. Read afresh, as a second chat may have written too. */
+function remember({ label, ok, ms }, print) {
+  const now = existsSync(PASSED) ? JSON.parse(readFileSync(PASSED, 'utf8')) : {};
+  now[label] = { print: ok ? print : null, ms };
+  mkdirSync('node_modules/.cache', { recursive: true });
+  writeFileSync(PASSED, JSON.stringify(now, null, 1));
+}
 let picked = [];
 if (all) picked = CHECKS;
 else if (names.length || paths.length) {
@@ -189,16 +227,21 @@ else if (names.length || paths.length) {
   if (unknown.length) { console.error(`check: no check matches ${unknown.join(', ')} (npm run check -- --list)`); process.exit(2); }
   picked = CHECKS.filter(c => names.some(n => byName(n).includes(c)) || paths.some(p => wakes(c, p)));
 } else if (!fast) {
-  const files = changedFiles();
-  picked = CHECKS.filter(c => files.some(f => wakes(c, f)));
+  const files = changedFiles(push ? 'origin/main' : 'HEAD');
+  picked = files.some(f => EVERY.includes(f)) ? CHECKS : CHECKS.filter(c => files.some(f => wakes(c, f)));
 }
-// a slow check (`slow`, many minutes on its own) waits for --all, or its name
-const leftForAll = all || names.length ? [] : picked.filter(c => c.slow);
-picked = picked.filter(c => !leftForAll.includes(c));
+// what a change woke, less what already passed on these very files
+const prints = new Map(picked.map(c => [c.name, fingerprint(c)]));
+const already = all || names.length || paths.length ? [] : picked.filter(c => passed[c.name]?.print === prints.get(c.name));
+picked = picked.filter(c => !already.includes(c));
+// a slow check (`slow`, many minutes on its own) waits for --push, or its name
+const leftForPush = all || push || names.length ? [] : picked.filter(c => c.slow);
+picked = picked.filter(c => !leftForPush.includes(c));
 const browser = picked.filter(c => c.browser), plain = picked.filter(c => !c.browser);
 if (flag('--which')) {
-  const slow = leftForAll.length ? ` (slow, left for --all: ${leftForAll.map(c => c.name).join(' ')})` : '';
-  console.log(`${picked.map(c => c.name).join(' ') || 'only types and lint'}${slow}`);
+  const slow = leftForPush.length ? ` (slow, left for --push: ${leftForPush.map(c => c.name).join(' ')})` : '';
+  const skipped = already.length ? ` (already passed, skipped: ${already.map(c => c.name).join(' ')})` : '';
+  console.log(`${picked.map(c => c.name).join(' ') || 'only types and lint'}${slow}${skipped}`);
   process.exit(0);
 }
 
@@ -260,7 +303,12 @@ const commandOf = c => c.cmd.map(a => {
 // .html anywhere in the repo reloads every page Vite serves (know-how).
 let built;
 if (picked.some(c => c.build)) built = await run('build', ['node_modules/.bin/vite', 'build', '--logLevel', 'error']);
-const runCheck = c => (c.build && !built.ok ? { ...built, label: c.name } : run(c.name, commandOf(c), c.pass));
+const runCheck = async c => {
+  const result = c.build && !built.ok ? { ...built, label: c.name } : await run(c.name, commandOf(c), c.pass);
+  // the files as they were when it started, so an edit during the run runs it again
+  remember(result, prints.get(c.name));
+  return result;
+};
 
 if (browser.length) await startVite();
 const QUICK = [['types', ['node_modules/.bin/tsc', '-b']], ['lint', ['npm', 'run', 'lint', '--silent']]];
@@ -273,8 +321,11 @@ if (serial) {
   for (const c of plain) plainResults.push(await runCheck(c));
   for (const c of browser) browserResults.push(await runCheck(c));
 } else {
-  const limit = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
-  const queue = [...browser];
+  // they mostly wait for Luna, so six leave an 8-core Mac room to spare; the
+  // longest first, so none is left running alone at the end
+  const limit = Math.max(1, Math.min(6, Math.floor(availableParallelism() * 0.75)));
+  const lasts = c => passed[c.name]?.ms ?? (c.slow ? Infinity : 60000);
+  const queue = [...browser].sort((a, b) => (lasts(a) === lasts(b) ? 0 : lasts(b) - lasts(a)));
   const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
     while (queue.length) browserResults.push(await runCheck(queue.shift()));
   });
@@ -299,9 +350,10 @@ if (checks.length) {
   const named = [...checks].sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label)).map(r => r.label.replace(/-check$/, ''));
   parts.push(`${checks.filter(r => r.ok).length}/${checks.length} checks ok (${named.join(', ')}: ${steps} steps)`);
 } else if (!fast) parts.push('no other checks needed');
-if (leftForAll.length) parts.push(`slow, left for --all: ${leftForAll.map(c => c.name).join(', ')}`);
+if (already.length) parts.push(`${already.length} skipped, already passed on these files`);
+if (leftForPush.length) parts.push(`slow, left for --push: ${leftForPush.map(c => c.name).join(', ')}`);
 if (shotsResult) parts.push(shotsResult.ok ? 'screenshots in screenshots/check/' : 'ui:shots failed');
-const logs = all || serial ? ` (logs and timings: ${logDir})` : '';
+const logs = all || push || serial ? ` (logs and timings: ${logDir})` : '';
 console.log(`check: ${failed.length ? 'FAILED' : 'ok'}: ${parts.join('; ')} in ${secs(Date.now() - started)}${logs}`);
 for (const r of failed) {
   console.log(`\n✗ ${r.label} (${secs(r.ms)}), full log: ${join(logDir, `${r.label}.log`)}`);
