@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// How to play, step by step (GAME-18a): between a 3rd & 4th game's start
-// page and its first round.
+// How to play, step by step (GAME-18a): between a game's start page and its
+// first round.
 //
-//   node .claude/skills/know-how/howto-check.mjs [port=5199] [--reduced-motion]
+//   node .claude/skills/know-how/howto-check.mjs [port=5199] [--reduced-motion] [only=grade34|build|fix|which]
 //
-// Needs Vite on the port. From a fresh save at 3rd & 4th, for each game with
-// steps (Boat Race), it checks:
+// Needs Vite on the port. From a fresh save, for each game with steps (3rd &
+// 4th's three, and each of Sentence Bakery's three ways to play), it checks:
 //   - Start opens the steps, not the round;
 //   - the bar has a section for each step, and the first is current;
 //   - each step shows its line large at the top, and Luna says it; her
@@ -24,7 +24,10 @@
 //     the power-up key's;
 //   - Word Quest's (GAME-18c): the explorer steps on a stop and reaches the
 //     landmark at the last, the stars' bands are quest.ts's tripStars, and
-//     the map's lines are the power-up key's.
+//     the map's lines are the power-up key's;
+//   - Sentence Bakery's (GAME-23g): the words go on in the sentence's order,
+//     every cookie hops before the first gets its capital, the end mark is the
+//     sentence's, and of the three ways one is right and two wrong by its rules.
 // It fails with the bar's taps off, with Back on the first step, and with
 // the loop running under Reduce Motion (watched with each planted).
 
@@ -33,6 +36,9 @@ import { chromePath } from '../../../scripts/chrome-path.cjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const reduced = process.argv.includes('--reduced-motion');
+// grade34: 3rd & 4th's; build, fix or which: that way of Sentence Bakery's; none: all of them
+const only = process.argv.find(a => a.startsWith('only='))?.slice(5);
+const wants = set => !only || only === set;
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
@@ -67,18 +73,20 @@ const hook = () =>
 const said = () => page.evaluate(() => [...new Set(window.__said ?? [])]);
 const clearSaid = () => page.evaluate(() => { window.__said = []; });
 
-async function openStart(title) {
+/** A game's start page from a fresh save; `way`: which of Sentence Bakery's ways to pick there. */
+async function openStart(title, { grade = /3\s*&\s*4|3rd/, way } = {}) {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
-  for (const c of await page.$$(at('grade-card'))) if (/3\s*&\s*4|3rd/.test(await c.evaluate(e => e.textContent))) { await c.click(); break; }
+  for (const c of await page.$$(at('grade-card'))) if (grade.test(await c.evaluate(e => e.textContent))) { await c.click(); break; }
   await page.waitForSelector(at('game-tile'));
   await hook();
   for (const t of await page.$$(at('game-tile'))) if ((await t.evaluate(e => e.textContent)).includes(title)) { await t.click(); break; }
   await page.waitForSelector(at('own-start'));
   await wait(400);
+  if (way !== undefined) await (await page.$$(at('bakery-way')))[way].click();
 }
 
 /** Past the page before the steps (GAME-20), to the first step. */
@@ -108,7 +116,18 @@ const now = () =>
   });
 
 // each game with steps: where they are, and every list of content it deals from
+const BAKERY = '/src/apps/reading/games/SentenceBakery/BakeryHowTo.tsx';
+const WAYS = ['build', 'fix', 'which'];
 const GAMES = [
+  ...WAYS.map((id, way) => ({
+    title: 'Sentence Bakery',
+    at: { grade: /Kinder/, way },
+    go: 'bakery-go',
+    module: BAKERY,
+    key: 'BAKERY_HOW_TO',
+    part: id,
+    content: [['/src/data/bakerySentences.ts', 'BAKERY_SENTENCES']]
+  })),
   {
     title: 'Boat Race',
     go: 'race-go',
@@ -133,11 +152,15 @@ const GAMES = [
     key: 'TRAIN_HOW_TO',
     content: [['/src/data/grade34/commas.ts', 'LISTS']]
   }
-];
+].filter(g => wants(g.part ?? 'grade34'));
 
 for (const game of GAMES) {
-  await openStart(game.title);
-  const steps = await page.evaluate(async (m, k) => (await import(m))[k].map(s => ({ id: s.id, line: s.line })), game.module, game.key);
+  if (game.part) console.log(`\nSentence Bakery, ${game.part}:`);
+  await openStart(game.title, game.at);
+  const steps = await page.evaluate(async (m, k, part) => {
+    const all = (await import(m))[k];
+    return (part ? all[part] : all).map(s => ({ id: s.id, line: s.line }));
+  }, game.module, game.key, game.part);
   // the game's own questions and answers, to hold the steps' words out of:
   // every string in every passage of every level, whatever its field
   const own = await page.evaluate(async sources => {
@@ -226,7 +249,7 @@ for (const game of GAMES) {
   ok('"Let\'s play!" starts the round', !!(await page.$(at('shell-play'))) && !(await page.$(at('howto'))));
 
   // Skip, from the first step
-  await openStart(game.title);
+  await openStart(game.title, game.at);
   await page.click(at(game.go));
   await begin();
   await page.click(at('howto-skip')).catch(() => {});
@@ -234,7 +257,7 @@ for (const game of GAMES) {
   ok('"Skip to game" starts the round from the first step', !!(await page.$(at('shell-play'))) && !(await page.$(at('howto'))));
 
   // … and from the page before it
-  await openStart(game.title);
+  await openStart(game.title, game.at);
   await page.click(at(game.go));
   await page.waitForSelector(at('howto-opening'), { timeout: 5000 }).catch(() => {});
   await page.click(`${at('howto-opening')} ${at('howto-skip')}`).catch(() => {});
@@ -247,7 +270,7 @@ for (const game of GAMES) {
 // river draws (the boat's data-at, the spaces' data-kind, an opened box's
 // data-prize, the chip's holds), against the rules read from race.ts; and
 // each line against the power-up key's (GAME-17), so the two can't disagree.
-{
+if (wants('grade34')) {
   await openStart('Boat Race');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/BoatRace/RaceHowTo.tsx')).RACE_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -382,7 +405,7 @@ for (const game of GAMES) {
 // The explorer's walk and the landmark as the map draws them (data-at), the
 // stars' bands against quest.ts's tripStars, and the three lines against the
 // power-up key's (GAME-17).
-{
+if (wants('grade34')) {
   await openStart('Word Quest');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/WordQuest/QuestHowTo.tsx')).QUEST_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -458,7 +481,7 @@ for (const game of GAMES) {
 // commas a tap at a time to the right ones, the tickets and the new car
 // against rounds.ts's ticketsFor and cars.ts's TICKETS_PER_CAR, and the two
 // lines against the power-up key's (GAME-17).
-{
+if (wants('grade34')) {
   await openStart('Comma Train');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/CommaTrain/TrainHowTo.tsx')).TRAIN_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -545,6 +568,101 @@ for (const game of GAMES) {
     const after = seen.find(s => Number(s.tickets) === 0 && s.won);
     const pass = reduced ? seen.length === 1 && !!after : !!before && !!after && Number(after.cars) === Number(before.cars) + 1;
     ok(`Comma Train's new car: the ${rules.perCar}th ticket empties the bar and a car joins the train`, pass, JSON.stringify(seen.map(s => [s.tickets, s.cars, s.won])));
+  }
+}
+
+// ── Sentence Bakery's (GAME-23g) ──────────────────────────────────────────
+// Each step watched through a loop, against the game's own rules.
+if (only !== 'grade34') {
+  const rules = await page.evaluate(async m => {
+    const { DEMO } = await import(m);
+    const { MISWRITTEN } = await import('/src/apps/reading/games/SentenceBakery/rounds.ts');
+    const { FIRST_TREATS, TREATS } = await import('/src/apps/reading/games/SentenceBakery/treats.ts');
+    return { demo: DEMO, wrong: Object.values(MISWRITTEN).map(f => f(DEMO)), first: FIRST_TREATS.length, treats: TREATS.map(t => t.id) };
+  }, BAKERY);
+  /** Each frame of a step: its stage's data, and the cookies and answers it shows. */
+  const framesOf = async (way, id) => {
+    await openStart('Sentence Bakery', { grade: /Kinder/, way: WAYS.indexOf(way) });
+    await page.click(at('bakery-go'));
+    await begin();
+    const i = await page.evaluate(async (m, way, id) => (await import(m)).BAKERY_HOW_TO[way].findIndex(s => s.id === id), BAKERY, way, id);
+    await (await page.$$(at('howto-section')))[i].click();
+    return page.evaluate(
+      async (id, ms) => {
+        const seen = [];
+        const end = performance.now() + ms;
+        let last = null;
+        while (performance.now() < end) {
+          const stage = document.querySelector(`[data-shot="howto-${id}"]`);
+          // what pops in this frame: a treat, or a thing with a ground of its own
+          for (const a of (seen.length && stage?.getAnimations({ subtree: true })) || [])
+            if (a.animationName === 'luna-pop') seen.at(-1).popped.push(getComputedStyle(a.effect.target).backgroundColor === 'rgba(0, 0, 0, 0)' && a.effect.target.tagName !== 'LI' ? 'treat' : 'shelf');
+          if (stage && stage.dataset.frame !== last) {
+            last = stage.dataset.frame;
+            seen.push({
+              ...stage.dataset,
+              popped: [],
+              belt: [...stage.querySelectorAll('[data-shot="bakery-belt"] [data-cookie]')].map(c => c.textContent),
+              hops: [...stage.querySelectorAll('[data-shot="bakery-belt"] [data-cookie]')].findIndex(c => c.dataset.state === 'hop'),
+              ways: [...stage.querySelectorAll('[data-shot="howto-way"]')].map(w => ({ text: w.textContent, state: w.dataset.state ?? '' }))
+            });
+          }
+          await new Promise(r => setTimeout(r, 40));
+        }
+        return seen;
+      },
+      id,
+      reduced ? 1200 : 7000
+    );
+  };
+  const words = rules.demo.slice(0, -1).split(' ');
+  const bare = [words[0].toLowerCase(), ...words.slice(1)];
+  for (const [way, want] of [['build', words], ['fix', bare]].filter(([w]) => wants(w))) {
+    const seen = await framesOf(way, 'order');
+    const inOrder = seen.every(s => want.join(' ').startsWith(s.words));
+    ok(`Sentence Bakery's ${way}: the words go on in the sentence's order, then they're right`, inOrder && seen.some(s => s.right && s.words === want.join(' ')) && (reduced || seen.some(s => s.words === want[0])), JSON.stringify(seen.map(s => s.words)));
+  }
+  if (wants('build')) {
+    const seen = await framesOf('build', 'again');
+    const kept = seen.find(s => s.words === words.slice(0, 2).join(' '));
+    ok('… its second step: a wrong order, the words that are right stay, then it\'s right', (reduced || (Boolean(kept) && seen.some(s => s.words.split(' ').length === 4 && s.words !== words.join(' ')))) && seen.some(s => s.right && s.words === words.join(' ')), JSON.stringify(seen.map(s => s.words)));
+  }
+  if (wants('fix')) {
+    const seen = await framesOf('fix', 'capital');
+    const hops = new Set(seen.map(s => s.hops).filter(i => i >= 0));
+    ok('… the capital: every cookie hops, never only the right one, then the first word gets its capital', (reduced || hops.size === words.length) && seen.some(s => s.capital && s.belt[0] === words[0]) && seen.every(s => s.capital || s.belt[0] === bare[0]), JSON.stringify(seen.map(s => [s.hops, s.belt[0]])));
+  }
+  if (wants('fix')) {
+    const seen = await framesOf('fix', 'end');
+    ok('… the end mark: the sentence\'s own', seen.some(s => s.right && s.belt.at(-1) === rules.demo.slice(-1)), JSON.stringify(seen.map(s => s.belt.join(' '))));
+  }
+  if (wants('which')) {
+    const seen = await framesOf('which', 'pick');
+    const three = seen[0]?.ways.map(w => w.text) ?? [];
+    ok('… three ways: one right and two wrong by its rules, the right one green', three.filter(t => t === rules.demo).length === 1 && three.filter(t => rules.wrong.some(w => t.startsWith(w))).length >= 2 && seen.at(-1).ways.concat(seen.flatMap(s => s.ways)).some(w => w.state === 'right' && w.text === rules.demo) && !seen.some(s => s.ways.some(w => w.state === 'right' && w.text !== rules.demo)), JSON.stringify(three));
+  }
+  if (wants('build')) {
+    const seen = await framesOf('build', 'batch');
+    ok('… a batch: a treat once five are done, and not before', seen.some(s => s.treat && rules.treats.includes(s.treat)) && seen.every(s => !s.treat || s.done === '5'), JSON.stringify(seen.map(s => [s.done, s.treat])));
+  }
+  if (wants('build')) {
+    // its picture, before the steps: cookies that roll, turning as they go, and don't bob (GAME-23h)
+    await openStart('Sentence Bakery', { grade: /Kinder/, way: 0 });
+    await page.click(at('bakery-go'));
+    await page.waitForSelector(at('howto-begin'));
+    const moves = await page.evaluate(() => {
+      const page = document.querySelector('[data-shot="howto-opening"]');
+      return page.getAnimations({ subtree: true }).map(a => a.animationName).sort().join();
+    });
+    ok('… its picture: three cookies roll along the belt, and stand still under Reduce Motion', moves === (reduced ? '' : 'luna-ride,luna-ride,luna-ride,luna-turn,luna-turn,luna-turn'), moves);
+  }
+  if (wants('build')) {
+    const seen = await framesOf('build', 'case');
+    // the shelf popping with it showed as a pale frame round the place (GAME-23h)
+    const popped = [...new Set(seen.flatMap(s => s.popped))].join();
+    ok('… it lands in the case with a pop, and the shelf it stands on stays still', popped === (reduced ? '' : 'treat'), popped);
+    const counts = seen.map(s => Number(s.baked));
+    ok(`… the case: the ${rules.first} it starts with, then one more`, counts.includes(rules.first + 1) && (reduced || counts.includes(rules.first)), counts.join(', '));
   }
 }
 

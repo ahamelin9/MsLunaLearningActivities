@@ -47,6 +47,8 @@ import { MAIN_IDEA_LEVEL_2 } from '../../src/data/grade34/mainIdeaLevel2';
 import { LISTS } from '../../src/data/grade34/commas';
 import { parseList, whyOf } from '../../src/apps/reading/games/CommaTrain/commaRules';
 import * as COMMA_TRAIN_LINES from '../../src/apps/reading/games/CommaTrain/lines';
+import { BAKERY_SENTENCES } from '../../src/data/bakerySentences';
+import * as BAKERY_LINES from '../../src/apps/reading/games/SentenceBakery/lines';
 
 export { RATE_BUCKETS, RATE_BUCKET_NAMES, keyOf, speedFor };
 export type { ClipKind, RateBucket };
@@ -375,12 +377,6 @@ export function buildInventory(): Clip[] {
   harvestTappableSentences(READING_CURRICULUM);
   harvest(GRADES);
   harvest(content.WORDS, 'word');
-  harvest(content.SENTENCES);
-  // Words Off the Page lays these out as tappable words. Named
-  // explicitly rather than inferred from the field name, because the field is
-  // just `text` — the same name a story's answer options use, which are not
-  // tapped and would double the word list for nothing.
-  for (const item of content.SENTENCES) tappable.add(item.text);
   // Treasure Path's passages (GAME-1a): `lines` are spoken and tappable,
   // `claim` and a blank's whole `text` are spoken, `decoys` named in a hint
   harvest(content.PASSAGES);
@@ -441,6 +437,16 @@ export function buildInventory(): Clip[] {
       prose.add(whyOf(list));
     }
   harvest({ ...COMMA_TRAIN_LINES });
+  // Sentence Bakery's (GAME-23c): each sentence whole, and every other right order
+  // of it, which a child may build; every word, said as its cookie is tapped and as
+  // a child's own order is read back; its lines
+  for (const lengths of Object.values(BAKERY_SENTENCES))
+    for (const s of Object.values(lengths).flat()) {
+      prose.add(s.text);
+      for (const order of s.alsoRight ?? []) prose.add(order);
+      tappable.add(s.text);
+    }
+  harvest({ ...BAKERY_LINES });
 
   // every literal at a speak*() call site, read straight from the source
   harvestSourceLiterals(out);

@@ -18,7 +18,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
-import { lessonCard } from './library.mjs';
+import { lessonCard, startGame } from './library.mjs';
 import { setTheme } from './set-theme.mjs';
 
 const port = process.argv.find(a => /^\d{4,}$/.test(a)) ?? '5199';
@@ -50,9 +50,7 @@ async function open(title, lesson = false) {
       if ((await t.evaluate(e => e.textContent)).includes(title)) { await t.click(); break; }
     }
   }
-  await page.waitForSelector(at('play'));
-  await page.click(at('play'));
-  await page.waitForSelector(at('stage'));
+  await startGame(page);
   await wait(1800);
   await page.evaluate(async () => {
     const find = name => performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes(name));
@@ -192,28 +190,28 @@ if (want('Muddled Cards')) {
     });
 }
 
-if (want('Words Off the Page')) {
-  const page = await open('Words Off the Page');
+if (want('Sentence Bakery')) {
+  const page = await open('Sentence Bakery');
   const r = await round(page);
-  const reversed = [...r.words].reverse();
-  const tileIn = w => tap(page, `${at('stage')} button`, l => l === w);
+  const words = r.sentence.text.slice(0, -1).split(' ');
+  const counter = `${at('bakery-counter')} button[data-cookie]`;
+  // a full belt, back to front, once the last one has been read back and is off it
   const wrongOrder = async () => {
-    // take back anything placed, then lay the words in reverse
-    for (let k = 0; k < r.words.length + 1; k++) {
-      if (!(await tap(page, `${at('stage')} button[aria-label$="tap to take back"]`, () => true))) break;
-      await wait(150);
-    }
-    for (const w of reversed) { await tileIn(w); await wait(200); }
+    await page.waitForFunction(() => document.querySelector('[data-shot="bakery-counter"] button[data-cookie]'), { timeout: 15000 });
+    for (const w of [...words].reverse()) { await tap(page, counter, l => l === w); await wait(200); }
+    await page.waitForFunction(() => document.querySelector('[data-tone="missed"]') && document.querySelector('[data-shot="bakery-counter"] button[data-cookie]'), { timeout: 15000 }).catch(() => {});
   };
-  await run('Words Off the Page', page, wrongOrder,
-    l => r.words.includes(l),
+  await run('Sentence Bakery', page, wrongOrder,
+    l => l === words[0],
     async () => {
-      for (let i = 0; i < r.words.length + 2; i++) {
+      for (let i = 0; i < words.length + 2; i++) {
         const el = await page.$(`${at('stage')} [data-state~="revealed"]`);
         if (!el) break;
         await el.click();
         await wait(300);
       }
+      // a built sentence waits for "Next sentence"
+      await page.waitForSelector(at('bakery-next'), { timeout: 10000 }).then(el => el.click(), () => {});
     });
 }
 

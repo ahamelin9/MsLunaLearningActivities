@@ -10,8 +10,8 @@
 // the question must not cut the answer off.
 //
 // Needs Vite running on the port. In a muted Chrome, for each of the 8 games
-// it taps the stage's pieces in turn (Words Off the Page in the round's own
-// order, read from its props) until it has seen right and wrong answers, and
+// it taps the stage's pieces in turn (Sentence Bakery's cookies in the
+// sentence's own order, read from its props) until it has seen right and wrong answers, and
 // logs every answer the shell says before reacting: the shell's speakSequence
 // calls that carry an onEnd. An answer passes when that onEnd came (its last
 // clip ended by itself; a line cut short never reports its end, and then the
@@ -23,6 +23,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { startGame } from './library.mjs';
 
 const port = process.argv.slice(2).find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const grade = Number(process.argv.slice(2).find(a => /^[012]$/.test(a)) ?? 0);
@@ -32,7 +33,7 @@ const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`); };
 
 // found on the shelf by a part of each title (What’s Missing? has a curly apostrophe)
-const ALL = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Words Off the Page', 'Missing', 'Treasure Path', 'Story Corner'];
+const ALL = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner'];
 const only = process.argv.indexOf('--only');
 const quick = process.argv.includes('--quick');
 const GAMES = only === -1 ? ALL : ALL.filter(t => t.includes(process.argv[only + 1]));
@@ -96,9 +97,7 @@ async function open(title) {
     if ((await t.evaluate(e => e.textContent)).includes(title)) { await t.click(); found = true; break; }
   }
   if (!found) { await page.close(); return null; }
-  await page.waitForSelector(at('play'));
-  await page.click(at('play'));
-  await page.waitForSelector(at('stage'));
+  await startGame(page);
   if (!quick) await wait(2500);
   return page;
 }
@@ -112,20 +111,18 @@ const settle = async page => {
   await wait(500);
 };
 
-/** Words Off the Page: tap its tiles in the round's own order, read from the round's props. */
+/** Sentence Bakery: tap its cookies in the sentence's own order, read from the round's props. */
 async function buildRight(page) {
   const words = await page.evaluate(() => {
-    // from a tile up to the game's Play, whose props hold the round
-    const el = [...document.querySelectorAll('[data-shot="stage"] button')].find(b => b.textContent.trim());
+    // from a cookie up to the game's Play, whose props hold the round
+    const el = document.querySelector('[data-shot="bakery-counter"] button[data-cookie]');
     if (!el) return null;
     const key = Object.keys(el).find(k => k.startsWith('__reactFiber'));
-    for (let f = el[key]; f; f = f.return) if (f.memoizedProps?.round?.words) return f.memoizedProps.round.words;
+    for (let f = el[key]; f; f = f.return) if (f.memoizedProps?.round?.sentence) return f.memoizedProps.round.sentence.text.slice(0, -1).split(' ');
     return null;
   });
-  if (!words) return;
-  for (const w of words) {
-    const tiles = await page.$$(PIECES);
-    for (const t of tiles) {
+  for (const w of words ?? []) {
+    for (const t of await page.$$('[data-shot="bakery-counter"] button[data-cookie]')) {
       if ((await t.evaluate(e => e.textContent.trim())) === w) { await t.click(); await wait(250); break; }
     }
   }
@@ -142,7 +139,7 @@ for (const title of GAMES) {
   while (Date.now() < deadline && !(await page.$(at('shell-reward')))) {
     const seen = await page.evaluate(() => window.__answers.length);
     if (quick ? changes >= 3 : (await rounds()) !== first && seen >= 2) break;
-    if (quick && title !== 'Words Off the Page') {
+    if (quick && title !== 'Sentence Bakery') {
       // tap the moment the round's pieces are there, then wait for the next round
       const now = await rounds();
       await page.waitForSelector(PIECES, { timeout: 10000 }).catch(() => {});
@@ -155,10 +152,13 @@ for (const title of GAMES) {
       if ((await rounds()) !== now) changes += 1;
       continue;
     }
-    if (title === 'Words Off the Page') {
+    if (title === 'Sentence Bakery') {
       await buildRight(page);
       await settle(page);
       await wait(2500);
+      // a built sentence waits for "Next sentence"
+      if (await page.$(at('bakery-next'))) await page.click(at('bakery-next'));
+      await wait(300);
       continue;
     }
     const pieces = await page.$$(PIECES);

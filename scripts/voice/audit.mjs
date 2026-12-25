@@ -9,7 +9,8 @@
 //
 //   npm run voice:audit
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,26 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const tmp = join(root, '.voice-tmp');
 const esbuild = join(root, 'node_modules/.bin/esbuild');
+
+// The lines are shared out: one after another they took over 5 minutes, nearly
+// all of it waiting for a line to end. The first process bundles the app, then
+// starts PARTS for each speed (`--speed=slow --part=0 --seed=…`), and each plays
+// every PARTS-th line. Rounds are dealt at random, so they all deal from one
+// seed, and the first process fails if any two made different lists.
+const PARTS = 4;
+const given = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const onlySpeed = given('speed');
+const onlyPart = Number(given('part') ?? 0);
+const seed = Number(given('seed') ?? Date.now() % 1e9);
+{
+  let a = seed;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 const bundle = (entry, out) =>
   execFileSync(esbuild, [
@@ -34,7 +55,7 @@ const bundle = (entry, out) =>
 
 // entry points: the voice itself, and everything that holds speakable strings
 const ENTRY = join(tmp, '_audit-entry.ts');
-execFileSync('/bin/sh', ['-c', `cat > ${JSON.stringify(ENTRY)} <<'TS'
+if (!onlySpeed) execFileSync('/bin/sh', ['-c', `cat > ${JSON.stringify(ENTRY)} <<'TS'
 export { pronunciation } from '../src/utils/pronunciation';
 export * as curriculum from '../src/data/readingCurriculum';
 export * as content from '../src/apps/reading/engine/content';
@@ -44,8 +65,10 @@ export { GAMES } from '../src/apps/reading/games';
 export { lessonsFor } from '../src/apps/reading/engine/lessons';
 export { SHELF_LINES, SQUISHY_KINDS } from '../src/apps/reading/engine/squishies';
 export { SENTENCES as WORD_QUEST_SENTENCES } from '../src/data/grade34/kindsOfWords';
+export { BAKERY_SENTENCES } from '../src/data/bakerySentences';
+export * as BAKERY_LINES from '../src/apps/reading/games/SentenceBakery/lines';
 TS`]);
-bundle(ENTRY, '_audit-entry.mjs');
+if (!onlySpeed) bundle(ENTRY, '_audit-entry.mjs');
 
 // --- the smallest browser the module will accept ---
 const fellBack = [];
@@ -130,14 +153,6 @@ for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
   push(c, o => pronunciation.speakLetterName(c, o));
 }
 for (const w of content.WORDS) push(w.word, o => pronunciation.speakWord(w.word, o));
-for (const s of content.SENTENCES) {
-  push(s.text, o => pronunciation.speakSentence(s.text, o));
-  for (const word of s.text.split(/\s+/)) {
-    for (const v of [word.replace(/[.,/#!$%^&*;:{}=\-_`~()?"']/g, ''), word.replace(/[^a-zA-Z0-9]/g, '')]) {
-      if (v) push(v, o => pronunciation.speakWord(v, o));
-    }
-  }
-}
 for (const st of content.MINI_STORIES) {
   if (st.title) push(st.title, o => pronunciation.speakText(st.title, o));
   if (st.question) push(st.question, o => pronunciation.speakSentence(st.question, o));
@@ -155,6 +170,14 @@ for (const st of content.MINI_STORIES) {
 for (const s of mod.WORD_QUEST_SENTENCES) {
   push(s.text, o => pronunciation.speakSequence([{ text: s.text }], o));
   for (const w of s.words) push(w.word, o => pronunciation.speakSequence([{ word: w.word }], o));
+}
+// Sentence Bakery (GAME-23): every sentence whole and every other right order
+// of it, each of its words (a cookie tapped, an order read back), and each
+// treat's line, made from its name; its other lines are `{ text: '…' }` literals
+for (const line of Object.values(mod.BAKERY_LINES.FRESH)) push(line.text, o => pronunciation.speakText(line.text, o));
+for (const s of Object.values(mod.BAKERY_SENTENCES).flatMap(lengths => Object.values(lengths).flat())) {
+  for (const text of [s.text, ...(s.alsoRight ?? [])]) push(text, o => pronunciation.speakSequence([{ text }], o));
+  for (const word of s.text.slice(0, -1).split(' ')) push(word, o => pronunciation.speakWord(word, o));
 }
 // Luna's own dialogue, walked generically so a new bank is covered for free
 const lunaLines = [];
@@ -316,13 +339,13 @@ for (const skill of Object.values(curriculum.READING_CURRICULUM).flat()) {
 // how the first version of this script passed while a clip was missing.
 const RATES = { slow: 0.75, normal: 0.95, quick: 1.15 };
 
-console.log(`• auditing ${calls.length} utterances × ${Object.keys(RATES).length} speeds`);
 const broken = new Map();
 
-for (const [bucket, rate] of Object.entries(RATES)) {
+/** This process's share of the lines at one speed; what fell back goes in `broken`. */
+async function runSpeed(bucket, rate) {
   pronunciation.setRate(rate);
   let bucketBroken = 0;
-  for (const { what, how } of calls) {
+  for (const { what, how } of calls.filter((_, i) => i % PARTS === onlyPart)) {
     fellBack.length = 0;
     await new Promise(done => {
       let settled = false;
@@ -337,8 +360,46 @@ for (const [bucket, rate] of Object.entries(RATES)) {
       if (!broken.has(id)) { broken.set(id, what); bucketBroken += 1; }
     }
   }
-  console.log(`  ${bucket.padEnd(7)} ${bucketBroken ? `✗ ${bucketBroken} fell back` : '✓ all rendered'}`);
+  return bucketBroken;
 }
+
+const listOf = all => createHash('sha1').update(all.map(c => c.what).join('\n')).digest('hex');
+
+if (onlySpeed) {
+  await runSpeed(onlySpeed, RATES[onlySpeed]);
+  const ran = calls.filter((_, i) => i % PARTS === onlyPart).length;
+  await new Promise(done => process.stdout.write(`\n@@${JSON.stringify({ ran, list: listOf(calls), broken: [...broken] })}\n`, done));
+  process.exit(0);
+}
+
+console.log(`• auditing ${calls.length} utterances × ${Object.keys(RATES).length} speeds, in ${Object.keys(RATES).length * PARTS} parts at once`);
+
+/** One part, in a process of its own: its share of the lines at one speed. */
+const runPart = (bucket, part) =>
+  new Promise((done, fail) => {
+    const run = spawn(process.execPath, [fileURLToPath(import.meta.url), `--speed=${bucket}`, `--part=${part}`, `--seed=${seed}`], { cwd: root });
+    let out = '';
+    let err = '';
+    run.stdout.on('data', d => { out += d; });
+    run.stderr.on('data', d => { err += d; });
+    run.on('close', code => {
+      // no result is a failure, never a pass
+      const result = out.split('\n').find(l => l.startsWith('@@'));
+      if (code !== 0 || !result) return fail(new Error(`the ${bucket} speed's part ${part} stopped (${code}): ${err.trim().split('\n').at(-1) ?? ''}`));
+      const { ran, list, broken: fell } = JSON.parse(result.slice(2));
+      if (list !== listOf(calls)) return fail(new Error(`the ${bucket} speed's part ${part} made a different list of lines, so some may not have been played`));
+      for (const [id, what] of fell) broken.set(id, what);
+      done(ran);
+    });
+  });
+await Promise.all(
+  Object.keys(RATES).map(async bucket => {
+    const ran = (await Promise.all(Array.from({ length: PARTS }, (_, part) => runPart(bucket, part)))).reduce((a, b) => a + b, 0);
+    if (ran !== calls.length) throw new Error(`the ${bucket} speed played ${ran} of ${calls.length} lines`);
+    const fell = [...broken.keys()].filter(id => id.startsWith(`${bucket}  `)).length;
+    console.log(`  ${bucket.padEnd(7)} ${fell ? `✗ ${fell} fell back` : '✓ all rendered'}`);
+  })
+);
 
 let failed = false;
 if (!broken.size) {
@@ -375,17 +436,14 @@ for (const check of ['distractor-check.mjs', 'passage-check.mjs', 'story-check.m
 
 // one picture per word: two words drawn the same can't be told apart, and the
 // stand-ins CNT-3 replaced stay gone (no emoji draws a mop, a table or a sleepy cat)
-const WRONG_PICTURES = { mop: '🧹', 'The little cat is sleeping.': '😴', 'The little cat is sleeping under the table.': '🛋️' };
+const WRONG_PICTURES = { mop: '🧹' };
 const pictureProblems = [];
 const drawnAs = new Map();
 for (const w of content.WORDS) {
   if (drawnAs.has(w.emoji)) pictureProblems.push(`"${w.word}" and "${drawnAs.get(w.emoji)}" share ${w.emoji}`);
   drawnAs.set(w.emoji, w.word);
 }
-for (const item of [...content.WORDS, ...content.SENTENCES]) {
-  const name = item.word ?? item.text;
-  if (WRONG_PICTURES[name] && item.emoji === WRONG_PICTURES[name]) pictureProblems.push(`"${name}" is drawn as ${item.emoji} again (CNT-3)`);
-}
+for (const { word, emoji } of content.WORDS) if (WRONG_PICTURES[word] === emoji) pictureProblems.push(`"${word}" is drawn as ${emoji} again (CNT-3)`);
 // a lesson's words come from the bank too, with its picture and spelling (CNT-2)
 const bankPicture = new Map(content.WORDS.map(w => [w.word, w.emoji]));
 const checkLessonWord = (where, word, picture) => {

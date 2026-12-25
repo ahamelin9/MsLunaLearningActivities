@@ -4,7 +4,7 @@ import { letterHunt } from './LetterHunt/LetterHunt';
 import { bubbleSounds } from './BubbleSounds/BubbleSounds';
 import { feedLuna } from './FeedLuna/FeedLuna';
 import { memoryMatch } from './MemoryMatch/MemoryMatch';
-import { buildSentence } from './BuildSentence/BuildSentence';
+import { sentenceBakery } from './SentenceBakery/SentenceBakery';
 import { whatsMissing } from './WhatsMissing/WhatsMissing';
 import { treasureRead } from './TreasureRead/TreasureRead';
 import { storyTime } from './StoryTime/StoryTime';
@@ -21,7 +21,7 @@ export const GAMES: AnyGameDef[] = [
   bubbleSounds,
   feedLuna,
   memoryMatch,
-  buildSentence,
+  sentenceBakery,
   whatsMissing,
   treasureRead,
   storyTime,

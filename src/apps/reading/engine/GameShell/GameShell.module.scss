@@ -34,6 +34,11 @@
   overflow: hidden;
   transition: box-shadow var(--dur-quick) var(--ease-standard), border-color var(--dur-quick) var(--ease-standard);
 
+  // a Modal opened on it covers the header and Luna too, not only the stage
+  &:has([aria-modal='true']) {
+    z-index: var(--z-modal);
+  }
+
   // the board's two soft blobs: low on the left, high on the right
   &::before,
   &::after {

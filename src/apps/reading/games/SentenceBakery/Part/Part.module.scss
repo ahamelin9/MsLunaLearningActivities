@@ -1,0 +1,100 @@
+// What a sentence needs, named (.tag) and marked (.mark) in its own colour
+// (GAME-23h). It's never tapped, so it has no ledge. Roles and the space scale
+// only.
+
+// ---------- the colours: --part and --part-edge, by `data-part` ----------
+.colours {
+  &[data-part='capital'] {
+    --part: var(--part-capital);
+    --part-edge: var(--part-capital-edge);
+  }
+
+  &[data-part='spaces'] {
+    --part: var(--part-spaces);
+    --part-edge: var(--part-spaces-edge);
+  }
+
+  &[data-part='end'] {
+    --part: var(--part-end);
+    --part-edge: var(--part-end-edge);
+  }
+}
+
+// ---------- its name, with its picture ----------
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-regular) solid transparent;
+  border-radius: var(--radius-tile);
+  background: var(--well);
+  color: var(--ink-soft);
+  font: var(--text-read);
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-quick) var(--ease-standard),
+    border-color var(--dur-quick) var(--ease-standard);
+
+  &[data-state~='lit'] {
+    border-color: var(--part-edge);
+    background: var(--part);
+    color: var(--ink);
+  }
+
+  &[data-state~='small'] {
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    font: var(--text-label);
+  }
+}
+
+// a space, as a key's picture shows one
+.gap {
+  width: var(--space-5);
+  height: var(--space-2);
+  border: var(--border-thick) solid currentcolor;
+  border-top: 0;
+}
+
+// ---------- its place in the sentence ----------
+.mark {
+  border-radius: var(--radius-tag);
+  transition: background-color var(--dur-quick) var(--ease-standard);
+
+  &[data-part='spaces'] {
+    padding-inline: var(--space-1);
+  }
+
+  // a thin letter (i, l) still shows its colour
+  &[data-part='capital'] {
+    padding-inline: var(--border-regular);
+  }
+
+  &[data-state~='lit'] {
+    background: var(--part);
+    box-shadow: inset 0 calc(var(--ledge-small) * -1) 0 var(--part-edge);
+    color: var(--ink);
+  }
+
+  // missing: a thin line between two words that run together, in the edge's
+  // stronger colour, as the fill was lost on the answer's red in dark …
+  &[data-state~='gone'][data-part='spaces'] {
+    margin-inline: var(--border-hair);
+    padding-inline: var(--border-hair);
+    background: var(--part-edge);
+  }
+
+  // … or an empty place where the mark goes
+  &[data-state~='gone'][data-part='end'] {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.9em;
+    margin-left: var(--space-1);
+    border: var(--border-thick) dashed var(--part-edge);
+    background: none;
+    box-shadow: none;
+    vertical-align: -0.1em;
+  }
+}

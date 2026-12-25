@@ -17,7 +17,6 @@
 }
 
 // ---- fills ----
-.cream { fill: var(--illo-tile-cream); }
 .toffee { fill: var(--illo-tile-toffee); }
 .walnut { fill: var(--illo-tile-walnut); }
 .olive { fill: var(--illo-tile-olive); }
@@ -104,6 +103,21 @@
 
 .float {
   animation: var(--motion-float);
+}
+
+// Sentence Bakery's cookies: along the belt, and turning as they go. Each
+// starts as far along as it stands
+.ride {
+  animation: var(--motion-ride);
+}
+
+.turn {
+  animation: var(--motion-turn);
+}
+
+.ride,
+.turn {
+  animation-delay: calc(var(--dur-loop) * -2 * var(--along));
 }
 
 .later {

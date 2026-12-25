@@ -368,14 +368,14 @@ build, or a tool that misbehaved. Skip routine fixes.
   effect, or everything it guards stops (the shell never reacted to an answer).
 - **Pitfall, Story Corner's words:** they're spans in its lines while it hunts
   (`[data-state="huntable"] > span`), not buttons.
-- **Pitfall, a round's own data:** Words Off the Page's right order isn't on
-  screen (it's heard). A check reads it from React: from a tile button up the
-  fiber (`__reactFiber…`, then `.return`) to the props holding `round.words`.
+- **Pitfall, a round's own data:** Sentence Bakery's right order isn't on
+  screen (it's heard). A check reads it from React: from a cookie button up the
+  fiber (`__reactFiber…`, then `.return`) to the props holding `round.sentence`.
   Starting from the stage walks the wrong way: the game is below it.
 - **Pitfall, a chain of lines** (*2026-11-12, VOX-6*): lines said one after
   another with `interrupt: false`, each from the last one's `onEnd`, carry on
   after something interrupts them, because a stopped clip still calls its
-  `onEnd`. Words Off the Page's word-by-word read-back read on under the
+  `onEnd`. Words Off the Page's word-by-word read-back (now Sentence Bakery's) read on under the
   sentence that cut in: two Lunas at once. A chain takes
   `pronunciation.speechTurn()` when it starts and stops when it changes; and
   since VOX-6 a new clip stops any clip still playing, so two never sound
@@ -419,6 +419,10 @@ build, or a tool that misbehaved. Skip routine fixes.
   this, and the browser checks never showed it. Guard such a use
   (`typeof document !== 'undefined'`), wrap optional nodes (the limiter) in a
   `try`, and run `voice:audit` after any change to `src/utils/` audio code.
+  **A game's files load that way too** (GAME-23h): a canvas made at the top of
+  `Dough.tsx` failed `deck-check`, `distractor-check`, `voice:audit` and
+  `game-tag-check` at once, with the game itself fine. Make such a thing at
+  its first use, inside the function.
 
 ## Proving a fix in a real browser, silently
 
@@ -1060,7 +1064,8 @@ Pitfalls that cost time:
   each wrote all their shots, then hung in `browser.close()` for over ten
   minutes, and two at once did it again (2026-12-21). `howto-shot.mjs` and
   `powerup-key-shot.mjs` now give the close five seconds, then end Chrome
-  themselves; copy those lines into any other shot script that hangs.
+  themselves; copy those lines into any other shot script that hangs
+  (`bakery-shot.mjs` did, four at once, 2026-12-24).
 - **Dark shots since DES-42:** the app starts in day mode, so setting the
   browser's `prefers-color-scheme` no longer makes it dark. Call
   `setTheme(page, 'dark')` from `set-theme.mjs` before the page opens.
@@ -1393,7 +1398,8 @@ Pitfalls that cost time:
   Words asked "like" twice in its first five. The spread now runs after the
   shuffle. `sight-check.mjs` asks that a play's first five rounds are the, see,
   like, I and a, once each (`--runs 20`; every run fails on the old deal).
-- **Two plays of its own** (*2026-11-13, CUR-17a–c*): Words Off the Page,
+- **Two plays of its own** (*2026-11-13, CUR-17a–c*): Sentence Bakery
+  (three plays; Words Off the Page before it),
   Treasure Path and Story Corner each hold two plays at every tier, so the
   next play is all new. `deck-check.mjs` fails one whose pool is under two
   plays (`TWO_PLAYS`), `passage-check.mjs` wants 20 passages a grade and
@@ -2108,7 +2114,10 @@ the old version either proves nothing.
 - **Fix:** a new game needs all of these:
   - its `GameDef` with `grades` (GAME-11), registered in `games/index.ts`;
   - its own lines in `PER_GAME` (`engine/luna.ts`);
-  - its data imported in `scripts/voice/inventory.ts`;
+  - its data imported in `scripts/voice/inventory.ts`. Run
+    `npm run voice:audit` once before a long render: in its first seconds it
+    refuses a line built from a template (`Fresh from the oven: ${name}!`),
+    even one whose every value gets a clip. Write each line out (GAME-23f);
   - in `scripts/voice/audit.mjs`, a way to reach every level. The audit walks
     every `startChoice` option, but rounds that hold no speech parts must be
     walked directly (Word Quest's sentences).
@@ -2116,6 +2125,11 @@ the old version either proves nothing.
   - its own `shape`: a GamePicture drawing and tint. Boat Race (then River
     Race) and Comma Café (now Comma Train) first shared Words Off the Page's "The cat is"
     cards, and the 3rd & 4th shelf showed two tiles alike.
+  - **not ready for the shelf yet?** List it in `src/dev/unfinished.ts`:
+    `/?game=<id>` opens it under `npm run dev` only, and
+    `layout-audit.mjs <port> <grade> game=<id>` audits its start page and
+    first round. Look for one of its words in `dist` after a build, to see
+    that it stayed out.
   - its own content check and browser check, each with a row in
     `scripts/check.mjs`. 3rd & 4th's: `main-idea-check` and
     `boat-race-check` (`--rules` runs the race's rules in Node; with a port,
@@ -2124,7 +2138,24 @@ the old version either proves nothing.
     `kinds-of-words-check` (its word list is in `kinds-of-words-lexicon.mjs`)
     and `word-quest-check` (`fit` for the four iPads; `word-quest-shot` for
     its review shots), `commas-check` and `comma-train-check`
-    (`comma-train-shot` for its review shots).
+    (`comma-train-shot` for its review shots). Sentence Bakery's:
+    `bakery-check` (its sentences; `bakery-orders.mjs` prints a new one's
+    other right orders) and `bakery-play-check` (`only=` picks parts: start,
+    cookies, round, other, fix, which, case, timer, plays, end, front, fit; `bakery-shot` for
+    its review shots; both play through `bakery-page.mjs`).
+  - a game of its own start page (`own-start`, a button named `…-go`) or with
+    how-to-play steps has no `play` button: `startGame(page)` in
+    `library.mjs` gets any game from its start page into its first round.
+- **Pitfall, many pages in one browser** (*2026-12-24, GAME-23g*): a page
+  behind another gets few animation frames, so `waitForFunction`, which looks
+  once a frame, can time out on something that's there. Give it
+  `polling: 50`. What's over in a moment (a glide, a hop, a full countdown)
+  is noted by the page as it happens and read after, never caught at one
+  instant: `bakery-page.mjs` does both.
+- **Pitfall, a state that looks like another** (*2026-12-24*): the check's
+  "capital step" was also true of a full belt about to be checked, so its tap
+  was ignored and the next step never came. Name a state by what only it has
+  (the tracker's step), not by what's missing.
     `grade-shelf-check` keeps each grade's games on its own shelf.
 - **Check:** `npm run check -- --all` passes. Then `npm run voice:render` and
   `voice:audit`.

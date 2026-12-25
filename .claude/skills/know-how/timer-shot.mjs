@@ -15,6 +15,7 @@ import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { startGame } from './library.mjs';
 import { viewportFor } from '../../../scripts/ui/sizes.mjs';
 import { setTheme } from './set-theme.mjs';
 
@@ -29,7 +30,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // [grade card, game title or 'lesson', size]
 const DEFAULT_SHOTS = [
   [1, 'Letter Cookies', { width: 1180, height: 820 }],
-  [2, 'Words Off the Page', { width: 820, height: 1180 }],
+  [2, 'Sentence Bakery', { width: 820, height: 1180 }],
   // `phone` makes it a phone's browser (sizes.mjs), which scales the page
   [1, 'Treasure Path', { width: 390, height: 660, phone: true }],
   [1, 'lesson', { width: 744, height: 1133 }]
@@ -65,8 +66,7 @@ for (const theme of ['light', 'dark']) {
         }
       }
     }
-    await page.waitForSelector(at('play'));
-    await page.click(at('play'));
+    await startGame(page);
     // Story Corner's pie starts with its word hunt (CUR-29): read the story through
     for (let i = 0; i < 20 && title === 'Story Corner'; i++) {
       await wait(400);

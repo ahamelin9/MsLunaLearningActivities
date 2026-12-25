@@ -127,19 +127,9 @@ const GAME_CHOICES = {
       targetKnown: r.startsAlike === true
     }
   ],
-  // the extra tile must not be one of the sentence's own words, nor make it
-  // true in place of one of them
-  'build-sentence': r => {
-    const extra = r.tiles.filter(t => t.isExtra).map(t => text(t.word));
-    return [
-      {
-        target: text(r.sentence.text),
-        wrong: extra,
-        onScreen: r.words.map(w => text(w.replace(/[^a-zA-Z']/g, ''))),
-        ...(extra.length > 0 && { blank: { alsoFits: r.sentence.alsoFits ?? [] } })
-      }
-    ];
-  },
+  // Sentence Bakery (GAME-23): putting words in order offers no wrong answer;
+  // "Which is right?" and its mistakes are bakery-play-check's
+  'sentence-bakery': () => [],
   // a fill-in-the-blank about a passage: the wrong words are not in the
   // statement already, and not on its list of words that also fit. Words of
   // the passage are fair wrong words: finding the right one is the reading.

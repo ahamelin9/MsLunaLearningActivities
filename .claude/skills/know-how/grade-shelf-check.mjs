@@ -40,7 +40,7 @@ const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pas
 
 const K2 = ['kindergarten', 'grade1', 'grade2'];
 const G34 = 'grade34';
-const K2_GAMES = ['letter-hunt', 'bubble-sounds', 'feed-luna', 'memory-match', 'build-sentence', 'whats-missing', 'treasure-read', 'story-time'];
+const K2_GAMES = ['letter-hunt', 'bubble-sounds', 'feed-luna', 'memory-match', 'sentence-bakery', 'whats-missing', 'treasure-read', 'story-time'];
 
 /** Every broken grade rule in a list of games, as lines. */
 function gradeProblems(games, gradeIds) {

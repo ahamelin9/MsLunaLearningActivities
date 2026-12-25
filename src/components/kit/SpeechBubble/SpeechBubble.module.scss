@@ -47,6 +47,11 @@
   }
 }
 
+// a long line wraps, and never squeezes the clue beside it (on a phone it did)
+.clue {
+  flex: none;
+}
+
 .tail {
   z-index: var(--z-raised);
   flex: none;

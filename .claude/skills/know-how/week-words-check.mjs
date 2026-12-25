@@ -33,6 +33,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { startGame } from './library.mjs';
 
 const port = process.argv.find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -41,7 +42,7 @@ const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`); };
 const PROGRESS = 'ms_luna_learning_progress_v1';
 const WORDS = ['cat', 'dog', 'rain'];
-const ALL_GAMES = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Words Off the Page', 'Missing', 'Treasure Path', 'Story Corner'];
+const ALL_GAMES = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner'];
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
@@ -134,6 +135,7 @@ async function usable(grade) {
   return page.evaluate(async (grade, words) => {
     const c = await import('/src/apps/reading/engine/content.ts');
     const tier = c.tierFor(grade, 2);
+    const { short } = (await import('/src/data/bakerySentences.ts')).BAKERY_SENTENCES[grade];
     const has = text => words.some(w => new RegExp(`\\b${w}(?:e?s)?\\b`, 'i').test(text));
     const inPool = c.wordsUpTo(tier).filter(w => words.includes(w.word)).map(w => w.word);
     const singles = c.lettersFor(tier).filter(l => l.letter.length === 1).map(l => l.letter.toLowerCase());
@@ -146,7 +148,8 @@ async function usable(grade) {
         'whats-missing': [c.wordsUpTo(tier).map(w => w.word)],
         'memory-match-words': [c.wordsUpTo(tier).map(w => w.word)],
         'feed-luna-words': singles.map(l => cookieWords.filter(w => w.initial === l).map(w => w.word)),
-        'build-sentence': [c.sentencesFor(tier).map(s => s.text)],
+        // its short sentences, a fresh save's pick (GAME-23c)
+        'sentence-bakery': [short.map(s => s.text)],
         'story-time': [c.MINI_STORIES.filter(s => s.tier <= tier).map(s => s.id)],
         'treasure-read': [c.passagesFor(grade).map(p => p.id)]
       },
@@ -155,7 +158,7 @@ async function usable(grade) {
       'memory-match-words': tier >= 2 ? inPool : [],
       // "the first letter of…" plates only at tier 3, one letter at the start
       'feed-luna-words': tier === 3 ? c.wordsUpTo(tier).filter(w => words.includes(w.word) && w.initial.length === 1 && singles.includes(w.initial)).map(w => w.word) : [],
-      'build-sentence': c.sentencesFor(tier).filter(s => has(s.text)).map(s => s.text),
+      'sentence-bakery': short.filter(s => has(s.text)).map(s => s.text),
       'story-time': c.MINI_STORIES.filter(s => s.tier <= tier && has(s.lines.join(' '))).map(s => s.id),
       'treasure-read': c.passagesFor(grade).filter(p => has(p.lines.join(' '))).map(p => p.id)
     };
@@ -167,7 +170,7 @@ const DECK = {
   'Missing': 'whats-missing',
   'Muddled Cards': 'memory-match-words',
   'Letter Cookies': 'feed-luna-words',
-  'Words Off the Page': 'build-sentence',
+  'Sentence Bakery': 'sentence-bakery',
   'Story Corner': 'story-time',
   'Treasure Path': 'treasure-read',
   'Letter Jar': null,
@@ -190,9 +193,7 @@ async function play(title) {
     if ((await t.evaluate(e => e.textContent)).includes(title)) { await t.click(); found = true; break; }
   }
   if (!found) throw new Error(`no game called ${title}`);
-  await page.waitForSelector(at('play'));
-  await page.click(at('play'));
-  await page.waitForSelector(at('stage'));
+  await startGame(page);
   await wait(300);
   return page.evaluate(() => {
     const el = document.querySelector('[data-shot="stage"]');
@@ -207,7 +208,7 @@ async function play(title) {
           'whats-missing': r => r.missing.word,
           'memory-match': r => [...new Set(r.cards.filter(c => c.kind === 'word').map(c => c.pair))],
           'feed-luna': r => (r.mode === 'byWord' ? r.cueParts.find(p => p.word)?.word : null),
-          'build-sentence': r => r.sentence.text,
+          'sentence-bakery': r => r.sentence.text,
           'treasure-read': r => r.passage.id,
           'story-time': r => r.story.id,
           'letter-hunt': r => r.target,
@@ -287,17 +288,17 @@ for (const title of ALL_GAMES) {
   const dealtOnce = new Set([...last, ...got]);
   const tooSoon = tooSoonOf(back, dealtOnce, pools[deck]);
   const fresh = new Set(got.filter(k => !last.includes(k))).size;
-  // since CUR-17a its pool holds two plays, so nothing need come back: the
+  // its pool holds three plays (GAME-23b), so nothing need come back: the
   // plant pretends the last play's first sentence did, beside a sentence no
   // play dealt
-  if (deck === 'build-sentence') planted = tooSoonOf([last[0]], dealtOnce, [[...pools[deck][0], 'A sentence no play dealt.']]);
+  if (deck === 'sentence-bakery') planted = tooSoonOf([last[0]], dealtOnce, [[...pools[deck][0], 'A sentence no play dealt.']]);
   ok(`${title}: what its last play dealt comes back only once its pool has nothing new`, tooSoon.length === 0,
     tooSoon.length ? `back too soon: ${tooSoon.join(' | ')}` : back.length ? `${fresh} new, then ${back.length} back with nothing new left` : `${got.length} new`);
 }
 // the rule can fail: a sentence back while one in its pool was never dealt is too soon
 ok('… and that rule fails a planted pool: a sentence back while one no play dealt waits is too soon',
   planted?.length === 1,
-  planted ? `${planted.length} caught` : 'Words Off the Page not played');
+  planted ? `${planted.length} caught` : 'Sentence Bakery not played');
 
 await browser.close();
 const failed = results.filter(r => !r).length;

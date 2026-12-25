@@ -69,6 +69,7 @@ use those names; they use roles.
 | `--try-again-soft`, `--try-again-edge`, `--try-again-text` | A wrong answer: a soft tint and an edge in the clay, the palette's only red (no bright red); a small mark for a missed answer (a dot) is filled with the edge |
 | `--rare-soft`, `--rare-edge`, `--rare-text`, `--rare-glow` | A rare squishy colour's tag, and its shimmer |
 | `--super-rare-soft`, `--super-rare-edge`, `--super-rare-text` | A super-rare squishy colour's tag |
+| `--part-capital`, `--part-spaces`, `--part-end` (each with `-edge`) | What a sentence needs, a colour each wherever it's named or marked, with `--ink` on it and its picture beside it (GAME-23h). Never right or wrong, and never on the right answer before it's found |
 | `--picture-1` … `--picture-5` | Soft tints behind the pictures on Play Shelf tiles |
 | `--focus` | The keyboard focus ring |
 | `--shade`, `--shade-deep` | The soft colour of shadows, for card and lifted |

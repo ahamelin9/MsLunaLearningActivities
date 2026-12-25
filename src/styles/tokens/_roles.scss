@@ -70,6 +70,14 @@ $colours: (
   super-rare-soft: (p.$butter, p.$honey-night),
   super-rare-edge: (p.$honey, p.$honey-glow),
   super-rare-text: (p.$walnut, p.$honey-pale),
+  // what a sentence needs, each its own colour wherever it's named or marked:
+  // the capital, the spaces, the end mark (GAME-23h); never right or wrong
+  part-capital: (p.$blueberry-ice, p.$blueberry-night),
+  part-capital-edge: (p.$blueberry, p.$blueberry-glow),
+  part-spaces: (p.$grape-ice, p.$grape-night),
+  part-spaces-edge: (p.$grape, p.$grape-glow),
+  part-end: (p.$apricot-ice, p.$apricot-night),
+  part-end-edge: (p.$apricot, p.$apricot-glow),
   // soft tints behind the pictures on Play Shelf tiles
   picture-1: (p.$sage-mist, p.$moss-night),
   picture-2: (p.$oat-deep, p.$cocoa-bean),
@@ -90,7 +98,7 @@ $colours: (
 // (DES-19) checks every pair at 4.5:1 or more, in light and in dark.
 $text-pairs: (
   // picture-*: a Tile's picture band carries text too (Grade Select's K, 1, 2; DES-9c)
-  ink: (ground, card, well, soil, edge, accent-soft, right-soft, try-again-soft, picture-1, picture-2, picture-3, picture-4, picture-5),
+  ink: (ground, card, well, soil, edge, accent-soft, right-soft, try-again-soft, picture-1, picture-2, picture-3, picture-4, picture-5, part-capital, part-spaces, part-end),
   ink-soft: (ground, card, well),
   accent-ink: (accent),
   accent-text: (accent-soft, card),
@@ -212,6 +220,14 @@ $text-pairs: (
   // Comma Train's train rolling in, its words showing once it stops (GAME-13a)
   --motion-roll-in: luna-roll-in calc(var(--dur-celebrate) * 2) var(--ease-standard) both;
   --motion-roll-in-words: luna-roll-in-words calc(var(--dur-celebrate) * 2) linear both;
+  // Sentence Bakery: a cookie's hop, the letter growing into its capital, and
+  // a treat out of the oven (GAME-23d, GAME-23f)
+  --motion-hop: luna-hop var(--dur-enter) var(--ease-standard);
+  --motion-capital: luna-capital var(--dur-celebrate) var(--ease-springy);
+  --motion-bake: luna-bake var(--dur-celebrate) var(--ease-springy) both;
+  // … and its picture's cookies, rolling along their belt (GAME-23h)
+  --motion-ride: luna-ride calc(var(--dur-loop) * 2) linear infinite;
+  --motion-turn: luna-turn calc(var(--dur-loop) * 2) linear infinite;
 
   // stacking
   @each $name, $z in p.$z {
@@ -252,7 +268,7 @@ $text-pairs: (
   @each $name, $ms in p.$duration {
     --dur-#{$name}: 0ms;
   }
-  @each $name in (pop, wobble, glow, float, sway, twinkle, squish, shimmer, swirl, sheen, halo, pearl-glow, petal-fall, grow-in, burst, talk, blink, open, glide-in, glide-out, roll-in, roll-in-words) {
+  @each $name in (pop, wobble, glow, float, sway, twinkle, squish, shimmer, swirl, sheen, halo, pearl-glow, petal-fall, grow-in, burst, talk, blink, open, glide-in, glide-out, roll-in, roll-in-words, hop, capital, bake, ride, turn) {
     --motion-#{$name}: none;
   }
 }

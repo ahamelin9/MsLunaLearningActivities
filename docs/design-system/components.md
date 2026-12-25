@@ -97,7 +97,7 @@ calls the game's `reveal`, and the answer's piece takes `revealed` until it's
 chosen: Letter Jar's letters still to catch, Bubble Sounds' bubbles with the
 sound, Letter Cookies' cookie and the jar letters (edge only, keeping their own
 colours), Muddled Cards' pair tried again (face down), the next word's tile in
-Words Off the Page, the hunted word in Story Corner, and the right Choice in
+Sentence Bakery (then its first word, and its end mark), the hunted word in Story Corner, and the right Choice in
 What's Missing?, Treasure Path, Story Corner's question and every lesson
 (`choiceState(…, revealed)`). Luna says a reveal line instead of another
 "try again".

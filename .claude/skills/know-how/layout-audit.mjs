@@ -29,6 +29,9 @@
 //
 //   node .claude/skills/know-how/layout-audit.mjs [port=5199] [grade=0|1|2|3]
 //
+// A game still being built isn't on the shelf (src/dev/unfinished.ts): add
+// `game=sentence-bakery` to look at only its start page and first round.
+//
 // OPS-21: the sizes run at once, each on its own page, and each size's report
 // says how many screens it checked. Playing Lesson 1 through, a choice counts
 // as answered as soon as it shows wrong or right, so a wrong one costs a
@@ -55,6 +58,7 @@ const GRADE_IDS = ['kindergarten', 'grade1', 'grade2', 'grade34'];
 const GRADE_NAMES = ['K', '1st', '2nd', '3rd & 4th'];
 if (!GRADE_IDS[grade]) throw new Error(`grade ${positional[1]}: use 0 (K), 1, 2 or 3 (3rd & 4th)`);
 const url = `http://localhost:${port}/`;
+const unfinished = process.argv.find(a => a.startsWith('game='))?.slice(5);
 const SIZES = sizesFrom(process.argv);
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -232,6 +236,26 @@ async function auditSize(size) {
   await page.evaluateOnNewDocument(() => {
     window.speechSynthesis.speak = () => {};
   });
+  if (unfinished) {
+    await page.evaluateOnNewDocument(g => localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g })), GRADE_IDS[grade]);
+    await page.goto(`${url}?game=${unfinished}`, { waitUntil: 'networkidle0' });
+    await page.click(at('open-reading'));
+    const go = `${at('own-start')} [data-shot$="-go"]`;
+    await page.waitForSelector(go);
+    await wait(900);
+    const screens = [await page.evaluate(audit, { screen: `${unfinished}, start`, midRound: true, must: go })];
+    await page.click(go);
+    await page.waitForSelector(at('shell-play'));
+    await wait(1200);
+    screens.push(await page.evaluate(audit, { screen: `${unfinished}, round 1`, midRound: true, mayScroll }));
+    await browser.close();
+    out.push(`\n=== ${width}×${height}, grade ${GRADE_NAMES[grade]}`);
+    for (const { screen, problems } of screens) {
+      failing += problems.filter(p => !p.stage).length;
+      out.push(`${problems.some(p => !p.stage) ? '❌' : problems.length ? '  ' : '✅'} ${screen}`, ...problems.map(p => `     ${p.stage ? '(stage) ' : ''}${p.text}`));
+    }
+    return { out, failing };
+  }
   await page.goto(url, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle0' });

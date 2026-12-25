@@ -79,17 +79,7 @@ if (only !== '22b') {
   await untilState(page, '[data-shot="stage"] button[data-kind]', 'right', 'treasure-right', 400);
   await page.close();
 
-  // Words Off the Page: every word tapped onto the page in the shelf's order
-  page = await open('Words Off');
-  for (let i = 0; i < 8; i++) {
-    const tiles = await page.$$('[data-shot="stage"] button:not([aria-label]):not([data-variant])');
-    if (!tiles.length) break;
-    await tiles[0].click();
-    await wait(350);
-  }
-  await wait(500);
-  await shot(page, 'words-placed');
-  await page.close();
+  // Sentence Bakery's moments: bakery-shot.mjs
 
   // Story Corner: read to the end, then the word hunt
   page = await open('Story Corner');

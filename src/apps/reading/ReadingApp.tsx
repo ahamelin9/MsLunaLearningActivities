@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { GradeLevel } from '../../types/reading';
 import type { UserProgress } from '../../types/user';
 import type { AnyGameDef } from './engine/types';
@@ -12,7 +12,7 @@ import { Hub } from './pages/Hub/Hub';
 import { Shelf } from './pages/Shelf/Shelf';
 import { GameShell } from './engine/GameShell/GameShell';
 import { lessonNumbers, lessonsFor, lessonStates, nextInSkill, type LessonState } from './engine/lessons';
-import { gamesFor, surprisePick } from './games';
+import { gamesFor, getGame, surprisePick } from './games';
 
 interface ReadingAppProps {
   progress: UserProgress;
@@ -46,6 +46,18 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
 
   const currentGrade = progress.selectedGrade;
   const lessons = useMemo(() => (currentGrade ? lessonsFor(currentGrade) : []), [currentGrade]);
+
+  // straight to a game, `/?game=sentence-bakery`, one still being built too
+  // (src/dev/unfinished.ts): dev only, so the production build drops it
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const id = new URLSearchParams(location.search).get('game');
+    if (!id) return;
+    void import('@/dev/unfinished').then(({ UNFINISHED }) => {
+      const game = getGame(id) ?? UNFINISHED.find(g => g.id === id);
+      if (game) setActiveGame({ game, autoStart: false, difficulty: 2 });
+    });
+  }, []);
 
   const handleSelectGrade = (grade: GradeLevel) => {
     storageService.setGrade(grade);

@@ -58,7 +58,7 @@ export function SpeechBubble({
         ) : (
           <p className={styles.line}>{children}</p>
         )}
-        {onClue && <ChunkyButton variant="accent" icon="ear" onClick={onClue}>{clueText}</ChunkyButton>}
+        {onClue && <ChunkyButton variant="accent" icon="ear" className={styles.clue} onClick={onClue}>{clueText}</ChunkyButton>}
       </div>
     </div>
   );

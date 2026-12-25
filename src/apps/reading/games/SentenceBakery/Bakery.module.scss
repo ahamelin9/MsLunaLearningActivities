@@ -1,0 +1,315 @@
+// The bakery's own pieces (GAME-23c), from the look Alex picked: the awning,
+// the word cookies, the belt they ride on, the counter and the batch's spots.
+// A cookie is a game piece in the one answer language (components.md): at least
+// the answer size, right in the right edge, wrong in the try-again red.
+
+@use 'styles/mixins' as *;
+
+// ---------- the awning, across the top of the shop ----------
+.awning {
+  --stripe: var(--space-16);
+
+  position: relative;
+  z-index: var(--z-raised);
+  flex: none;
+  align-self: stretch;
+  height: var(--space-10);
+  // shaded toward its hem, so the cream stripes show on the cream stage
+  background:
+    linear-gradient(transparent 25%, var(--illo-shadow)),
+    repeating-linear-gradient(90deg, var(--illo-bakery-awning) 0 var(--stripe), var(--illo-bakery-awning-2) var(--stripe) calc(var(--stripe) * 2));
+  // each stripe ends in a scallop
+  mask:
+    radial-gradient(circle at 50% 0, var(--ink) calc(var(--stripe) / 2 - var(--border-hair)), transparent calc(var(--stripe) / 2)) 0 100% / var(--stripe) calc(var(--stripe) / 2) repeat-x,
+    linear-gradient(var(--ink) 0 0) 0 0 / 100% calc(var(--space-10) - var(--stripe) / 2 + var(--border-hair)) no-repeat;
+
+  @include bp(short) {
+    --stripe: var(--space-12);
+
+    height: var(--space-8);
+  }
+}
+
+// ---------- a word cookie ----------
+.cookie {
+  position: relative;
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // the dough is drawn under the word, to its size (Dough/)
+  min-width: calc(var(--target-answer) + var(--space-2));
+  height: calc(var(--target-answer) + var(--space-2));
+  padding: 0 var(--cookie-side);
+  border: 0;
+  border-radius: var(--radius-stage);
+  background: none;
+  color: var(--illo-bakery-word);
+  font: var(--cookie-font);
+  font-family: var(--font-read);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform var(--dur-tap) var(--ease-standard);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+button.cookie {
+  cursor: pointer;
+
+  &:active {
+    --cookie-deep: var(--ledge-small);
+
+    transform: translateY(var(--press-depth));
+  }
+}
+
+// the end mark's: round, and a period larger
+.cookie[data-mark] {
+  width: calc(var(--target-answer) + var(--space-2));
+  padding: 0;
+  border-radius: var(--radius-chip);
+  font: var(--text-answer-word);
+  font-weight: 700;
+
+  // … and up on the words' own line
+  &[data-mark='.'] {
+    padding-bottom: var(--space-10);
+    font: var(--text-answer-letter);
+  }
+}
+
+// Luna is saying this word
+.cookie[data-state='reading'] {
+  --cookie-edge: var(--action);
+  --cookie-ring: var(--action);
+
+  transform: translateY(calc(var(--space-1) * -1));
+}
+
+// after a miss, one that goes back to the counter
+.cookie[data-state='wrong'] {
+  --cookie-edge: var(--try-again-edge);
+  --cookie-ledge: var(--try-again-edge);
+}
+
+// the sentence is built
+.cookie[data-state='right'] {
+  --cookie-edge: var(--right);
+  --cookie-ledge: var(--right);
+}
+
+// FB-2: tap this one next. A dashed ring off its edge, so it shows on the
+// dough and the counter alike, and the glow under it
+.cookie[data-state='revealed'] {
+  outline: var(--border-thick) dashed var(--action);
+  outline-offset: var(--focus-offset);
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    animation: var(--motion-glow);
+  }
+}
+
+// the capital step (GAME-23d, Alex's pick): each cookie in turn hops …
+.cookie[data-state='hop'] {
+  z-index: var(--z-raised);
+  animation: var(--motion-hop);
+
+  // … or, when nothing may hop, is ringed and raised
+  :global([data-reduced-motion]) & {
+    --cookie-edge: var(--action);
+    --cookie-ring: var(--action);
+
+    transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+// … and the first letter grows into its capital, marked in the capital's colour
+.letter {
+  display: inline-block;
+  transform-origin: 50% 80%;
+
+  &[data-part] {
+    border-radius: var(--radius-tag);
+    background: var(--part);
+    box-shadow: inset 0 calc(var(--ledge-small) * -1) 0 var(--part-edge);
+    color: var(--ink);
+  }
+
+  &[data-state='growing'] {
+    position: relative;
+    z-index: var(--z-raised);
+    animation: var(--motion-capital);
+  }
+}
+
+// ---------- the belt ----------
+.line {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  // the belt's height under the cookies
+  padding-bottom: var(--space-8);
+}
+
+.row {
+  position: relative;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--cookie-gap);
+  min-height: calc(var(--target-answer) + var(--space-2));
+}
+
+// as wide as its row and a roller at each end, rolling along as it grows
+.belt {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, max(calc(var(--space-16) * 5), calc(var(--row) + var(--space-16))));
+  height: var(--space-10);
+  border-radius: var(--radius-chip);
+  background: repeating-linear-gradient(90deg, var(--illo-bakery-belt) 0 var(--space-6), var(--illo-bakery-belt-seam) var(--space-6) calc(var(--space-6) + var(--space-1)));
+  background-position-x: calc(var(--row) * -1);
+  box-shadow:
+    inset 0 var(--ledge-medium) 0 var(--illo-bakery-belt-top),
+    inset 0 calc(var(--ledge-medium) * -1) 0 var(--illo-bakery-belt-foot);
+  transform: translateX(-50%);
+  transition:
+    width var(--dur-emphasis) var(--ease-soft-spring),
+    background-position var(--dur-emphasis) var(--ease-standard);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--space-6);
+    height: var(--space-6);
+    margin-top: calc(var(--space-6) / -2);
+    border: var(--border-thick) solid var(--illo-bakery-belt-seam);
+    border-radius: var(--radius-chip);
+    background: repeating-conic-gradient(var(--illo-bakery-roller) 0 12.5%, var(--illo-bakery-roller-2) 12.5% 25%);
+    transform: rotate(var(--turn));
+    transition: transform var(--dur-emphasis) var(--ease-standard);
+  }
+
+  &::before { left: var(--space-2); }
+  &::after { right: var(--space-2); }
+}
+
+// ---------- the counter ----------
+// it and the scene over the belt share the height evenly whatever is in them,
+// so the belt never moves
+.counter {
+  flex: 1 1 0;
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: var(--space-4) var(--target-gap);
+  min-height: calc(var(--target-answer) * 2);
+  padding: var(--space-4);
+  border-top: var(--ledge-large) solid var(--soil-deep);
+  background: var(--soil);
+  color: var(--ink);
+}
+
+// where a cookie waits, and the empty spot it leaves
+.place {
+  position: relative;
+  display: inline-grid;
+  border-radius: var(--radius-stage);
+  background: var(--illo-shadow);
+
+  > * { grid-area: 1 / 1; }
+
+  &[data-mark] {
+    border-radius: var(--radius-chip);
+  }
+}
+
+// the cookie's word, unseen, so the spot is always its cookie's size
+.ghost {
+  visibility: hidden;
+  min-width: calc(var(--target-answer) + var(--space-2));
+  height: calc(var(--target-answer) + var(--space-2));
+  padding: 0 var(--cookie-side);
+  font: var(--cookie-font);
+  font-family: var(--font-read);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// ---------- the batch ----------
+.batch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.batch-name {
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.spots {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+// … and what the five of them bake
+.bakes {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.batch-treat {
+  flex: none;
+  width: var(--space-10);
+  // its shadow's room is under the row's line
+  margin-block: calc(var(--space-1) * -1);
+
+  &[data-state='baked'] {
+    animation: var(--motion-pop);
+  }
+}
+
+.spot {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: var(--border-regular) dashed var(--soil-deep);
+  border-radius: var(--radius-chip);
+  color: var(--right-ink);
+
+  &[data-state='now'] {
+    border: var(--border-thick) solid var(--action);
+  }
+
+  &[data-state='star'],
+  &[data-state='done'] {
+    border: var(--border-regular) solid var(--right);
+    background: var(--right);
+    animation: var(--motion-pop);
+  }
+
+  // it took more than one try: baked all the same, without the star
+  &[data-state='done'] {
+    background: var(--right-soft);
+    color: var(--right-text);
+  }
+}

@@ -2,7 +2,7 @@
 // Does everything we wrote fit on the screen? (CUR-4, GAME-5, GAME-9)
 //
 //   node .claude/skills/know-how/fit-check.mjs [port=5199] [what=all] [sizes] [only=Words]
-//     what:  lessons | stories | sentences | passages | all
+//     what:  lessons | stories | passages | all
 //     sizes: 1180x820,820x1180,1024x768,744x1133 (the default: all four iPads)
 //     only:  just the lessons with these words in their title
 //
@@ -11,7 +11,8 @@
 // before anyone sees it. This shows each item on its own: in the page's own
 // modules it narrows the pool to that one item, then opens it for real.
 //   - In a lesson: every story and sentence round, and the longest other round.
-//   - In Story Corner and Words Off the Page: every story and sentence, at its tier.
+//   - In Story Corner: every story, at its tier (Sentence Bakery's sentences:
+//     bakery-play-check, fit).
 //   - In Treasure Path: every passage with its longest statement, as both kinds.
 // It fails if anything scrolls mid-round or runs past the screen or the stage, and
 // names each one, since the fix is usually a line of writing.
@@ -23,7 +24,7 @@ import { measure } from './fit-measure.mjs';
 
 const args = process.argv.slice(2);
 const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
-const what = args.find(a => /^(lessons|stories|passages|sentences|all)$/.test(a)) ?? 'all';
+const what = args.find(a => /^(lessons|stories|passages|all)$/.test(a)) ?? 'all';
 const SIZES = (args.find(a => /^\d+x\d+/.test(a)) ?? '1180x820,820x1180,1024x768,744x1133').split(',').map(s => s.split('x').map(Number));
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -151,7 +152,6 @@ for (const [W, H] of SIZES) {
       await release(list);
     };
     if (wants('stories')) await oneByOne('MINI_STORIES', 'Story Corner', 'tier', grade + 1, 'title');
-    if (wants('sentences')) await oneByOne('SENTENCES', 'Words Off the Page', 'tier', grade + 1, 'text');
 
     if (wants('passages')) {
       await hold('PASSAGES');

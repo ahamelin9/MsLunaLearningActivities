@@ -8,6 +8,8 @@
 //   import { lessonCard, allLessonCards, lessonCount } from './library.mjs';
 //   await (await lessonCard(page, 0)).click();               // the first lesson in lessonsFor(grade)
 //   await (await lessonCard(page, 'Sight Words 2')).click(); // or by its title
+//
+// `startGame(page)` goes from any game's start page into its first round.
 
 const SKILL = '[data-shot="skill-card"]';
 const KEY = 'ms_luna_learning_progress_v1';
@@ -80,6 +82,20 @@ export async function allLessonCards(page, read = el => ({ label: el.getAttribut
     await wait(150);
   }
   return titles.filter(t => byTitle.has(t)).map(t => byTitle.get(t));
+}
+
+/**
+ * From a game's start page into its first round: Play, or the game's own start
+ * button (its data-shot ends in "-go"), past how to play if it has one.
+ */
+export async function startGame(page) {
+  const go = '[data-shot="play"], [data-shot="own-start"] [data-shot$="-go"]';
+  await page.waitForSelector(go);
+  await page.click(go);
+  await page.waitForSelector('[data-shot="stage"], [data-shot="howto-skip"]');
+  const skip = await page.$('[data-shot="howto-skip"]');
+  if (skip) await skip.click();
+  await page.waitForSelector('[data-shot="stage"]');
 }
 
 /** A lesson card's state, read from its data-state: done, locked or next. */

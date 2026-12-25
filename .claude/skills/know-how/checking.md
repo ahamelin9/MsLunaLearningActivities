@@ -113,6 +113,14 @@ lessons at the four iPads (it was 26½), about 3 min at the phones, 22 s at
 `slow` and waits for `--all`, where it no longer sets the pace (tooling.md,
 "A browser check takes half an hour").
 
+**`voice:audit` since GAME-23c** (2026-12-24): about 1¾ min for some 22,600
+lines at three speeds (it was 5½ to 8). Nearly all of it was waiting for one
+line to end before the next, so it now starts four processes for each speed,
+and each plays every fourth line. Rounds are dealt at random, so all of them
+deal from one seed, and it fails if any two made different lists, if a part
+dies, or if the parts don't add up to every line. Taking two sentences'
+clips out of a copy made it fail with those two, at all three speeds.
+
 **A failure in `--all` that its own check doesn't show alone.** Rerun it
 by name before believing it. Two kinds came up (2026-12-02):
 - *A fixed wait under load.* With four browser checks at once, Luna's next
@@ -124,6 +132,35 @@ by name before believing it. Two kinds came up (2026-12-02):
   it was the right one. Pick the answer from the round's data, or try again
   on the next round; `--runs 20` (where a check has it) shows a 1-in-10
   failure.
+
+More from GAME-23g's run (2026-12-24):
+- *The countdown under load.* A page stalled for half a minute runs a 1st or
+  2nd grade round's countdown out, so a play of right answers ends on "9 of
+  10". A check that isn't about time stops the clock (`bakery-page.mjs`,
+  `stopClock`), and says what Luna said in a round it lost, so the log names
+  the cause.
+- *Measured too soon.* `bakery-fit-check` measured Build & fix's big line the
+  moment it appeared, still small, and passed. On a busy machine it had time
+  to grow, and failed: it really did run onto the belt. When a check fails
+  only under load, look at the settled screen before calling it a flake.
+- *A count that depends on the word.* `blend-gap-check` wanted two gaps, and
+  "ax" has only two sounds. Count from what was dealt.
+- *A mistake that's right.* A check that errs on purpose by reversing a
+  sentence got "Owls silently hunt.", which the game accepts, and waited for
+  a miss that never came. Pick the wrong answer with the game's own rules
+  (`bakery-page.mjs`, `wrongOrder`).
+- *Every page of a check timing out as it opens* (GAME-23h). "Navigation
+  timeout of 30000 ms" on nearly every line, on an awake Mac, is too many
+  pages loading at once from a server that has only just started, not the
+  game. The bakery's three checks asked for about 40; `bakery-page.mjs` now
+  loads four at a time, each one's 30 seconds starting on its turn. Do the
+  same in a new check that opens many pages.
+- *Cut off, with nothing overflowing* (GAME-23h). A name on the bakery's shelf
+  lost its last letter in a shot while the check said it fit: it was centered,
+  so half ran past the left, which `scrollWidth` leaves out, and the next
+  place was painted over the right. Measure the words themselves (a `Range`'s
+  `getClientRects()`) against their place, and put the longest there is in the
+  check: the longest names weren't on its shelf either.
 
 A change to one area is quick (2026-11-30, measured): a kit component
 (`Chip`) 34 s; a lesson (`RhymeMatch`) 16 s; a game (`WhatsMissing`) about
@@ -278,6 +315,7 @@ beside it, not on `document.body`.
   2 minutes a game ran out, and a play that "took" over 3 times its estimate
   loses a star (PRG-10), so there were no 3 stars to visit for.
 - **Fix:** none in the app. Open the lid and run the check again.
+  `caffeinate` doesn't help: a closed lid sleeps all the same.
   `ioreg -r -k AppleClamshellState | grep -m1 ClamshellState` says "Yes" when
   it's closed; `pmset -g log | grep -E " (Sleep|DarkWake)  " | tail` lists
   the sleeps.

@@ -31,8 +31,9 @@ Everything except colour ([colour.md](colour.md)). The values live in
 
 **Motion**
 - Motion is for feedback, celebration and drawing the eye.
-- Words a child is reading never move. Bubble Sounds is the one exception,
-  because the movement is the game.
+- Words a child is reading never move. Two exceptions: Bubble Sounds, because
+  the movement is the game, and Sentence Bakery's capital step, where every
+  cookie hops in turn to say "tap one" (GAME-23d).
 - Ambient loops are slow (4s or more) and pause during play.
 - A celebration may run up to 2.2s if it never blocks the next tap.
 - Luna's mouth (and the moon's) moves only while a clip plays.
@@ -173,9 +174,12 @@ In code: `--target-answer`, `--target-chrome`, `--target-gap` and
 - **The shared animations:** pop, wobble, glow, float, sway, twinkle, squish,
   shimmer, petal-fall, grow-in, burst (sparks out of a found "?", DES-22b),
   talk, blink (Luna's eyes, DES-15), open (an
-  app window opening from the home screen, DES-9a), and glide-in and glide-out
-  (the milestone moon arriving from the top corner and leaving, DES-17). Each is a `--motion-*`
-  role, used as `animation: var(--motion-pop)`.
+  app window opening from the home screen, DES-9a), glide-in and glide-out
+  (the milestone moon arriving from the top corner and leaving, DES-17), and
+  Sentence Bakery's hop (a cookie's turn), capital (a letter growing into its
+  capital), bake (a treat rising out of the oven; GAME-23d, GAME-23f), and
+  ride and turn (its picture's cookies rolling along their belt; GAME-23h).
+  Each is a `--motion-*` role, used as `animation: var(--motion-pop)`.
 - **Luna's beak follows the voice:** the voice code reports when one of her
   clips starts and when the last one ends (`pronunciation.onSpeaking`, read
   through `useSpeaking()`), and the kit's Luna moves her beak only then.

@@ -1,0 +1,221 @@
+// The bakery case (GAME-23f): its button with the newest treats, the shelf in
+// the shop front (GAME-23h), and the case
+// in the kit's Modal, as on the look page: glass-front shelves, a treat
+// standing on each with its name on the shelf's edge. Roles and the space
+// scale only; the treats' colours are their own (Treat.module.scss).
+
+@use 'styles/mixins' as *;
+
+// ---------- the button ----------
+.strip {
+  gap: var(--space-3);
+}
+
+.newest {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.mini {
+  width: var(--space-10);
+}
+
+// ---------- in the shop front, under the awning ----------
+// a wooden window with a glass shelf, its sign on one side and "See all" on the
+// other, so the page keeps its height for the choices; an upright screen has
+// the room to put them under it
+.front {
+  @include press(var(--ledge-medium), var(--soil-deep));
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  padding: 0 0 var(--space-1);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--soil);
+  color: var(--ink);
+  font-family: var(--font-read);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.window {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  // the awning hangs over its top
+  padding-top: var(--space-2);
+  background: var(--well);
+
+  // two lines of a name, close, so its edge is straight and it isn't tall
+  .name {
+    min-height: var(--space-12);
+    // over its neighbours' edges: on a phone's scaled page a hairline showed between
+    margin-inline: calc(var(--border-hair) * -1);
+    padding: 0 0 var(--space-1);
+  }
+
+  .art { width: min(72%, calc(var(--space-16) + var(--space-3))); }
+
+  @include bp(short) {
+    .art { width: min(72%, var(--space-16)); }
+  }
+}
+
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) 0;
+  font: var(--text-label);
+}
+
+.how-many {
+  font: var(--text-display-s);
+}
+
+// it looks as pressable as it is: the whole window opens the case
+.see-all {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--card);
+  box-shadow: 0 var(--ledge-small) 0 var(--soil-deep);
+}
+
+@include bp(narrow) {
+  .front {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .window {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .sign {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+}
+
+// a phone's bigger words: the three newest, still one row
+[data-device='phone'] .window {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  .spot:nth-child(n + 4) { display: none; }
+}
+
+// ---------- the case ----------
+.panel {
+  --modal-width: calc(var(--space-16) * 14);
+}
+
+.note {
+  margin: 0;
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.case {
+  flex: none;
+  overflow: hidden;
+  border: var(--space-2) solid var(--soil);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.label {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  font: var(--text-label);
+  color: var(--accent-text);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// a phone's bigger words need wider places: three to a shelf, a season to a shelf
+[data-device='phone'] .shelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+[data-device='phone'] .seasons {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+}
+
+// it stands on the shelf, its foot over the edge
+.art {
+  position: relative;
+  z-index: var(--z-raised);
+  align-self: center;
+  width: min(80%, calc(var(--space-16) + var(--space-10)));
+  margin-bottom: calc(var(--space-1) * -1);
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  right: calc(var(--space-3) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: var(--text-label-small);
+}
+
+.name {
+  display: grid;
+  place-items: center;
+  // two lines of a long name, so every shelf's edge is straight
+  min-height: calc(var(--space-12) + var(--space-2));
+  padding: var(--space-1);
+  border-top: var(--ledge-small) solid var(--soil-deep);
+  background: var(--soil);
+  font: var(--text-label-small);
+  color: var(--ink);
+  text-align: center;
+}
+
+[data-device='phone'] .name {
+  min-height: var(--space-16);
+}
+
+// just baked: the treat and its name pop, never the shelf they stand on (with
+// it, the case showed round the place as a pale frame; Alex, 2026-12-24)
+.spot[data-state='fresh'] {
+  .art,
+  .words {
+    animation: var(--motion-pop);
+  }
+}

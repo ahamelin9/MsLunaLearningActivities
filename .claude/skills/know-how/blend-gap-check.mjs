@@ -81,7 +81,10 @@ await page.waitForSelector(at('play'));
 await page.click(at('play'));
 await page.waitForSelector(at('stage'));
 
-/** The clips since `from`, and the wait between each sound and the next. */
+/**
+ * The clips since `from`, and the wait between each sound and the next. `whole`:
+ * a word's sounds all played in a row ("ax" has two sounds and so one wait).
+ */
 async function gaps(from) {
   const plays = await page.evaluate(m => window.__plays.filter(p => p.t0 >= m), from);
   const out = [];
@@ -89,7 +92,8 @@ async function gaps(from) {
     const [a, b] = [plays[i - 1], plays[i]];
     if (/^\//.test(a.what) && /^\//.test(b.what) && a.end) out.push({ pair: `${a.what}→${b.what}`, ms: Math.round(b.t0 - a.end) });
   }
-  return { plays: plays.map(p => p.what), out };
+  const sounds = plays.filter(p => /^\//.test(p.what)).length;
+  return { plays: plays.map(p => p.what), out, whole: sounds >= 2 && out.length === sounds - 1 };
 }
 const near = ms => Math.abs(ms - want) <= 45;
 
@@ -99,7 +103,7 @@ await wait(9000);
 const line = await gaps(start);
 ok(
   `the round's line: each sound starts about ${want} ms after the one before`,
-  line.out.length >= 2 && line.out.every(g => near(g.ms)),
+  line.whole && line.out.every(g => near(g.ms)),
   line.out.map(g => `${g.pair} ${g.ms} ms`).join(', ') || line.plays.join(' · ')
 );
 
@@ -110,7 +114,7 @@ await wait(5000);
 const row = await gaps(mark);
 ok(
   `"Hear the sounds in a row": each sound starts about ${want} ms after the one before`,
-  row.out.length >= 2 && row.out.every(g => near(g.ms)),
+  row.whole && row.out.every(g => near(g.ms)),
   row.out.map(g => `${g.pair} ${g.ms} ms`).join(', ') || row.plays.join(' · ')
 );
 

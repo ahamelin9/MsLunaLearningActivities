@@ -1,0 +1,97 @@
+// The end of a bake (GAME-23c), on the done screen: the title, how many were
+// right the first time, the treats it baked and the case (GAME-23f);
+// on the right, the sentences to look at again, in a list that scrolls. Laid
+// out as Comma Train's end. Roles and the space scale only.
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  font-family: var(--font-read);
+  color: var(--ink);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font: var(--text-display-l);
+  animation: var(--motion-pop);
+}
+
+.first {
+  margin: 0;
+  font: var(--text-read);
+}
+
+.count {
+  font: var(--text-display-m);
+}
+
+// what each batch baked, with its name
+.treats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.treat {
+  width: calc(var(--space-16) + var(--space-6));
+  font: var(--text-label-small);
+  animation: var(--motion-pop);
+}
+
+[data-device='phone'] .treat {
+  width: calc(var(--space-16) * 2);
+}
+
+// ---------- the sentences to look at again ----------
+.review {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+.label {
+  margin: 0;
+  font: var(--text-tag);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.none {
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+}
+
+.again {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  font: var(--text-label);
+  font-weight: 400;
+}

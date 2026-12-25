@@ -3,8 +3,8 @@
 // at each of its levels too (GAME-13a). Plays each of
 // the 8 games at every grade and dial with no browser, reads what each round is
 // about, and fails if anything comes back before its whole pool has been dealt.
-// Words Off the Page, Treasure Path and Story Corner hold two plays of their
-// own, so the next play is all new (CUR-17a–c).
+// Sentence Bakery, Treasure Path and Story Corner hold two plays of their own,
+// so the next play is all new (CUR-17a–c; GAME-23b's 60 sentences a set).
 // Then every lesson (CUR-12): 20 rounds a play (a story lesson 5 stories of 4
 // questions, CUR-22a), every question once before any comes again, never the
 // same one twice in a row, a question missed back in the next play, and "about
@@ -64,7 +64,8 @@ const TARGETS = {
   'bubble-sounds': r => [r.letter.letter],
   'feed-luna': r => [r.answer.toUpperCase()],
   'memory-match': r => [...new Set(r.cards.map(c => c.pair))],
-  'build-sentence': r => [r.sentence.text],
+  // a fresh save's setup: Build it, short sentences (GAME-23c)
+  'sentence-bakery': r => [r.sentence.text],
   'whats-missing': r => [r.missing.word],
   // each stone asks two questions about one passage (CUR-15): the passage
   // counts once, on its first question
@@ -104,10 +105,10 @@ const ABOUT_20 = [16, 24];
 const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [10, 10] };
 /**
  * Games whose pool holds two plays of its own at every grade and dial, so the
- * next play is all new (CUR-17a–c): Words Off the Page 40 sentences a tier,
+ * next play is all new (CUR-17a–c): Sentence Bakery 60 sentences a grade and length,
  * Treasure Path 20 passages a grade, Story Corner 18 stories at a tier and below.
  */
-const TWO_PLAYS = ['build-sentence', 'treasure-read', 'story-time'];
+const TWO_PLAYS = ['sentence-bakery', 'treasure-read', 'story-time'];
 
 for (const game of GAMES) {
   const targets = TARGETS[game.id];

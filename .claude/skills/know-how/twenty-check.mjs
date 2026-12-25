@@ -3,14 +3,14 @@
 //
 //   node .claude/skills/know-how/twenty-check.mjs [port=5199]
 //
-// Needs Vite running on the port. Opens each of the 8 games and every lesson at
+// Needs Vite running on the port. Opens every game and every lesson at
 // each grade, as a child would, and reads what the bar says at the first round
 // ("Round 1 of 20"). It lists each one with its count and fails any under 20,
 // since the teacher reads the bar as how many questions a play has.
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
-import { lessonCard } from './library.mjs';
+import { lessonCard, startGame } from './library.mjs';
 
 const port = process.argv.slice(2).find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -49,8 +49,7 @@ const barCount = async tile => {
   await tile.evaluate(e => e.scrollIntoView({ block: 'center' }));
   await tile.click();
   await page.waitForSelector(at('shell-intro'));
-  await page.click(at('play'));
-  await page.waitForSelector(at('stage'));
+  await startGame(page);
   await wait(600);
   const said = await page.evaluate(() => document.body.innerText.match(/Round\s+\d+\s+of\s+(\d+)/i)?.[0] ?? null);
   await page.click(at('shell-back'));

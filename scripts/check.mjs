@@ -48,6 +48,7 @@ const CHECKS = [
   { name: 'passage-check', cmd: kh('passage-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}TreasureRead/`] },
   { name: 'story-check', cmd: kh('story-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}StoryTime/`] },
   { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaTrain/commaRules.ts`, `${GAMES}CommaTrain/rounds.ts`, `${ENGINE}deck.ts`] },
+  { name: 'bakery-check', cmd: kh('bakery-check.mjs'), on: [`${DATA}bakerySentences.ts`, `${GAMES}SentenceBakery/treats.ts`, `${GAMES}SentenceBakery/lines.ts`, `${KNOW_HOW}/bakery-orders.mjs`] },
   { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${GAMES}WordQuest/quest.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
   { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`, `${DATA}grade34/mainIdeaLevel2.ts`] },
   // Boat Race's rules in Node: the river, the moves, the boxes' odds, the questions dealt
@@ -71,10 +72,10 @@ const CHECKS = [
   { name: 'icon-check', browser: true, cmd: kh('icon-check.mjs', 'PORT'), on: ['index.html', 'gate.html', 'public/icon', 'public/apple-touch-icon', 'public/manifest.webmanifest'] },
   { name: 'achievements-check', browser: true, cmd: kh('achievements-check.mjs', 'PORT'), on: [`${DATA}achievements.ts`, `${UTILS}storage.ts`, `${OS}TrophyModal/`] },
   { name: 'streak-check', browser: true, cmd: kh('streak-check.mjs', 'PORT'), on: [`${UTILS}storage.ts`] },
-  { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`] },
+  { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`, `${GAMES}SentenceBakery/readWords.ts`] },
   { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
-  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
+  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}SentenceBakery/save.ts`, `${GAMES}SentenceBakery/BakeryCase.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
   { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
   { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
@@ -85,7 +86,7 @@ const CHECKS = [
   { name: 'cheatsheet-check', browser: true, cmd: kh('cheatsheet-check.mjs', 'PORT'), on: [`${OS}CheatSheet/`, `${ENGINE}lessons.ts`, `${ENGINE}buckets.ts`] },
   { name: 'game-tag-check', browser: true, cmd: kh('game-tag-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${DATA}readingCurriculum.ts`, `${KIT}Chip/`, `${KIT}Tile/`, `${PAGES}Hub/`, `${OS}CheatSheet/`] },
   { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, `${APP}ReadingApp.tsx`] },
-  { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`] },
+  { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`, `${GAMES}index.ts`, `${GAMES}SentenceBakery/rounds.ts`, `${DATA}bakerySentences.ts`] },
   { name: 'practice-check', browser: true, slow: true, cmd: kh('practice-check.mjs', 'PORT'), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] },
   { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
   { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
@@ -127,10 +128,19 @@ const CHECKS = [
   // the start screen and its save, a round of each level with its misses, the
   // end, the tickets and a new car, the class train and Start a new train
   { name: 'comma-train-check', browser: true, cmd: kh('comma-train-check.mjs', 'PORT'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  // Sentence Bakery in three parts, each about a minute: the start page, each way
+  // to play with its misses, the countdown and the end; nine whole plays and the
+  // case; how to play, a round and all 360 sentences fitting at five sizes
+  { name: 'bakery-play-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=start,cookies,round,other,fix,which,timer,end'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  { name: 'bakery-plays-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=plays,case'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`, `${GAMES}shared/seasons.ts`] },
+  { name: 'bakery-fit-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=front,fit'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${KIT}HowTo/`, `${KIT}Choice/`, 'src/styles/'] },
   // the power-up key (GAME-17): its table from the start page and the perch,
   // matching each 3rd & 4th game's rules, heard, and the game waiting while it's open
   // how to play, step by step (GAME-18a): the bar, Back, Next and Skip, each line heard, nothing real shown
-  { name: 'howto-check', browser: true, cmd: kh('howto-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords`, `${GAMES}CommaTrain/`, `${DATA}grade34/commas`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL, `${DATA}grade34/mainIdea`] },
+  { name: 'howto-check', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=grade34'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords`, `${GAMES}CommaTrain/`, `${DATA}grade34/commas`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL, `${DATA}grade34/mainIdea`] },
+  { name: 'howto-bakery-build', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=build'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
+  { name: 'howto-bakery-fix', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=fix'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
+  { name: 'howto-bakery-which', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=which'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'powerup-key-check', browser: true, cmd: kh('powerup-key-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${GAMES}CommaTrain/`, `${KIT}KeyTable/`, SHELL, `${DATA}grade34/kindsOfWords.ts`] },
   { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV', 'PORT'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
 ];

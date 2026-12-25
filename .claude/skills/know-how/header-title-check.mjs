@@ -27,6 +27,7 @@
 import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { startGame } from './library.mjs';
 import { sizesFrom, viewportFor } from '../../../scripts/ui/sizes.mjs';
 
 const args = process.argv.slice(2);
@@ -96,8 +97,7 @@ async function visit(page, index, shot) {
   await tiles[index].click();
   await page.waitForSelector(at('shell-intro'));
   await wait(600);
-  await page.click(at('play'));
-  await page.waitForSelector(at('shell-play'));
+  await startGame(page);
   await wait(1200);
   const read = await page.evaluate(readHeader);
   if (shot) await (await page.$('header')).screenshot({ path: shot });

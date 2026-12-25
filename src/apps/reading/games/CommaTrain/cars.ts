@@ -5,7 +5,7 @@
 // Race's boats carry their animals.] No React and no save here (save.ts
 // keeps the cars won), so the voice inventory can read the cars' names.
 
-export type Season = 'fall' | 'winter' | 'spring' | 'summer';
+import { seasonOf, type Season } from '../shared/seasons';
 
 export interface Car {
   id: string;
@@ -42,12 +42,6 @@ export const FIRST_CAR = 'apple';
 export const TICKETS_PER_CAR = 10;
 
 export const SEASON_NAME: Record<Season, string> = { fall: 'Fall only', winter: 'Winter only', spring: 'Spring only', summer: 'Summer only' };
-
-/** The season of a date: fall September to November, winter December to February, and so on. */
-export function seasonOf(date: Date): Season {
-  const m = date.getMonth();
-  return m >= 8 && m <= 10 ? 'fall' : m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : 'summer';
-}
 
 /** A car not on the train yet, at random, a seasonal one only in its season; none when all that can be are on. */
 export function nextCar(on: string[], date: Date = new Date(), rand: () => number = Math.random): Car | null {

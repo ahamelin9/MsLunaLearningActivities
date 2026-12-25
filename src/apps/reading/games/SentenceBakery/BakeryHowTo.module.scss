@@ -1,0 +1,133 @@
+// Sentence Bakery's how-to steps (GAME-23g): the round's own pieces, a little
+// closer together, filling the steps' stage. Roles and the space scale only;
+// the motion is the shared pop, hop and bake.
+
+@use 'styles/mixins' as *;
+
+.shop {
+  --cookie-font: var(--text-answer-word);
+  --cookie-side: var(--space-5);
+  --cookie-gap: var(--space-2);
+
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+
+  @include bp(narrow) {
+    --cookie-font: var(--text-display-l);
+    --cookie-side: var(--space-3);
+  }
+
+  // the counter only as tall as its cookies
+  > [data-shot='bakery-counter'] {
+    flex: none;
+    align-self: center;
+    min-height: 0;
+    padding: var(--space-2) var(--space-6);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+}
+
+.lands {
+  display: inline-flex;
+  animation: var(--motion-pop);
+}
+
+// ---------- what a sentence needs ----------
+.look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.sentence {
+  margin: 0;
+  font: var(--text-answer-letter);
+  font-family: var(--font-read);
+}
+
+[data-device='phone'] .sentence {
+  font: var(--text-answer-word);
+  font-family: var(--font-read);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ---------- three ways it's written ----------
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--target-gap);
+  width: min(100%, calc(var(--space-16) * 10));
+}
+
+.way {
+  align-self: stretch;
+}
+
+.way-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+// ---------- the batch and its treat ----------
+.batch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+// it keeps the treat's room before it's baked, so nothing jumps
+.oven {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  width: calc(var(--space-16) * 4);
+  height: calc(var(--space-16) * 3 + var(--space-4));
+}
+
+.fresh {
+  width: calc(var(--space-16) * 2 + var(--space-8));
+  animation: var(--motion-bake);
+}
+
+.fresh-name {
+  font: var(--text-display-m);
+}
+
+// ---------- the case ----------
+.case {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, calc(var(--space-16) * 13));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--space-2) solid var(--soil);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  list-style: none;
+}
+
+[data-device='phone'] .case {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

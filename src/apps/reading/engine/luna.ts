@@ -107,13 +107,6 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
     ],
     missFirst: [{ text: 'Not a pair. But now you know where they live.', mood: 'think' }]
   },
-  'build-sentence': {
-    correct: [
-      { text: 'That sentence sounds just right!', mood: 'cheer' },
-      { text: 'Perfect order. Very tidy.', mood: 'happy' }
-    ],
-    missFirst: [{ text: 'Hmm, that reads a little wobbly. Try again.', mood: 'think' }]
-  },
   'whats-missing': {
     correct: [
       { text: 'You spotted it! Nothing gets past you.', mood: 'cheer' },
@@ -155,6 +148,17 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
   // Comma Train (GAME-13a): its own lines say each answer (games/CommaTrain/lines.ts); this is the shell's goodbye
   'comma-train': {
     finish: [{ text: 'All aboard for next time! Your class train is waiting.', mood: 'cheer' }]
+  },
+  // Sentence Bakery (GAME-23c): the rest of its lines are the game's own (games/SentenceBakery/lines.ts)
+  'sentence-bakery': {
+    correct: [
+      { text: 'That sentence sounds just right!', mood: 'cheer' },
+      { text: 'Yum! A fresh sentence, warm from the oven.', mood: 'happy' }
+    ],
+    finish: [
+      { text: 'The whole shop smells like fresh sentences! Thank you, baker.', mood: 'cheer' },
+      { text: 'Every sentence came out just right. What a day of baking!', mood: 'happy' }
+    ]
   }
 };
 

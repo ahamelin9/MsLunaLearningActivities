@@ -149,6 +149,39 @@
   100% { opacity: 0; transform: translate(60%, -120%) rotate(18deg); }
 }
 
+// Sentence Bakery's capital step (GAME-23d, Alex's pick): each word cookie in
+// turn hops and lands with a squash, so a child sees they can all be tapped
+@keyframes luna-hop {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(calc(-1 * var(--space-6))) rotate(-3deg); }
+  70% { transform: scale(1.05, 0.93); }
+}
+
+// … and the letter tapped grows, and is its capital as it lands
+@keyframes luna-capital {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(calc(-1 * var(--space-3))) scale(2.3); }
+}
+
+// Sentence Bakery's picture (GAME-23h): a cookie rolls from one end of its belt
+// to the other, coming and going at the ends. How far is each cookie's own
+@keyframes luna-ride {
+  0% { opacity: 0; transform: translateX(var(--roll-from)); }
+  12%, 88% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--roll-to)); }
+}
+
+@keyframes luna-turn {
+  from { transform: none; }
+  to { transform: rotate(var(--roll-turn)); }
+}
+
+// a treat out of the oven (GAME-23f): it rises into place
+@keyframes luna-bake {
+  0% { opacity: 0; transform: translateY(var(--space-10)) scale(0.3); }
+  100% { opacity: 1; transform: none; }
+}
+
 // Luna's eyes: a quick blink near the end of each slow loop (DES-15, as on the
 // round 2 Ms. Luna board)
 @keyframes luna-blink {

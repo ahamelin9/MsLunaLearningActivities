@@ -1,0 +1,32 @@
+// A treat's colours (GAME-23f), by name: each ink as a fill and as a line, for
+// treatArt.ts, from the illustration palette. The same in light and dark, like
+// every drawn thing; one not baked yet is a plain shape with a day and a night.
+
+.treat {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+$inks:
+  dough, dough-light, dough-edge, brown, brown-light, brown-edge, cocoa, cocoa-light, cocoa-edge,
+  pale, pale-light, pale-edge, velvet, velvet-light, velvet-edge, cream, cream-edge, blush, blush-edge,
+  butter, butter-edge, honey, honey-edge, sage, sage-edge, sky, sky-edge, lilac, lilac-edge, choc, choc-edge,
+  caramel, caramel-edge, orange, orange-light, orange-edge, berry, berry-edge, blue, blue-edge, red, red-edge,
+  leaf, leaf-edge, milk, milk-edge, wing-edge, banana, lime, comb, cheek;
+
+@each $ink in $inks {
+  .fill-#{$ink} { fill: var(--illo-treat-#{$ink}); }
+  .line-#{$ink} { stroke: var(--illo-treat-#{$ink}); }
+}
+
+// the two every drawing shares
+.fill-line { fill: var(--illo-line); }
+.line-line { stroke: var(--illo-line); }
+.fill-shine { fill: var(--illo-shine); }
+.line-shine { stroke: var(--illo-shine); }
+
+.shadow { fill: var(--illo-shadow); }
+
+.gone { fill: var(--illo-treat-gone); }
+.gone-top { fill: var(--illo-treat-gone-top); }

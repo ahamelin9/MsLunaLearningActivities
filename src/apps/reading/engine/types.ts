@@ -78,6 +78,8 @@ export interface GameApi {
   hintLevel: 0 | 1 | 2;
   /** the round is over, or an answer is being said; ignore further input */
   locked: boolean;
+  /** the round is won, and its answer has been said: a win that `waits` can show its "Next" button (GAME-23c) */
+  won: boolean;
   /**
    * Whether this round has had an answer yet (BUG-28). A round's opening
    * question, said on a timer, doesn't play once it has, so it never cuts off
@@ -104,13 +106,28 @@ export interface GameApi {
   answer: (opts: {
     correct: boolean;
     say?: SpeechPart[];
+    /**
+     * The game says the answer itself, in place of `say` (GAME-23c: a cookie
+     * lights as its word is read): it calls `done` when it's said, and the
+     * shell goes on after `atMost` ms anyway.
+     */
+    saying?: { run: (done: () => void) => void; atMost: number };
+    /** a win stays until the game calls `next()`, for its own "Next" button (GAME-23c) */
+    waits?: boolean;
     hint?: SpeechPart[];
     lunaLine?: string;
     delay?: number;
     reveal?: () => void;
   }) => void;
-  /** a small good beat inside a round, e.g. 2 of 4 letters found; `say` is said whole before Luna's line */
-  tick: (opts?: { lunaLine?: string; say?: SpeechPart[] }) => void;
+  /** goes on from a win that `waits`; before one, or a second time, it does nothing */
+  next: () => void;
+  /**
+   * a small good beat inside a round, e.g. 2 of 4 letters found; `say` is said
+   * whole before Luna's line. `fresh`: what comes next is a question of its
+   * own, so its misses count from none toward the hint and the reveal
+   * (GAME-23d: words, capital, end mark); `attempts` still counts the round's.
+   */
+  tick: (opts?: { lunaLine?: string; say?: SpeechPart[]; fresh?: boolean }) => void;
   /** let Luna speak out of turn */
   say: (text: string, mood?: LunaMood) => void;
   /**
@@ -152,11 +169,11 @@ export type GameShape =
   | 'plate'
   | 'cards'
   | 'book'
-  | 'page'
   | 'desk'
   | 'map'
   | 'boat'
   | 'train'
+  | 'bakery'
   | 'lesson';
 
 export type SkillArea = 'phonics' | 'letters' | 'vocabulary' | 'reading' | 'listening';
@@ -211,6 +228,12 @@ export interface GameDef<TRound = never> {
   mission: string;
   roundsPerPlay: number;
   /**
+   * How many rounds this play has, from what its own start screen started it
+   * with (GAME-23c: Sentence Bakery bakes 10, 20 or 30). Left out, a play is
+   * `roundsPerPlay`, which is what "about N min" is guessed from either way.
+   */
+  playSize?: (setup: unknown) => number;
+  /**
    * When a round is several things to do, how many the bar counts for it
    * (CUR-20): the bar then counts these steps across the play, a round's
    * `tick`s and then its win, instead of rounds ("1 of 20" pairs, not "1 of
@@ -262,9 +285,11 @@ export interface GameDef<TRound = never> {
    * How to play, step by step (GAME-18a): shown after its start page's Start
    * and before the first round, every time (the iPads are shared), with "Skip
    * to game". Each step's `line` is Luna's, large at the top and said as it
-   * opens; a `{ text }` part where it's written, for the voice render.
+   * opens; a `{ text }` part where it's written, for the voice render. A
+   * function gives the steps for what was picked on its start page (GAME-23g:
+   * Sentence Bakery's three ways to play).
    */
-  howTo?: readonly HowToStep[];
+  howTo?: readonly HowToStep[] | ((setup: unknown) => readonly HowToStep[]);
   /**
    * Its own done screen (GAME-10a), from what it `report`ed: `Summary` takes
    * the place of the mark and the stars, and `Review` goes over the reward on

@@ -1,0 +1,179 @@
+// The shop a round is played in (GAME-23c), the same for every way to play. It
+// fills the whole stage, top to bottom: the awning, the batch (and Build &
+// fix's steps), the picture with what to do and "Hear it", then the round's own
+// belt and counter. Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.shop {
+  // how big the word cookies are, by how long the sentence is (cookieSize)
+  --cookie-font: var(--text-answer-word);
+  --cookie-side: var(--space-5);
+  --cookie-gap: var(--space-2);
+
+  // out to the stage's own edges, past its padding
+  width: calc(100% + var(--space-5) * 2);
+  max-width: none;
+  height: calc(100% + var(--space-5) * 2);
+  margin: calc(var(--space-5) * -1);
+  justify-content: flex-start;
+  gap: var(--space-4);
+
+  @include bp(short) {
+    gap: var(--space-3);
+  }
+
+  &[data-wide='medium'] {
+    --cookie-font: var(--text-display-l);
+    --cookie-side: var(--space-4);
+  }
+
+  // an upright iPad has room for less
+  @include bp(narrow) {
+    &[data-narrow='medium'] {
+      --cookie-font: var(--text-display-l);
+      --cookie-side: var(--space-3);
+    }
+
+    &[data-narrow='small'] {
+      --cookie-font: var(--text-read);
+      --cookie-side: var(--space-3);
+    }
+
+    // a phone's reading type is larger, and six of these must still fit across
+    :global([data-device='phone']) &[data-narrow='small'] {
+      --cookie-font: var(--text-display-s);
+      --cookie-side: var(--space-2);
+      --cookie-gap: var(--space-1);
+    }
+  }
+}
+
+// the batch, and Build & fix's steps before it: in one row where there's room
+.head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  padding-inline: var(--space-5);
+}
+
+// "Which is right?": the counter is as tall as its three answers, and the
+// scene takes the rest (GAME-23e)
+.shop[data-way='which'] > :last-child {
+  flex: none;
+  padding-block: var(--space-3) var(--space-4);
+}
+
+.scene {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding-inline: var(--space-5);
+}
+
+// what the sentence is about, never its words
+.picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-16) + var(--space-12));
+  height: calc(var(--space-16) + var(--space-12));
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  font: var(--text-answer-letter);
+}
+
+// the line takes one place, whatever it says, so nothing beside it moves
+.said {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: calc(var(--space-16) * 6);
+  min-height: calc(var(--space-16) + var(--space-2));
+  text-wrap: balance;
+
+  @include bp(narrow) {
+    width: calc(var(--space-16) * 5);
+  }
+}
+
+.about {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.more {
+  display: block;
+  font: var(--text-label);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// Build & fix's capital step opens with its line alone, larger (GAME-23d, as on
+// the look page): everything else steps back until it's been read
+.head,
+.picture,
+.hear,
+.shop > :nth-child(n + 4) {
+  transition: opacity var(--dur-quick) var(--ease-standard);
+}
+
+.said {
+  transition: transform var(--dur-emphasis) var(--ease-soft-spring);
+}
+
+.shop[data-state='alone'] {
+  .head,
+  .picture,
+  .hear,
+  > :nth-child(n + 4) {
+    opacity: 0.2;
+  }
+
+  .picture,
+  .hear {
+    visibility: hidden;
+  }
+
+  .said {
+    transform: translateY(var(--space-6)) scale(1.3);
+
+    // no room to come down on a short screen: the belt is right under it
+    @include bp(short) {
+      transform: scale(1.3);
+    }
+  }
+}
+
+// solved: what's baked, and on to the next
+.baked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.baked-line {
+  margin: 0;
+  font: var(--text-read);
+  font-weight: 700;
+}
+
+// a finished batch's treat, out of the oven (GAME-23f)
+.treat {
+  flex: none;
+  width: calc(var(--space-16) * 2);
+  animation: var(--motion-bake);
+}
+
+.treat-name {
+  display: block;
+  font: var(--text-display-m);
+}

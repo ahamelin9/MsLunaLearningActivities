@@ -184,6 +184,72 @@ $fixed: (
   cookie-chip: rgba(74, 46, 16, 0.55),
   cookie-chip-soft: rgba(74, 46, 16, 0.45),
   cookie-letter: #4A2E10,
+
+  // Sentence Bakery's word cookies (GAME-23c), as on the look page Alex picked
+  // from (2026-12-24): paler than Feed Luna's in the middle, for a word to
+  // read on, with a darker edge and a ledge
+  bakery-dough-light: #F6D9A9,
+  bakery-dough: #EBC084,
+  bakery-dough-deep: #E2B06E,
+  bakery-edge: #B97C45,
+  bakery-ledge: #A9713F,
+  bakery-chip: #6B4632,
+  bakery-word: #3B2A20,
+
+  // Sentence Bakery's 36 treats (GAME-23f), the look page's colours, which
+  // Alex picked (2026-12-24): each dough with the side in the light and its
+  // edge, then the toppings and their outlines
+  treat-dough: #E8B978,
+  treat-dough-light: #F0CB93,
+  treat-dough-edge: #B97C45,
+  treat-brown: #C98F5C,
+  treat-brown-light: #D9A675,
+  treat-brown-edge: #8A5A35,
+  treat-cocoa: #7A5236,
+  treat-cocoa-light: #8F6547,
+  treat-cocoa-edge: #4F3425,
+  treat-pale: #F2DDB4,
+  treat-pale-light: #F9EACB,
+  treat-pale-edge: #CBA56C,
+  treat-velvet: #A9604F,
+  treat-velvet-light: #BC7563,
+  treat-velvet-edge: #743B30,
+  treat-cream: #FFF6E8,
+  treat-cream-edge: #D9C4A6,
+  treat-blush: #F1C9BC,
+  treat-blush-edge: #C98E7B,
+  treat-butter: #F5E2A0,
+  treat-butter-edge: #C9A94F,
+  treat-honey: #E6C47A,
+  treat-honey-edge: #A9832F,
+  treat-sage: #CFD8BE,
+  treat-sage-edge: #8E9A74,
+  treat-sky: #CADBE4,
+  treat-sky-edge: #8AA5B4,
+  treat-lilac: #DCCFE6,
+  treat-lilac-edge: #A393B5,
+  treat-choc: #6B4632,
+  treat-choc-edge: #46291B,
+  treat-caramel: #C98A45,
+  treat-caramel-edge: #8E5A28,
+  treat-orange: #EDB57C,
+  treat-orange-light: #FBE3C3,          // the flesh of the slice
+  treat-orange-edge: #BF7B3C,
+  treat-berry: #B5667A,
+  treat-berry-edge: #7F3F52,
+  treat-blue: #7F93B8,
+  treat-blue-edge: #54658A,
+  treat-red: #CC7363,
+  treat-red-edge: #8F4336,
+  treat-leaf: #A9B391,
+  treat-leaf-edge: #5C6849,
+  treat-milk: #FFFBF5,                  // sugar, marshmallow, a bee's wings
+  treat-milk-edge: #CDB592,
+  treat-wing-edge: #BDB3C9,
+  treat-banana: #F9EDB8,
+  treat-lime: #EEF2DD,
+  treat-comb: #C9A045,                  // the honeycomb's lines
+  treat-cheek: #E59C8A,
 );
 
 // ── Scenery: (day, night) ──────────────────────────────────────────────────
@@ -214,6 +280,19 @@ $scenery: (
   river-water: (#CFE3E2, #2C4446),
   river-bank: (#9DC0C1, #4B6B6D),
   river-glint: (#FBFDFC, #789C9E),
+  // Sentence Bakery's shop (GAME-23c): the awning's two stripes, and the belt
+  // with its seams, its lit top, its foot and its rollers
+  bakery-awning: (#C4996A, #7A5A3C),
+  bakery-awning-2: (#FFF6E8, #D9C4A6),
+  bakery-belt: (#8A6E54, #7A624D),
+  bakery-belt-seam: (#7A5F48, #5E4B3B),
+  bakery-belt-top: (#A58A6D, #957A61),
+  bakery-belt-foot: (#66503C, #4A3A2E),
+  bakery-roller: (#D8CDBB, #857864),
+  bakery-roller-2: (#C9AE8B, #6B5442),
+  // a treat not baked yet: its plain shape, and the top of it (GAME-23f)
+  treat-gone: (#DDD0BC, #4A3D31),
+  treat-gone-top: (#E8DDCD, #41342A),
   // Word Quest's worlds (GAME-12a): a sandy path with a soft edge, a pale
   // cloud, and each world's sky, far hill and ground, in the palette's own
   // sage, olive and honey (no greens or blues of their own)

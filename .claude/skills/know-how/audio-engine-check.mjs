@@ -12,7 +12,7 @@
 //   - a fresh one at the next tap after the output device changes, the page
 //     comes back, the system suspends it, or its clock runs at the wrong speed
 //     (a real clock doesn't trip it), and never outside a tap;
-//   - one of Luna's clips at a time, and Words Off the Page's read-back stops
+//   - one of Luna's clips at a time, and Sentence Bakery's read-back stops
 //     when something cuts in, instead of reading on under it;
 //   - a tab older than the last voice render still finds a clip it removed;
 //   - the browser's own voice, if it's ever reached, is a woman's.
@@ -21,6 +21,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { startGame } from './library.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -239,7 +240,7 @@ const stale = await page.evaluate(`(async () => {
 })()`);
 ok('a tab older than the last render still finds a clip it removed', stale === 'found', stale);
 
-// ── Words Off the Page: the read-back stops when something cuts in ──
+// ── Sentence Bakery: the read-back stops when something cuts in ──
 await page.evaluate(`(async () => {
   const { pronunciation } = ${mod('/src/utils/pronunciation.ts')};
   window.__said = [];
@@ -248,41 +249,35 @@ await page.evaluate(`(async () => {
 })()`);
 let opened = false;
 for (const t of await page.$$(at('game-tile'))) {
-  if ((await t.evaluate(e => e.textContent)).includes('Words Off the Page')) { await t.click(); opened = true; break; }
+  if ((await t.evaluate(e => e.textContent)).includes('Sentence Bakery')) { await t.click(); opened = true; break; }
 }
 if (opened) {
-  await page.waitForSelector(at('play'));
-  await page.click(at('play'));
-  await page.waitForSelector(at('stage'));
+  await startGame(page);
   await wait(1200);
   const words = await page.evaluate(() => {
-    const el = document.querySelector('[data-shot="stage"] button');
+    const el = document.querySelector('[data-shot="bakery-counter"] button');
     const key = Object.keys(el).find(k => k.startsWith('__reactFiber'));
-    for (let f = el[key]; f; f = f.return) if (f.memoizedProps?.round?.words) return f.memoizedProps.round.words;
+    for (let f = el[key]; f; f = f.return) if (f.memoizedProps?.round?.sentence) return f.memoizedProps.round.sentence.text.slice(0, -1).split(' ').reverse();
     return null;
   });
+  // a full belt, back to front, so it's read back word by word
   for (const word of words ?? []) {
-    const tiles = await page.$$('[data-shot="stage"] button');
-    for (const t of tiles) {
-      const label = await t.evaluate(e => (e.getAttribute('aria-label') ? null : e.textContent.trim()));
-      if (label === word) { await t.click(); break; }
+    for (const t of await page.$$('[data-shot="bakery-counter"] button[data-cookie]')) {
+      if ((await t.evaluate(e => e.textContent.trim())) === word) { await t.click(); break; }
     }
     await wait(250);
   }
-  // the read-back starts 650 ms after the last word; let one word play, then cut in
+  // the read-back starts once the last cookie lands; let one word play, then cut in
   await page.waitForFunction(n => window.__said.filter(s => s.startsWith('word:')).length >= n + 1, { timeout: 8000 }, words?.length ?? 0).catch(() => {});
   await wait(150);
   await page.evaluate(() => { window.__cut = window.__said.length; });
-  const hear = await page.$$('[data-shot="stage"] button');
-  for (const b of hear) {
-    if ((await b.evaluate(e => e.textContent)).includes('Hear the whole sentence')) { await b.click(); break; }
-  }
+  await page.click(at('bakery-hear'));
   await wait(3000);
   const after = await page.evaluate(() => window.__said.slice(window.__cut));
   const readOn = after.filter(s => s.startsWith('word:'));
-  ok('Words Off the Page: its read-back stops when the sentence cuts in', words && after.length > 0 && readOn.length === 0, JSON.stringify(after));
+  ok('Sentence Bakery: its read-back stops when the sentence cuts in', words && after.length > 0 && readOn.length === 0, JSON.stringify(after));
 } else {
-  ok('Words Off the Page is on the shelf', false, 'not found');
+  ok('Sentence Bakery is on the shelf', false, 'not found');
 }
 
 // ── the browser's own voice: a woman's ──

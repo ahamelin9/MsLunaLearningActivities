@@ -22,10 +22,11 @@ export const AVERAGE_AFTER = 3;
  * "About N min" for a lesson or game, from its own times when there are enough.
  * The times are averaged per round, so a play that grows (CUR-12: 5 rounds to
  * 20) keeps a true estimate; times saved before they counted rounds wait for
- * new ones (storage.ts, recordTime).
+ * new ones (storage.ts, recordTime). `rounds` is this play's own size, for a
+ * game whose start screen picks it (`playSize`, GAME-23c).
  */
-export function estimateMinutes(game: AnyGameDef, times?: PlayTimes): number {
-  if (times?.rounds && times.plays >= AVERAGE_AFTER) return minutesOf((times.total / times.rounds) * game.roundsPerPlay);
+export function estimateMinutes(game: AnyGameDef, times?: PlayTimes, rounds = game.roundsPerPlay): number {
+  if (times?.rounds && times.plays >= AVERAGE_AFTER) return minutesOf((times.total / times.rounds) * rounds);
   const round = game.roundSeconds ?? (game.lesson ? ROUND_SECONDS.lesson : ROUND_SECONDS.game);
-  return minutesOf(game.roundsPerPlay * round);
+  return minutesOf(rounds * round);
 }

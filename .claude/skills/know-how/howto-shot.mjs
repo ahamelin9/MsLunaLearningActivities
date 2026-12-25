@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // How to play's review shots (GAME-18a to 18d), at 3rd & 4th from a fresh
-// save. Needs Vite on the port.
+// save. Needs Vite on the port. Sentence Bakery's: bakery-shot.mjs only=howto.
 //
 //   node .claude/skills/know-how/howto-shot.mjs <port> <outDir> <light|dark> <WxH> [name=game18] [phone] [games=race,quest,train] [opening]
 //

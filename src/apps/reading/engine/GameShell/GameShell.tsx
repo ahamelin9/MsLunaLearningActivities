@@ -15,7 +15,7 @@ import { soundManager } from '@/utils/audio';
 import { pronunciation, type SpeechPart } from '@/utils/pronunciation';
 import { warmGameIntro } from '../warmup';
 import { storageService } from '@/utils/storage';
-import { Chip, ChunkyButton, Flower, HowTo, KeyTable, Luna, Modal, Petals, SpeechBubble, type KeyItem } from '@/components/kit';
+import { Chip, ChunkyButton, Flower, HowTo, KeyTable, Luna, Modal, Petals, SpeechBubble, type HowToStep, type KeyItem } from '@/components/kit';
 import { AppHeader } from '@/components/os/AppHeader/AppHeader';
 import { GAME_TINTS, GamePicture } from '../../games/shared/GamePicture/GamePicture';
 import { DoneScreen, type LessonPath } from '../DoneScreen/DoneScreen';
@@ -79,6 +79,10 @@ function initialChoice(game: AnyGameDef): number | undefined {
   return choice.initial?.() ?? (options.find(o => !o.locked) ?? options[0])?.value;
 }
 
+/** How to play, for what its start page started: a game's steps may differ by it (GAME-23g). */
+const howToFor = (game: AnyGameDef, setup: unknown): readonly HowToStep[] | undefined =>
+  typeof game.howTo === 'function' ? game.howTo(setup) : game.howTo;
+
 /** What Luna says after a locked option's name, when it's tapped (GAME-13a). */
 const LOCKED_LINE: SpeechPart = { text: 'It opens when you finish the one before it.' };
 
@@ -133,6 +137,8 @@ export const GameShell: React.FC<GameShellProps> = ({
   const [choice, setChoice] = useState<number | undefined>(() => initialChoice(game));
   // what a game's own start screen started this play with (GAME-10a), for "Race again"
   const [setup, setSetup] = useState<unknown>(undefined);
+  // how many rounds this play has: the game's, or what its start screen picked (GAME-23c)
+  const perPlay = game.playSize?.(setup) ?? game.roundsPerPlay;
   // what a game with its own done screen reported at its end (GAME-10a)
   const reported = useRef<{ result: unknown; score?: Score } | null>(null);
   const [summary, setSummary] = useState<unknown>(undefined);
@@ -147,6 +153,9 @@ export const GameShell: React.FC<GameShellProps> = ({
   const [stepsDone, setStepsDone] = useState(0);
   // a miss or running out since this step began, for a game timed by the step (CUR-29)
   const [stepMissed, setStepMissed] = useState(false);
+  // the misses this round had before the question it's on, for a game whose
+  // steps are questions of their own (`tick({ fresh })`, GAME-23d)
+  const [missesBefore, setMissesBefore] = useState(0);
   // the lessons done as this play began, to see what finishing it opened (DES-22d)
   const [doneBefore, setDoneBefore] = useState<string[]>(() => progress.completedLessons);
   const [flash, setFlash] = useState<'win' | 'miss' | null>(null);
@@ -165,7 +174,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   // dealt as a play starts, not as its start screen opens: a deal uses up what
   // it deals (GAME-8), and the dial may still change. "Another game" starts at once
   const [rounds, setRounds] = useState<unknown[]>(() =>
-    autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.roundsPerPlay, choice: initialChoice(game) }) : []
+    autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.playSize?.(undefined) ?? game.roundsPerPlay, choice: initialChoice(game) }) : []
   );
 
   const timers = useRef<number[]>([]);
@@ -335,7 +344,7 @@ export const GameShell: React.FC<GameShellProps> = ({
    * (GAME-18a), holding what was picked until "Let's play!" or "Skip to game".
    */
   const startFromStart = (chosen: unknown) => {
-    if (!game.howTo?.length) {
+    if (!howToFor(game, chosen)?.length) {
       startPlay(difficulty, chosen);
       return;
     }
@@ -357,7 +366,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     const won = from?.won ?? 0;
     setRounds([
       ...Array<unknown>(won).fill(undefined),
-      ...game.makeRounds({ grade, difficulty: level, count: game.roundsPerPlay - won, choice, setup: setupNow })
+      ...game.makeRounds({ grade, difficulty: level, count: (game.playSize?.(setupNow) ?? game.roundsPerPlay) - won, choice, setup: setupNow })
     ]);
     answeredRef.current = false;
     setAsked(false);
@@ -370,6 +379,7 @@ export const GameShell: React.FC<GameShellProps> = ({
     setRoundsWon(from?.won ?? 0);
     setStepsDone(0);
     setStepMissed(false);
+    setMissesBefore(0);
     setDoneBefore(progress.completedLessons);
     setWinStreak(0);
     setPetalFalls(0);
@@ -388,11 +398,12 @@ export const GameShell: React.FC<GameShellProps> = ({
     setFlash(null);
     setStepsDone(0);
     setStepMissed(false);
+    setMissesBefore(0);
     setAttempts(0);
     setHintLevel(0);
     setHint(null);
 
-    if (roundIndex + 1 >= game.roundsPerPlay) {
+    if (roundIndex + 1 >= perPlay) {
       // Work the reward out here, while the counters are settled, rather
       // than during a render pass.
       const c = clock.current;
@@ -400,7 +411,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       clock.current = { total: ms, since: null };
       // the whole lesson, with any time from before it was left (PRG-11)
       const seconds = carried.current.seconds + Math.round(ms / 1000);
-      const estimate = estimateMinutes(game, progress.times?.[game.id]);
+      const estimate = estimateMinutes(game, progress.times?.[game.id], perPlay);
       // 1–3 by how it went, the same rule for games and lessons (PRG-1), then
       // moved a little by the time it took (PRG-10); a game that reports its
       // own score is counted by its questions (GAME-10a: a race is one round),
@@ -410,7 +421,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       const { stars, time } =
         score?.stars !== undefined
           ? { stars: score.stars, time: null }
-          : starsWithTime(starsFor(firstTry, score ? score.asked : game.roundsPerPlay), seconds, estimate);
+          : starsWithTime(starsFor(firstTry, score ? score.asked : perPlay), seconds, estimate);
       setSummary(reported.current?.result);
       // a game may say a play wins none (GAME-12d: a Word Quest trip under 2 stars)
       const squishy = score?.squishy === false ? null : newSquishy(progress.stickers, game.sticker);
@@ -427,7 +438,7 @@ export const GameShell: React.FC<GameShellProps> = ({
           ? outcomeOf(
               progress.lessonPractice[game.lesson.id],
               progress.completedLessons.includes(game.lesson.id),
-              isGoodPlay(cleanRef.current, game.roundsPerPlay)
+              isGoodPlay(cleanRef.current, perPlay)
             )
           : undefined
       });
@@ -442,7 +453,7 @@ export const GameShell: React.FC<GameShellProps> = ({
       setAsked(false);
       setRoundIndex(roundIndex + 1);
     }
-  }, [game, progress.completedLessons, progress.lessonPractice, progress.stickers, progress.times, roundIndex]);
+  }, [game, perPlay, progress.completedLessons, progress.lessonPractice, progress.stickers, progress.times, roundIndex]);
 
   // the words Luna's line must not have (BUG-27): a round's heard-only word
   const hiddenAt = useCallback(
@@ -453,8 +464,16 @@ export const GameShell: React.FC<GameShellProps> = ({
     [game, rounds]
   );
 
+  // what `api.next` does: go on from a win that waits, once (GAME-23c)
+  const onNext = useRef<(() => void) | null>(null);
+  const next = useCallback(() => {
+    const go = onNext.current;
+    onNext.current = null;
+    go?.();
+  }, []);
+
   const handleWin = useCallback(
-    (opts?: { lunaLine?: string; delay?: number }) => {
+    (opts?: { lunaLine?: string; delay?: number; waits?: boolean }) => {
       setFlash('win');
       setPetalFalls(n => n + 1);
       soundManager.playCorrect();
@@ -474,18 +493,21 @@ export const GameShell: React.FC<GameShellProps> = ({
           : lunaSay('correct', game.id, avoid).text);
       speak(line, 'cheer');
 
-      later(goToNextRound, opts?.delay ?? 1750);
+      // a win with its own "Next" button waits for it (GAME-23c)
+      if (opts?.waits) onNext.current = goToNextRound;
+      else later(goToNextRound, opts?.delay ?? 1750);
     },
     [attempts, game.id, goToNextRound, hiddenAt, later, roundIndex, speak, winStreak]
   );
 
   const handleMiss = useCallback(
     (opts?: { lunaLine?: string; hint?: SpeechPart[]; reveal?: () => void }) => {
-      const attemptNumber = attempts + 1;
-      setAttempts(attemptNumber);
+      setAttempts(attempts + 1);
+      // this question's own misses give the hint and the reveal (GAME-23d)
+      const attemptNumber = attempts + 1 - missesBefore;
       setStepMissed(true);
       // a lesson brings it back next play, even if this one is left here (CUR-6)
-      if (attemptNumber === 1) game.lesson?.missed?.(rounds[roundIndex]);
+      if (attempts === 0) game.lesson?.missed?.(rounds[roundIndex]);
       setWinStreak(0);
       setFlash('miss');
       soundManager.playTryAgain();
@@ -514,7 +536,7 @@ export const GameShell: React.FC<GameShellProps> = ({
         (attemptNumber >= 2 ? lunaSay('missAgain', game.id, avoid).text : lunaSay('missFirst', game.id, avoid).text);
       speak(line, attemptNumber >= 2 ? 'think' : 'oops', spokenHint ?? []);
     },
-    [attempts, game.id, game.lesson, hiddenAt, later, roundIndex, rounds, speak]
+    [attempts, game.id, game.lesson, hiddenAt, later, missesBefore, roundIndex, rounds, speak]
   );
 
   /**
@@ -523,13 +545,13 @@ export const GameShell: React.FC<GameShellProps> = ({
    * play, and the next miss gets the spoken clue; the child still answers it.
    */
   const handleTimeUp = useCallback(() => {
-    setAttempts(a => Math.max(a, 1));
+    setAttempts(a => Math.max(a, missesBefore + 1));
     setStepMissed(true);
     game.lesson?.missed?.(rounds[roundIndex]);
     setWinStreak(0);
     // the round is still unsolved: her line never has its word (BUG-27)
     speak(lunaSay('timeUp', game.id, hiddenAt(roundIndex)).text, 'surprise');
-  }, [game, hiddenAt, roundIndex, rounds, speak]);
+  }, [game, hiddenAt, missesBefore, roundIndex, rounds, speak]);
 
   // An answer is being said (FB-1): input waits, and Luna with it.
   const [answering, setAnswering] = useState(false);
@@ -551,11 +573,11 @@ export const GameShell: React.FC<GameShellProps> = ({
    * for a miss, later for a right answer, whose read-back can run a few
    * seconds. Lessons' useAnswer goes through here as well.
    */
-  const sayThen = useCallback((say: SpeechPart[] | undefined, watchdogMs: number, react: () => void) => {
+  const sayThen = useCallback((say: SpeechPart[] | ((done: () => void) => void) | undefined, watchdogMs: number, react: () => void) => {
     // a second answer in the same moment (a tap that is also a click) is
     // ignored: `api.locked` only reaches the game on its next render
     if (saying.current) return;
-    if (!say?.length) {
+    if (typeof say !== 'function' && !say?.length) {
       react();
       return;
     }
@@ -573,22 +595,26 @@ export const GameShell: React.FC<GameShellProps> = ({
     };
     const watchdog = window.setTimeout(settle, watchdogMs);
     timers.current.push(watchdog);
-    pronunciation.speakSequence(say, { onEnd: settle });
+    if (typeof say === 'function') say(settle);
+    else pronunciation.speakSequence(say, { onEnd: settle });
   }, [whenFree]);
 
   const handleAnswer = useCallback(
     (opts: {
       correct: boolean;
       say?: SpeechPart[];
+      saying?: { run: (done: () => void) => void; atMost: number };
+      waits?: boolean;
       hint?: SpeechPart[];
       lunaLine?: string;
       delay?: number;
       reveal?: () => void;
     }) => {
       answeredRef.current = true;
-      sayThen(opts.say, opts.correct ? ANSWER_WATCHDOG_RIGHT_MS : ANSWER_WATCHDOG_WRONG_MS, () =>
+      const atMost = opts.saying?.atMost ?? (opts.correct ? ANSWER_WATCHDOG_RIGHT_MS : ANSWER_WATCHDOG_WRONG_MS);
+      sayThen(opts.saying?.run ?? opts.say, atMost, () =>
         opts.correct
-          ? handleWin({ lunaLine: opts.lunaLine, delay: opts.delay })
+          ? handleWin({ lunaLine: opts.lunaLine, delay: opts.delay, waits: opts.waits })
           : handleMiss({ lunaLine: opts.lunaLine, hint: opts.hint, reveal: opts.reveal })
       );
     },
@@ -597,23 +623,28 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   // a small good beat; its `say` (the word found) is said whole first (FB-1)
   const handleTick = useCallback(
-    (opts?: { lunaLine?: string; say?: SpeechPart[] }) => {
+    (opts?: { lunaLine?: string; say?: SpeechPart[]; fresh?: boolean }) => {
       answeredRef.current = true;
       soundManager.playLetterSnap();
       setStepsDone(n => n + 1);
       setStepMissed(false);
+      if (opts?.fresh) {
+        setMissesBefore(attempts);
+        setHintLevel(0);
+        setHint(null);
+      }
       sayThen(opts?.say, ANSWER_WATCHDOG_WRONG_MS, () => {
         if (opts?.lunaLine) speak(opts.lunaLine, 'happy');
       });
     },
-    [sayThen, speak]
+    [attempts, sayThen, speak]
   );
 
   // What the bar counts: rounds, or a game's steps (CUR-20: Muddled Cards'
   // pairs, so the teacher reads 20, not 4 boards). A round's steps before its
   // last are its ticks; winning it fills the rest.
   const bar = useMemo(() => {
-    if (!game.steps) return { won: roundsWon, current: roundIndex + 1, total: game.roundsPerPlay };
+    if (!game.steps) return { won: roundsWon, current: roundIndex + 1, total: perPlay };
     const size = (i: number) => (rounds[i] === undefined ? 0 : game.steps!(rounds[i]));
     let total = 0;
     for (let i = 0; i < rounds.length; i++) total += size(i);
@@ -621,11 +652,11 @@ export const GameShell: React.FC<GameShellProps> = ({
     for (let i = 0; i < roundsWon; i++) won += size(i);
     if (roundsWon <= roundIndex) won += Math.min(stepsDone, Math.max(0, size(roundIndex) - 1));
     return { won, current: Math.min(won + 1, total), total };
-  }, [game, rounds, roundsWon, roundIndex, stepsDone]);
+  }, [game, perPlay, rounds, roundsWon, roundIndex, stepsDone]);
 
   const ctx: GameContext = useMemo(
-    () => ({ grade, difficulty, roundIndex, totalRounds: game.roundsPerPlay, firstRound, choice }),
-    [grade, difficulty, roundIndex, game.roundsPerPlay, firstRound, choice]
+    () => ({ grade, difficulty, roundIndex, totalRounds: perPlay, firstRound, choice }),
+    [grade, difficulty, roundIndex, perPlay, firstRound, choice]
   );
 
   const report = useCallback((result: unknown, score?: Score) => {
@@ -638,15 +669,17 @@ export const GameShell: React.FC<GameShellProps> = ({
       attempts,
       hintLevel,
       locked: flash === 'win' || answering,
+      won: flash === 'win',
       answered,
       answer: handleAnswer,
+      next,
       tick: handleTick,
       say: (text: string, m: LunaMood = 'happy') => speak(text, m),
       asking,
       report,
       whenFree
     }),
-    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, handleTick, speak, asking, report, whenFree]
+    [ctx, attempts, hintLevel, flash, answering, answered, handleAnswer, next, handleTick, speak, asking, report, whenFree]
   );
 
   // The done screen's side effects: save progress, the fanfare, Luna's
@@ -660,7 +693,7 @@ export const GameShell: React.FC<GameShellProps> = ({
 
     // how long it took, and today's minutes with it (PRG-6), less those a
     // lesson left part-way already added (PRG-11)
-    storageService.recordTime(game.id, award.seconds, carried.current.counted, game.roundsPerPlay);
+    storageService.recordTime(game.id, award.seconds, carried.current.counted, perPlay);
 
     let reached: Milestone[];
     if (game.lesson) {
@@ -701,7 +734,7 @@ export const GameShell: React.FC<GameShellProps> = ({
 
     soundManager.playFanfare();
     later(closing, 700);
-  }, [phase, award, game.id, game.lesson, game.roundsPerPlay, later, speak, lessons, doneBefore, grade]);
+  }, [phase, award, game.id, game.lesson, perPlay, later, speak, lessons, doneBefore, grade]);
 
   // the one header (DES-8): back to the library and the game's name; in play,
   // the rounds and Again too, as on the round 2 Round and Done boards
@@ -841,6 +874,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   const owlOnStage =
     inPlay && (typeof game.ownLuna === 'function' ? rounds.length > 0 && game.ownLuna(rounds[0]) : Boolean(game.ownLuna));
   const PlayComponent = game.Play;
+  const howTo = howToFor(game, setup);
 
   return (
     <>
@@ -876,12 +910,12 @@ export const GameShell: React.FC<GameShellProps> = ({
               {round !== undefined && <PlayComponent key={roundIndex} round={round} api={api} />}
             </div>
           </div>
-        ) : phase === 'howto' && game.howTo ? (
+        ) : phase === 'howto' && howTo ? (
           // how to play, step by step (GAME-18a): Luna says each step's line
           <div className={styles.stage} data-tint={GAME_TINTS[game.shape]} data-shot="shell-howto">
             <div className={styles.inside}>
               <HowTo
-                steps={game.howTo}
+                steps={howTo}
                 opening={{
                   line: LEARN_FIRST.text,
                   picture: (
@@ -893,6 +927,8 @@ export const GameShell: React.FC<GameShellProps> = ({
                 onSay={line => speak(line, 'happy')}
                 onDone={() => {
                   soundManager.stopSpeaking();
+                  // her bubble goes back to the game's own line, not the last step's
+                  setBubble(game.mission);
                   startPlay(difficulty, setup);
                 }}
               />

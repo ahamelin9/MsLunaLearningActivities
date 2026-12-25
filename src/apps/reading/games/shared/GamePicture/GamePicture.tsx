@@ -20,7 +20,6 @@ export const GAME_TINTS: Record<GameShape, 1 | 2 | 3 | 4 | 5> = {
   bubbles: 2,
   plate: 3,
   cards: 4,
-  page: 5,
   desk: 2,
   map: 1,
   book: 3,
@@ -28,6 +27,8 @@ export const GAME_TINTS: Record<GameShape, 1 | 2 | 3 | 4 | 5> = {
   // train each take a tint of their own (GAME-10a, GAME-13a)
   boat: 2,
   train: 4,
+  // Sentence Bakery (GAME-23c), in the middle of the K to 2 shelf
+  bakery: 5,
   // a lesson has no Tile; its stage takes the Round board's tint
   lesson: 2
 };
@@ -85,20 +86,6 @@ export function GamePicture({ shape, size = 'tile' }: { shape: GameShape; size?:
           </g>
         </svg>
       );
-    case 'page':
-      // Words Off the Page: three words drifting
-      return (
-        <svg className={styles.picture} data-size={size} width={150} height={60} viewBox="0 0 150 60" aria-hidden="true">
-          {WORDS.map(({ word, x, width, tilt }, i) => (
-            <g key={word} className={cx(styles.float, i === 1 && styles.later, i === 2 && styles.latest)}>
-              <g transform={`rotate(${tilt} ${x + width / 2} 30)`}>
-                <rect className={styles.cream} x={x} y={16} width={width} height={28} rx={8} />
-                <text className={cx(styles.letter, styles.line)} x={x + width / 2} y={36} fontSize={17} textAnchor="middle">{word}</text>
-              </g>
-            </g>
-          ))}
-        </svg>
-      );
     case 'desk':
       // What's Missing?: two things on the desk, and the space where one was
       return (
@@ -154,13 +141,45 @@ export function GamePicture({ shape, size = 'tile' }: { shape: GameShape; size?:
           </g>
         </svg>
       );
+    case 'bakery':
+      // Sentence Bakery: cookies rolling along a belt, the last a small one, for
+      // the end mark. Each turns as far as it travels, from one end to the other
+      // and round again; standing still, they sit spread along it (GAME-23h)
+      return (
+        <svg className={styles.picture} data-size={size} width={120} height={68} viewBox="0 0 140 80" aria-hidden="true">
+          <rect className={styles.page} x={8} y={52} width={124} height={20} rx={10} strokeWidth={3} />
+          {[22, 54, 86, 118].map(x => (
+            <circle key={x} className={styles.line} cx={x} cy={62} r={4} />
+          ))}
+          {[
+            { along: 1 / 6, r: 15 },
+            { along: 3 / 6, r: 15 },
+            { along: 5 / 6, r: 11 }
+          ].map(({ along, r }) => {
+            const [from, far] = [16, 108];
+            const x = from + far * along;
+            const roll = {
+              '--along': along,
+              '--roll-from': `${from - x}px`,
+              '--roll-to': `${from + far - x}px`,
+              '--roll-turn': `${far / r}rad`
+            } as React.CSSProperties;
+            return (
+              <g key={along} transform={`translate(${x} ${50 - r})`} style={roll}>
+                <g className={styles.ride}>
+                  <g className={styles.turn}>
+                    <circle className={styles.cookie} r={r} strokeWidth={3} />
+                    <circle className={styles.line} cx={-r / 3} cy={-r / 3} r={2.5} />
+                    <circle className={styles.line} cx={r / 2.4} cy={-r / 12} r={2.5} />
+                    {r > 11 && <circle className={styles.line} cx={-r / 5} cy={r / 2} r={2.5} />}
+                  </g>
+                </g>
+              </g>
+            );
+          })}
+        </svg>
+      );
     case 'lesson':
       return null;
   }
 }
-
-const WORDS = [
-  { word: 'The', x: 4, width: 50, tilt: -5 },
-  { word: 'cat', x: 62, width: 46, tilt: 4 },
-  { word: 'is', x: 116, width: 30, tilt: -2 }
-];

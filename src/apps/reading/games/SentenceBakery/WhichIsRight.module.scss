@@ -1,0 +1,60 @@
+// Which is right? (GAME-23e): one sentence written three ways, one over
+// another on the counter, each as wide as the longest. Solved, the right one
+// and what's baked take the same room, so nothing above them moves. Kit
+// answers, roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.ways {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--target-gap);
+  // room for the longest sentence with what's wrong beside it, on one line
+  width: min(100%, calc(var(--space-16) * 14));
+  // three answers and the gaps between them, their ledges in the gaps
+  min-height: calc(var(--target-answer) * 3 + var(--target-gap) * 2);
+
+  @include bp(narrow) {
+    min-height: calc((var(--target-answer) + var(--space-8)) * 3 + var(--target-gap) * 2);
+  }
+}
+
+.way {
+  align-self: stretch;
+  // one that's been picked wrong keeps its height: what's wrong sits beside it …
+  padding-block: var(--space-2);
+
+  // … or under it on an upright screen, which has the room
+  @include bp(narrow) {
+    min-height: calc(var(--target-answer) + var(--space-8));
+  }
+}
+
+// a phone's bigger words
+[data-device='phone'] {
+  .way {
+    min-height: calc(var(--target-answer) + var(--space-12));
+  }
+
+  .ways {
+    min-height: calc((var(--target-answer) + var(--space-12)) * 3 + var(--target-gap) * 2);
+  }
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+
+  @include bp(narrow) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.written {
+  overflow-wrap: anywhere;
+}

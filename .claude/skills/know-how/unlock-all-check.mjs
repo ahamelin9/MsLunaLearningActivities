@@ -8,7 +8,8 @@
 // can test things", and off again "the progress is all still there". The
 // app has two kinds of lock: each skill's lessons open one at a time
 // (`lessonStates`), and a game's levels or worlds open as each is finished
-// (`gameLevels`: Word Quest's worlds); Comma Train's class train shows every
+// (`gameLevels`: Word Quest's worlds); Sentence Bakery's case shows every treat
+// (GAME-23f), and Comma Train's class train shows every
 // car (GAME-13c). It checks:
 //   - the rule, read through Vite, at every grade with a few lessons done:
 //     on, no lesson is locked; each one locked off is open on; done and up
@@ -108,7 +109,8 @@ const SAVE = {
   gameLevels: { 'word-quest': 2 },
   gameSetups: {
     'word-quest': { world: 1, stars: [3, 1, 0, 0, 0, 0, 0, 0] },
-    'comma-train': { level: 2, lastComma: 'needed', tickets: 4, cars: ['teddy', 'books'] }
+    'comma-train': { level: 2, lastComma: 'needed', tickets: 4, cars: ['teddy', 'books'] },
+    'sentence-bakery': { way: 'fix', length: 'short', size: 20, inCase: { 'chocolate-chip': 1, 'pink-sugar-swirl': 1, 'birthday-cake': 1, 'lemon-cloud': 2 } }
   }
 };
 // on top of the app's own empty save, so the first write adds no keys of its own
@@ -168,9 +170,9 @@ const closeCorner = async () => {
  * the app's next save (its copy in memory) would put the old one back.
  */
 const grade = g => page.evaluate(async g => (await import('/src/utils/storage.ts')).storageService.setGrade(g), g);
-/** A 3rd & 4th game's start screen, from the library's shelf. */
-const startScreen = async title => {
-  await grade('grade34');
+/** A game's start screen, from its grade's shelf. */
+const startScreen = async (title, on = 'grade34') => {
+  await grade(on);
   await library();
   const tiles = await page.$$(at('game-tile'));
   for (const t of tiles) if ((await t.evaluate(el => el.textContent)).includes(title)) { await t.click(); break; }
@@ -186,6 +188,16 @@ const classTrain = () =>
     level: [...document.querySelectorAll('[data-shot="train-level"]')].findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1
   }));
 const backToK = () => grade('kindergarten');
+/** Sentence Bakery's case, from its start page: the button's count, and the treats baked and not. */
+const bakeryCase = async () => {
+  await startScreen('Sentence Bakery', 'kindergarten');
+  const count = await page.$eval(at('bakery-case'), el => el.textContent.match(/\d+ of \d+/)?.[0]);
+  await page.click(at('bakery-case'));
+  await page.waitForSelector(at('bakery-case-panel'));
+  const [baked, all] = await page.evaluate(() => ['[data-shot="case-treat"][data-baked]', '[data-shot="case-treat"]'].map(s => document.querySelectorAll(s).length));
+  await page.keyboard.press('Escape');
+  return { count, baked, all };
+};
 /** The library's tin: "N of 18". */
 const tin = () => page.$eval(at('hub-tin'), el => el.textContent.match(/(\d+) of (\d+)/)?.[0]);
 /** The Squishy Shelf, from the library: its count, the kinds shown found, those with all 3 colours, and Pearl Moon. */
@@ -249,6 +261,8 @@ ok('off: My Explorers has the 3 found', explorersOff.count === '3 of 18' && expl
 await startScreen('Comma Train');
 const trainOff = await classTrain();
 ok('off: Comma Train\'s class train has the 3 cars the save has, level 2 picked', trainOff.count === '3 of 16' && trainOff.on === 3 && trainOff.level === 2, JSON.stringify(trainOff));
+const caseOff = await bakeryCase();
+ok('off: Sentence Bakery\'s case has the 4 treats the save has', same(caseOff, { count: '4 of 36', baked: 4, all: 36 }), JSON.stringify(caseOff));
 await backToK();
 
 // ---- on, from the Teacher's corner
@@ -295,6 +309,8 @@ ok('on: every kind can be picked in My Explorers', explorersOn.count === '18 of 
 await startScreen('Comma Train');
 const trainOn = await classTrain();
 ok('on: Comma Train\'s class train has all 16 cars, and level 2 is still the one picked', trainOn.count === '16 of 16' && trainOn.on === 16 && trainOn.level === 2, JSON.stringify(trainOn));
+const caseOn = await bakeryCase();
+ok('on: Sentence Bakery\'s case has all 36 treats', same(caseOn, { count: '36 of 36', baked: 36, all: 36 }), JSON.stringify(caseOn));
 await backToK();
 
 // ---- the save, while it's on
@@ -340,6 +356,8 @@ ok('off again: My Explorers has the 3 found', same(await explorers(), explorersO
 await startScreen('Comma Train');
 const trainAfter = await classTrain();
 ok('off again: Comma Train\'s class train is back to its 3 cars', same(trainAfter, trainOff), JSON.stringify(trainAfter));
+const caseAfter = await bakeryCase();
+ok('off again: Sentence Bakery\'s case is back to its 4 treats', same(caseAfter, caseOff), JSON.stringify(caseAfter));
 await backToK();
 
 // ---- the save: only what was played changed it, never the switch

@@ -1,0 +1,61 @@
+// A word cookie's dough (GAME-23h): the baked top, the slab under it and its
+// chips, in the bakery's drawn colours, the same in light and dark. The cookie
+// it's in says how it stands through --cookie-edge, --cookie-ledge and
+// --cookie-ring (Bakery.module.scss).
+
+.dough {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+// round the whole cookie, off its edge: Luna is on it, or it's its turn
+.ring {
+  fill: none;
+  stroke: var(--cookie-ring, transparent);
+  stroke-width: calc(var(--space-2) + var(--border-regular));
+}
+
+.slab path {
+  fill: var(--cookie-ledge, var(--illo-bakery-ledge));
+  transform: translateY(calc(var(--cookie-deep, var(--ledge-large)) * var(--down)));
+  transition:
+    transform var(--dur-tap) var(--ease-standard),
+    fill var(--dur-quick) var(--ease-standard);
+}
+
+.top {
+  stroke: var(--cookie-edge, var(--illo-bakery-edge));
+  stroke-width: var(--border-regular);
+  transition: stroke var(--dur-quick) var(--ease-standard);
+}
+
+.light { stop-color: var(--illo-bakery-dough-light); }
+.mid { stop-color: var(--illo-bakery-dough); }
+.deep { stop-color: var(--illo-bakery-dough-deep); }
+
+.crack {
+  fill: none;
+  stroke: var(--illo-bakery-edge);
+  stroke-width: var(--border-regular);
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.chip {
+  fill: var(--illo-bakery-chip);
+  stroke: var(--illo-treat-choc-edge);
+  stroke-width: var(--border-hair);
+}
+
+.shine {
+  fill: none;
+  stroke: var(--illo-shine);
+  stroke-width: var(--border-hair);
+  stroke-linecap: round;
+  opacity: 0.5;
+}
