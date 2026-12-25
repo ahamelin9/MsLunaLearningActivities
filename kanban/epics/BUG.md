@@ -24,6 +24,12 @@ Bug · P2 · S · needs: — · likely
 - **How:** in `RoundTimer.tsx`, start afresh when the page comes back (`visibilitychange`), and don't charge one long gap as if the child had been playing. `timer-check` and `bakery-page.mjs` move the clock in one jump, so they need to move it in small steps. Look at how a play's own time is counted (`time-check`) for the same gap.
 - **Complete when:** a page held still for a minute, hidden or not, comes back with the countdown where it was, in a check that fails on today's; `timer-check` and `time-check` pass; Alex locks an iPad mid-round for a minute and the countdown goes on from where it was; build and lint pass.
 
+### BUG-43 · In Boat Race, Luna's pop-up covers a box's prize card on the river's bottom row
+Bug · P2 · S · needs: — · confirmed
+- **Why:** found by `boat-race-check` (2026-12-15, twice in a row), left over from GAME-14: when Luna's boat opens a mystery box on the river's bottom row (spaces 11 and 12), the prize card hangs under its box and overlaps the pop-up under her line ("covers race-prize"). Which spaces hold a box is dealt, so many races, and many runs of the check, don't meet it.
+- **How:** **recommended:** her pop-up waits until the prize card closes, since the card already says what she won. The other ways: on the bottom row the card opens above its box, over her boat for a moment; or her pop-up goes in the chips' column while a prize card shows. Alex's pick first.
+- **Complete when:** with a box put on 11 and on 12, neither covers the other, in a `boat-race-check` step that fails on today's; both are still seen, one after the other; shots in light and dark; build and lint pass; Alex OKs it.
+
 ### BUG-39 · timer-check and record-check fail on main
 Bug · P2 · S · needs: — · confirmed
 - **Why:** found in the full check of 2026-12-02, both failing on main, not from that day's games:

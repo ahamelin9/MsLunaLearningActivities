@@ -698,3 +698,23 @@ only record of them. One line each: date, ID, title, and `Done` or
   | A star | A sentence with no miss in any step |
   | A treat | One bakes after every 5 sentences, however they went; a seasonal one only in its season; 3 are there to start with |
   | Countdown | 1st and 2nd grade; Kindergarten has none |
+
+- **2026-12-25** — Alex OKed everything on the live site that was waiting ("you have my ok on all of those other things you changed!"): the 17 tickets below. What the teacher finds in them comes back as new tickets.
+- **2026-12-25** — CUR-13a Kindergarten's lessons hold 20 words or more each — Done.
+- **2026-12-25** — CUR-13b 1st grade's lessons hold 20 words or more each — Done, all but the stories, which hold 4 questions a story.
+- **2026-12-25** — CUR-13c 2nd grade's lessons hold 20 words or more each — Done, all but the stories.
+- **2026-12-25** — CUR-30 Many more Story Corner stories — Done. 90 more, 128 in all, so none comes back for 6 plays at Kindergarten, 9 at 1st and 12 at 2nd.
+- **2026-12-25** — Epic CUR complete again (the teacher's try-out). Its one open question for her, which list 2nd grade's sight words follow past 220, is in Now / Next. The next curriculum ticket starts `epics/CUR.md` again.
+- **2026-12-25** — DES-38 The teacher's corner as a settings window, with search — Done. A sidebar and a panel, a search across every grade that marks the words typed, and two new kit pieces, `ListRow` and `Highlight`. A game's power-ups aren't in its panel; that would be a ticket of its own.
+- **2026-12-25** — DES-40 A simpler library: no Luna's Pick, "Lessons", only the lessons done — Done. The day's minutes are still saved, just not shown.
+- **2026-12-25** — DES-41 The home screen says ELA — Done, and so does the browser tab. The library is still "Luna's Library".
+- **2026-12-25** — DES-42 Day mode to start with — Done. A device whose "Match the system" was only the default moved to day mode once; a picked Dark, or "Match the system" picked since, stays.
+- **2026-12-25** — GAME-14 Boat Race and Word Quest say clearly what just happened — Done. Green or red words for how an answer went (the kit's `Verdict`), and a `PopUp` for what was won or lost. Left over: BUG-43.
+- **2026-12-25** — GAME-17 A key that opens a table of what each power-up does — Done, in the three 3rd & 4th games, from each game's own rules. The game waits while it's open.
+- **2026-12-25** — GAME-18a How to play, step by step: the stepper, and Boat Race's turn — Done. It opens after every Start, since the iPads are shared and can't tell who has played; "Skip to game" is one tap.
+- **2026-12-25** — GAME-18b How to play: Boat Race's power-ups — Done. Five steps, moved by the race's own rules.
+- **2026-12-25** — GAME-18c How to play: Word Quest — Done.
+- **2026-12-25** — GAME-18d How to play: Comma Train — Done.
+- **2026-12-25** — GAME-19 The key shows a mystery box's prizes inside it — Done.
+- **2026-12-25** — GAME-20 A "learn how to play" page before the steps — Done.
+- **2026-12-25** — GAME-21 More Boat Race stories — Done. Level 1 has 30 and Level 2 has 32.

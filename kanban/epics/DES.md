@@ -107,36 +107,6 @@ Story · P2 · S · needs: — · confirmed
 - **How:** the cheapest room is the "Round 1 of 20" words beside the rounds bar, which the portrait iPads already hide (`AppHeader.module.scss`, `.roundText` under `bp(narrow)`; the bar keeps its label for screen readers). **Recommended:** hide them under `bp(short)` too, so the 1024 iPad matches the portrait ones and Library and Again keep their words as on the board. The other ways: Library and Again icon-only at `short` as well, or accept the 7px.
 - **Complete when:** `header-title-check` lists no cut name at 1024×768, at any grade; the 1180 iPad keeps "Round 1 of 20"; before and after shots in light and dark; build and lint pass; Alex OKs it.
 
-### DES-38 · The teacher's corner as a settings window, with search
-Story · P1 · M · needs: —
-- **Why:** Alex (2026-12-14), third of three tasks: in the teacher's corner (Settings → "What they learn", `components/os/CheatSheet`, CUR-8) "we have the ability to see what each game teaches and what each thing does. It is getting a bit messier than previous because now we have more games and they are more complex. We should turn that instead into more of like a settings page like in Mac OS … lists of games on the left in a sidebar and the info about the game on the right side in a bigger panel", with "the ability at the top … to be able to search for things", and "it also highlights the words they are typing".
-- **How:**
-  - Still behind the grown-up gate, still from Settings. On the left, a sidebar: the grade picker at its top, then the grade's games, then its lessons grouped by skill, each with its emoji and name. On the right, the picked one's panel: a game's area and skill chips, its sentence for each grade (GAME-16), what it practices, and its power-ups (GAME-17's table, once built); a lesson's skill, what it covers and the device's progress bar. It opens on the grade being played, its first game picked.
-  - At the top, a search field: the sidebar narrows to what holds the typed words, across every grade (each match says its grade), and the panel marks the words wherever they are, in a mark colour from the roles (light and dark).
-  - On a portrait iPad mini and phones, too narrow for both: the list first, and a tap opens the panel with a Back, as on an iPhone's Settings.
-  - New kit pieces as needed (a sidebar row, a search field, a mark), each on the Kit page with `kit-check` lines. `cheatsheet-check` follows: everything still listed, from the games' and lessons' own data.
-- **Decided (Alex, 2026-12-14): "yes lets go with all of this"**: the sidebar lists the grade's games, then its lessons by skill, with the grade picker at its top; search covers every grade, each match saying its grade; list then panel on narrow screens. Built first in his away run, as it touches none of GAME-14's files.
-- **Built (2026-12-14), waiting for Alex's OK:** the sheet is a sidebar on a well (grade buttons two by two, then Games, then each skill's lessons, "Lesson N" under each) and a panel (a game's area and skill chips, what it practices, a table of its sentence at each grade; a lesson's "Lesson N · grade", what it covers, its skill with its line and bar). The search ("Search every grade") narrows the list to what holds every word typed, says "N found in all grades" at the list's top, notes each match's grade, and marks the words in the list and the panel; nothing found says so and empties the panel. Two new kit pieces: `ListRow` (the picked row in the action look, since the soft accent stood 1.05:1 off the well) and `Highlight` (on the accent, the role for highlights; no new role). No power-ups: GAME-17's key is in the games, not here (a game's panel showing it too would be a ticket of its own, Alex's call). A lesson's panel left out a line I had drafted about how lessons open, which the ticket didn't ask for.
-- **Complete when:** every game and lesson of every grade has its row and its panel (`cheatsheet-check`); a search narrows the sidebar across grades and marks the words in the panel (a check types a few); the list-then-panel works on a portrait iPad mini and a phone; passes `layout-audit`; before and after shots in light and dark; build and lint pass; Alex OKs it.
-
-### DES-40 · A simpler library: no Luna's Pick, "Lessons", only the lessons done
-Story · P1 · S · needs: —
-- **Why:** the teacher (2026-12-21): "get rid of luna picks", "get rid of 'Luna Lessons' instead for just 'Lessons'", "get rid of today 0 min reading just keep lessons done."
-- **How:** the Luna's Pick button and its lines go; "Another game" on a done screen, which picks a game too, stays. The heading says "Lessons". The Today card becomes "Lessons done, 3 of 20", and 3rd & 4th, with no lessons, has no card. The day's minutes are still saved, just not shown.
-- **Complete when:** `grade-shelf-check`, `time-check` and `layout-audit` pass with their new lines; before and after shots in light and dark; build and lint pass; Alex OKs it.
-
-### DES-41 · The home screen says ELA
-Story · P1 · S · needs: —
-- **Why:** the teacher (2026-12-21): "lets maybe have opening screen say ELA since we now have writing included."
-- **How:** the app's name under its icon goes from "Reading" to "ELA", and so does the browser tab's title. The library's own title stays "Luna's Library".
-- **Complete when:** the home screen says ELA; a shot; build and lint pass; Alex OKs it.
-
-### DES-42 · Day mode to start with
-Story · P1 · S · needs: —
-- **Why:** the teacher (2026-12-21): "Lets have day mode automatically on instead of 'system'."
-- **How:** a new device starts in day mode. A device already in use has "Match the system" saved only because it was the default, so it moves to day mode once; a picked Dark stays, and so does "Match the system" picked from now on. `index.html` and `gate.html` read it the same way.
-- **Complete when:** `theme-check` passes with its new lines (a new device, an older save, a picked Dark, on an iPad set to dark); build and lint pass; Alex OKs it.
-
 ### DES-39 · On a phone, Comma Train's start page loses its top and bottom
 Story · P2 · S · needs: — · confirmed
 - **Why:** found by GAME-17 (2026-12-15): on a 390×660 phone, Comma Train's start page is taller than its stage, which centres it and clips both ends: the welcome line's first line is hidden under the stage's top, and the class train's second row of cars under its foot. It's the same with GAME-17's "See all power-ups!" taken out, so it was there before. `layout-audit` doesn't see it: it checks taps, not a page clipped by its stage.
