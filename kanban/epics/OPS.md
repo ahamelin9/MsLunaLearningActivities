@@ -25,6 +25,12 @@ Bug · P2 · S · needs: —
 - **Complete when:** `npm run ui:shots -- --grade grade34` passes at the four iPad sizes, with an intro and a play shot for Word Quest, Comma Train and Boat Race; the Kindergarten run still makes the same shots (`--diff` shows 0 changed); build and lint pass.
 - **Note (GAME-18a, 2026-12-15):** a 3rd & 4th game's own start now opens how to play first. Past the start, press `howto-skip` when `howto` shows, as `boat-race-check.mjs`'s `startRace` does; a shot of each step is a plus.
 
+### OPS-25 · fit-check in minutes, not over an hour
+Task · P2 · S · needs: —
+- **Why:** in GAME-23g's check before the push (2026-12-24), `fit-check` took 74 minutes and everything else was done in about 25, so it alone set the wait. Alex the same day, about a 33-minute check: "I dont feel like it should be taking that long at all". It opens every round of every lesson at four sizes and three grades, one after another, in one browser.
+- **How:** as `layout-audit` since OPS-21 (tooling.md, "A browser check takes half an hour"): its sizes, or its grades, side by side in browsers of their own, with the same rounds judged as now. Do BUG-39's part about it (the detached frame) at the same time.
+- **Complete when:** it judges the same rounds as before (its count of steps is unchanged) in 20 minutes or less; a story made too long on purpose still fails it at every size it failed before; `checking.md` has the new time; build and lint pass.
+
 ### OPS-22 · deck-check's "soonest back" fails now and then at random
 Bug · P3 · S · needs: —
 - **Why:** found in GAME-17's `npm run check` (2026-12-15), confirmed once: `❌ memory-match, grade1, dial 3: pool 253, 20 a play, 243 dealt before the first repeat, soonest back after 18, 20 answers`. The next 43 runs passed, and nothing in the deck or Memory Match had changed, so it's a rare seam: when the deck runs out and reshuffles, a card from the old deck's last play can come back within a play's worth. A child would see one card twice across two plays, 18 apart instead of 20; a check that fails at random teaches everyone to rerun it.

@@ -180,8 +180,9 @@ Story · P1 · L · needs: — · split before starting
 - **How:** to write from playing it, as for her other picks. Likely split: the hiding scenes and levels 1–2 for 1st and 2nd, then levels 3–5 for 2nd and 3rd & 4th. To decide: how level 1 keeps "heard, never shown", since its answers are written sentences.
 - **Complete when:** this section has a How written from playing it, split into tickets with checkable points of their own, and Alex has OKed it.
 
-### GAME-23 · Sentence Builder Baker, in place of Words Off the Page
-Story · P1 · L · needs: — · split before starting
+## Sentence Bakery: what its tickets share
+
+In place of Words Off the Page. Built and closed on Alex's OK (2026-12-25, GAME-23a to GAME-23h); kept here for the tickets her feedback brings.
 - **Why:** the teacher (2026-12-21): "add game sentence builder baker instead of words of the page."
 - **Found (2026-12-24):** it's "Sentence Builder Bakery", on the site her other picks came from (its ELA games page), made for Kindergarten and 1st. From its start page:
   - three ways to play: Build it (put the word cookies in order, the capital and period already there), Build & fix (order them, then make the first word a capital and add the period), and Which is right? (pick the sentence written the right way);
@@ -225,7 +226,30 @@ Story · P1 · L · needs: — · split before starting
   - **The case:** it opens with 3 treats already baked. A batch bakes a new one however it went, even with none perfect. The same sentences come back within a few batches, which our decks avoid.
   - **Not seen:** what a batch bakes once the case is full.
 - **How:** from those answers. It replaces Words Off the Page (`games/BuildSentence/`) at Kindergarten to 2nd grade, which stays on the shelf until this is ready.
-- **Complete when:** Alex's requirements are here, with checkable points of their own.
+- **The plan (Claude, 2026-12-24; waits for Alex's OK, nothing is built before it).** Where it isn't hers or his words above, it's a proposal:
+  - **Name:** Sentence Bakery, as names here are ours; Alex can keep hers instead.
+  - **Grades:** the same two lengths at every grade, 3–4 and 5–6 words, as hers. The grade changes the words: Kindergarten's are short and sounded out easily, 2nd grade's are longer. Six cookies fit across a portrait iPad, and today's 2nd grade sentences of 7 to 9 words wouldn't, so they retire with the old game.
+  - **Sentences:** 60 for each grade and length, 360 in all. 80 of today's 120 fit by length, so about 280 are new. Each can be built only one way, or its other right orders are listed and count as right: in Build & fix the words have no capital to go by, so "the dog sees a cat" is as right as "a cat sees the dog".
+  - **Asking sentences:** about 1 in 4, in all three ways (hers has none). Without them the question mark is never right, and a child learns to tap the period without reading. Only ones that begin with who, what, where, when or how: "can the dog run" is also "the dog can run".
+  - **Misses, in all three ways:** the first says why; the second says why again, with Luna's hint; the third shows the answer. When the words are in the wrong order, Luna reads the child's order back word by word and asks if it sounds right.
+  - **The capital step:** the instruction comes in alone, large, and Luna says it. Then a highlight passes along the cookies one at a time, over and over until a tap. The tapped first letter grows and turns into its capital.
+  - **The step tracker:** three joined steps along the top, "Step 2 of 3", each with its picture and name; the one being done is filled, a finished one has a check.
+  - **The case:** 36 treats, 24 for all year and 3 for each season, with 3 baked to start with. One bakes after every 5 sentences, so 4 in a play of 20. Once all are baked, a batch bakes one of them again, with a small count on it. Saved on the device, open under Unlock all.
+  - **Reused:** Comma Train's save, seasons and own start and end pages; the how-to-play stepper; the countdown per step; Words of the Week dealt first. There's no "Read to me" switch, since Luna's mute does that.
+  - **Split into, in order:**
+
+    | Ticket | What | Size | Waits for |
+    |---|---|---|---|
+    | GAME-23a | A page to pick from: the cookies, the case, the belt, the tracker and the capital step, moving, in light and dark | M | the plan's OK |
+    | GAME-23b | The 360 sentences, with a check for length, one right order, end marks and pictures | M | the plan's OK |
+    | GAME-23c | The start page, and Build it with the belt, batches and end | M | a, b |
+    | GAME-23d | Build & fix: the tracker, the capital step, the end mark | M | c |
+    | GAME-23e | Which is right? | S | c |
+    | GAME-23f | The bakery case | M | a, c |
+    | GAME-23g | How to play for each way; then it takes Words Off the Page's place on the shelf | M | d, e, f |
+- **Complete when:** Alex has OKed the plan, and it's split into those tickets, each with checkable points of its own.
+- **OKed (Alex, 2026-12-24):** "Yes, go ahead", to the plan as above, asking sentences included.
+- **The look, as Alex picked it (2026-12-24)** on <https://claude.ai/artifact/QPT7tPBgPVbrGQtYSYfb8w> (source: `bakery.html` and `bakery-treats.js` in `.claude/skills/luna-design/pictures/`): the rolling belt; in the capital step the cookies hop in turn, one after another, all of them; faces on the treats; all 36 treats as drawn. Under Reduce Motion a hop can't show, so each cookie is ringed and raised in turn instead. The page's awning, counter, tracker and lines are the picture to build from.
 
 ### GAME-18d · How to play: Comma Train
 Story · P1 · S · needs: GAME-18a

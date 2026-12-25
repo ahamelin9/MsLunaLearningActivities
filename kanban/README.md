@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 
 ## How to read this
 
@@ -72,7 +72,7 @@ be pulled into Phase 1 for a break from styling.
 
 ### Now / Next
 
-- **Now:** GAME-23, Sentence Builder Bakery, in place of Words Off the Page: Alex's answers and Claude's playthrough are on the ticket. The plan, split into tickets, goes to him before anything is built. After it, GAME-22 (Mochi's Hide & Seek, found on the site her other picks came from). Pushed 2026-12-24, on the live site for Alex and the teacher to try; each stays Blocked until his OK: DES-40 (no Luna's Pick, "Lessons", only the lessons done), DES-41 (ELA on the home screen), DES-42 (day mode to start with), CUR-30 (90 more Story Corner stories), CUR-13a to CUR-13c (20 questions or more in every lesson but the stories), GAME-19 (a mystery box's prizes inside it, in the key), GAME-20 (a page before the how-to-play steps) and GAME-21 (20 more Boat Race stories). There since 2026-12-15, the same way: DES-38 (the teacher's corner as a settings window), GAME-17 (the power-up key), GAME-18a to GAME-18d (how to play, step by step) and GAME-14 (Boat Race and Word Quest say what just happened; Alex's pick for it: Luna's pop-up covers a box's prize card when her box is on the river's bottom row, and having the pop-up wait until the card closes is recommended). Anything he or she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
+- **Now:** GAME-22 (Mochi's Hide & Seek, found on the site her other picks came from), starting as the bakery did: Claude asks Alex about it one question at a time before any plan. Sentence Bakery is done (Alex, 2026-12-25) and on the live site for the teacher to try; what she finds comes back as new tickets. Pushed 2026-12-24, on the live site for Alex and the teacher to try; each stays Blocked until his OK: DES-40 (no Luna's Pick, "Lessons", only the lessons done), DES-41 (ELA on the home screen), DES-42 (day mode to start with), CUR-30 (90 more Story Corner stories), CUR-13a to CUR-13c (20 questions or more in every lesson but the stories), GAME-19 (a mystery box's prizes inside it, in the key), GAME-20 (a page before the how-to-play steps) and GAME-21 (20 more Boat Race stories). There since 2026-12-15, the same way: DES-38 (the teacher's corner as a settings window), GAME-17 (the power-up key), GAME-18a to GAME-18d (how to play, step by step) and GAME-14 (Boat Race and Word Quest say what just happened; Alex's pick for it: Luna's pop-up covers a box's prize card when her box is on the river's bottom row, and having the pop-up wait until the card closes is recommended). Anything he or she finds comes back as a new ticket. Still to ask her: which list goes on to 250 (CUR epic).
 - **Next:** the teacher's picked games, made to play like hers (2026-12-08: she found the first builds "not even close", and wants hers in ours). Boat Race, Word Quest and Comma Train are done and pushed on Alex's OK (2026-12-11), with the 3rd & 4th grade's shelf (GAME-11), Unlock all (OPS-17), the squishy colours (DES-37) and Luna's clips served from R2 (OPS-18). Going forward, games lean toward Boat Race, which she and the kids loved (the GAME epic's "More like Boat Race"): Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e) wait for her answer after she tries it. The letter sounds and names are Luna's generated ones (VOX-11); Alex's recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Then DES-36 (the 1024 iPad's cut-short "Luna's Muddled Cards"; his pick first: hiding the round words there is recommended), DES-32c (laptops and the classroom's big screen; Blocked on Alex's pick of how, 2026-11-30: A, scale a wide window like a phone, is recommended), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). Alex's call on when: CLS-1 to CLS-3 (class games on the whiteboard, after DES-32c; which grades is still to ask her). On the voice: VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
 
 ## Epics
@@ -121,6 +121,8 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | **BUG** | **Bugs** | | | | |
 | BUG-38 | Luna's sight-word opening line shows the first word | Bug | P1 | S | Todo |
 | BUG-40 | On the older iPad, a rare squishy pushes the done screen's buttons off the bottom | Bug | P2 | S | Todo |
+| BUG-41 | The milestone moon covers a button on a game's own done screen | Bug | P2 | S | Todo |
+| BUG-42 | An iPad that sleeps mid-round can come back to "the time ran out" | Bug | P2 | S | Todo |
 | BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
 | GAME-14 | Boat Race and Word Quest say clearly what just happened | Story | P1 | M | Blocked |
@@ -133,7 +135,6 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | GAME-20 | A "learn how to play" page before the steps | Story | P1 | S | Blocked |
 | GAME-21 | More Boat Race stories | Story | P1 | M | Blocked |
 | GAME-22 | Mochi hide and seek, for 1st, 2nd and 3rd & 4th | Story | P1 | L | Blocked |
-| GAME-23 | Sentence Builder Baker, in place of Words Off the Page | Story | P1 | L | Blocked |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
 | **CLS** | **Class games: the group on one big screen** | Epic | **P1** | | |
@@ -149,5 +150,6 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | **OPS** | **Housekeeping** | Epic | **P2** | | || OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
 | OPS-16 | The know-how skill as a short index and topic files | Task | P2 | M | Todo |
 | OPS-20 | ui:shots at 3rd & 4th gets past Word Quest's start screen | Bug | P2 | S | Todo |
+| OPS-25 | fit-check in minutes, not over an hour | Task | P2 | S | Todo |
 | OPS-22 | deck-check's "soonest back" fails now and then at random | Bug | P3 | S | Todo |
 | OPS-23 | reveal-check crashes now and then, tapping a revealed bubble | Bug | P3 | S | Todo |

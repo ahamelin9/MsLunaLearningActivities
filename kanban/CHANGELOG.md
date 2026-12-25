@@ -680,3 +680,21 @@ only record of them. One line each: date, ID, title, and `Done` or
   | What runs | `--all`: every check, whatever changed | `--push`: what this push changes, slow ones too, less what already passed |
   | Browser checks at once | 4, in the table's order | 6, the longest first |
   | A second run with nothing changed | the same again | types and lint, about 8 seconds |
+- **2026-12-24** — GAME-23 Sentence Builder Baker, in place of Words Off the Page — Won't do: split, on Alex's OK of its plan ("Yes, go ahead"), into GAME-23a to GAME-23g. Its write-up stays in the GAME epic as "Sentence Bakery: what its tickets share".
+- **2026-12-24** — GAME-23a Sentence Bakery: the look, on a page to pick from — Done, on Alex's picks: the rolling belt, cookies that hop in turn in the capital step, faces on the treats, and all 36 treats kept. The page (<https://claude.ai/artifact/QPT7tPBgPVbrGQtYSYfb8w>) plays a round of Build & fix; it was played through in light, dark, on a phone and under Reduce Motion, where a ring stands in for the hop.
+- **2026-12-25** — Sentence Bakery is closed on Alex's OK ("lets push and close these tickets please and we can wait for her feedback!") and live for the teacher to try, in Words Off the Page's place at Kindergarten to 2nd grade. What she finds comes back as new tickets; whether Which is right? gets more baking is hers to say. Not tried in Firefox or on a real iPad.
+- **2026-12-25** — GAME-23b Sentence Bakery: 360 sentences — Done. 60 for each grade at 3–4 and at 5–6 words (`src/data/bakerySentences.ts`), 90 of them asking. `bakery-check` holds the rules, and `bakery-orders.mjs` prints a new sentence's other right orders. Closed as written: Alex marked none on the page for reading them.
+- **2026-12-25** — GAME-23c Sentence Bakery: the start page, and Build it — Done. A play is 10, 20 or 30 sentences, short, longer or a mix. The game shell can now have a play of any length, wait for a "Next sentence" tap, and say an answer back before it moves on.
+- **2026-12-25** — GAME-23d Sentence Bakery: Build & fix — Done. The words, then the capital, then the end mark, with a tracker; the countdown and the misses start afresh at each step.
+- **2026-12-25** — GAME-23e Sentence Bakery: Which is right? — Done. One sentence written three ways, two of them with different mistakes; a wrong pick stays, with what's wrong beside it.
+- **2026-12-25** — GAME-23f Sentence Bakery: the bakery case — Done. 36 treats, saved on the device. A window a game opens now covers the header and Luna.
+- **2026-12-25** — GAME-23g Sentence Bakery: how to play, and onto the shelf — Done. Steps for each way to play, and Words Off the Page is gone. `/?game=<id>` opens any game under `npm run dev`. Found and logged: BUG-41, BUG-42, OPS-25.
+- **2026-12-25** — GAME-23h Sentence Bakery: Alex's first try — Done, six points, three of them picked on a page of pictures (<https://claude.ai/artifact/7ZLjYf5E5Bjs8WHE6UNDrZ>): chocolate chip word cookies with "some" chips, a color for each thing a sentence needs, the case under the awning, cookies that roll, a clear batch row, and no white box round a landing cookie. The bakery's rules:
+
+  | What | Rule |
+  |---|---|
+  | A miss | Say why, never point at the answer; only the third miss shows it |
+  | Colors | Blueberry capital, grape spaces, orange end mark, always with its picture; never on the right answer before it's found |
+  | A star | A sentence with no miss in any step |
+  | A treat | One bakes after every 5 sentences, however they went; a seasonal one only in its season; 3 are there to start with |
+  | Countdown | 1st and 2nd grade; Kindergarten has none |

@@ -12,6 +12,18 @@ Bug · P2 · S · needs: — · confirmed
 - **How:** at that height, shorten the rare prize's words to one line or tighten the space above the shelf, from the kit and the space scale. `game-done-shot.mjs` measures it, but only when a rare colour happens to be dealt: give it a way to ask for one.
 - **Complete when:** `game-done-shot` passes at the four iPads with a usual, a rare and a super-rare prize, in light and dark, and fails at 1024×768 on today's screen; build and lint pass; Alex OKs the shots.
 
+### BUG-41 · The milestone moon covers a button on a game's own done screen
+Bug · P2 · S · needs: — · confirmed
+- **Why:** found shooting GAME-23f (2026-12-24): at 1024×768, on Sentence Bakery's end, the moon sits over "Change the bake" and part of the squishy's card for the few seconds she visits. Taps go through her, so nothing is blocked, but she's meant to visit over empty space (DES-17). Her place is the shared done screen's, set when it had one row of buttons, so Boat Race, Word Quest and Comma Train likely have it too.
+- **How:** on a done screen with a game's own summary, give her a place that's empty at every size, from the space scale (`DoneScreen.module.scss`, `.moon`).
+- **Complete when:** at the four iPads and a phone she covers no words and no button on any game's done screen, with a check that fails on today's; `moon-check` passes; shots in light and dark; build and lint pass; Alex OKs it.
+
+### BUG-42 · An iPad that sleeps mid-round can come back to "the time ran out"
+Bug · P2 · S · needs: — · likely
+- **Why:** found chasing a failed check in GAME-23g (2026-12-24). A round's countdown (1st and 2nd grade) reads the time every tenth of a second and takes off whatever has passed since. A page held still for 33 seconds, then let go, lost all of it at once: Luna said "Oh, the time ran out!" and the round lost its star (confirmed in Chrome). A hidden tab is meant not to count, but the countdown only skips time if it gets to run while it's hidden, and a sleeping iPad stops the page altogether. So a child whose iPad sleeps, or who switches apps, may come back to a lost star. Not tried on an iPad. In every game with a countdown, since CUR-16.
+- **How:** in `RoundTimer.tsx`, start afresh when the page comes back (`visibilitychange`), and don't charge one long gap as if the child had been playing. `timer-check` and `bakery-page.mjs` move the clock in one jump, so they need to move it in small steps. Look at how a play's own time is counted (`time-check`) for the same gap.
+- **Complete when:** a page held still for a minute, hidden or not, comes back with the countdown where it was, in a check that fails on today's; `timer-check` and `time-check` pass; Alex locks an iPad mid-round for a minute and the countdown goes on from where it was; build and lint pass.
+
 ### BUG-39 · timer-check and record-check fail on main
 Bug · P2 · S · needs: — · confirmed
 - **Why:** found in the full check of 2026-12-02, both failing on main, not from that day's games:
