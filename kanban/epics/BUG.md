@@ -27,6 +27,7 @@ Bug · P2 · S · needs: — · likely
 ### BUG-43 · In Boat Race, Luna's pop-up covers a box's prize card on the river's bottom row
 Bug · P2 · S · needs: — · confirmed
 - **Why:** found by `boat-race-check` (2026-12-15, twice in a row), left over from GAME-14: when Luna's boat opens a mystery box on the river's bottom row (spaces 11 and 12), the prize card hangs under its box and overlaps the pop-up under her line ("covers race-prize"). Which spaces hold a box is dealt, so many races, and many runs of the check, don't meet it.
+- **Seen again (2026-12-30, OPS-27's runs), and not only on Luna's turn:** in one full run of two, a child's own box did it too. Player 1's "Mystery box! A little push: +1 space!" covered the prize card, and so did Luna's at space 11 in the same race. So the fix is for every boat's pop-up, not just hers. Until it's fixed, `boat-race-check` fails now and then on exactly this step ("covers race-prize"); any other failure is new.
 - **How:** **recommended:** her pop-up waits until the prize card closes, since the card already says what she won. The other ways: on the bottom row the card opens above its box, over her boat for a moment; or her pop-up goes in the chips' column while a prize card shows. Alex's pick first.
 - **Complete when:** with a box put on 11 and on 12, neither covers the other, in a `boat-race-check` step that fails on today's; both are still seen, one after the other; shots in light and dark; build and lint pass; Alex OKs it.
 

@@ -15,6 +15,64 @@ lines stayed Kokoro's. **Since 2026-11-25 the recordings are switched off**
 generated sounds again. Where a ticket below says the letter sounds or names
 are Alex's recordings, read the generated ones, until recordings come back.
 
+**Next for the letter sounds (Alex, 2026-12-29): record all of them again,
+said the way Jack Hartmann says them** (VOX-12 to VOX-14). The teacher asked
+for every sound to be redone, though some are fine, and for his videos
+([his channel](https://www.youtube.com/channel/UCVcQH8A634mauPrGbWs7QlQ)) as
+the way to say them. He is the model we listen to: a person here says each
+sound like him. His own audio is never downloaded, cut into clips, put in the
+app or given to a voice tool, since YouTube's terms and his copyright need
+written permission for that. Asking him for it is the last resort (Alex);
+his contact page is <https://www.jackhartmann.com/pages/contact-us>.
+
+### VOX-12 · Nine sounds recorded the way Jack Hartmann says them: a pilot
+Story · P1 · M · needs: —
+- **Why:** the teacher wants every letter sound redone, with Jack Hartmann's as the model (Alex, 2026-12-29). She also heard Alex's own recordings and didn't take to them, so nine sounds go first, to find out whether this way is right before anyone records them all.
+- **The nine, easy to hard (Alex: "a mixture of easy, medium, hard ones"):**
+  - easy: M, S, short A
+  - medium: B, W, short I
+  - hard, the ones that can't be cut well from a word: R, L, TH (thumb)
+- **How:**
+  1. **From Alex or the teacher first:** which of his videos say the sounds the way she likes, and who records: her (her class knows her voice) or Alex.
+  2. **The listening guide,** in `docs/voice/`: every sound the app says, each with a link to the moment he says it, held or quick, and what to avoid. Its rules come from `docs/voice/sound-standard.md`; where he and the standard differ, the teacher decides. Links only, never his audio.
+  3. **Show the guide on the recording page** (`/?record`, `src/dev/RecordPage/`), beside each sound: listen, then say it. Three takes each, the nine in one sitting, so they sound like one person. If the teacher records, she can use Voice Memos and send Alex the files.
+  4. **Measure the raw takes before she hears them** (the tools in `know-how/voice-audit/`): no "uh" after a consonant, R's low F3, L not a vowel, voiced where it should be, even loudness. A take that fails is recorded again.
+  5. **No conversion into Luna's voice.** The converter lost R, whispered Z and made each sound a different voice (VOX-8, VOX-10). Only trim and level them.
+  - **The repo is public:** the teacher's voice never goes in it. If she records, her takes stay in `scripts/voice/takes/` (git ignores it), and where the finished clips live is settled before anything is committed.
+- **Complete when:**
+  - the guide covers every sound the app says, each with a working link;
+  - the nine are recorded, and each passes the measures above;
+  - Alex has heard them and OKed them for VOX-13. The app's own sounds haven't changed.
+
+### VOX-13 · Compare sounds: a page in the Teacher's corner
+Story · P1 · M · needs: VOX-12
+- **Why:** the teacher should judge the new sounds herself, on her own iPad, before they replace anything. Alex: "we should have a page for that I think in the teachers corner or something I can tell her to go to" (2026-12-29).
+- **How:**
+  - A "Compare sounds" row in the Teacher's corner (`SettingsModal`, behind the grown-up gate), opening a page built from the kit. Before-shots and a review sheet first, as with any screen.
+  - One row per sound: its letters and a word that has it, play **A**, play **B**, and a pick: A, B or Neither. Which one is new isn't shown, and A and B swap from row to row, so she judges by ear.
+  - A few words sounded out with each set (map, sit, ram), since sounds that are fine alone can clash side by side (VOX-10).
+  - The app has nowhere to send her picks, so the page keeps them on her iPad, and a **Copy my picks** button makes a short text she can send Alex.
+  - The new clips play on this page only.
+- **Complete when:**
+  - on the live site, the row opens the page, both versions of all nine play, and her picks are still there after a reload;
+  - Copy my picks gives a text naming each sound and which version she chose, old or new;
+  - no game or lesson plays a new clip;
+  - Alex has her picks.
+
+### VOX-14 · Every letter sound recorded again, and switched on
+Story · P1 · L · needs: VOX-13
+- **Why:** she asked for all of them to be redone, not only the bad ones (Alex, 2026-12-29). It waits for her picks on the nine, and splits into recording and switching on once those are in.
+- **If she turns down the nine:** stop and ask her what's off in each before recording more. The last resort is asking Jack Hartmann for written permission to use his own sounds.
+- **How:**
+  - Record every other sound with the same person, room and guide: about 45 sounds, then the blends. Measure them as in VOX-12 and put them on VOX-13's page in groups.
+  - Give the renderer the new set in place of Alex's old recordings (`USE_RECORDINGS` in `scripts/voice/render.mjs`, `scripts/voice/recorded/README.md`). Check each sound's entry in `scripts/voice/overrides.json`: F's `targetDb` was made for the old F and plays a recording 8 dB too quiet.
+  - **Alex's call first:** letter names (A, B, C) too, or sounds only. Luna goes on saying the words and sentences either way.
+  - Then VOX-10 (matching the old recordings to Luna's pitch) is no longer needed: close it as Won't do.
+- **Complete when:**
+  - every sound the app plays is a new recording the teacher picked, or one she chose to keep;
+  - `npm run voice:render -- --only sound`, `voice:audit`, build and lint pass;
+  - Alex has heard a lesson and a game with them, and OKed.
+
 ### VOX-10 · Every recorded sound at Luna's pitch
 Story · P1 · M · needs: — · confirmed (measured)
 - **Blocked (2026-11-25):** on hold with the recordings, which are switched off (VOX-11). Round 8, its scripts (`voice-audit/`: `repitch.py`, `onepass.py`, `onevoice.py`, `make-r8*.`, `page-r8*`) and the takes are kept. It picks up if recordings come back; if they're new takes (the teacher's, say), measure them with `pitchscan.py` first, since this ticket's numbers are for Alex's.
