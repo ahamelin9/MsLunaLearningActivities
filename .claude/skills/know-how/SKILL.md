@@ -20,6 +20,7 @@ Most entries are below in this file. These have their own file next to it:
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
 | A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
 | Browser checks crawl or fail overnight, each time in a new place (the lid is closed) | [checking.md](checking.md#browser-checks-crawl-or-fail-overnight-each-time-in-a-new-place) |
+| The browser's Back, Forward, a reload or a bookmark does the wrong thing; adding a screen or a window; a check that reloads never finds the home screen | [navigation.md](navigation.md) |
 | A row's words squeeze onto two or three lines in a window between the iPads' sizes | [layout.md](layout.md) |
 | A pop-up covers the map, the question or the turn's words | [layout.md](layout.md#a-pop-up-covers-the-map-the-question-or-the-turns-words) |
 | A perl one-liner broke a file; a shell command refused as a removal that deletes nothing; a background wait loop that never ends; a browser check that takes half an hour; typing into a box added to its words | [tooling.md](tooling.md) |

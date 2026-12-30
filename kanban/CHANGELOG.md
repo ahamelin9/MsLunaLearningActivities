@@ -739,3 +739,12 @@ only record of them. One line each: date, ID, title, and `Done` or
 - **2026-12-29** — GAME-22h Mochi: how to play, the voice, and onto the shelf — Done, for 1st, 2nd and 3rd & 4th.
 - **2026-12-29** — BUG-44 A right answer straight after a wrong one never gets its "Next" — Done, in the shell, so in every game.
 - **2026-12-29** — OPS-26 The checks stay quick as games are added — Done, asked for by Alex ("it seems to get clunky again after a bit when we add something new"). A change to Mochi alone takes 2¼ to 2½ minutes, from 9½: the title check opens only the game that changed, the voice audit doesn't wait for clips nobody hears (16 s), the run fills the Mac's cores and no further, and any check over 2 minutes is named. Found on the way: the voice audit never covered Story Corner's "Hear the answers"; it does now, and no clip was missing.
+- **2026-12-29** — DES-45 The browser's back arrow goes back one screen — Done, OKed by Alex ("I think this seems great!"). Every screen has an address (TanStack Router, 28 KB zipped more), so Back stays in the app, a reload stays on its screen, and Luna stops talking whenever a screen is left. Not tried yet: an iPad's own swipe, and the live site. What Back does (Alex: "basically the same thing as our back button", and "for the games with the instructions it should take them back to the instruction screen"):
+
+  | On | Back goes to |
+  |---|---|
+  | An open window | the screen under it |
+  | A round, in a game with how to play | how to play, then the start page, then the library |
+  | Any other game, a lesson, a finished play, the shelf | the library |
+  | The library | home |
+- **2026-12-29** — OPS-25 fit-check in minutes, not over an hour — Done, and widened by Alex ("trim as needed … make sure we are not spending all of our time just testing"). The lessons are measured a grade at a time, side by side: at most 6½ minutes a part, from 16 for a size, with the same 325 visits, and a story four times too long still fails at all four sizes. The moon, stars and lesson checks play 3 to 5 rounds where the 20 don't matter, in 13 parts: 5 minutes together, where the moon's alone took 18. A new package runs only the checks for what uses it and the ones that open every game; a changed one still runs them all.

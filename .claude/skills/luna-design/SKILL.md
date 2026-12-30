@@ -202,7 +202,7 @@ changed screens.
   opens nothing, a 1.5s hold does.
 - Does all the writing fit, not just what a play deals first?
   `node .claude/skills/know-how/fit-check.mjs 5199`: every story, sentence and
-  passage alone, at the four iPad sizes (about 45 minutes; `only=` and a size to
+  passage alone, at the four iPad sizes (over an hour in a row, so `npm run check -- fit-` runs it side by side; `only=` and a size to
   try one fix).
 - Does a screen fit? `node .claude/skills/know-how/layout-audit.mjs 5199 <grade 0|1|2|3>`
   (Vite on 5199): nothing scrolls or is cut off mid-round, and no tap target

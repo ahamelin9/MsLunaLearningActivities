@@ -36,8 +36,11 @@ runs stay where they are, next to their skills. How it stays lean:
   is never skipped, a check named by hand always runs, and so does
   everything under `--all`. Deleting the file only runs things again.
 - **Before a push: `--push`.** It takes everything changed since
-  `origin/main`, committed or not, and the slow checks with it. A change to
-  `package-lock.json` or `vite.config.ts` wakes every check.
+  `origin/main`, committed or not, and the slow checks with it.
+- **A new package doesn't run everything** (Alex, 2026-12-29: "trim as
+  needed"). It runs the checks of the files that use it, plus the ones that
+  open every game (`perGame`), which see it load. A package whose version
+  changed, or `vite.config.ts`, still wakes every check.
 - **So each row's paths must be complete.** A path left out means a check is
   skipped when it shouldn't be: `practice-check` didn't list the lessons'
   data, so CUR-13a's longer lessons broke it and nothing but `--all` saw it.
@@ -46,7 +49,7 @@ runs stay where they are, next to their skills. How it stays lean:
   check, contrast and spelling). There are no unit tests. The checks that
   need no browser (deck, distractor, passage, story…) take seconds, and wake
   with their paths like the rest.
-- **Slow checks wait.** A row marked `slow` (`layout-audit`, `practice-check`:
+- **Slow checks wait.** A row marked `slow` (`layout-audit`, `fit-*`:
   many minutes) isn't run for a change; the summary names it as "left
   for --push". `--push`, `--all` or its name runs it.
 - **Side by side, up to the Mac's cores** (OPS-26, 2026-12-29). Types, lint
@@ -77,7 +80,7 @@ Every check still runs on its own (`--list` prints each command). Some
 take options the runner leaves at their defaults: `layout-audit.mjs 5199 2`
 (2nd grade, over 10 minutes), `treasure-check.cjs` with `GRADE=1` or `2`,
 `audio-engine-check.mjs 5199 browser=firefox`, `reveal-check.mjs --only`,
-and `fit-check.mjs`'s sizes. Run those by hand when a change needs them.
+and `fit-check.mjs only=<words>`. Run those by hand when a change needs them.
 
 Not run by it: `speech-check.cjs` (a template to copy), the `*-shot.mjs`
 scripts and other helpers here, the Python list checks (they read a drafted
@@ -108,6 +111,17 @@ seems to get clunky again after a bit when we add something new"*
   - several pages or browsers at once: give the row its `cores` (the CPU time
     of its process tree over its time, run alone);
   - over 2 minutes: split it into rows by part (`only=`), as `howto-*` are.
+  - plays for real: 3 to 5 rounds a play (`shortPlays`, `plays.mjs`), and one
+    play of 20 only where the 20 is what's checked. `moon-check` played nine
+    plays of 20 to see who comes at the end: 18 minutes in a run, now four
+    parts of about a minute (OPS-25).
+- **Editing a script runs its check again**, and a helper every check uses
+  (`library.mjs`) runs them all: put a new helper in a file of its own.
+- **Two copies of the app never share `node_modules` while both run** (an old
+  version unpacked beside this one, linked to it): their lockfiles differ, so
+  each Vite throws out the other's cache, and pages stay blank with "504
+  Outdated Optimize Dep". Run them one after the other, then start this one
+  with `--force`.
 - **Time it alone before speeding it up.** The slowest in a run is often only
   waiting its turn for a core. A voice render beside a run slows both: render
   first.
@@ -131,7 +145,7 @@ checks. Two of those are marked `slow`: `layout-audit` (28 min) and
 average. The run was stopped there.
 
 **`--all` side by side: 98 min** (2026-12-02, 74 checks, before the 3rd &
-4th grade's push). `fit-check` alone took 69 min of it, so it sets the
+4th grade's push; OPS-25 has since split the slowest). `fit-check` alone took 69 min of it, so it sets the
 pace; then `layout-audit` 28½, `moon-check` 18, `practice-check` 15,
 `stars-check` 10½, `voice-audit` 7 min. Start it in the background as soon
 as the code is done.
@@ -229,8 +243,9 @@ every round of every lesson at four sizes and three grades, so it's marked
 `slow` and waits for `--all` like `layout-audit`. With 12 checks side by
 side it once failed with "the library has no card for lesson …": the
 skill hadn't opened within 150 ms. `library.mjs` now waits for the skill to
-open. A check's whole name picks just that check (`fit-check` no longer runs
-`library-fit-check` too); part of a name still picks every match.
+open. Since OPS-25 it's a row for each size and kind, the lessons a grade at a time
+(`fit-lessons-1180x820-g0`), side by side. A check's whole name picks just that check (`shelf-check` doesn't
+run `grade-shelf-check` too); part of a name still picks every match.
 
 Other sizes cost more (DES-32c, 2026-11-30): `layout-audit` for one grade
 at the three `big` sizes takes 18½–19½ min, since it plays Lesson 1 through
