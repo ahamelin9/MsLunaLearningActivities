@@ -49,13 +49,18 @@ runs stay where they are, next to their skills. How it stays lean:
 - **Slow checks wait.** A row marked `slow` (`layout-audit`, `practice-check`:
   many minutes) isn't run for a change; the summary names it as "left
   for --push". `--push`, `--all` or its name runs it.
-- **Side by side.** The quick checks, the no-browser checks and six browser
-  checks run at once, the longest first by their last times (it was four, in
-  the table's order, until OPS-24: the Mac sat 60% idle, and the 7-minute
-  games started last). The browser checks share one Vite on 5199, started for
-  the run and stopped after. Never 5173, Alex's. If something already
+- **Side by side, up to the Mac's cores** (OPS-26, 2026-12-29). Types, lint
+  and the no-browser checks go first (about 20 s), then the browser checks,
+  the longest first, as many as 7 of the 8 cores hold: a row's `cores` says
+  how many it keeps busy. The browser checks share one Vite on 5199, started
+  for the run and stopped after. Never 5173, Alex's. If something already
   answers on 5199, it stops and says so: wait, stop that server, or pass
   `--port 5198`.
+- **One game changed, one game checked** (OPS-26). A row marked `perGame`
+  gets `games=<folders>`: the games whose own files changed since they last
+  passed. A shared file (the shell, the kit, `games/shared/`) checks every
+  game. `--which` shows them, `header-title-check[HideAndSeek]`.
+- **Anything over 2 minutes is named** in the summary (⏱).
 - **Quiet.** One summary line. Only a failure prints more: its ❌ lines (or
   the tail of its output) and the path of its full log. `--push` and `--all` also name
   the log folder, whose `timings.txt` has each check's time.
@@ -82,6 +87,30 @@ list), and the luna-board mod's test (`claude plugin test
 **Adding a check:** write it in this folder, one ✅ or ❌ line per step,
 exit 1 on any ❌, and take the port as a bare number (default 5199). Add its
 row to `CHECKS`, then `npm run check -- <its name>`.
+
+### Keeping it quick
+
+*2026-12-29 · OPS-26. Alex: "I thought we have fixed it a few times now but it
+seems to get clunky again after a bit when we add something new"*
+
+- **Symptom:** a change to Mochi alone took 9½ minutes. A check that takes 15 s
+  alone took 215 s in the run, and some failed that pass alone.
+- **Cause:** three things that grow with every game. A check that opens every
+  game was woken by any one of them. Six browser checks ran at once whatever
+  they cost, and one that opens several pages at once keeps 2 to 4 cores busy,
+  so six could ask for 13 of 8. `voice-audit` waited for real timers, in 12
+  processes.
+- **Fix:** `perGame`, `cores` and the 2-minute line above; and in
+  `voice-audit` a clock that jumps to the next timer. The same Mochi change
+  now takes 2¼ to 2½ min.
+- **When you add a check:**
+  - over every game: take `games=<folders>` and mark the row `perGame`;
+  - several pages or browsers at once: give the row its `cores` (the CPU time
+    of its process tree over its time, run alone);
+  - over 2 minutes: split it into rows by part (`only=`), as `howto-*` are.
+- **Time it alone before speeding it up.** The slowest in a run is often only
+  waiting its turn for a core. A voice render beside a run slows both: render
+  first.
 
 Headless Chrome runs the Fullscreen API, with `page.click` as the tap it
 needs (DES-34, `fullscreen-check.mjs`). To stand in for an older iPad's
@@ -113,13 +142,15 @@ lessons at the four iPads (it was 26½), about 3 min at the phones, 22 s at
 `slow` and waits for `--all`, where it no longer sets the pace (tooling.md,
 "A browser check takes half an hour").
 
-**`voice:audit` since GAME-23c** (2026-12-24): about 1¾ min for some 22,600
-lines at three speeds (it was 5½ to 8). Nearly all of it was waiting for one
-line to end before the next, so it now starts four processes for each speed,
-and each plays every fourth line. Rounds are dealt at random, so all of them
-deal from one seed, and it fails if any two made different lists, if a part
-dies, or if the parts don't add up to every line. Taking two sentences'
-clips out of a copy made it fail with those two, at all three speeds.
+**`voice:audit` since OPS-26** (2026-12-29): 16 s for some 22,800 lines at
+three speeds (it was 1½ to 4 min, and 5½ to 8 before that). Nothing is heard
+in it, so its clock jumps to the next timer instead of waiting. Each speed has
+a process of its own, all dealing from one seed; it fails if any two made
+different lists or one stops. Old and new asked for the same 26,809 clips, and
+clips taken out of a copy were named by both. A clip taken out and not named
+may be one nothing says any more: about 1 in 7 in the index is (check that the
+audit asks for it before calling it a hole). One was a hole: Story Corner's
+"Hear the answers" wasn't covered until then.
 
 **A failure in `--all` that its own check doesn't show alone.** Rerun it
 by name before believing it. Two kinds came up (2026-12-02):
@@ -161,6 +192,33 @@ More from GAME-23g's run (2026-12-24):
   place was painted over the right. Measure the words themselves (a `Range`'s
   `getClientRects()`) against their place, and put the longest there is in the
   check: the longest names weren't on its shelf either.
+
+More from GAME-22's checks (2026-12-26):
+- *The check changes the data and the game doesn't notice.* Vite serves a file
+  edited since it started at a second address (`?t=…`), so a check's
+  `import('/src/…')` can be another copy of the module than the app's.
+  `mochi-page.mjs`'s `window.__mod(path)` takes the address the page itself
+  loaded. The browser's list of those stops at 250 unless
+  `setResourceTimingBufferSize` is called before the page loads.
+- *Too narrow, says the check, of a tile with a badge.* A round cross on a
+  corner makes `scrollWidth` larger than the tile. Measure the words (a
+  `Range`), and let a shake or a pop end first.
+- *A moment that's over before it's read.* `bakery-play-check` saw a two-second
+  state, then read it in a second trip, and with 37 checks running it was gone.
+  Start one `waitForFunction` before the state begins, let the page note what
+  it sees while it lasts, and read that after.
+- *The three bakery checks fail together, somewhere new each time.* Woken
+  alone they all open their pages in the same second on a server that has just
+  started, and even lint takes two minutes. `npm run check -- --serial` runs
+  what's left one at a time.
+- *Every page times out, more each run.* A check that crashes with several
+  browsers open leaves the rest running (18 after three tries). `layout-audit`
+  now closes its own on the way out; look with
+  `pgrep -fl "Chrome.*--headless"` before blaming the server.
+- *A script that prints its last line and never exits* holds up everything
+  after its `wait`. End a script with `process.exit` once the browser closes.
+- *A color read halfway* through its fade, on a busy Mac. Wait for the
+  element's `getAnimations()` to finish, then read it.
 
 A change to one area is quick (2026-11-30, measured): a kit component
 (`Chip`) 34 s; a lesson (`RhymeMatch`) 16 s; a game (`WhatsMissing`) about

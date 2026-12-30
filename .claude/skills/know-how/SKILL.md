@@ -16,6 +16,7 @@ Most entries are below in this file. These have their own file next to it:
 | Symptom or task | Entry |
 |---|---|
 | Check a change: what to run, which checks a path wakes, quiet output, timing, adding a check | [`npm run check`: the one command](checking.md#npm-run-check-the-one-command) |
+| The checks get slow again after something new is added; a check is quick alone and crawls in the run | [Keeping it quick](checking.md#keeping-it-quick) |
 | A check reads what Luna said as a round opened, and finds nothing; a check reads a pop-up that has already started to fade | [checking.md](checking.md#a-check-reads-what-luna-said-as-a-round-opened-and-finds-nothing) |
 | A fit check fails after a tile grows, though nothing moved; a "no target" check flags plain English | [checking.md](checking.md#a-fit-check-fails-after-a-tile-grows-though-nothing-moved) |
 | Browser checks crawl or fail overnight, each time in a new place (the lid is closed) | [checking.md](checking.md#browser-checks-crawl-or-fail-overnight-each-time-in-a-new-place) |
@@ -39,6 +40,22 @@ build, or a tool that misbehaved. Skip routine fixes.
   `scripts/check.mjs` ([checking.md](checking.md)).
 
 ---
+
+## A right answer, and "Next" never comes
+
+*2026-12-26 · BUG-44*
+
+- **Symptom:** a child taps a wrong answer and the right one straight after
+  (under half a second). It turns green, and then nothing: no "Next".
+- **Cause:** the shell clears a miss's flash with a timer half a second later,
+  and the timer cleared whatever flash was on, the win's too. `api.won` went
+  back to false, and a game that waits for "Next" (Sentence Bakery, Mochi)
+  shows it only while the round is won. Other games go on by themselves, so
+  nobody saw it.
+- **Fix:** the timer clears only its own flash: `setFlash(f => f === 'miss' ?
+  null : f)`. A timer that sets state back must check the state is still its.
+- **Check:** `mochi-play-check`'s misses are followed by the right answer at
+  once; with the old line, `places` and `here` stop with no "Next".
 
 ## A boat is stuck, going back and forth on the same spaces
 
@@ -209,6 +226,11 @@ build, or a tool that misbehaved. Skip routine fixes.
   Comma Train. (Word Quest's `pickWorld` still writes the save from
   `makeRounds`, so the audit prints its `localStorage` stack; it's noise,
   and the audit passes.)
+
+- **The same with an opening line** (*2026-12-26, GAME-22h*): a game's
+  `mission` is taken from the games on the shelf, so one rendered while it was
+  still in `src/dev/unfinished.ts` has no clip for its hello. Render once more
+  after it goes on the shelf (seconds), then `voice:audit`.
 
 ## Luna sounds like the robot (browser) voice
 
@@ -2142,7 +2164,13 @@ the old version either proves nothing.
     `bakery-check` (its sentences; `bakery-orders.mjs` prints a new one's
     other right orders) and `bakery-play-check` (`only=` picks parts: start,
     cookies, round, other, fix, which, case, timer, plays, end, front, fit; `bakery-shot` for
-    its review shots; both play through `bakery-page.mjs`).
+    its review shots; both play through `bakery-page.mjs`). Mochi's Hide &
+    Seek's: `mochi-check` (its hiding spots, sentences and Luna's lines) and
+    `mochi-play-check` (`only=` picks parts: start, deal, places, words, steps,
+    here, friends, plays, end, timer, still, wide, upright, phone;
+    `mochi-shot` for its review shots, and `only=drawings` for every picture
+    and every friend on two sheets, after a change to how they're drawn; both
+    play through `mochi-page.mjs`).
   - a game of its own start page (`own-start`, a button named `…-go`) or with
     how-to-play steps has no `play` button: `startGame(page)` in
     `library.mjs` gets any game from its start page into its first round.

@@ -82,8 +82,8 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
 
-### GAME-22 · Mochi hide and seek, for 1st, 2nd and 3rd & 4th
-Story · P1 · L · needs: — · split before starting
+## Mochi's Hide & Seek: what its tickets share
+
 - **Why:** the teacher (2026-12-21): "add the game mochi hide and seek for 1, 2, 3/4."
 - **Found (2026-12-24):** it's "Mochi's Hide & Seek", on the site her other picks came from (its ELA games page): prepositions, with a kitten who hides in, on, under or behind things. From its start page:
   - a round is 10 questions, one paw print each, and brings a new friend to a club of 20;
@@ -96,9 +96,61 @@ Story · P1 · L · needs: — · split before starting
   4. put the look on a page of pictures to pick from (the kitten, the hiding places, the friends);
   5. build straight through, then give him the link once the whole game can be tried.
 - **Carried over from the bakery:** replicate hers first, and an extra idea becomes its own ticket; a miss says why and never points at the answer, and only the third shows it; how to play comes before the first round; a play is 20 unless he says otherwise. Already built to reuse: the bakery's start page, its batches and case of treats (`SentenceBakery/save.ts`, `BakeryCase.tsx`), the `HowTo` steps, a play of any length (`playSize`), and `bakery-page.mjs` as the pattern for its check.
-- **To ask first:** which of the five levels each grade gets (hers go up to grade 5); whether the club of 20 friends is its own collection or the squishies; and how level 1 keeps "heard, never shown", since its answers are written sentences.
-- **How:** to write from playing it, as for her other picks. Likely split: the hiding scenes and levels 1–2 for 1st and 2nd, then levels 3–5 for 2nd and 3rd & 4th.
-- **Complete when:** this section has a How written from playing it, split into tickets with checkable points of their own, and Alex has OKed it.
+- **Where hers is:** <https://hartseyheartslearning.com/games/mochi-hide-and-seek>
+- **Alex's answers so far:**
+  - **He plays it first** (2026-12-25): he plays hers and sends pictures, Claude asks about what they don't cover, then Claude plays it, and the game is built from everything found.
+  - **The levels each grade gets** (2026-12-25), as Claude suggested: 1st grade levels 1 and 2; 2nd grade levels 1, 2 and 3; 3rd & 4th levels 3, 4 and 5. Level 5 is grade 5 on hers: "maybe lets include it but if anything we can take it out", so it's built to come out easily.
+  - **Mochi changes with the place** (2026-12-25): "Seems pretty cool that the 'mochi' (cat) is able to change its whole structure based on where it is located!" Ours has to have it. Proposed for the plan: a pose for each place, not one kitten moved around (peeking over the box's edge, curled up under the table, floating on a balloon above).
+  - **The friends are their own club** (2026-12-25): "yes we should have it be their own club just like the cookies where it is its own thing but you can still also earn a squishy at the end too".
+  - **A wrong answer has to be seen** (2026-12-25), on level 3: "looks like barely anything happened when I got it wrong until I got it wrong a bunch of times and the word started glowing". Proposed for the plan, at every level: what was tapped shakes, turns red with a cross and stays marked, and a line says why that one is wrong. The right one glows only on the third miss, as in our other games (FB-2).
+  - **Luna doesn't read out what the child has to read** (2026-12-25): "yes i think we are to far over the thin line of having our character just giving the answer by saying it, I think in most instances that isnt really needed even for younger kids". So she says what to do ("Tap the preposition"), at every grade, and reads a sentence only when its speaker is tapped, or once it's solved.
+  - **One level or several in a play** (2026-12-26): "you can select multiple levels to include in your playthrough by the way. Could be all 5 levels or just 1 level. We should have that as well." So the start page lets a child pick any of the grade's levels together.
+  - **Go ahead and build** (2026-12-26): "go ahead and play as well as needed and then lets get building!"
+  - **Two steps have to look like two steps** (2026-12-25), on level 4: "We should make sure it is clear that there is a step 1 and step 2 for these questions (similar also to our cookie game I think we did a good job distinguishing)".
+- **The menus, from his pictures (2026-12-25):**
+  - **The start page:** what a preposition is, with one example; 17 prepositions as chips (10 for where: in, on, under, behind, in front of, next to, between, above, over, near; then across, through, after, during, with, for, about); the five levels as cards, one or more picked, level 1 to start with; "Read to me", off to start with.
+  - **Always at the top:** 10 paw prints with a line saying a round of 10 brings a friend, and a button to the club with its count.
+  - **The end:** how many were right on the first try, the stars, and the questions missed written out to look at again. A button to meet the new friend, then play again or change levels.
+  - **Meeting the friend:** a bush that says someone is behind it, tapped to open; then the friend, large, with its name and how rare it is.
+  - **The club:** 20 friends in the same shape as Mochi: cats, dogs, bunnies, mice and bears in different colors and hats. One not met yet is a gray shape with no name. Mochi is there from the start. A colored dot says how rare each is: 7 green, 11 blue, 1 purple, 1 gold. 8 come only in their season, 2 for each. A friend is dealt by chance (his first was the gold one) and can come more than once; the club can be started over.
+- **Level 1, from his pictures (2026-12-25):**
+  - **A question:** its number out of 10, the level, the stars; a speaker beside the question; one picture of a room with Mochi and one thing (a table, two plants, a box); three sentences under it, the same but for the preposition, which is in color.
+  - **A miss:** that sentence turns red, fades and can't be picked again, and a line asks him to look again, naming the place he picked. It doesn't point at the answer.
+  - **Solved:** the right sentence turns green, a line gives the star, and a box says the sentence again with which word is the preposition and what it tells. A button goes to the next. A star only for the first try; every question gives a paw print.
+  - **"Heard, never shown", proposed for the plan:** the picture is the question here and reading the sentences is the job, so they can be written. Luna can read all three out, but never says which one is right before it's solved.
+- **Level 2, from his pictures (2026-12-25):** "similar to first one but instead of picking sentences we are picking pictures".
+  - **A question:** the same top row and speaker, one large sentence with its preposition boxed in color, and three pictures side by side. The thing is the same in all three (a table, a basket); only where Mochi is changes.
+  - **A miss:** that picture fades and can't be picked again, and a line says to find where Mochi is, with the sentence again. It doesn't say what was wrong. Two misses leave only the right one.
+  - **Solved:** the right picture turns green, and a box says the sentence again. The rest is as level 1.
+  - **Proposed for the plan:** a miss says where Mochi is in the picture picked ("Here Mochi is next to the basket"), since ours say why (GAME-23's rule). The places have to be told apart in a small picture: behind and in front of are the hard two.
+- **Level 3, from his pictures (2026-12-25):** "picking the prep inside of a sentence and there are some tricky ones inside of there actually".
+  - **A question:** no picture. A sentence of 5 to 7 words, each word its own tile to tap.
+  - **A miss:** the tile doesn't change. A line gives the same general rule whatever was tapped (a small word that comes before a noun), which fits "the" as well. After more misses the right word glows, with a line saying to look for it.
+  - **Solved:** the preposition turns orange and the rest of its phrase pale yellow, and a box names the word it connects to and the phrase.
+  - **The tricky ones:** a preposition that starts the sentence, with a capital ("In the morning, …"); one that tells when, or who it's for, not where; one before a pronoun ("for you").
+  - **The end:** each question missed is listed with its preposition and its phrase. A friend not met yet waits, and they add up ("2 new friends are waiting").
+  - **Proposed for the plan:** the line after a miss goes by the word tapped: a doing word tells what happened, a naming word is a person, place or thing, and "the" or "his" goes with the noun but doesn't tell where or when. So every sentence needs each word's kind in its data.
+- **Level 4, from his pictures (2026-12-25):** level 3 with a second step, "selecting things surrounding the preposition now".
+  - **Step 1:** tap the preposition. It turns orange and stays that way, with a line saying it's right.
+  - **Step 2:** the question above the sentence changes to "Step 2" and asks for its object, the noun or pronoun it points to. That's the only sign of a second step. The object turns blue, the words between them pale yellow, and a box names the whole phrase.
+  - **The star:** a miss in either step costs it. The paw print comes after step 2.
+  - **More prepositions than the start page lists:** toward, until, before (and beside in level 3).
+  - **Proposed for the plan:** the bakery's tracker (`SentenceBakery/Tracker.tsx`), with two steps, "Find the preposition" and "Find its object"; used by two games, it moves to the kit. A miss in step 2 says why: "the" and "tall" lead up to the object, and a noun before the preposition isn't what it points to.
+- **Level 5, from his picture (2026-12-26):** "basically just a true or false is it a preposition so pretty easy I think!" One sentence with a word boxed in orange, the question whether that word is a preposition here, and two wide answers side by side: yes, or not here.
+- **What Claude's playthrough added (2026-12-26, about 200 questions):**
+  - **Several levels together** mix evenly: all five picked gives two questions from each in a round of 10, in any order. With none picked, Start can't be pressed. The picks are kept after a round.
+  - **Level 1 has few pictures:** 17 in 60 questions, from 8 places (in, on, under, behind, in front of, next to, between, above) and 5 things, "between" with the plants only. So they come back a lot. Some wrong answers make no sense ("in the table"), and one is nearly right in real English ("in the chair").
+  - **Levels 3 and 4:** 30 different prepositions in 50 questions, in sentences of 5 to 8 words, most of them 6. About 1 in 10 starts with its preposition. The right word glows after the second miss, and in level 4 step 1's misses count toward step 2, so one wrong tap there can light the object at once.
+  - **Level 5:** the same words come in both jobs. "Not here" has three reasons: nothing comes after it, it belongs to the verb ("turn … off"), or it's "to" before a verb. A miss asks what comes right after the word. Once solved, the phrase is marked and a line gives the reason.
+  - **Read to me** reads the question and all three sentences at level 1. It says nothing after a miss or once solved.
+  - **Friends not met yet** add up across rounds and are met one after another, each behind its own bush. Four grades of rare, and doubles can come.
+- **The plan (2026-12-26):**
+  - **A play:** 10, 20 or 30 questions, 20 to start with. Every 10 bring a friend, as hers. The stars and the squishy at the end are the app's own.
+  - **The levels:** all five are offered at every grade, one or more picked, the grade's own first one to start with, kept for each grade. Another grade's stand back and say whose they are (Alex, 2026-12-29; before that, only the grade's own were shown). They mix evenly.
+  - **Luna** says what to do and why something is wrong. A sentence is read only when its speaker is tapped, or once it's solved.
+  - **A miss,** at every level: what was tapped shakes, turns red with a cross and stays marked, and a line beside it says why that one is wrong. The third miss shows the answer. Step 2 of level 4 counts its own misses.
+  - **Wrong answers make sense:** at levels 1 and 2 they come from the places that same thing is drawn with, and never one that's also true of the picture ("next to" for "between").
+  - **Its name** stays Mochi's Hide & Seek, the name the teacher asked for. The drawings, the words and the friends' names are all ours.
 
 ## Sentence Bakery: what its tickets share
 

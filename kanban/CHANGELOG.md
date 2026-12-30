@@ -718,3 +718,24 @@ only record of them. One line each: date, ID, title, and `Done` or
 - **2026-12-25** — GAME-19 The key shows a mystery box's prizes inside it — Done.
 - **2026-12-25** — GAME-20 A "learn how to play" page before the steps — Done.
 - **2026-12-25** — GAME-21 More Boat Race stories — Done. Level 1 has 30 and Level 2 has 32.
+- **2026-12-26** — GAME-22 Mochi hide and seek, for 1st, 2nd and 3rd & 4th — Won't do: split, on Alex's go ("play as well as needed and then lets get building!"), into GAME-22a to GAME-22h. Its write-up stays in the GAME epic as "Mochi's Hide & Seek: what its tickets share".
+- **2026-12-29** — Alex tried Mochi's Hide & Seek and OKed it ("the mochi game seems great though! Awesome job!"). What the teacher finds in it comes back as new tickets.
+- **2026-12-29** — GAME-22a Mochi: the look, on a page to pick from — Done. The gray cat, and all three hiding places by chance.
+- **2026-12-29** — GAME-22b Mochi: the pictures' list, the sentences and their check — Done. 91 pictures, and 120 sentences for each of: levels 3 and 4 at 1st and 2nd grade, the same at 3rd & 4th, and level 5.
+- **2026-12-29** — GAME-22c Mochi: the start page, and levels 1 and 2 — Done. From Alex's try: one example and no list of prepositions, since a list gives the answers away; and every level at every grade, another grade's standing back with whose it is on it, still there to pick, so the teacher isn't left wondering where a level went.
+
+  | Level | What the child does | Whose |
+  |---|---|---|
+  | 1 | Pick the sentence for a picture | 1st and 2nd grade |
+  | 2 | Pick the picture for a sentence | 1st and 2nd grade |
+  | 3 | Tap the preposition | 2nd to 4th grade |
+  | 4 | Tap the preposition, then its object | 3rd & 4th grade |
+  | 5 | Say if a word is a preposition here | 3rd & 4th grade |
+
+- **2026-12-29** — GAME-22d Mochi: level 3, tap the preposition — Done.
+- **2026-12-29** — GAME-22e Mochi: level 4, the preposition and its object — Done. The bakery's step tracker is the kit's `StepTracker` now.
+- **2026-12-29** — GAME-22f Mochi: level 5, is it a preposition here? — Done. To take it out (Alex: "if anything we can take it out"): drop 5 from `LEVELS` and `GRADE_LEVELS` in `rounds.ts`, then its own file and `HERE_SENTENCES`.
+- **2026-12-29** — GAME-22g Mochi's friends — Done. 20 friends, one for every 10 questions; the newest stand on a little farm on the start page ("That farm looks great!").
+- **2026-12-29** — GAME-22h Mochi: how to play, the voice, and onto the shelf — Done, for 1st, 2nd and 3rd & 4th.
+- **2026-12-29** — BUG-44 A right answer straight after a wrong one never gets its "Next" — Done, in the shell, so in every game.
+- **2026-12-29** — OPS-26 The checks stay quick as games are added — Done, asked for by Alex ("it seems to get clunky again after a bit when we add something new"). A change to Mochi alone takes 2¼ to 2½ minutes, from 9½: the title check opens only the game that changed, the voice audit doesn't wait for clips nobody hears (16 s), the run fills the Mac's cores and no further, and any check over 2 minutes is named. Found on the way: the voice audit never covered Story Corner's "Hear the answers"; it does now, and no clip was missing.

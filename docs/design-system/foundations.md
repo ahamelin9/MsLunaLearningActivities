@@ -175,10 +175,11 @@ In code: `--target-answer`, `--target-chrome`, `--target-gap` and
   shimmer, petal-fall, grow-in, burst (sparks out of a found "?", DES-22b),
   talk, blink (Luna's eyes, DES-15), open (an
   app window opening from the home screen, DES-9a), glide-in and glide-out
-  (the milestone moon arriving from the top corner and leaving, DES-17), and
+  (the milestone moon arriving from the top corner and leaving, DES-17),
   Sentence Bakery's hop (a cookie's turn), capital (a letter growing into its
   capital), bake (a treat rising out of the oven; GAME-23d, GAME-23f), and
-  ride and turn (its picture's cookies rolling along their belt; GAME-23h).
+  ride and turn (its picture's cookies rolling along their belt; GAME-23h),
+  and Mochi's rise (a friend coming up out of a bush or a box; GAME-22g).
   Each is a `--motion-*` role, used as `animation: var(--motion-pop)`.
 - **Luna's beak follows the voice:** the voice code reports when one of her
   clips starts and when the last one ends (`pronunciation.onSpeaking`, read

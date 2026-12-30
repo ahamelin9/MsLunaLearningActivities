@@ -66,6 +66,22 @@ them in.
 - **DES-14** (P2) redraws Letter Cookies' cookies, whose folder DES-22b put on the kit, so it can slot in any time.
 - **P0 bugs** can still be pulled in between tickets for a break from styling.
 
+### DES-45 · The browser's back arrow goes back one screen
+Story · P1 · M · needs: —
+- **Why:** Alex (2026-12-25), on the teacher: "She always gets messed up by going back using the browser arrows, maybe we need a routing system". From the code: the app has no routing. Every screen is the same address, and nothing tells the browser when the screen changes (`App.tsx` and `ReadingApp.tsx` keep it in state), so Back leaves the whole site from wherever she is, and a reload always lands on the home screen. The animations aren't the cause: screens only animate as they open, so they can stay.
+- **When (Alex, 2026-12-25):** right after Mochi's Hide & Seek (GAME-22).
+- **How:**
+  - **An address for each screen:** home, the library, the Squishy Shelf, and each game and lesson.
+  - **TanStack Router** (Alex's idea, 2026-12-25: "maybe we should use tanstack routing?"; Claude agrees). It's free (MIT), works with our React 19, and has built in what this ticket needs: a check before a screen opens that can send it elsewhere (a locked lesson, no grade picked), and a hold on leaving that can show our own window, if Alex picks "ask first" below. It also gives the Writing app (WRT) and class mode (CLS) a place to add screens. Its docs recommend a file per route, which adds a Vite plugin and a generated file; for our few screens, routes written in code are enough and leave the page folders as they are. Pin the version. Closing an open window first is still ours to build.
+  - **Its size:** its docs give none, so measure the build before and after (the app's own scripts are about 286 KB zipped on 2026-12-25) and show Alex the difference.
+  - **Back does what that screen's own back button does,** so the two never disagree: a game or lesson goes to the library, the shelf to the library, the library to home. Our own buttons go back through the history rather than adding to it, and "Another game" and "Next lesson" take the place of the one before, so Back never walks through old games.
+  - **An open window closes first:** with Settings, the Trophy room or another window open, Back closes it and stays on the screen.
+  - **Forward and reload:** Forward returns to the screen left; a reload stays on the same screen, with a game or lesson on its start page.
+  - **What stays guarded:** Settings and changing the grade have no address, so nothing skips the grown-up gate's press and hold (SET-1). A locked lesson's address, or one that doesn't exist, opens the library; with no grade picked yet, Grade Select.
+  - **To check in the code:** the password page in front of the site lets every address through once signed in (`worker/gate.ts`); Luna stops talking when Back leaves a screen, as with our own button; an iPad's swipe from the left edge is Back too, and Safari slides the page itself, so ours shouldn't animate on top of it.
+- **Alex's pick first:** Back in the middle of a game. A lesson keeps its rounds, but a game's are lost, as with our own back button today. **Recommended:** the same as our own button, straight to the library. The other way: both ask first, "Keep playing" or "Library".
+- **Complete when:** in a browser check that fails on today's app, Back from a game, a lesson, the shelf and the library lands where that screen's own button does, Back closes an open window first, Forward and reload keep the screen, a locked lesson's address opens the library, and two games in a row take one Back to the library; Luna is quiet after each; the existing checks pass; Alex tries it on the live site with the browser's arrows and an iPad's swipe; build and lint pass.
+
 ### DES-32b · Phones turned sideways
 Story · P2 · S · needs: —
 - **Why:** a phone turned sideways leaves about 850×330 for the page, and no round fits that short. DES-32a leaves a sideways phone as it is today. Split from DES-32 (2026-11-12).
