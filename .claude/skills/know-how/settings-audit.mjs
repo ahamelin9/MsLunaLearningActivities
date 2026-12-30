@@ -57,7 +57,7 @@ await page.evaluate(key => {
   localStorage.clear();
   localStorage.setItem(key, JSON.stringify({ selectedGrade: 'kindergarten' }));
 }, PROGRESS);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(6000); // her greeting
@@ -203,7 +203,7 @@ await page.evaluate(key => {
   // a game's memory of what it has dealt (engine/deck.ts)
   if (!localStorage.getItem('ms_luna_seen_v1')) localStorage.setItem('ms_luna_seen_v1', JSON.stringify({ 'whats-missing': ['cat'] }));
 }, PROGRESS);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(1500);

@@ -70,7 +70,7 @@ async function open(title) {
   });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   // the answers: the shell's speakSequence calls with an onEnd (GameShell's sayThen)
   await page.evaluate(async () => {
     const src = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/utils/pronunciation.ts')) ?? '/src/utils/pronunciation.ts';

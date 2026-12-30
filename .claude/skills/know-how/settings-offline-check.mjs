@@ -41,7 +41,7 @@ await page.evaluateOnNewDocument(() => {
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'domcontentloaded' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector(at('open-settings'));
 await wait(1500);
 

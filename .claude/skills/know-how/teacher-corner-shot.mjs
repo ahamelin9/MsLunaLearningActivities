@@ -37,7 +37,7 @@ for (const theme of ['light', 'dark']) {
       localStorage.clear();
       localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: 'kindergarten', settings: { weekWords: ws } }));
     }, words);
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.waitForSelector(at('open-settings'));
     await wait(1200);
     const apple = await (await page.$(at('open-settings'))).boundingBox();

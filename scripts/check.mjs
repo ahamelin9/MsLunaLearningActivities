@@ -73,6 +73,10 @@ const CHECKS = [
   // -- in a browser, on the shared Vite
   { name: 'kit-check', browser: true, cmd: kh('kit-check.mjs', 'PORT'), on: [KIT, 'src/dev/KitPage/', 'src/styles/tokens/'] },
   { name: 'layout-audit', browser: true, cores: 3, slow: true, cmd: kh('layout-audit.mjs', 'PORT'), on: [PAGES, OS, SHELL, `${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${GAMES}shared/`, `${LESSONS}shared/`, 'src/styles/', 'src/App.', `${APP}ReadingApp.tsx`] },
+  // the browser's Back, Forward and reload on every kind of screen (DES-45)
+  ...[['back-check', 'only=screens,windows,gameWindows,chain,guards,lesson,quiet,taps'], ['back-steps-check', 'only=steps,steps34']].map(([name, parts]) => (
+    { name, browser: true, cores: 2, cmd: kh('back-check.mjs', 'PORT', parts), on: ['src/navigation/', 'src/main.tsx', 'src/App.tsx', `${APP}ReadingApp.tsx`, `${UTILS}backLayers.ts`, `${UTILS}pronunciation.ts`, `${KIT}Modal/`, SHELL, `${ENGINE}DoneScreen/`, `${PAGES}Shelf/`, `${PAGES}Hub/`, `${OS}AppHeader/`, `${OS}AppWindow/`, `${OS}SettingsModal/`, `${OS}CheatSheet/`, `${OS}WeekWords/`, `${OS}TrophyModal/`, GAMES, `${KIT}HowTo/`] }
+  )),
   { name: 'gate-check', browser: true, cmd: kh('gate-check.mjs', 'PORT'), on: [`${KIT}ChunkyButton/`, `${OS}HomeScreen/`, `${OS}AppHeader/`, `${OS}SettingsModal/`, `${OS}CheatSheet/`] },
   { name: 'theme-check', browser: true, cmd: kh('theme-check.mjs', 'PORT'), on: [`${UTILS}theme.ts`, 'index.html', `${OS}HomeScreen/`, `${OS}StatusBar/`, 'src/styles/tokens/', 'src/styles/base/'] },
   { name: 'fullscreen-check', browser: true, cmd: kh('fullscreen-check.mjs', 'PORT'), on: [`${UTILS}fullscreen.ts`, `${OS}FullscreenButton/`, `${OS}AppHeader/`, `${OS}StatusBar/`, `${KIT}Icon/shapes.tsx`] },
@@ -84,19 +88,21 @@ const CHECKS = [
   { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`, `${GAMES}SentenceBakery/readWords.ts`] },
   { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
-  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}SentenceBakery/save.ts`, `${GAMES}SentenceBakery/BakeryCase.tsx`, `${GAMES}HideAndSeek/save.ts`, `${GAMES}HideAndSeek/FriendClub.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
+  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, 'src/navigation/', `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}SentenceBakery/save.ts`, `${GAMES}SentenceBakery/BakeryCase.tsx`, `${GAMES}HideAndSeek/save.ts`, `${GAMES}HideAndSeek/FriendClub.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
   { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
   { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
-  { name: 'greeting-check', browser: true, cmd: kh('greeting-check.mjs', 'PORT'), on: [`${PAGES}Hub/`, `${ENGINE}luna.ts`, `${APP}ReadingApp.tsx`] },
+  { name: 'greeting-check', browser: true, cmd: kh('greeting-check.mjs', 'PORT'), on: [`${PAGES}Hub/`, `${ENGINE}luna.ts`, 'src/navigation/', `${APP}ReadingApp.tsx`] },
   { name: 'skill-say-check', browser: true, cmd: kh('skill-say-check.mjs', 'PORT'), on: [`${KIT}SkillCard/`, `${PAGES}Hub/`, `${ENGINE}buckets.ts`] },
   { name: 'library-fit-check', browser: true, cmd: kh('library-fit-check.mjs', 'PORT'), on: [`${PAGES}Hub/`, `${KIT}SkillCard/`, `${KIT}LessonCard/`, `${ENGINE}ShelfRows/`] },
   { name: 'lesson-order-check', browser: true, cmd: kh('lesson-order-check.mjs', 'PORT'), on: [`${ENGINE}lessons.ts`, `${ENGINE}practice.ts`, `${KIT}LessonCard/`, `${PAGES}Hub/`, `${DATA}lessons/`, `${DATA}readingCurriculum.ts`] },
   { name: 'cheatsheet-check', browser: true, cmd: kh('cheatsheet-check.mjs', 'PORT'), on: [`${OS}CheatSheet/`, `${ENGINE}lessons.ts`, `${ENGINE}buckets.ts`] },
   { name: 'game-tag-check', browser: true, cmd: kh('game-tag-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${DATA}readingCurriculum.ts`, `${KIT}Chip/`, `${KIT}Tile/`, `${PAGES}Hub/`, `${OS}CheatSheet/`] },
-  { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, `${APP}ReadingApp.tsx`] },
+  { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, 'src/navigation/', `${APP}ReadingApp.tsx`] },
   { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`, `${GAMES}index.ts`, `${GAMES}SentenceBakery/rounds.ts`, `${DATA}bakerySentences.ts`] },
-  { name: 'practice-check', browser: true, slow: true, cmd: kh('practice-check.mjs', 'PORT'), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] },
+  ...['good', 'weak', 'older', 'twenty'].map(part => (
+    { name: `practice-${part}`, browser: true, cmd: kh('practice-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] }
+  )),
   { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
   { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
   { name: 'reveal-check', browser: true, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
@@ -104,9 +110,15 @@ const CHECKS = [
   { name: 'difficulty-memory-check', browser: true, cmd: kh('difficulty-memory-check.mjs', 'PORT'), on: [SHELL, `${GAMES}LetterHunt/`] },
   { name: 'timer-check', browser: true, cmd: kh('timer-check.mjs', 'PORT'), on: [`${ENGINE}timer.ts`, `${KIT}CountdownPie/`, SHELL] },
   { name: 'time-check', browser: true, cmd: kh('time-check.mjs', 'PORT'), on: [`${ENGINE}times.ts`, `${KIT}LessonCard/`, `${KIT}Tile/`] },
-  { name: 'stars-check', browser: true, cmd: kh('stars-check.mjs', 'PORT'), on: [`${ENGINE}stars.ts`, `${KIT}StarRow/`, `${ENGINE}DoneScreen/`] },
-  { name: 'star-time-check', browser: true, cmd: kh('star-time-check.mjs', 'PORT'), on: [`${ENGINE}stars.ts`, `${ENGINE}times.ts`] },
-  { name: 'moon-check', browser: true, cmd: kh('moon-check.mjs', 'PORT'), on: [`${KIT}MilestoneMoon/`, `${ENGINE}milestones.ts`, `${ENGINE}DoneScreen/`] },
+  ...['lesson', 'game', 'older'].map(part => (
+    { name: `stars-${part}`, browser: true, cmd: kh('stars-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}stars.ts`, `${KIT}StarRow/`, `${ENGINE}DoneScreen/`] }
+  )),
+  ...['fast', 'normal', 'slow'].map(part => (
+    { name: `star-time-${part}`, browser: true, cmd: kh('star-time-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}stars.ts`, `${ENGINE}times.ts`] }
+  )),
+  ...['first', 'stars', 'last', 'game'].map(part => (
+    { name: `moon-${part}`, browser: true, cmd: kh('moon-check.mjs', 'PORT', `only=${part}`), on: [`${KIT}MilestoneMoon/`, `${ENGINE}milestones.ts`, `${ENGINE}DoneScreen/`] }
+  )),
   { name: 'shelf-check', browser: true, cmd: kh('shelf-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${KIT}Squishy/`, `${ENGINE}squishies.ts`] },
   { name: 'shelf-colours-check', browser: true, cmd: kh('shelf-colours-check.mjs', 'PORT'), on: [`${PAGES}Shelf/`, `${ENGINE}ShelfRows/`, `${ENGINE}DoneScreen/`, `${ENGINE}squishies.ts`, `${KIT}Squishy/`, `${UTILS}storage.ts`, 'src/types/user.ts', `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${GAMES}WordQuest/WorldMap.tsx`, SHELL] },
   { name: 'plank-check', browser: true, cmd: kh('plank-check.mjs', 'PORT'), on: [`${KIT}Squishy/`, `${KIT}PaperCard/`, `${PAGES}Hub/`] },
@@ -118,7 +130,10 @@ const CHECKS = [
   { name: 'story-speed-check', browser: true, cmd: kh('story-speed-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`, `${UTILS}voiceClips.ts`] },
   { name: 'sight-check', browser: true, cmd: kh('sight-check.mjs', 'PORT'), on: [`${LESSONS}SightWordReader/`, `${DATA}lessons/dolch.ts`] },
   { name: 'blend-gap-check', browser: true, cmd: kh('blend-gap-check.mjs', 'PORT'), on: [`${LESSONS}BlendAndRead/`, `${UTILS}phonics.ts`, `${UTILS}pronunciation.ts`] },
-  { name: 'fit-check', browser: true, slow: true, cmd: kh('fit-check.mjs', 'PORT'), on: [`${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${ENGINE}content.ts`] },
+  // every lesson, story and passage at the four iPads, over an hour in a row: side by side, the lessons a grade at a time (OPS-25)
+  ...['1180x820', '820x1180', '1024x768', '744x1133'].flatMap(size => [['stories'], ['passages'], ['lessons', 'grade=0'], ['lessons', 'grade=1'], ['lessons', 'grade=2']].map(([what, ...grade]) => (
+    { name: ['fit', what, size, ...grade.map(g => g.replace('grade=', 'g'))].join('-'), browser: true, slow: true, cmd: kh('fit-check.mjs', 'PORT', what, size, ...grade), on: [`${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${ENGINE}content.ts`] }
+  ))),
   { name: 'cookie-check', browser: true, cmd: kh('cookie-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`, 'src/styles/tokens/_illustration.scss'] },
   { name: 'feed-check', browser: true, cmd: kh('feed-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`] },
   { name: 'bubble-check', browser: true, cmd: kh('bubble-check.mjs', 'PORT'), on: [`${GAMES}BubbleSounds/`] },
@@ -211,8 +226,22 @@ function handCommand(c) {
 // ---- Which checks
 const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=off', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean);
 const changedFiles = since => [...new Set([...git('diff', '--name-only', since), ...git('ls-files', '--others', '--exclude-standard')])];
-// a new package or Vite setup can change any check's answer
+// a package that changed, or Vite's setup, can change any check's answer
 const EVERY = ['package-lock.json', 'vite.config.ts'];
+/**
+ * Whether these changed files call for every check. A package that's only been
+ * added can't: nothing used it before, so the files that use it now have
+ * changed too, and wake their own checks (Alex, 2026-12-29).
+ */
+function callsForEvery(files, since) {
+  if (files.includes('vite.config.ts')) return true;
+  if (!files.includes('package-lock.json')) return false;
+  const packages = text => JSON.parse(text).packages;
+  const was = packages(execFileSync('git', ['show', `${since}:package-lock.json`], { encoding: 'utf8', maxBuffer: 1 << 28 }));
+  const now = packages(readFileSync('package-lock.json', 'utf8'));
+  // '' is the app itself, whose list of packages an added one is on
+  return Object.keys(was).some(name => name !== '' && JSON.stringify(was[name]) !== JSON.stringify(now[name]));
+}
 
 // ---- What already passed (OPS-24): each check's last pass, with a
 // fingerprint of the files that wake it, and how long it took. On this Mac
@@ -277,14 +306,17 @@ function remember({ label, ok, ms }, { print, byGame }, only) {
 let picked = [];
 if (all) picked = CHECKS;
 else if (names.length || paths.length) {
-  // a check's whole name picks just that one ("fit-check" isn't "library-fit-check" too); part of a name picks every match
+  // a check's whole name picks just that one ("shelf-check" isn't "grade-shelf-check" too); part of a name picks every match
   const byName = n => (CHECKS.some(c => c.name === n) ? CHECKS.filter(c => c.name === n) : CHECKS.filter(c => c.name.includes(n)));
   const unknown = names.filter(n => !byName(n).length);
   if (unknown.length) { console.error(`check: no check matches ${unknown.join(', ')} (npm run check -- --list)`); process.exit(2); }
   picked = CHECKS.filter(c => names.some(n => byName(n).includes(c)) || paths.some(p => wakes(c, p)));
 } else if (!fast) {
-  const files = changedFiles(push ? 'origin/main' : 'HEAD');
-  picked = files.some(f => EVERY.includes(f)) ? CHECKS : CHECKS.filter(c => files.some(f => wakes(c, f)));
+  const since = push ? 'origin/main' : 'HEAD';
+  const files = changedFiles(since);
+  picked = callsForEvery(files, since) ? CHECKS : CHECKS.filter(c => files.some(f => wakes(c, f)));
+  // a new package goes in every game: the checks that open them all see it load
+  if (files.includes('package-lock.json')) picked = CHECKS.filter(c => picked.includes(c) || c.perGame);
 }
 // what a change woke, less what already passed on these very files
 const prints = new Map(picked.map(c => [c.name, { print: fingerprint(c), byGame: c.perGame && gamePrints(c) }]));

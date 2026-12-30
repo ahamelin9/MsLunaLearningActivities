@@ -46,7 +46,7 @@ await page.evaluateOnNewDocument(() => {
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await (await page.$$(at('grade-card')))[0].click();
@@ -61,7 +61,7 @@ const index = await page.evaluate(async () => {
   return all.findIndex(l => l.title === 'Short A Words');
 });
 // the save changed under the page: open it again, as a child would
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 // each decoded clip carries what it is: a sound (/b/), a word or a line
 await page.evaluate(async () => {
   const { pronunciation } = await import('/src/utils/pronunciation.ts');

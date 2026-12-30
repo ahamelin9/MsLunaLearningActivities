@@ -42,7 +42,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 let measured = 0;
 for (let tries = 0; measured < want && tries < want * 3; tries++) {
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[0].click();

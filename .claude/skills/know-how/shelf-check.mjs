@@ -39,7 +39,7 @@ await page.setViewport({ width: 1180, height: 820 });
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 /** every line Luna is asked to say, from the page's own speech module */
 const hookSpeech = () => page.evaluate(async () => {
@@ -220,7 +220,7 @@ await page.evaluate(key => {
   saved.stickers = ['magnifier', 'jar', 'bubble', 'cookie', 'cards', 'quill', 'lamp', 'headphones', 'chest', 'basket', 'book', 'moon', 'star', 'leaf', 'cat', 'rainbow', 'cupcake', 'crown'];
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);
@@ -239,7 +239,7 @@ await page.evaluate(async key => {
   saved.stickers = [...SQUISHY_KINDS.map(k => `${k.kind}:${k.usual}`), 'moon:honey', 'cloud:honey', 'heart:honey', 'cat:honey'];
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await page.click(at('open-shelf'));

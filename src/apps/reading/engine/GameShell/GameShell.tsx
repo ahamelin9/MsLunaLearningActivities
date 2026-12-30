@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GradeLevel } from '@/types/reading';
 import type { PartWay, UserProgress } from '@/types/user';
 import type { AnyGameDef, GameApi, GameContext, Score, StartOption } from '../types';
@@ -15,6 +15,7 @@ import { soundManager } from '@/utils/audio';
 import { pronunciation, type SpeechPart } from '@/utils/pronunciation';
 import { warmGameIntro } from '../warmup';
 import { storageService } from '@/utils/storage';
+import { useBackLayer } from '@/utils/backLayers';
 import { Chip, ChunkyButton, Flower, HowTo, KeyTable, Luna, Modal, Petals, SpeechBubble, type HowToStep, type KeyItem } from '@/components/kit';
 import { AppHeader } from '@/components/os/AppHeader/AppHeader';
 import { GAME_TINTS, GamePicture } from '../../games/shared/GamePicture/GamePicture';
@@ -52,6 +53,14 @@ interface GameShellProps {
   resume?: PartWay;
   /** the done screen's "See my shelf" (PRG-5a) */
   onSeeShelf?: () => void;
+}
+
+/** What the browser's Back returns to in a game with how to play (DES-45), with what was picked. */
+interface ReturnTo {
+  phase: 'intro' | 'howto';
+  difficulty: Difficulty;
+  choice?: number;
+  setup: unknown;
 }
 
 /**
@@ -117,7 +126,21 @@ const closingLine = (practice: PlayOutcome | undefined, gameId: string): string 
  * button on the stage, while Luna says the mission from her perch. The done
  * screen is its own (DoneScreen).
  */
-export const GameShell: React.FC<GameShellProps> = ({
+export const GameShell: React.FC<GameShellProps> = props => {
+  // Back from a round to how to play, or from there to the start page
+  // (DES-45): a fresh shell opened there, so nothing of the round is left
+  const [returned, setReturned] = useState<{ times: number; to?: ReturnTo }>({ times: 0 });
+  return (
+    <Shell
+      key={returned.times}
+      {...props}
+      returnTo={returned.to}
+      onReturn={to => setReturned(({ times }) => ({ times: times + 1, to }))}
+    />
+  );
+};
+
+const Shell: React.FC<GameShellProps & { returnTo?: ReturnTo; onReturn: (to: ReturnTo) => void }> = ({
   game,
   grade,
   progress,
@@ -129,14 +152,16 @@ export const GameShell: React.FC<GameShellProps> = ({
   lessonNumber,
   lessons,
   resume,
-  onSeeShelf
+  onSeeShelf,
+  returnTo,
+  onReturn
 }) => {
-  const [phase, setPhase] = useState<Phase>(autoStart ? 'play' : 'intro');
-  const [difficulty, setDifficulty] = useState<Difficulty>(startDifficulty);
+  const [phase, setPhase] = useState<Phase>(returnTo?.phase ?? (autoStart ? 'play' : 'intro'));
+  const [difficulty, setDifficulty] = useState<Difficulty>(returnTo?.difficulty ?? startDifficulty);
   // a game's own choice in place of "how tricky": a level, a world, how many players (GAME-13a)
-  const [choice, setChoice] = useState<number | undefined>(() => initialChoice(game));
+  const [choice, setChoice] = useState<number | undefined>(() => returnTo?.choice ?? initialChoice(game));
   // what a game's own start screen started this play with (GAME-10a), for "Race again"
-  const [setup, setSetup] = useState<unknown>(undefined);
+  const [setup, setSetup] = useState<unknown>(returnTo?.setup);
   // how many rounds this play has: the game's, or what its start screen picked (GAME-23c)
   const perPlay = game.playSize?.(setup) ?? game.roundsPerPlay;
   // what a game with its own done screen reported at its end (GAME-10a)
@@ -174,7 +199,7 @@ export const GameShell: React.FC<GameShellProps> = ({
   // dealt as a play starts, not as its start screen opens: a deal uses up what
   // it deals (GAME-8), and the dial may still change. "Another game" starts at once
   const [rounds, setRounds] = useState<unknown[]>(() =>
-    autoStart ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.playSize?.(undefined) ?? game.roundsPerPlay, choice: initialChoice(game) }) : []
+    autoStart && !returnTo ? game.makeRounds({ grade, difficulty: startDifficulty, count: game.playSize?.(undefined) ?? game.roundsPerPlay, choice: initialChoice(game) }) : []
   );
 
   const timers = useRef<number[]>([]);
@@ -739,9 +764,10 @@ export const GameShell: React.FC<GameShellProps> = ({
 
   // the one header (DES-8): back to the library and the game's name; in play,
   // the rounds and Again too, as on the round 2 Round and Done boards
-  // back to the library: a lesson left mid-play still counts its minutes, and
-  // the one up next keeps them with its rounds (PRG-11)
-  const leave = () => {
+  // a lesson left mid-play still counts its minutes, and the one up next keeps
+  // them with its rounds (PRG-11), whichever way it's left: the header's
+  // button, or the browser's Back (DES-45)
+  const keepPlace = () => {
     if (phase === 'play' && game.lesson) {
       const upNext = !progress.completedLessons.includes(game.lesson.id);
       storageService.leaveLesson(
@@ -751,8 +777,13 @@ export const GameShell: React.FC<GameShellProps> = ({
         carried.current.counted
       );
     }
-    onExit();
   };
+  const latestKeepPlace = useRef(keepPlace);
+  useLayoutEffect(() => {
+    latestKeepPlace.current = keepPlace;
+  });
+  // before the library paints, so its cards show the place kept
+  useLayoutEffect(() => () => latestKeepPlace.current(), []);
 
   // The round's countdown at 1st and 2nd grade (CUR-16): while it is still
   // on its first try, and, for a game that waits, once it has started asking.
@@ -776,10 +807,22 @@ export const GameShell: React.FC<GameShellProps> = ({
       />
     ) : null;
 
+  // in a game with how to play, the browser's Back goes from a round to it,
+  // and from there to the start page (Alex, 2026-12-29); elsewhere, and once
+  // a play is done, to the library, as the header's button always does
+  const howTo = howToFor(game, setup);
+  const stepsIn = !howTo?.length ? 0 : phase === 'play' ? 2 : phase === 'howto' ? 1 : 0;
+  const returnFrom = (to: 'intro' | 'howto') => onReturn({ phase: to, difficulty, choice, setup });
+  useBackLayer(
+    stepsIn,
+    { back: () => returnFrom(phase === 'play' ? 'howto' : 'intro'), close: () => returnFrom('intro') },
+    true
+  );
+
   const header = (inPlay = false, title = game.title) => (
     <AppHeader
       back="library"
-      onBack={leave}
+      onBack={onExit}
       title={title}
       // a game that shows how far along it is itself has no bar (GAME-10a: the river)
       rounds={inPlay && !game.noBar ? bar : undefined}
@@ -875,7 +918,6 @@ export const GameShell: React.FC<GameShellProps> = ({
   const owlOnStage =
     inPlay && (typeof game.ownLuna === 'function' ? rounds.length > 0 && game.ownLuna(rounds[0]) : Boolean(game.ownLuna));
   const PlayComponent = game.Play;
-  const howTo = howToFor(game, setup);
 
   return (
     <>

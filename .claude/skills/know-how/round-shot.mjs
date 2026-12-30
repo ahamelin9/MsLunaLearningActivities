@@ -26,7 +26,7 @@ await setTheme(page, dark ? 'dark' : 'light');
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await (await page.$$(at('grade-card')))[Number(grade)].click();
@@ -39,7 +39,7 @@ const titles = await page.evaluate(async g => {
   localStorage.setItem(key, JSON.stringify(saved));
   return lessonsFor(g).map(l => l.title);
 }, g);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(300);

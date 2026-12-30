@@ -10,6 +10,11 @@
   overflow: hidden;
   background: var(--ground);
   animation: var(--motion-open);
+
+  // Forward, or a swipe that slid it in already (DES-45)
+  &[data-state='still'] {
+    animation: none;
+  }
 }
 
 .app-window-content {

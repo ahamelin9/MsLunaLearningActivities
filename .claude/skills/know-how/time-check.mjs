@@ -52,7 +52,7 @@ await page.evaluateOnNewDocument(() => {
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await (await page.$$(at('grade-card')))[0].click();
@@ -64,7 +64,7 @@ await page.evaluate(async key => {
   saved.lessonPractice = Object.fromEntries(lessonsFor('kindergarten').slice(0, 2).map(l => [l.lesson.id, { good: 2, plays: 5 }]));
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);
@@ -139,7 +139,7 @@ cards = await cardTimes();
 ok('Lesson 1\'s card says it took them', cards[0] === `took ${took} min`, cards[0]);
 
 // ---- a reload ----
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);
@@ -187,7 +187,7 @@ const timedAs = async t => {
     saved.times = { ...saved.times, [id]: t };
     localStorage.setItem(key, JSON.stringify(saved));
   }, KEY, thirdId, t);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(600);
@@ -206,7 +206,7 @@ await page.evaluate(key => {
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
 errors.length = 0;
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);

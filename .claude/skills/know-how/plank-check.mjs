@@ -43,7 +43,7 @@ const open = async (grade, found) => {
     localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g, stickers: kinds.map(k => `${k.kind}:${k.usual}`) }));
     return kinds.map(k => k.name).reverse();
   }, grade, found);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(400);

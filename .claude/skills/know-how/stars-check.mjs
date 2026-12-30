@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Stars that follow how it went (PRG-1).
 //
-//   node .claude/skills/know-how/stars-check.mjs [port=5199]
+//   node .claude/skills/know-how/stars-check.mjs [port=5199] [only=lesson,game,older]
 //
 // Needs Vite running on the port. Reads the rule from `engine/stars.ts`, then,
 // from a fresh save at Kindergarten, plays for real, reading the right answer
-// from React each round (a lesson's options, Letter Cookies' round):
+// from React each round (a lesson's options, Letter Cookies' round), the first
+// play all 20 rounds and the rest 4 (OPS-25):
 //   - Lesson 1 with every round right first time: 3 stars;
 //   - Lesson 1 again, one round missed once, quickly: lifted to 3 (PRG-10), and
 //     the total stays put (the best was 3);
@@ -20,6 +21,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { partsWanted, shortPlays } from './plays.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -33,7 +35,7 @@ await page.setViewport({ width: 1180, height: 820 });
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 const shown = sel => page.evaluate(s => Boolean(document.querySelector(s)), sel);
 const total = () => page.evaluate(() => JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1') ?? '{}').totalStars ?? 0);
@@ -52,11 +54,17 @@ const rule = await page.evaluate(async () => {
 }).catch(() => null);
 ok('the rule: all clean 3, at least half 2, else 1', rule?.join(' ') === '4/4→3 3/4→2 2/4→2 1/4→1 0/4→1 5/5→3 2/5→1', rule?.join(' ') ?? 'no engine/stars.ts');
 
-await page.click(at('open-reading'));
-await page.waitForSelector(at('grade-card'));
-await (await page.$$(at('grade-card')))[0].click();
-await page.waitForSelector(at('hub'));
-await wait(600);
+/** Kindergarten's library on a fresh save */
+async function startFresh(rounds) {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  if (rounds) await shortPlays(page, rounds);
+  await page.click(at('open-reading'));
+  await page.waitForSelector(at('grade-card'));
+  await (await page.$$(at('grade-card')))[0].click();
+  await page.waitForSelector(at('hub'));
+  await wait(600);
+}
 
 /** the label of each choice that is right this round, and of each that isn't */
 const lessonChoices = () => page.evaluate(() => {
@@ -149,49 +157,68 @@ async function cookiesPlay(misses) {
   return backToLibrary();
 }
 
-const t0 = await total();
-const clean = await lessonPlay(() => 0);
-const t1 = await total();
-ok('Lesson 1, every round right first time: 3 stars', clean === '3 of 3 stars, 20 of 20 first try' && t1 - t0 === 3, `${clean}; total ${t0} → ${t1}`);
+/** The same save, in plays of 4 rounds */
+async function backShorter() {
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  await shortPlays(page, 4);
+  await page.click(at('open-reading'));
+  await page.waitForSelector(at('hub'));
+  await wait(600);
+}
 
-const oneMiss = await lessonPlay(r => (r === 0 ? 1 : 0));
-const t2 = await total();
-// quick and careful lifts it to 3 (PRG-10; star-time-check holds the time rule)
-ok('Lesson 1 again, one round missed, quickly: lifted to 3, and no more in the total', oneMiss === '3 of 3 stars, 19 of 20 first try' && t2 === t1, `${oneMiss}; total ${t1} → ${t2}`);
+const want = partsWanted();
 
-const allMissed = await lessonPlay(() => 1);
-const t3 = await total();
-ok('Lesson 1 again, a miss every round: 1 star, the total still put', allMissed === '1 of 3 stars, 0 of 20 first try' && t3 === t1, `${allMissed}; total ${t2} → ${t3}`);
+if (want('lesson')) {
+  await startFresh();
+  const t0 = await total();
+  const clean = await lessonPlay(() => 0);
+  const t1 = await total();
+  ok('Lesson 1, every round right first time: 3 stars', clean === '3 of 3 stars, 20 of 20 first try' && t1 - t0 === 3, `${clean}; total ${t0} → ${t1}`);
 
-const gameMissy = await cookiesPlay(true);
-const t4 = await total();
-ok('Letter Cookies, a miss every round: 1 star, the total up by 1', gameMissy.startsWith('1 of 3 stars, 0 of ') && t4 - t3 === 1, `${gameMissy}; total ${t3} → ${t4}`);
+  await backShorter();
+  const oneMiss = await lessonPlay(r => (r === 0 ? 1 : 0));
+  const t2 = await total();
+  // quick and careful lifts it to 3 (PRG-10; star-time-check holds the time rule)
+  ok('Lesson 1 again, one round missed, quickly: lifted to 3, and no more in the total', oneMiss === '3 of 3 stars, 3 of 4 first try' && t2 === t1, `${oneMiss}; total ${t1} → ${t2}`);
 
-const gameClean = await cookiesPlay(false);
-const t5 = await total();
-ok('Letter Cookies again, no misses: 3 stars, the total up by 2 more', /^3 of 3 stars, (\d+) of \1 first try$/.test(gameClean) && t5 - t4 === 2, `${gameClean}; total ${t4} → ${t5}`);
+  const allMissed = await lessonPlay(() => 1);
+  const t3 = await total();
+  ok('Lesson 1 again, a miss every round: 1 star, the total still put', allMissed === '1 of 3 stars, 0 of 4 first try' && t3 === t1, `${allMissed}; total ${t2} → ${t3}`);
+}
 
-// a save from before PRG-1: no best stars, its stars paid per round
-await page.evaluate(async () => {
-  const key = 'ms_luna_learning_progress_v1';
-  const saved = JSON.parse(localStorage.getItem(key));
-  const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
-  saved.completedLessons = [lessonsFor('kindergarten')[0].lesson.id];
-  delete saved.lessonPractice;
-  delete saved.bestStars;
-  saved.totalStars = 23;
-  localStorage.setItem(key, JSON.stringify(saved));
-});
-await page.reload({ waitUntil: 'networkidle0' });
-await page.click(at('open-reading'));
-await page.waitForSelector(at('hub'));
-await wait(600);
-const old0 = await total();
-const oldReplay = await lessonPlay(() => 0);
-const old1 = await total();
-ok('an older save keeps its stars, and replaying a finished lesson adds none', old0 === 23 && old1 === 23, `${oldReplay}; total ${old0} → ${old1}`);
+if (want('game')) {
+  await startFresh(4);
+  const t3 = await total();
+  const gameMissy = await cookiesPlay(true);
+  const t4 = await total();
+  ok('Letter Cookies, a miss every round: 1 star, the total up by 1', gameMissy === '1 of 3 stars, 0 of 4 first try' && t4 - t3 === 1, `${gameMissy}; total ${t3} → ${t4}`);
+
+  const gameClean = await cookiesPlay(false);
+  const t5 = await total();
+  ok('Letter Cookies again, no misses: 3 stars, the total up by 2 more', gameClean === '3 of 3 stars, 4 of 4 first try' && t5 - t4 === 2, `${gameClean}; total ${t4} → ${t5}`);
+}
+
+if (want('older')) {
+  // a save from before PRG-1: no best stars, its stars paid per round
+  await startFresh();
+  await page.evaluate(async () => {
+    const key = 'ms_luna_learning_progress_v1';
+    const saved = JSON.parse(localStorage.getItem(key));
+    const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
+    saved.completedLessons = [lessonsFor('kindergarten')[0].lesson.id];
+    delete saved.lessonPractice;
+    delete saved.bestStars;
+    saved.totalStars = 23;
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await backShorter();
+  const old0 = await total();
+  const oldReplay = await lessonPlay(() => 0);
+  const old1 = await total();
+  ok('an older save keeps its stars, and replaying a finished lesson adds none', old0 === 23 && old1 === 23 && oldReplay === '3 of 3 stars, 4 of 4 first try', `${oldReplay}; total ${old0} → ${old1}`);
+}
 
 await browser.close();
-const passed = results.every(Boolean);
+const passed = results.length > 1 && results.every(Boolean);
 console.log(passed ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(passed ? 0 : 1);

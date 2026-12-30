@@ -58,7 +58,7 @@ await page.evaluate((key, learned) => {
   localStorage.clear();
   localStorage.setItem(key, JSON.stringify({ selectedGrade: 'grade1', completedLessons: learned }));
 }, KEY, LEARNED);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.waitForSelector(at('open-settings'));
 await wait(1200);
 

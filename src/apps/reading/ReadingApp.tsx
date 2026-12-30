@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { GradeLevel } from '../../types/reading';
 import type { UserProgress } from '../../types/user';
 import type { AnyGameDef } from './engine/types';
@@ -7,12 +7,14 @@ import { storageService } from '../../utils/storage';
 import { AppHeader } from '@/components/os/AppHeader/AppHeader';
 import { ChunkyButton } from '@/components/kit';
 import { GRADES } from '@/data/readingCurriculum';
+import { leaveTo, openScreen, replaceScreen } from '@/navigation/history';
+import { addressOf, gameAt, useScreen } from '@/navigation/screens';
 import { GradeSelect } from './pages/GradeSelect/GradeSelect';
 import { Hub } from './pages/Hub/Hub';
 import { Shelf } from './pages/Shelf/Shelf';
 import { GameShell } from './engine/GameShell/GameShell';
 import { lessonNumbers, lessonsFor, lessonStates, nextInSkill, type LessonState } from './engine/lessons';
-import { gamesFor, getGame, surprisePick } from './games';
+import { gamesFor, surprisePick } from './games';
 
 interface ReadingAppProps {
   progress: UserProgress;
@@ -24,40 +26,51 @@ interface ReadingAppProps {
   onGradeChange?: (grade: GradeLevel) => void;
 }
 
-interface ActiveGame {
-  game: AnyGameDef;
+/** How a game starts. An address opened any other way (Forward, a reload) starts on its start page. */
+interface Start {
+  id: string;
   autoStart: boolean;
   difficulty: Difficulty;
 }
 
 export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome, onOpenSettings, onOpenTrophies, onGradeChange }) => {
-  const [activeGame, setActiveGame] = useState<ActiveGame | null>(null);
+  // the address says which screen shows (DES-45): the library, the Squishy
+  // Shelf (PRG-5a), a game or a lesson
+  const screen = useScreen();
   const [isChangingGrade, setIsChangingGrade] = useState(false);
-  // Luna's Squishy Shelf (PRG-5a), from the library's card or a done screen
-  const [onShelf, setOnShelf] = useState(false);
   // Luna greets the child only when the library opens from the home screen
   // (DES-21): after Grade Select she has just said "Let's start …!", and back
   // from a game she has been talking all along
   const [greet, setGreet] = useState(true);
   // the lesson that just opened, so its card pops in back on the library
   // (DES-13): the lesson states as a game starts, compared as it ends
-  const statesBefore = useRef<LessonState[]>([]);
+  const [statesBefore, setStatesBefore] = useState<LessonState[]>([]);
   const [opened, setOpened] = useState<string | null>(null);
 
   const currentGrade = progress.selectedGrade;
   const lessons = useMemo(() => (currentGrade ? lessonsFor(currentGrade) : []), [currentGrade]);
 
-  // straight to a game, `/?game=sentence-bakery`, one still being built too
-  // (src/dev/unfinished.ts): dev only, so the production build drops it
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    const id = new URLSearchParams(location.search).get('game');
-    if (!id) return;
-    void import('@/dev/unfinished').then(({ UNFINISHED }) => {
-      const game = getGame(id) ?? UNFINISHED.find(g => g.id === id);
-      if (game) setActiveGame({ game, autoStart: false, difficulty: 2 });
-    });
-  }, []);
+  // how the game on its way starts, kept until its screen shows
+  const [start, setStart] = useState<Start | null>(null);
+  const [shown, setShown] = useState<{ address: string; start: Start | null }>({ address: '', start: null });
+
+  // another screen shows, whichever way it was reached: our own buttons, or
+  // the browser's Back and Forward (DES-45)
+  const address = screen.id ? `${screen.at}/${screen.id}` : screen.at;
+  if (shown.address !== address) {
+    setShown({ address, start: start?.id === screen.id ? start : null });
+    setStart(null);
+    const now = lessonStates(lessons, progress.completedLessons);
+    if (screen.id) {
+      setStatesBefore(now);
+      setOpened(null);
+    } else if (/^(game|lesson)/.test(shown.address)) {
+      // back from it, a lesson it opened pops in on the library (DES-13)
+      const i = now.findIndex((state, n) => state !== 'locked' && statesBefore[n] === 'locked');
+      setOpened(i >= 0 ? lessons[i].id : null);
+    }
+    if (shown.address !== '') setGreet(false);
+  }
 
   const handleSelectGrade = (grade: GradeLevel) => {
     storageService.setGrade(grade);
@@ -66,10 +79,11 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     setIsChangingGrade(false);
   };
 
-  const begin = (active: ActiveGame) => {
-    statesBefore.current = lessonStates(lessons, progress.completedLessons);
-    setOpened(null);
-    setActiveGame(active);
+  /** Opens a game from the library, or in the place of the one just played. */
+  const begin = (game: AnyGameDef, autoStart: boolean, difficulty: Difficulty) => {
+    setStart({ id: game.id, autoStart, difficulty });
+    if (screen.id) replaceScreen(addressOf(game));
+    else openScreen(addressOf(game));
   };
 
   // the done screen's "Another game": Luna picks one of this grade's others
@@ -81,26 +95,18 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     const roll = Math.random();
     const difficulty: Difficulty = roll < 0.25 ? 1 : roll > 0.85 ? 3 : 2;
 
-    begin({ game, autoStart: true, difficulty });
+    begin(game, true, difficulty);
   };
 
+  const dialOf = (id: string): Difficulty => progress.gameDifficulty?.[id] ?? 2;
   // a game opens on the dial last picked for it, or "Just right" (LVL-2);
   // "Another game" above rolls its own and doesn't change it
-  const play = (game: AnyGameDef) =>
-    begin({ game, autoStart: false, difficulty: progress.gameDifficulty?.[game.id] ?? 2 });
-
-  // back to the library, where a lesson this one opened pops in (DES-13)
-  const leaveGame = () => {
-    const now = lessonStates(lessons, progress.completedLessons);
-    const i = now.findIndex((state, n) => state !== 'locked' && statesBefore.current[n] === 'locked');
-    setOpened(i >= 0 ? lessons[i].id : null);
-    setGreet(false);
-    setActiveGame(null);
-  };
+  const play = (game: AnyGameDef) => begin(game, false, dialOf(game.id));
 
   // View 1: a lesson or a mini-game, both run by the same shell, which has its own header
-  if (activeGame && currentGrade) {
-    const { game } = activeGame;
+  const game = screen.at === 'lesson' ? lessons.find(l => l.id === screen.id) : screen.at === 'game' ? gameAt(screen.id) : undefined;
+  if (game && currentGrade) {
+    const { autoStart, difficulty } = shown.start ?? { autoStart: false, difficulty: dialOf(game.id) };
     // a finished lesson leads on to the next one in its skill, if it's open
     // (PRG-7, CUR-11); a game to one Luna picks
     const at = lessons.findIndex(l => l.id === game.id);
@@ -111,22 +117,19 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
     const hasAnother = gamesFor(currentGrade).some(g => g.id !== game.id);
     return (
       <GameShell
-        key={`${game.id}-${activeGame.autoStart}-${activeGame.difficulty}`}
+        key={game.id}
         game={game}
         grade={currentGrade}
         progress={progress}
-        autoStart={activeGame.autoStart}
-        startDifficulty={activeGame.difficulty}
+        autoStart={autoStart}
+        startDifficulty={difficulty}
         // its number in its skill (CUR-11)
         lessonNumber={game.lesson ? lessonNumbers(lessons)[at] : undefined}
         lessons={game.lesson ? lessons : undefined}
         // the lesson up next, left part-way, picks up where it was (PRG-8)
         resume={game.lesson && !progress.completedLessons.includes(game.lesson.id) ? progress.partway?.[game.lesson.id] : undefined}
-        onExit={leaveGame}
-        onSeeShelf={() => {
-          leaveGame();
-          setOnShelf(true);
-        }}
+        onExit={() => leaveTo('/library')}
+        onSeeShelf={() => replaceScreen('/shelf')}
         onPlayAnother={
           game.lesson ? (nextLesson ? () => play(nextLesson) : undefined) : hasAnother ? () => anotherGame(game.id) : undefined
         }
@@ -166,8 +169,8 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
   }
 
   // View 3: Luna's Squishy Shelf (PRG-5a), with its own header back to the library
-  if (onShelf) {
-    return <Shelf progress={progress} onBack={() => setOnShelf(false)} />;
+  if (screen.at === 'shelf') {
+    return <Shelf progress={progress} onBack={() => leaveTo('/library')} />;
   }
 
   // View 4: Luna's library
@@ -182,10 +185,7 @@ export const ReadingApp: React.FC<ReadingAppProps> = ({ progress, onReturnToHome
         lessons={lessons}
         greet={greet}
         onPlayGame={play}
-        onOpenShelf={() => {
-          setGreet(false);
-          setOnShelf(true);
-        }}
+        onOpenShelf={() => openScreen('/shelf')}
       />
     </>
   );

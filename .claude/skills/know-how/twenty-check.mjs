@@ -26,7 +26,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 /** A fresh save at this grade with every lesson open. */
 const enter = async grade => {
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[grade].click();
@@ -38,7 +38,7 @@ const enter = async grade => {
     saved.completedLessons = lessonsFor(g).map(l => l.lesson.id);
     localStorage.setItem(key, JSON.stringify(saved));
   }, GRADES[grade]);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(300);

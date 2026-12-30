@@ -39,7 +39,7 @@ async function open(title, lesson = false) {
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[0].click();
@@ -120,7 +120,8 @@ const tapRevealed = page => async () => {
   for (let i = 0; i < 12; i++) {
     const el = await page.$(`${at('stage')} [data-state~="revealed"]`);
     if (!el) break;
-    await el.click();
+    // a bubble can pop between being found and being tapped: look again
+    try { await el.click(); } catch (e) { if (!/detached/.test(e.message)) throw e; continue; }
     await wait(1600);
   }
 };

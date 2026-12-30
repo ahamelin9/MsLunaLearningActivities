@@ -44,7 +44,7 @@ page.on('pageerror', e => errors.push(e.message));
 await page.evaluateOnNewDocument(() => (window.speechSynthesis.speak = () => {}));
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 // ---- her lines for the game, from the bank ----
 const lines = await page.evaluate(async () => {

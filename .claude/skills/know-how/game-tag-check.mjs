@@ -200,7 +200,7 @@ if (!rootArg) {
     await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
     await page.goto(url, { waitUntil: 'networkidle0' });
     await page.evaluate((key, grade) => { localStorage.clear(); localStorage.setItem(key, JSON.stringify({ selectedGrade: grade })); }, KEY, grade);
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.goto(url, { waitUntil: 'networkidle0' });
     return page;
   };
   const openLibrary = async page => {

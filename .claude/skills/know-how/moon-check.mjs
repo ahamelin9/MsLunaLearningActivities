@@ -2,11 +2,11 @@
 // The milestone moon (DES-17, the rule from BUG-25): does she visit when the
 // rule says, and only then, and talk alone while she's there?
 //
-//   node .claude/skills/know-how/moon-check.mjs [port=5199] [--reduced-motion]
+//   node .claude/skills/know-how/moon-check.mjs [port=5199] [only=first,stars,last,game] [--reduced-motion]
 //
 // Needs Vite running on the port. In a muted Chrome, at kindergarten, playing
 // for real (each round answered right first time, or after one miss, the
-// answer read from React), it checks:
+// answer read from React), in plays of 3 rounds, it checks:
 //   - the first lesson ever brings her with a "first" line, even with a miss;
 //   - replaying it with a miss: no moon;
 //   - replaying it with every round right first time (3 stars): she comes,
@@ -24,6 +24,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { partsWanted, shortPlays } from './plays.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const reduced = process.argv.includes('--reduced-motion');
@@ -106,6 +107,7 @@ const intoLibrary = async () => {
 };
 const toHome = async () => {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  await shortPlays(page, 3);
 };
 
 /** taps each round's right answer, after one wrong one when `miss` (the answer read from React) */
@@ -182,84 +184,95 @@ const backToLibrary = async () => {
   await hook();
 };
 
-console.log(reduced ? '(reduced motion)' : '(full motion)');
-await toHome();
-// a fresh save, but with the squishy shelf already full: the plays below
-// would otherwise fill it, and filling it is a bigger moment (PRG-4's, in
-// trophy-check.mjs) that takes the moon's visit
-await page.evaluate(() => {
-  localStorage.clear();
-  localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({
-    stickers: ['ball:oat', 'cat:caramel', 'bunny:cream', 'bear:toffee', 'butter:cream', 'peach:oat', 'cloud:cream', 'moon:oat']
-  }));
-});
-await toHome();
-// a save with no grade asks for the grade first: kindergarten
-await page.waitForSelector(at('open-reading'));
-await page.click(at('open-reading'));
-await page.waitForSelector(at('grade-card'));
-await (await page.$$(at('grade-card')))[0].click();
-await page.waitForSelector(at('hub'));
-await hook();
-await wait(800);
+/** Kindergarten's library on a fresh save, these lessons done */
+async function startFresh(done = [], practice) {
+  await toHome();
+  // the squishy shelf is already full: the plays below would otherwise fill
+  // it, and filling it is a bigger moment (PRG-4's, in trophy-check.mjs) that
+  // takes the moon's visit
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({
+      stickers: ['ball:oat', 'cat:caramel', 'bunny:cream', 'bear:toffee', 'butter:cream', 'peach:oat', 'cloud:cream', 'moon:oat']
+    }));
+  });
+  await toHome();
+  // a save with no grade asks for the grade first: kindergarten
+  await page.waitForSelector(at('open-reading'));
+  await page.click(at('open-reading'));
+  await page.waitForSelector(at('grade-card'));
+  await (await page.$$(at('grade-card')))[0].click();
+  await page.waitForSelector(at('hub'));
+  await wait(800);
+  await setDone(done);
+  if (practice) await onLastPlay(practice);
+  await toHome();
+  await intoLibrary();
+}
 
+console.log(reduced ? '(reduced motion)' : '(full motion)');
+const want = partsWanted();
+await toHome();
 const MOON = await moonLines();
 const ids = await lessonIds();
 const among = (said, lines) => said.some(s => (lines ?? []).some(l => l.text === s));
+let v;
 
-// ---- the first lesson ever finished, with a miss ----
-await onLastPlay(ids[0]);
-await toHome();
-await intoLibrary();
-let v = await visitAfter(0, true);
-ok('Lesson 1, the first ever (with a miss): the done screen shows', v.done);
-ok('… the moon visits', v.seen);
-ok('… saying a "first lesson" line', among(v.said, MOON.first), v.said.join(' | '));
-ok('… Luna\'s mouth stays still while the moon is there', v.seen && !v.lunaTalked);
-ok('… the moon\'s mouth moves while her clip plays', v.moonTalked);
-ok('… and she leaves by herself', v.gone);
-ok(reduced ? '… appearing without gliding' : '… gliding in', reduced ? v.glide.every(n => n === 'none') : v.glide.some(n => n !== 'none'), v.glide.join(', '));
+if (want('first')) {
+  // ---- the first lesson ever finished, with a miss ----
+  await startFresh([], ids[0]);
+  v = await visitAfter(0, true);
+  ok('Lesson 1, the first ever (with a miss): the done screen shows', v.done);
+  ok('… the moon visits', v.seen);
+  ok('… saying a "first lesson" line', among(v.said, MOON.first), v.said.join(' | '));
+  ok('… Luna\'s mouth stays still while the moon is there', v.seen && !v.lunaTalked);
+  ok('… the moon\'s mouth moves while her clip plays', v.moonTalked);
+  ok('… and she leaves by herself', v.gone);
+  ok(reduced ? '… appearing without gliding' : '… gliding in', reduced ? v.glide.every(n => n === 'none') : v.glide.some(n => n !== 'none'), v.glide.join(', '));
 
-// ---- replaying it with a miss: an ordinary lesson ----
-await backToLibrary();
-v = await visitAfter(0, true);
-ok('replaying Lesson 1 with a miss: no moon', v.done && !v.seen);
+  // ---- replaying it with a miss: an ordinary lesson ----
+  await backToLibrary();
+  v = await visitAfter(0, true);
+  ok('replaying Lesson 1 with a miss: no moon', v.done && !v.seen);
+}
 
-// ---- 3 stars: every time ----
-await backToLibrary();
-v = await visitAfter(0, false);
-ok('replaying Lesson 1 with every round right first time: she comes with a "3 stars" line', v.seen && among(v.said, MOON.perfectLesson), v.said.join(' | '));
-await backToLibrary();
-v = await visitAfter(0, false);
-ok('… and again the next time (3 stars brings her every time)', v.seen && among(v.said, MOON.perfectLesson), v.said.join(' | '));
+if (want('stars')) {
+  // ---- 3 stars: every time ----
+  await startFresh([ids[0]]);
+  v = await visitAfter(0, false);
+  ok('replaying Lesson 1 with every round right first time: she comes with a "3 stars" line', v.seen && among(v.said, MOON.perfectLesson), v.said.join(' | '));
+  await backToLibrary();
+  v = await visitAfter(0, false);
+  ok('… and again the next time (3 stars brings her every time)', v.seen && among(v.said, MOON.perfectLesson), v.said.join(' | '));
+}
 
-// ---- all of them, then once ----
-await toHome();
-await setDone(ids.slice(0, ids.length - 1));
-await onLastPlay(ids.at(-1));
-await toHome();
-await intoLibrary();
-v = await visitAfter(ids.length - 1, true);
-ok(`Lesson ${ids.length}, the last (with a miss): the moon visits with an "all" line`, v.seen && among(v.said, MOON.all), v.said.join(' | '));
-await backToLibrary();
-v = await visitAfter(ids.length - 1, true);
-ok('replaying the last lesson with a miss: no moon (she came once)', v.done && !v.seen);
+if (want('last')) {
+  // ---- all of them, then once ----
+  await startFresh(ids.slice(0, ids.length - 1), ids.at(-1));
+  v = await visitAfter(ids.length - 1, true);
+  ok(`Lesson ${ids.length}, the last (with a miss): the moon visits with an "all" line`, v.seen && among(v.said, MOON.all), v.said.join(' | '));
+  await backToLibrary();
+  v = await visitAfter(ids.length - 1, true);
+  ok('replaying the last lesson with a miss: no moon (she came once)', v.done && !v.seen);
+}
 
-// ---- a game: its first 3 stars, once ----
-await backToLibrary();
-v = await visitAfter(0, true, 'Letter Cookies');
-ok('Letter Cookies with misses: no moon', v.done && !v.seen, v.said.filter(s => Object.values(MOON).flat().some(l => l.text === s)).join(' | '));
-await backToLibrary();
-v = await visitAfter(0, false, 'Letter Cookies');
-ok('Letter Cookies, its first 3 stars: she comes with a "3 stars in a game" line', v.seen && among(v.said, MOON.perfectGame), v.said.join(' | '));
-await backToLibrary();
-v = await visitAfter(0, false, 'Letter Cookies');
-ok('Letter Cookies, 3 stars again: no moon (once per game)', v.done && !v.seen);
+if (want('game')) {
+  // ---- a game: its first 3 stars, once ----
+  await startFresh([ids[0]]);
+  v = await visitAfter(0, true, 'Letter Cookies');
+  ok('Letter Cookies with misses: no moon', v.done && !v.seen, v.said.filter(s => Object.values(MOON).flat().some(l => l.text === s)).join(' | '));
+  await backToLibrary();
+  v = await visitAfter(0, false, 'Letter Cookies');
+  ok('Letter Cookies, its first 3 stars: she comes with a "3 stars in a game" line', v.seen && among(v.said, MOON.perfectGame), v.said.join(' | '));
+  await backToLibrary();
+  v = await visitAfter(0, false, 'Letter Cookies');
+  ok('Letter Cookies, 3 stars again: no moon (once per game)', v.done && !v.seen);
+}
 
 const robot = await page.evaluate(() => window.__browserSpoke.slice());
 ok('nothing fell back to the browser voice', robot.length === 0, robot.join(' | '));
 
 await browser.close();
-const passed = results.every(Boolean);
+const passed = results.length > 1 && results.every(Boolean);
 console.log(passed ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(passed ? 0 : 1);

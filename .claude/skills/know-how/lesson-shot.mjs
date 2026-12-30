@@ -34,7 +34,7 @@ for (const [width, height] of [[1180, 820], [744, 1133]]) {
       completedLessons: lessonsFor(grades[g]).map(l => l.lesson.id)
     }));
   }, Number(grade));
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(500);

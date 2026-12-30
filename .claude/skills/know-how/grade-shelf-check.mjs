@@ -67,7 +67,7 @@ const fresh = async save => {
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(url, { waitUntil: 'networkidle0' });
   await page.evaluate((key, s) => { localStorage.clear(); if (s) localStorage.setItem(key, JSON.stringify(s)); }, KEY, save);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(url, { waitUntil: 'networkidle0' });
   return page;
 };
 const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{}'), KEY);

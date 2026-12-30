@@ -120,7 +120,7 @@ await page.evaluate(async (key, s) => {
   localStorage.clear();
   localStorage.setItem(key, JSON.stringify({ ...DEFAULT_PROGRESS, ...s }));
 }, KEY, SAVE);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(url, { waitUntil: 'networkidle0' });
 
 /** Into the library from the home screen. */
 const library = async () => {

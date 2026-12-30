@@ -73,7 +73,7 @@ ok('no points in the save (PRG-2)', r.every(x => !/points/i.test(x.saved)), r.ma
 await page.evaluate(key => {
   localStorage.setItem(key, JSON.stringify({ completedLessons: ['a', 'b', 'c', 'd', 'e'], unlockedAchievements: [], totalStars: 0, totalPoints: 0, streakDays: 1 }));
 }, KEY);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 const loaded = await page.evaluate(async () => {
   const src = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/utils/storage.ts')) ?? '/src/utils/storage.ts';
   const { storageService } = await import(src);

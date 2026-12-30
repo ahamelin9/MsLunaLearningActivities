@@ -43,7 +43,7 @@ await page.evaluate(async key => {
     stickers: SQUISHY_KINDS.filter(k => k.kind !== 'bear').map(k => `${k.kind}:${k.usual}`)
   }));
 }, KEY);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 /** every line said, from the page's own speech module */
 const hookSpeech = () => page.evaluate(async () => {
@@ -132,7 +132,7 @@ await wait(600);
 room = await badges('trophy-room');
 ok('the Trophy room shows "Squishy Champion", won', /Squishy Champion/.test(room));
 
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);

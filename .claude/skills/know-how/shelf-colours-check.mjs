@@ -57,7 +57,7 @@ await page.evaluate(async stickers => {
     ...DEFAULT_PROGRESS, selectedGrade: 'kindergarten', stickers, settings: { ...DEFAULT_PROGRESS.settings, reducedMotion: true }
   }));
 }, STICKERS);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(url, { waitUntil: 'networkidle0' });
 
 /** The app's own save, as it holds it. */
 const progress = () => page.evaluate(async () => JSON.parse(JSON.stringify((await import('/src/utils/storage.ts')).storageService.getProgress())));

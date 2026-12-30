@@ -57,7 +57,7 @@ async function library(grade) {
   });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[grade].click();
@@ -344,7 +344,7 @@ for (const grade of [1, 2]) {
     saved.completedLessons = lessonsFor(g).map(l => l.lesson.id);
     localStorage.setItem(key, JSON.stringify(saved));
   }, KEY, g);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   const count = await page.evaluate(async g => (await import('/src/apps/reading/engine/lessons.ts')).lessonsFor(g).length, g);

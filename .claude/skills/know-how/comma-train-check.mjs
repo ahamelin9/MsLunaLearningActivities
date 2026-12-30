@@ -126,7 +126,7 @@ async function withSave(setup) {
     p.gameSetups = { ...p.gameSetups, 'comma-train': setup };
     localStorage.setItem(k, JSON.stringify(p));
   }, KEY, setup);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await openGame();
 }
 
@@ -260,7 +260,7 @@ const finishRound = async () => {
 
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 const opened = await openGame();
 report(opened, 'Comma Train is on the 3rd & 4th shelf, and opens on its own start screen');
@@ -301,7 +301,7 @@ report(/0 of 10 tickets/.test(s0.bar) && s0.train === '1 of 16', 'the tickets ba
 await (await page.$$(at('train-level')))[2].click();
 await page.click(at('train-comma-either'));
 await wait(400);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await openGame();
 s0 = await startScreen();
 report(s0.levels[2].picked && s0.either === 'true' && s0.go === 'Start Level 3!', 'level 3 and "Either way is fine", picked, are kept after a reload', s0);

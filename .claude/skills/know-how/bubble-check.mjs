@@ -61,7 +61,7 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
     });
     await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.evaluate(() => localStorage.clear());
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.click(at('open-reading'));
     await page.waitForSelector(at('grade-card'));
     await (await page.$$(at('grade-card')))[grade].click();
@@ -148,7 +148,7 @@ for (const [w, h] of [[1180, 820], [744, 1133]]) {
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: 'kindergarten', completedLessons: [] })); });
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   for (const t of await page.$$(at('game-tile'))) {

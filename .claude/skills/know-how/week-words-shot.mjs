@@ -46,7 +46,7 @@ await page.evaluate((g, words) => {
   localStorage.clear();
   localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g, settings: { weekWords: words } }));
 }, grade, words);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
 await page.waitForSelector(at('open-settings'));
 await wait(1200);
 const gear = await (await page.$(at('open-settings'))).boundingBox();

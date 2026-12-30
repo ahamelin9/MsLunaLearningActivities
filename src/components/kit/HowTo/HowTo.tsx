@@ -10,6 +10,9 @@
  * first step (GAME-20): a picture, one large line and "Show me how", with
  * "Skip to game" where it is on the steps.
  *
+ * The browser's Back does what its Back does, a step at a time, down to the
+ * first page (DES-45).
+ *
  * Props:  steps: { id, line, stage }[] · opening?: { line, picture } · onSay
  *         (line): the opening or a step opened, the first as it mounts (the
  *         game has Luna say it) · onDone(): "Let's play!" or "Skip to game" ·
@@ -23,6 +26,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useBackLayer } from '@/utils/backLayers';
 import { dataState } from '@/utils/cx';
 import { ChunkyButton } from '../ChunkyButton/ChunkyButton';
 import styles from './HowTo.module.scss';
@@ -57,6 +61,8 @@ const OPENING = -1;
 export function HowTo({ steps, opening, onSay, onDone, at }: HowToProps) {
   const [step, setStep] = useState(at ?? (opening ? OPENING : 0));
   const last = step === steps.length - 1;
+  const first = opening ? OPENING : 0;
+  useBackLayer(step - first, { back: () => setStep(step - 1), close: () => setStep(first) }, true);
 
   // each page's line, as it opens
   useEffect(() => {

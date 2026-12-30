@@ -40,7 +40,7 @@ await page.evaluate(async (g, n) => {
   const ids = lessonsFor(g).map(l => l.lesson.id).slice(0, n);
   localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g, completedLessons: ids, stickers: ['bear:honey', 'cat:blush', 'bunny:mint'] }));
 }, grade, learned);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(1500);

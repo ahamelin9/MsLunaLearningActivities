@@ -31,7 +31,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 const barText = () => page.$eval(at('round-pips'), e => e.getAttribute('aria-label')).catch(() => null);
 async function open(grade) {
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[grade].click();

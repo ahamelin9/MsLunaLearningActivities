@@ -65,7 +65,7 @@ export const WeekWords: React.FC<WeekWordsProps> = ({ open, progress, onBack, on
   const words = PICKABLE_WORDS.filter(w => w.tier === tier);
 
   return (
-    <Modal open={open} onClose={onClose} title="This week’s words" data-shot="week-words" className={styles.sheet}>
+    <Modal open={open} onClose={onClose} onBack={onBack} title="This week’s words" data-shot="week-words" className={styles.sheet}>
       <div className={styles.top}>
         <ChunkyButton icon="arrow-left" onClick={onBack} data-shot="week-back">
           Back

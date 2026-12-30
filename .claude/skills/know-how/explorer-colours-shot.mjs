@@ -39,7 +39,7 @@ await page.evaluate(async stickers => {
   const { DEFAULT_PROGRESS } = await import('/src/utils/storage.ts');
   localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ ...DEFAULT_PROGRESS, selectedGrade: 'grade34', stickers }));
 }, STICKERS);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(url, { waitUntil: 'networkidle0' });
 
 const library = async () => {
   await page.goto(url, { waitUntil: 'networkidle0' });

@@ -53,7 +53,7 @@ await page.evaluate(key => {
   localStorage.clear();
   localStorage.setItem(key, JSON.stringify({ selectedGrade: 'kindergarten' }));
 }, PROGRESS);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 async function openSettings() {
   await page.waitForSelector(at('open-settings'));
@@ -125,7 +125,7 @@ const corner = await page.evaluate(() => ({
   chips: [...document.querySelectorAll('[data-shot="week-chips"] > *')].map(c => c.textContent.replace(/[^a-z ]/g, '').trim())
 }));
 ok('the Teacher\'s corner names them', corner.summary.startsWith('3 of 10 picked') && corner.chips.join() === 'cat,dog,rain', `${corner.summary} · ${corner.chips.join(', ')}`);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 const savedAfterReload = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).settings.weekWords, PROGRESS);
 ok('saved on the device: still picked after a reload', JSON.stringify(savedAfterReload) === JSON.stringify(WORDS), JSON.stringify(savedAfterReload));
 

@@ -348,7 +348,7 @@ async function openStart(fresh = true) {
   if (fresh) {
     await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.evaluate(() => localStorage.clear());
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.click(at('open-reading'));
     await page.waitForSelector(at('grade-card'));
     let picked = false;
@@ -1100,7 +1100,7 @@ if (what === 'all' || what === 'races') {
   const levels = await page.$$eval(at('race-level-pick'), bs => bs.map(b => b.getAttribute('aria-label')));
   ok('Short 14, Medium 20, Long 28; Level 1 (3rd grade), Level 2 (4th grade), Mix', lengths.join() === 'Short: 14 spaces,Medium: 20 spaces,Long: 28 spaces' && levels.join() === 'Level 1: 3rd grade,Level 2: 4th grade,Mix: Both levels', `${lengths.join(' / ')} · ${levels.join(' / ')}`);
   // kept on the device: a fresh page, the same picks
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   // the iPad remembers its grade: the shelf, or Grade Select first
   await page.waitForSelector(`${at('grade-card')}, ${at('game-tile')}`);

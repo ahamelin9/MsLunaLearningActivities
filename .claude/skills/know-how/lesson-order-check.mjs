@@ -234,7 +234,7 @@ check(`a line for every lesson a skill can have up next (longest skill: ${lines.
 
 // ---- a fresh save, each grade ----
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await (await page.$$(at('grade-card')))[0].click();
@@ -291,7 +291,7 @@ check(`every game opens (${opened} of ${games})`, opened === games && games === 
 
 // ---- finishing Letter sounds' Lesson 1 ----
 await onLastPlay(ids[0]);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await intoLibrary();
 const finished = await playLesson(0);
 const doneOne = await doneScreen();
@@ -314,10 +314,10 @@ check(`then a locked tap on its Lesson 3 names Lesson 2 (${JSON.stringify(locked
 // ---- an old save, done out of order: Letter sounds' Lessons 1 and 3 ----
 const oldDone = [ids[0], ids[inSkill(3)]];
 await setDone(oldDone);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await intoLibrary();
 const oldSave = await states();
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await intoLibrary();
 const reloaded = await states();
 const want = expected(kSkills, ids, oldDone).join(' ');
@@ -336,7 +336,7 @@ await back();
 for (const [width, height] of [[1180, 820], [744, 1133]]) {
   await page.setViewport({ width, height });
   await setDone(ids.slice(0, ids.length - 1));
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await intoLibrary();
   const last = await shownLesson(ids.length - 1);
   const onScreen = last && (await last.evaluate(el => {
@@ -351,14 +351,14 @@ await page.setViewport({ width: 1180, height: 820 });
 // the first not finished, which says "Up next" too; once every lesson is
 // done, the first
 await setDone(ids.slice(0, ids.length - 1));
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await intoLibrary();
 const nearEnd = await skills();
 const lastShown = !!(await shownLesson(ids.length - 1));
 check(`one lesson to go: the skill holding it is open and says "Up next" (${nearEnd.filter(s => s.open).map(s => s.name)}), with its lesson showing`,
   nearEnd.filter(s => s.open).length === 1 && nearEnd.find(s => s.open).next && nearEnd.filter(s => s.next).length === 1 && lastShown);
 await setDone(ids);
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await intoLibrary();
 const allDone = await skills();
 check(`every lesson done: the first skill is open (${allDone.filter(s => s.open).map(s => s.name)}) and none says "Up next"`,

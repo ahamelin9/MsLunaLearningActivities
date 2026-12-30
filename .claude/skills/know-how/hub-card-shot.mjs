@@ -25,7 +25,7 @@ for (const [width, height] of [[1180, 820], [1024, 768], [744, 1133]]) {
     localStorage.clear();
     localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: 'K', stickers }));
   }, ids);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
   await page.click('[data-shot="open-reading"]');
   await page.waitForSelector('[data-shot="hub"]');
   await new Promise(r => setTimeout(r, 900));

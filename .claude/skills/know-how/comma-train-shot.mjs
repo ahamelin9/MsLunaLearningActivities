@@ -48,7 +48,7 @@ await page.evaluateOnNewDocument(() => {
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 /** Into the Reading app at 3rd & 4th, from the home screen. */
 async function reading() {
@@ -77,7 +77,7 @@ async function withSave(setup) {
     KEY,
     setup
   );
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await reading();
   await open();
 }

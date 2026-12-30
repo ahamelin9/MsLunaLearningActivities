@@ -79,7 +79,7 @@ const close = async () => {
 async function openStart(title, grade = '3') {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   const want = grade === '3' ? /3\s*&\s*4|3rd/ : /Kindergarten|^\s*K\b/;

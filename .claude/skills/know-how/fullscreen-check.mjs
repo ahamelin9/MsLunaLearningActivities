@@ -65,7 +65,7 @@ async function fresh(s, before) {
     localStorage.clear();
     localStorage.setItem(key, JSON.stringify({ selectedGrade: 'grade1' }));
   }, KEY);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(url, { waitUntil: 'networkidle0' });
   await wait(800);
   return page;
 }

@@ -109,7 +109,7 @@ const lastSoundIsOnNewest = () => page.evaluate(() => {
 
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: 'grade1' })); });
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await wait(1500);
 
 // ── before a tap, then one engine ──

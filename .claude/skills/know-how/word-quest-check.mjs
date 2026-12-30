@@ -96,7 +96,7 @@ const WQ = await page.evaluate(async () => {
   return { MISS_SHOWN: m.MISS_SHOWN, WALKS_ON: m.WALKS_ON };
 });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 // ---- to the game, at 3rd & 4th
 await page.click(at('open-reading'));
@@ -726,7 +726,7 @@ async function openWorlds(n, pick) {
     n,
     pick
   );
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await until(() => page.$(`${at('grade-card')}, ${at('game-tile')}`).then(Boolean));
   if (await page.$(at('grade-card')))

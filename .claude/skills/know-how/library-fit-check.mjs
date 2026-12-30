@@ -61,7 +61,7 @@ for (const grade of GRADES) {
         const ids = lessonsFor(g).map(l => l.lesson.id).slice(0, n);
         localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g, completedLessons: ids }));
       }, grade, learned);
-      await page.reload({ waitUntil: 'networkidle0' });
+      await page.goto(url, { waitUntil: 'networkidle0' });
       await page.click(at('open-reading'));
       await page.waitForSelector(at('hub'));
       await wait(900);

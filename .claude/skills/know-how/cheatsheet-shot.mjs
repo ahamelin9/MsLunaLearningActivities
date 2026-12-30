@@ -45,7 +45,7 @@ for (const theme of ['light', 'dark']) {
       localStorage.clear();
       localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g }));
     }, grade);
-    await page.reload({ waitUntil: 'networkidle0' });
+    await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
     await page.waitForSelector(at('open-settings'));
     await wait(1200);
     // past the grown-up gate (SET-1)

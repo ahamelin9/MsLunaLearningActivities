@@ -53,7 +53,7 @@ async function library(grade) {
     localStorage.clear();
     localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: g }));
   }, grade);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   // wrap the clip player the page actually loaded (a hot-reloaded copy has ?t=)
   await page.evaluate(async () => {
     const src = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/utils/pronunciation.ts')) ?? '/src/utils/pronunciation.ts';

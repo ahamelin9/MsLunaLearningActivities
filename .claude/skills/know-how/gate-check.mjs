@@ -34,7 +34,7 @@ await page.setViewport({ width: 1180, height: 820 });
 await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 if (reduced) await page.evaluate(() => document.documentElement.setAttribute('data-reduced-motion', ''));
 
 const shown = sel => page.evaluate(s => !!document.querySelector(s), sel);

@@ -516,7 +516,7 @@ async function shootViewport(browser, url, viewport, outDir, reduced = false, th
   await devtools.send('Animation.enable');
   await devtools.send('Animation.setPlaybackRate', { playbackRate: 0 });
   const drive = driver(page);
-  const { advance, quiet, until, gone, click, scrollTo, hold } = drive;
+  const { advance, quiet, waitFor, until, gone, click, scrollTo, hold } = drive;
 
   let n = 0;
   let step = 'start';
@@ -606,8 +606,13 @@ async function shootViewport(browser, url, viewport, outDir, reduced = false, th
       await click('game-tile', i);
       await until('shell-intro');
       await shot(`${name}-intro`);
-      await click('play');
-      await until('shell-play');
+      // Play, or the game's own start button, then past how to play (as library.mjs's startGame)
+      const go = `${at('play')}, ${at('own-start')} [data-shot$="-go"]`;
+      if (!(await waitFor(shown, go, 15_000))) throw new Error('no way to start it');
+      await (await page.$(go)).click();
+      await waitFor(shown, `${at('stage')}, ${at('howto-skip')}`, 15_000);
+      if (await page.evaluate(shown, at('howto-skip'))) await click('howto-skip');
+      await until('stage');
       await shot(`${name}-play`);
       await click('shell-back');
       await until('hub');

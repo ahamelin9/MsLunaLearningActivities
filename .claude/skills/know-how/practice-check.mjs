@@ -2,10 +2,11 @@
 // A lesson opens the next after one play (CUR-6's rule; one play since Alex,
 // 2026-12-15: "unlock after doing it one time rather than 3 times").
 //
-//   node .claude/skills/know-how/practice-check.mjs [port=5199]
+//   node .claude/skills/know-how/practice-check.mjs [port=5199] [only=good,weak,older,twenty]
 //
 // Needs Vite running on the port. Plays Kindergarten's lessons for real, reading
-// the right answer from React each round:
+// the right answer from React each round, in plays of 5 rounds but for the last
+// part, about a play of 20 (OPS-25):
 //   - from a fresh save: one good play says "Lesson learned!" and opens the
 //     next lesson;
 //   - one weak play opens it too, saying "Lesson done!", so no child is stuck;
@@ -19,6 +20,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { allLessonCards, lessonCard } from './library.mjs';
+import { partsWanted, shortPlays } from './plays.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const KEY = 'ms_luna_learning_progress_v1';
@@ -37,13 +39,14 @@ await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}
 const shown = sel => page.evaluate(s => Boolean(document.querySelector(s)), sel);
 
 /** opens the library on a save of this shape */
-async function startFrom(save) {
+async function startFrom(save, rounds) {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate((key, s) => {
     localStorage.clear();
     localStorage.setItem(key, JSON.stringify({ selectedGrade: 'kindergarten', ...s }));
   }, KEY, save);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  if (rounds) await shortPlays(page, rounds);
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(500);
@@ -139,63 +142,76 @@ async function back() {
 const clean = () => 0;
 const weak = () => 1;
 
-// ---- the rule ----
-const rule = await (async () => {
+const want = partsWanted();
+
+// a page of the app, for the parts that read its data first
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+
+if (want('good')) {
+  // ---- the rule ----
+  const rule = await (async () => {
+    await startFrom({});
+    return page.evaluate(async () => (await import('/src/apps/reading/engine/practice.ts')).LEARN_RULE).catch(() => null);
+  })();
+  ok('the rule is one constant: 1 good play of 80%, or 1 of any kind (Alex, 2026-12-15)', rule?.goodPlays === 1 && rule?.goodShare === 0.8 && rule?.anyPlays === 1, JSON.stringify(rule));
+
+  // ---- one good play learns it, and opens the next lesson ----
+  await startFrom({}, 5);
+  ok('before any play, the next lesson is locked', (await stateOf(2)) === 'locked', await stateOf(2));
+  const good = await play(clean);
+  ok('a good play: "Lesson learned!", and Lesson 2 opens', good.done.title === 'Lesson learned!' && good.done.opened === 'Lesson 2 is open now', JSON.stringify(good.done));
+  ok('its done screen has "Next lesson" and "Play again", and no practice bar', good.done.hasNext && good.done.primary === 'Play again' && good.done.practice === null, JSON.stringify(good.done));
+  await back();
+  ok('the library agrees: Lesson 1 done, Lesson 2 up next', (await stateOf(1)) === 'done' && (await stateOf(2)) === 'next');
+}
+
+if (want('weak')) {
+  // ---- one play of any kind moves on too: no child is stuck ----
+  await startFrom({}, 5);
+  const weakOne = await play(weak);
+  ok('a weak play: "Lesson done!", not "learned", and Lesson 2 opens', weakOne.done.title === 'Lesson done!' && weakOne.done.opened === 'Lesson 2 is open now', JSON.stringify(weakOne.done));
+  await back();
+  ok('the library agrees after a weak play: Lesson 2 up next', (await stateOf(2)) === 'next', await stateOf(2));
+}
+
+if (want('older')) {
+  // ---- an older save ----
+  // Letter sounds' Lessons 1 and 2 done (CUR-11: one skill's lessons in a row)
+  const letterSounds = await page.evaluate(async () => {
+    const all = (await import('/src/apps/reading/engine/lessons.ts')).lessonsFor('kindergarten');
+    return all.filter(l => l.lesson.skillId === all[0].lesson.skillId).map(l => l.lesson.id);
+  });
+  await startFrom({ completedLessons: letterSounds.slice(0, 2) }, 5);
+  ok('an older save\'s finished lessons stay done, with no practice to do', (await stateOf(1)) === 'done' && (await stateOf(2)) === 'done' && (await stateOf(3)) === 'next');
+  const replay = await play(clean);
+  ok('replaying one: "Lesson done!", "Play again", no practice bar', replay.done.title === 'Lesson done!' && replay.done.primary === 'Play again' && replay.done.practice === null, JSON.stringify(replay.done));
+  await back();
+}
+
+if (want('twenty')) {
+  // ---- a play of 20 goes round its lesson, and what was missed comes back (CUR-12) ----
+  const lesson1 = await page.evaluate(async () => {
+    const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
+    const { READING_CURRICULUM } = await import('/src/data/readingCurriculum.ts');
+    const l = lessonsFor('kindergarten')[0];
+    return { perPlay: l.roundsPerPlay, pool: READING_CURRICULUM.kindergarten.flatMap(s => s.lessons).find(x => x.id === l.id).questions.length };
+  });
+  ok(`a lesson's play is 20 rounds, and it holds a play's worth (${lesson1.pool})`, lesson1.perPlay === 20 && lesson1.pool >= 20, JSON.stringify(lesson1));
   await startFrom({});
-  return page.evaluate(async () => (await import('/src/apps/reading/engine/practice.ts')).LEARN_RULE).catch(() => null);
-})();
-ok('the rule is one constant: 1 good play of 80%, or 1 of any kind (Alex, 2026-12-15)', rule?.goodPlays === 1 && rule?.goodShare === 0.8 && rule?.anyPlays === 1, JSON.stringify(rule));
-
-// ---- one good play learns it, and opens the next lesson ----
-await startFrom({});
-ok('before any play, the next lesson is locked', (await stateOf(2)) === 'locked', await stateOf(2));
-const good = await play(clean);
-ok('a good play: "Lesson learned!", and Lesson 2 opens', good.done.title === 'Lesson learned!' && good.done.opened === 'Lesson 2 is open now', JSON.stringify(good.done));
-ok('its done screen has "Next lesson" and "Play again", and no practice bar', good.done.hasNext && good.done.primary === 'Play again' && good.done.practice === null, JSON.stringify(good.done));
-await back();
-ok('the library agrees: Lesson 1 done, Lesson 2 up next', (await stateOf(1)) === 'done' && (await stateOf(2)) === 'next');
-
-// ---- one play of any kind moves on too: no child is stuck ----
-await startFrom({});
-const weakOne = await play(weak);
-ok('a weak play: "Lesson done!", not "learned", and Lesson 2 opens', weakOne.done.title === 'Lesson done!' && weakOne.done.opened === 'Lesson 2 is open now', JSON.stringify(weakOne.done));
-await back();
-ok('the library agrees after a weak play: Lesson 2 up next', (await stateOf(2)) === 'next', await stateOf(2));
-
-// ---- an older save ----
-// Letter sounds' Lessons 1 and 2 done (CUR-11: one skill's lessons in a row)
-const letterSounds = await page.evaluate(async () => {
-  const all = (await import('/src/apps/reading/engine/lessons.ts')).lessonsFor('kindergarten');
-  return all.filter(l => l.lesson.skillId === all[0].lesson.skillId).map(l => l.lesson.id);
-});
-await startFrom({ completedLessons: letterSounds.slice(0, 2) });
-ok('an older save\'s finished lessons stay done, with no practice to do', (await stateOf(1)) === 'done' && (await stateOf(2)) === 'done' && (await stateOf(3)) === 'next');
-const replay = await play(clean);
-ok('replaying one: "Lesson done!", "Play again", no practice bar', replay.done.title === 'Lesson done!' && replay.done.primary === 'Play again' && replay.done.practice === null, JSON.stringify(replay.done));
-await back();
-
-// ---- a play of 20 goes round its lesson, and what was missed comes back (CUR-12) ----
-const lesson1 = await page.evaluate(async () => {
-  const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
-  const { READING_CURRICULUM } = await import('/src/data/readingCurriculum.ts');
-  const l = lessonsFor('kindergarten')[0];
-  return { perPlay: l.roundsPerPlay, pool: READING_CURRICULUM.kindergarten.flatMap(s => s.lessons).find(x => x.id === l.id).questions.length };
-});
-ok(`a lesson's play is 20 rounds, and it holds a play's worth (${lesson1.pool})`, lesson1.perPlay === 20 && lesson1.pool >= 20, JSON.stringify(lesson1));
-await startFrom({});
-let missedId = null;
-const first = await play((id, r) => { if (r === 0) { missedId = id; return 1; } return 0; });
-const second = await play(clean, { again: true });
-const onceFirst = p => { const i = p.findIndex((id, n) => p.indexOf(id) !== n); return i === -1 || i >= lesson1.pool; };
-const inARow = p => p.some((id, n) => n > 0 && id === p[n - 1]);
-ok('each play asked 20', first.asked.length === 20 && second.asked.length === 20, `${first.asked.length}, ${second.asked.length}`);
-ok('every question once before any comes again', onceFirst(first.asked) && onceFirst(second.asked), `${first.asked.join(' ')} → ${second.asked.join(' ')}`);
-ok('never the same question twice in a row', !inARow(first.asked) && !inARow(second.asked));
-const timesBack = lesson1.pool < 20 ? 2 : 1;
-ok(`the round missed comes back in the next play, ${timesBack === 2 ? 'twice' : 'once'}`, second.asked.filter(id => id === missedId).length === timesBack, `missed ${missedId}`);
+  let missedId = null;
+  const first = await play((id, r) => { if (r === 0) { missedId = id; return 1; } return 0; });
+  const second = await play(clean, { again: true });
+  const onceFirst = p => { const i = p.findIndex((id, n) => p.indexOf(id) !== n); return i === -1 || i >= lesson1.pool; };
+  const inARow = p => p.some((id, n) => n > 0 && id === p[n - 1]);
+  ok('each play asked 20', first.asked.length === 20 && second.asked.length === 20, `${first.asked.length}, ${second.asked.length}`);
+  ok('every question once before any comes again', onceFirst(first.asked) && onceFirst(second.asked), `${first.asked.join(' ')} → ${second.asked.join(' ')}`);
+  ok('never the same question twice in a row', !inARow(first.asked) && !inARow(second.asked));
+  const timesBack = lesson1.pool < 20 ? 2 : 1;
+  ok(`the round missed comes back in the next play, ${timesBack === 2 ? 'twice' : 'once'}`, second.asked.filter(id => id === missedId).length === timesBack, `missed ${missedId}`);
+}
 
 ok('no error on the page', errors.length === 0, errors[0] ?? '');
 await browser.close();
-const passed = results.every(Boolean);
+const passed = results.length > 1 && results.every(Boolean);
 console.log(passed ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(passed ? 0 : 1);

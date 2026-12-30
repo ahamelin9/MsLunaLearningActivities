@@ -111,7 +111,7 @@ export const CheatSheet: React.FC<CheatSheetProps> = ({ open, progress, onBack, 
   const mark = (text: string) => <Highlight text={text} find={words} />;
 
   return (
-    <Modal open={open} onClose={onClose} title="What they learn" data-shot="teaches" className={styles.sheet}>
+    <Modal open={open} onClose={onClose} onBack={onBack} title="What they learn" data-shot="teaches" className={styles.sheet}>
       <div className={styles.top}>
         <ChunkyButton icon="arrow-left" onClick={onBack} data-shot="sheet-back">
           Back

@@ -5,6 +5,8 @@
  *
  * Props:  open · onClose (the close button, a tap on the dim, Escape)
  *         title: the heading, which also names the dialog
+ *         onBack?: its own way back, for one opened from another window; the
+ *         browser's Back does the same, or else closes it (DES-45)
  *         closeLabel? (default 'Close') · children
  *         plus any <div> attribute for the card (data-shot); className is the
  *         card's layout only (its width)
@@ -21,6 +23,7 @@
 
 import { useEffect, useId, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { cx } from '@/utils/cx';
+import { useBackLayer } from '@/utils/backLayers';
 import { ChunkyButton } from '../ChunkyButton/ChunkyButton';
 import { PaperCard } from '../PaperCard/PaperCard';
 import styles from './Modal.module.scss';
@@ -28,12 +31,14 @@ import styles from './Modal.module.scss';
 interface ModalProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
   open: boolean;
   onClose: () => void;
+  onBack?: () => void;
   title: ReactNode;
   closeLabel?: string;
 }
 
-export function Modal({ open, onClose, title, closeLabel = 'Close', className, children, ...rest }: ModalProps) {
+export function Modal({ open, onClose, onBack, title, closeLabel = 'Close', className, children, ...rest }: ModalProps) {
   const titleId = useId();
+  useBackLayer(open ? (onBack ? 2 : 1) : 0, { back: onBack ?? onClose, close: onClose });
   const card = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });

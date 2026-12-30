@@ -31,7 +31,7 @@ for (const [speed, rate, bucket] of [['Beginner', 0.75, 'slow'], ['Normal', 0.95
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   // 2nd grade, every lesson before its first story done, and the speed set
   const story = await page.evaluate(async () => {
     const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
@@ -42,7 +42,7 @@ for (const [speed, rate, bucket] of [['Beginner', 0.75, 'slow'], ['Normal', 0.95
   await page.evaluate((key, done, rate) => {
     localStorage.setItem(key, JSON.stringify({ selectedGrade: 'grade2', completedLessons: done, settings: { speechRate: rate } }));
   }, KEY, story.done, rate);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await (await lessonCard(page, story.index)).click();

@@ -47,7 +47,7 @@ await page.evaluateOnNewDocument(() => {
 });
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 
 /** Into the Reading app at 3rd & 4th, from the home screen. */
 async function reading() {
@@ -118,7 +118,7 @@ await page.evaluate(() => {
   p.gameSetups = { ...p.gameSetups, 'word-quest': { world: 2, stars: [3, 2, 0, 0, 0, 0, 0, 0] } };
   localStorage.setItem(key, JSON.stringify(p));
 });
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 await reading();
 await open();
 await shot('worlds');
@@ -210,7 +210,7 @@ for (const n of [4, 5, 6, 7, 8]) {
     p.gameSetups = { ...p.gameSetups, 'word-quest': { ...p.gameSetups['word-quest'], world: n - 1, stars: [3, 3, 2, 3, 2, 1, 0, 0] } };
     localStorage.setItem(key, JSON.stringify(p));
   }, n);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await reading();
   await open();
   await wait(500);

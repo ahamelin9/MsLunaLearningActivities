@@ -84,7 +84,7 @@ const nextRound = async now => {
 async function openLesson(grade, id) {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate((key, g) => { localStorage.clear(); localStorage.setItem(key, JSON.stringify({ selectedGrade: g })); }, KEY, grade);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(500);

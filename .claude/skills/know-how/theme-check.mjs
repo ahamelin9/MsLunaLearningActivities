@@ -35,7 +35,7 @@ const ipad = mode => page.emulateMediaFeatures([{ name: 'prefers-color-scheme', 
 const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
 const showing = sel => page.$eval(sel, el => el.checkVisibility()).catch(() => false);
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('ms_luna_learning_progress_v1') || '{}').settings?.theme);
-const reload = async () => { await page.reload({ waitUntil: 'networkidle0' }); await page.waitForSelector(at('home')); };
+const reload = async () => { await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' }); await page.waitForSelector(at('home')); };
 const moon = at('moon');
 const sun = at('sun');
 const star = at('star');

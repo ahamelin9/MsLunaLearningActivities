@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Does everything we wrote fit on the screen? (CUR-4, GAME-5, GAME-9)
 //
-//   node .claude/skills/know-how/fit-check.mjs [port=5199] [what=all] [sizes] [only=Words]
+//   node .claude/skills/know-how/fit-check.mjs [port=5199] [what=all] [sizes] [grade=0|1|2] [only=Words]
 //     what:  lessons | stories | passages | all
 //     sizes: 1180x820,820x1180,1024x768,744x1133 (the default: all four iPads)
+//     grade: 0 Kindergarten, 1 or 2, alone (the default: all three)
 //     only:  just the lessons with these words in their title
 //
 // Needs Vite running on the port. The layout audit only meets what a play happens
@@ -31,6 +32,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const GRADES = ['kindergarten', 'grade1', 'grade2'];
 const wants = part => what === 'all' || what === part;
 // only=<words>: only the lessons whose title has these words, for trying a fix
+const onlyGrade = args.find(a => /^grade=[012]$/.test(a))?.slice(6);
 const only = args.find(a => a.startsWith('only='))?.slice(5);
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
@@ -41,7 +43,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 /** A fresh save at this grade with every lesson open, and the page's own data modules in hand. */
 const enter = async grade => {
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[grade].click();
@@ -53,7 +55,7 @@ const enter = async grade => {
     saved.completedLessons = lessonsFor(g).map(l => l.lesson.id);
     localStorage.setItem(key, JSON.stringify(saved));
   }, GRADES[grade]);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(300);
@@ -106,6 +108,7 @@ for (const [W, H] of SIZES) {
   await page.setViewport({ width: W, height: H, deviceScaleFactor: 1, hasTouch: true });
 
   for (let grade = 0; grade < 3; grade++) {
+    if (onlyGrade && Number(onlyGrade) !== grade) continue;
     await enter(grade);
     const g = GRADES[grade];
 
@@ -188,4 +191,5 @@ for (const [W, H] of SIZES) {
 
 await browser.close();
 console.log(failures.size ? `\n❌ ${failures.size} don't fit, in ${checked} visits.` : `\n✅ ${checked} visits: everything fits.`);
-process.exit(failures.size ? 1 : 0);
+// no visits is no check
+process.exit(failures.size || !checked ? 1 : 0);

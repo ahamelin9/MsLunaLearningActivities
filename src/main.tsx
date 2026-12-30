@@ -1,7 +1,8 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.scss'
-import App from './App.tsx'
+import { RouterProvider } from '@tanstack/react-router'
+import { startRouter } from './navigation/router'
 
 // The Kit page, `/?kit` (DES-20): dev only, so the production build drops it
 const KitPage =
@@ -16,17 +17,23 @@ const RecordPage =
     : null
 const DevPage = KitPage ?? RecordPage
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {DevPage ? (
+const root = createRoot(document.getElementById('root')!)
+if (DevPage) {
+  root.render(
+    <StrictMode>
       <Suspense fallback={null}>
         <DevPage />
       </Suspense>
-    ) : (
-      <App />
-    )}
-  </StrictMode>,
-)
+    </StrictMode>,
+  )
+} else {
+  // the app, at the screen its address asks for (DES-45)
+  root.render(
+    <StrictMode>
+      <RouterProvider router={startRouter()} />
+    </StrictMode>,
+  )
+}
 
 // Dev-only handle so the voice can be exercised from the console or a test run.
 if (import.meta.env.DEV) {

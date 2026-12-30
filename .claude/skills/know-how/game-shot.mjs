@@ -26,7 +26,7 @@ async function open(title) {
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));

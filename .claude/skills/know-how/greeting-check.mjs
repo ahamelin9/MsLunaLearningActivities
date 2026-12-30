@@ -61,7 +61,7 @@ const norm = t => t.toLowerCase().replace(/\bsh+\b/g, '').replace(/[^a-z ]/g, ''
 const isGreeting = t => norm(t).length > 0 && greets.some(g => norm(g).includes(norm(t)));
 
 await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'networkidle0' });
+await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
 // wrap the clip player the page actually loaded (a hot-reloaded copy has ?t=)
 await page.evaluate(async () => {
   const src = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/utils/pronunciation.ts')) ?? '/src/utils/pronunciation.ts';

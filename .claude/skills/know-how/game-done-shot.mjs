@@ -32,7 +32,7 @@ for (const [width, height] of [[1180, 820], [1024, 768], [820, 1180], [744, 1133
     localStorage.clear();
     localStorage.setItem('ms_luna_learning_progress_v1', JSON.stringify({ selectedGrade: 'kindergarten', stickers }));
   }, owned);
-  await page.reload({ waitUntil: 'networkidle0' });
+  await page.goto('http://localhost:5199/', { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(500);

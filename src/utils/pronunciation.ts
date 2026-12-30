@@ -332,7 +332,17 @@ class PronunciationService {
         if (!this.currentSource) this.setSpeaking(false);
         onEnd?.();
       };
-      const backup = window.setTimeout(finish, buffer.duration * 1000 + 400);
+      const backup = window.setTimeout(() => {
+        // a page reloaded on a game plays nothing until its first tap (DES-45):
+        // a clip whose time ran out in that silence must not start then, over
+        // the line the tap asked for
+        try {
+          source.stop();
+        } catch {
+          // it had ended
+        }
+        finish();
+      }, buffer.duration * 1000 + 400);
 
       source.onended = finish;
       this.currentSource = source;
