@@ -11,13 +11,14 @@
 //
 // Nothing here is kept by hand: a new `## ` entry or topic file is found at
 // once, and joins the index with --index.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, normalize } from 'node:path';
 
 const SKILLS = '.claude/skills', KNOW = `${SKILLS}/know-how`;
 const MAX_LINES = 300; // Alex, 2026-12-30: "nothing is over 300 lines or so"
+const MAX_CLAUDE = 100;
 const MAX_DESCRIPTION = 1024; // the Agent Skills spec's limit
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
@@ -139,6 +140,20 @@ if (flag('--check')) {
       if (!written.includes(name.replace(/[.,]$/, ''))) bad.push(`${f}: names a know-how entry "${name}", which isn't there`);
     }
   }
+  // CLAUDE.md is read by every session, before anything is asked
+  const claudeLines = read('CLAUDE.md').trimEnd().split('\n').length;
+  if (claudeLines > MAX_CLAUDE) bad.push(`CLAUDE.md: ${claudeLines} lines (at most ${MAX_CLAUDE}, since every session loads it); move a part to its skill`);
+  // a hook hides its errors so it never stops Alex, so a broken one would only go quiet
+  const settings = read('.claude/settings.json');
+  const errorIn = run => run.stderr.split('\n').find(l => /Error/.test(l));
+  for (const f of walk('.claude/hooks', /\.mjs$/)) {
+    const run = spawnSync('node', ['--check', f], { encoding: 'utf8' });
+    if (run.status !== 0) bad.push(`${f} doesn't run: ${errorIn(run)}`);
+    if (!/-lib\.mjs$/.test(f) && !settings.includes(basename(f))) bad.push(`${f}: .claude/settings.json never runs it`);
+  }
+  for (const [, f] of settings.matchAll(/CLAUDE_PROJECT_DIR\/([^"\\]+)/g)) if (!existsSync(f)) bad.push(`.claude/settings.json runs ${f}, which isn't there`);
+  const agenda = spawnSync('node', ['.claude/hooks/backlog-focus.mjs'], { input: '{"prompt":"hello"}', encoding: 'utf8' });
+  if (!/Backlog agenda/.test(agenda.stdout)) bad.push(`.claude/hooks/backlog-focus.mjs gives no agenda: ${errorIn(agenda) ?? 'it says nothing'}`);
   for (const b of bad) console.log(`❌ ${b}`);
   if (!bad.length) console.log(`✅ ${skillNames.length} skills, ${seen.size} know-how entries in ${topics.length} files: all found, linked and under ${MAX_LINES} lines`);
   process.exit(bad.length ? 1 : 0);

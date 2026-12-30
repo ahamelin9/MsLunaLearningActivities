@@ -17,7 +17,7 @@ for an existing entry (`npm run know -- <words>`) and update it instead.
 
 | What you learned | Where it goes | Example |
 |---|---|---|
-| How Alex wants to work: a preference, a correction, a "do it this way" | **Memory**, type `feedback` (with **Why** and **How to apply**) | Alex does all git himself; Claude only suggests commit messages |
+| How Alex wants to work: a preference, a correction, a "do it this way" | **`CLAUDE.md`**, or the skill for that kind of work, so a cloud session has it too (his rule for every project). **Memory**, type `feedback`, only for what's personal: the repo is public | "Testing never takes longer than building" |
 | Who Alex or the teacher is, or what they like | **Memory**, type `user` or `project` | The teacher's favourite flower is a red rose |
 | A link to something outside the repo | **Memory**, type `reference`, plus the skill that uses it | The style sample canvas URL |
 | Progress, a decision or a new idea for a ticket | **`kanban/`** through the `backlog` skill: the ticket's section in `kanban/epics/<EPIC>.md`, status and Now/Next in `kanban/README.md` | "Teacher (2026-10-09): no rainbow" on DES-2 |
@@ -31,10 +31,11 @@ for an existing entry (`npm run know -- <words>`) and update it instead.
 | Something the code or git history already says | **Nowhere**: don't save it | How a function works |
 | Something that only mattered in this conversation | **Nowhere** | A typo fixed along the way |
 
-**Memory or a skill?** Memory is loaded every session but holds short facts
-and pointers. A skill is loaded when its topic comes up and holds the long
-version: steps, tables, scripts. When both are needed, the memory is one line
-that points to the skill (see `voice-reload-after-render` in memory).
+**Memory or a skill?** Memory lives on Alex's Mac alone, so a cloud session
+never sees it: it holds personal facts and pointers. A skill goes wherever the
+repo goes, is loaded when its topic comes up, and holds the long version:
+steps, tables, scripts. When both are needed, the memory is one line that
+points to the skill (see `voice-reload-after-render` in memory).
 
 **Memory files:** `~/.claude/projects/-Users-alex-Random-Projects-MsLunaLearningActivities/memory/`.
 One fact per file, with frontmatter (`name`, `description`, `metadata.type`),
@@ -50,7 +51,7 @@ Convert relative dates ("tomorrow") to real ones.
    - anything that took more than one try to get right (that's a `know-how` entry);
    - scripts still in the scratchpad.
 3. **Stale notes:** fix or delete memory or skill text that today proved wrong, such as "X is next" when it no longer is.
-4. **Commit message:** one, starting with the ticket ID. On Alex's Mac he runs git himself (never run add, commit, push or branch); in a cloud session Claude commits and pushes on his OK. The backlog skill's **Git** section has both.
+4. **Commit message:** plain sentences saying what changed (`CLAUDE.md`). On Alex's Mac he runs git himself (never run add, commit, push or branch); in a cloud session Claude commits and pushes on his OK. The backlog skill's **Git** section has both.
 5. **Voice queue:** say whether any lines wait in the `voice-queue` skill for the next session on the Mac.
 6. **Teacher note (optional):** offer `/app-updates` if something changed that she'd notice.
 7. **Report:** a short list of what went where, so Alex can check it.

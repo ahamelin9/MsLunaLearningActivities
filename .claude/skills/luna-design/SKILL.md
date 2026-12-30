@@ -163,7 +163,8 @@ question, and the ones only run by hand: [checks.md](checks.md).
 - **Design decisions** go in `docs/design-system/decisions.md`.
 - **How-to steps for Claude** go here, in the recipes above.
 - **Problems that took troubleshooting** go in the `know-how` skill.
-- **Alex's and the teacher's preferences** go in memory.
+- **Alex's working preferences** go here or in `CLAUDE.md`; anything personal,
+  his or the teacher's, stays in memory, since the repo is public.
 
 The `wrap-up` skill has the full table.
 

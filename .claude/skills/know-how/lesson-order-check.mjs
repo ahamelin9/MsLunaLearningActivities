@@ -33,6 +33,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { allLessonCards, lessonCard, shownLessonCard, stateOf } from './library.mjs';
+import { shortPlays } from './plays.mjs';
 
 const port = process.argv[2] ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -105,6 +106,8 @@ const shown = sel => page.evaluate(s => !!document.querySelector(s), sel);
 const nextLessonOffered = () =>
   page.evaluate(() => [...document.querySelectorAll('[data-shot="shell-reward"] button')].some(b => b.textContent.trim() === 'Next lesson'));
 const intoLibrary = async () => {
+  // a play here is only the way to the done screen: 3 rounds of the 20 (OPS-29)
+  await shortPlays(page, 3);
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await hook();

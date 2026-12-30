@@ -27,6 +27,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -37,6 +38,13 @@ const ok = (name, pass, detail = '') => {
   results.push(pass);
   console.log(`${pass ? '✅' : '❌'} ${name}${detail !== '' ? `  (${detail})` : ''}`);
 };
+
+// each part in a Chrome of its own, side by side (OPS-29)
+if (!partOf()) {
+  const { ok: allOk } = await sideBySide(['cookies', 'kindergarten', 'games', 'missing', 'lessons1', 'lessons2'], { atOnce: 4 });
+  console.log(allOk ? '\nALL PASS' : '\nSOME FAILED');
+  process.exit(allOk ? 0 : 1);
+}
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const errors = [];
@@ -101,6 +109,20 @@ async function whileTalking(page, total) {
   const lost = first.share !== null && last.share !== null ? (first.share - last.share) * total : 0;
   return { heard, talked, lost, text: `${talked.toFixed(1)} s talking, the pie lost ${lost.toFixed(1)} s` };
 }
+/**
+ * whileTalking in this game's first round, on a page already there. Luna's line
+ * is about a second, so a reading that starts late on a busy Mac catches only
+ * its end and says nothing: open the game again and read that one (OPS-29).
+ */
+async function whileAsking(page, title) {
+  for (let again = 0; ; again++) {
+    const asked = await whileTalking(page, 30);
+    if (asked.talked >= 0.6 || again === 3) return { page, asked };
+    await page.close();
+    page = await game(1, title);
+    await until(async () => (await pie(page)) !== null, 15000);
+  }
+}
 const talking = page => page.$('[data-mood][data-state="talking"]').then(Boolean);
 const skip = (page, ms) => page.evaluate(n => (window.__skip += n), ms);
 const hide = (page, hidden) =>
@@ -130,13 +152,14 @@ const bodyText = page => page.evaluate(() => document.body.innerText);
 const clue = page => page.$$eval('button', bs => bs.some(b => /clue/i.test(b.textContent)));
 
 // ---- 1st grade, Letter Cookies ----
-{
-  const page = await game(1, 'Letter Cookies');
+if (partOf('cookies')) {
+  let page = await game(1, 'Letter Cookies');
   await until(async () => (await pie(page)) !== null);
   ok('1st grade: a pie in the header, full at 30 seconds', (await pie(page)) === 30, await pie(page));
   ok('… it sits in the header, beside Again', await page.$eval(at('countdown-pie'), e => Boolean(e.closest('header'))).catch(() => false));
   // real seconds here, so the pie's loss can be held to Luna's talking time
-  const asked = await whileTalking(page, 30);
+  let asked;
+  ({ page, asked } = await whileAsking(page, 'Letter Cookies'));
   ok(
     '… it starts with the round: it counts down while Luna says the round’s question (CUR-18)',
     asked.heard && asked.talked >= 0.6 && asked.lost >= asked.talked * 0.7 && asked.lost <= asked.talked + 0.5,
@@ -159,18 +182,27 @@ const clue = page => page.$$eval('button', bs => bs.some(b => /clue/i.test(b.tex
   const said = await bodyText(page);
   ok('… and Luna says time’s up', /Time’s up|time ran out/.test(said), said.match(/(Time’s up|time ran out)[^\n]*/)?.[0] ?? 'no line');
   ok('… with no clue yet', !(await clue(page)));
-  await quiet(page);
-  // a wrong answer now is the round's second miss: the clue is spoken, and its button shows
-  // the first cookie; a right one wins the round, and there is nothing more to learn here
-  const [cookie] = await cookies(page);
-  const wrong = (await feed(page, cookie)) === 'miss';
+  // a wrong answer now is the round's second miss: the clue is spoken, and its button shows.
+  // The first cookie is right by chance now and then: run the next round's pie out too, and
+  // try again (BUG-39)
+  let wrong = false;
+  for (let round = 0; round < 4 && !wrong; round++) {
+    if (round > 0) {
+      await until(async () => (await pie(page)) === 30, 8000);
+      await skip(page, 35000);
+      await until(async () => (await pie(page)) === null, 4000);
+    }
+    await quiet(page);
+    const [cookie] = await cookies(page);
+    wrong = (await feed(page, cookie)) === 'miss';
+  }
   await until(() => clue(page), 4000);
   ok('running out was the first miss: the next wrong answer gets the clue', wrong && (await clue(page)), `wrong answer ${wrong}`);
   await page.close();
 }
 
 // ---- a miss takes the pie away ----
-{
+if (partOf('cookies')) {
   const page = await game(1, 'Letter Cookies');
   let gone = null;
   for (let round = 0; round < 4 && gone === null; round++) {
@@ -190,7 +222,7 @@ const clue = page => page.$$eval('button', bs => bs.some(b => /clue/i.test(b.tex
 }
 
 // ---- the grades, and the games with none ----
-{
+if (partOf('kindergarten')) {
   const page = await game(2, 'Letter Cookies');
   await until(async () => (await pie(page)) !== null);
   ok('2nd grade: Letter Cookies has 30 seconds', (await pie(page)) === 30, await pie(page));
@@ -207,13 +239,13 @@ const clue = page => page.$$eval('button', bs => bs.some(b => /clue/i.test(b.tex
   );
   await page.close();
 }
-{
+if (partOf('kindergarten')) {
   const page = await game(0, 'Letter Cookies');
   await wait(3000);
   ok('Kindergarten: no pie', (await pie(page)) === null);
   await page.close();
 }
-for (const title of ['Bubble Sounds', 'Muddled Cards', 'Story Corner']) {
+for (const title of partOf('kindergarten') ? ['Bubble Sounds', 'Muddled Cards', 'Story Corner'] : []) {
   const page = await game(0, title);
   await wait(3000);
   ok(`Kindergarten, ${title}: no pie`, (await pie(page)) === null);
@@ -242,13 +274,13 @@ const lessThanFull = async page => {
   await wait(400);
   return pie(page);
 };
-{
+if (partOf('games')) {
   const page = await game(1, 'Bubble Sounds');
   await until(async () => (await pie(page)) !== null);
   ok('1st grade, Bubble Sounds: a pie at 30 (CUR-29)', (await pie(page)) === 30, await pie(page));
   await page.close();
 }
-{
+if (partOf('games')) {
   const page = await game(1, 'Muddled Cards');
   await until(async () => (await pie(page)) !== null);
   ok('1st grade, Muddled Cards: a pie at 30 (CUR-29)', (await pie(page)) === 30, await pie(page));
@@ -278,7 +310,7 @@ const lessThanFull = async page => {
   ok('… running out takes it away until the next pair, which brings a fresh 30', gone && back, `gone ${gone}, back ${await pie(page)}`);
   await page.close();
 }
-{
+if (partOf('games')) {
   const page = await game(1, 'Story Corner');
   await wait(2500);
   ok('1st grade, Story Corner: no pie while the story is read', (await pie(page)) === null, await pie(page));
@@ -318,13 +350,14 @@ const lessThanFull = async page => {
 }
 
 // ---- What's Missing waits until it asks ----
-{
-  const page = await game(1, 'What');
+if (partOf('missing')) {
+  let page = await game(1, 'What');
   await wait(1200);
   ok('What’s Missing: no pie while the desk is looked at', (await bodyText(page)).includes('Memorize') && (await pie(page)) === null);
   await until(async () => (await pie(page)) !== null, 12000);
   ok('… and its full 30 seconds once it asks', (await pie(page)) === 30, await pie(page));
-  const asked = await whileTalking(page, 30);
+  let asked;
+  ({ page, asked } = await whileAsking(page, 'What'));
   ok(
     '… counting down while Luna asks what is missing (CUR-18)',
     asked.heard && asked.talked >= 0.6 && asked.lost >= asked.talked * 0.7 && asked.lost <= asked.talked + 0.5,
@@ -334,7 +367,7 @@ const lessThanFull = async page => {
 }
 
 // ---- no lesson has a countdown (CUR-24) ----
-for (const grade of [1, 2]) {
+for (const grade of [1, 2].filter(g => partOf(`lessons${g}`))) {
   const page = await library(grade);
   const g = grade === 1 ? 'grade1' : 'grade2';
   // every lesson open, so each card can be played
@@ -368,6 +401,6 @@ for (const grade of [1, 2]) {
 
 ok('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();
-const passed = results.every(Boolean);
+const passed = results.length > 1 && results.every(Boolean);
 console.log(passed ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(passed ? 0 : 1);

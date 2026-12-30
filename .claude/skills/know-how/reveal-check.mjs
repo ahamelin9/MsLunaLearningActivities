@@ -3,7 +3,7 @@
 // the answer on the third miss, with a reveal line, and can the round then be
 // finished?
 //
-//   node .claude/skills/know-how/reveal-check.mjs [port=5199] [--only <title words>]
+//   node .claude/skills/know-how/reveal-check.mjs [port=5199] [only="Letter Jar",Lesson]
 //   SHOTS=<dir> … also saves a picture of each revealed state (THEME=dark for dark)
 //
 // Needs Vite running on the port. At kindergarten, for each of the 8 games and
@@ -20,14 +20,20 @@ import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard, startGame } from './library.mjs';
 import { setTheme } from './set-theme.mjs';
+import { partOf as want, sideBySide } from './side-by-side.mjs';
 
 const port = process.argv.find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`); };
-const only = process.argv.indexOf('--only');
-const want = t => only === -1 || t.includes(process.argv[only + 1]);
+
+// each game in a Chrome of its own, four at a time (OPS-29)
+if (!want()) {
+  const { ok: allOk } = await sideBySide(['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner', 'Lesson'], { atOnce: 4 });
+  console.log(allOk ? '\nALL PASS' : '\nSOME FAILED');
+  process.exit(allOk ? 0 : 1);
+}
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 

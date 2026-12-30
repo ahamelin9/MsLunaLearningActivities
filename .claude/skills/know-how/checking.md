@@ -101,6 +101,8 @@ great work you did today"*
 | content for a game, or for the word bank | the checks of what uses it don't watch it | `table-check` |
 | a check | it has no row, or its row's path is gone | `table-check` |
 | a skill, a doc, an entry | it's over 300 lines, unlinked, or names a file that's gone | `know-check` |
+| a line to `CLAUDE.md` | it's over 100 lines, as every session loads it | `know-check` |
+| a hook | it doesn't run, or `.claude/settings.json` never runs it (a broken hook only goes quiet) | `know-check` |
 
 And it **warns** (⏱) when a check runs over 2 minutes, or takes half as long
 again as last time. Do something about it in the same ticket: fix it, or log a
@@ -136,6 +138,13 @@ What made it slow each time, and what stops it:
   waiting for a core. A voice render beside a run slows both: render first.
 - **Faster must still catch it.** Run the old and the new on something broken
   on purpose, and compare what each names.
+- **Parts at once make the Mac busier**, so a reading of something short can
+  start late: `timer-check` caught 0.2 s of Luna's one-second line. Open the
+  game again and read that (`whileAsking`); don't loosen what it asks for.
+- **Never pass or fail by luck:** `timer-check` tapped the first cookie and
+  hoped it was wrong. Read the answer, or go on to the next round.
+- **Can't be under 2 minutes without checking less?** Give its row `mayTake`
+  and say why. A warning that comes every time stops being read.
 - **`voice:audit`** (16 s) fails on a line with no clip. A clip taken out and
   not named may be one nothing says any more, about 1 in 7 in the index: check
   that the audit asks for it before calling it a hole.

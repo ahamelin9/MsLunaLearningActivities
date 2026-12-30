@@ -136,6 +136,28 @@ async function buildRight(page) {
   }
 }
 
+/**
+ * Muddled Cards: turn over two cards, a pair by their React keys (`<pair>-<side>`)
+ * or two that aren't. Tapped blindly, a board took 1 to 2 minutes by luck (OPS-29).
+ */
+async function turnTwo(page, alike) {
+  const cards = await page.$$(`${at('stage')} button[aria-label="face down card"]`);
+  const pairs = [];
+  for (const c of cards) {
+    pairs.push(await c.evaluate(e => {
+      const key = e[Object.keys(e).find(n => n.startsWith('__reactFiber$'))]?.key ?? '';
+      return key.slice(0, key.lastIndexOf('-'));
+    }));
+  }
+  const second = pairs.findIndex((p, i) => i > 0 && (p === pairs[0]) === alike);
+  if (second < 0) return wait(500);
+  for (const c of [cards[0], cards[second]]) {
+    await c.click().catch(() => {});
+    await wait(250);
+    await settle(page);
+  }
+}
+
 for (const title of GAMES) {
   const page = await open(title);
   if (!page) { console.log(`– ${title}: not on this grade's shelf`); results.push(true); continue; }
@@ -146,7 +168,7 @@ for (const title of GAMES) {
   let changes = 0;
   while (Date.now() < deadline && !(await page.$(at('shell-reward')))) {
     const seen = await page.evaluate(() => window.__answers.length);
-    if (quick ? changes >= 3 : (await rounds()) !== first && seen >= 2) break;
+    if (quick ? changes >= 3 : (await rounds()) !== first && seen >= (title === 'Muddled Cards' ? 3 : 2)) break;
     if (quick && title !== 'Sentence Bakery' && title !== 'Mochi') {
       // tap the moment the round's pieces are there, then wait for the next round
       const now = await rounds();
@@ -169,6 +191,9 @@ for (const title of GAMES) {
       await wait(300);
       continue;
     }
+    // the same wrong pair three times (the first is free, so two misses), then the
+    // right ones till the board's last pair, which is the win
+    if (title === 'Muddled Cards') { await turnTwo(page, k++ > 2); if (k <= 3) await wait(2200); continue; }
     // a solved question of Mochi's waits for "Next"; its speakers aren't answers
     if (title === 'Mochi' && (await page.$(at('mochi-next')))) { await page.click(at('mochi-next')); await wait(400); continue; }
     const pieces = await page.$$(title === 'Mochi' ? `${at('mochi-way')}:not([aria-disabled])` : PIECES);

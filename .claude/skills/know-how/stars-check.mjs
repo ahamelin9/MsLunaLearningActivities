@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stars that follow how it went (PRG-1).
 //
-//   node .claude/skills/know-how/stars-check.mjs [port=5199] [only=lesson,game,older]
+//   node .claude/skills/know-how/stars-check.mjs [port=5199] [only=lesson,again,game,older]
 //
 // Needs Vite running on the port. Reads the rule from `engine/stars.ts`, then,
 // from a fresh save at Kindergarten, plays for real, reading the right answer
@@ -174,8 +174,16 @@ if (want('lesson')) {
   const clean = await lessonPlay(() => 0);
   const t1 = await total();
   ok('Lesson 1, every round right first time: 3 stars', clean === '3 of 3 stars, 20 of 20 first try' && t1 - t0 === 3, `${clean}; total ${t0} → ${t1}`);
+}
 
-  await backShorter();
+if (want('again')) {
+  // the replays, after a clean play of their own: 4 rounds each (OPS-29)
+  await startFresh(4);
+  const t0 = await total();
+  const first = await lessonPlay(() => 0);
+  const t1 = await total();
+  ok('Lesson 1 in 4 rounds, all right first time: 3 stars', first === '3 of 3 stars, 4 of 4 first try' && t1 - t0 === 3, `${first}; total ${t0} → ${t1}`);
+
   const oneMiss = await lessonPlay(r => (r === 0 ? 1 : 0));
   const t2 = await total();
   // quick and careful lifts it to 3 (PRG-10; star-time-check holds the time rule)

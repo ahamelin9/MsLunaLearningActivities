@@ -27,6 +27,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { allLessonCards, lessonCard } from './library.mjs';
+import { shortPlays } from './plays.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -86,6 +87,16 @@ ok('every game tile shows "about N min"', tiles.length > 0 && tiles.every(Boolea
 const today0 = await today();
 ok('the library shows the lessons done, and no minutes read', /^Lessons done0 of \d+$/.test(await doneCard()) && !(await page.$eval('[data-shot="hub"]', e => /min reading/.test(e.textContent))), await doneCard());
 
+/** Opens the library with plays of 4 rounds: from here a play is only what's timed (OPS-29). */
+const shorter = async () => {
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  await shortPlays(page, 4);
+  await page.click(at('open-reading'));
+  await page.waitForSelector(at('hub'));
+  await wait(600);
+};
+await shorter();
+
 // ---- Lesson 1: 2 minutes on screen, 1 hidden ----
 await (await lessonCard(page, 0)).click();
 await page.waitForSelector(at('play'));
@@ -139,10 +150,7 @@ cards = await cardTimes();
 ok('Lesson 1\'s card says it took them', cards[0] === `took ${took} min`, cards[0]);
 
 // ---- a reload ----
-await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
-await page.click(at('open-reading'));
-await page.waitForSelector(at('hub'));
-await wait(600);
+await shorter();
 ok('after a reload Today and the card still say so', (await today()) === today1 && (await cardTimes())[0] === `took ${took} min`);
 
 // ---- PRG-11: Lesson 2 left part-way, then picked up and finished ----

@@ -11,6 +11,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkBacklog, loadBacklog, parseBacklog } from './backlog-lib.mjs';
 
+// a notice that a background command ended isn't Alex asking for something, so
+// it needs no agenda (OPS-30)
+try {
+  const { prompt = '' } = JSON.parse(readFileSync(0, 'utf8'));
+  if (/^\s*(\[SYSTEM NOTIFICATION|<task-notification>)/.test(prompt)) process.exit(0);
+} catch {
+  // nothing to read: give the agenda
+}
+
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
 // Alex works on a Mac; a Claude Code cloud session runs on Linux (OPS-10)
@@ -38,6 +47,9 @@ const { blocking, warnings } = checkBacklog(text);
 const inProgress = tickets.filter(t => /^in progress/i.test(t.status));
 const blocked = tickets.filter(t => /^blocked/i.test(t.status));
 const openP0 = tickets.filter(t => t.priority === 'P0');
+// it comes with every message, so a long Now or Next is cut (OPS-30)
+const MOST = 450;
+const short = s => (s.length > MOST ? `${s.slice(0, s.lastIndexOf(' ', MOST))} … (cut here: shorten it in kanban/README.md)` : s);
 const list = ts => (ts.length ? ts.map(t => `${t.id} ${t.title}`).join('; ') : 'none');
 const problems = [
   ...blocking,
@@ -49,7 +61,8 @@ const problems = [
 const context = [
   `Backlog agenda (${mode === 'kanban' ? 'kanban/' : 'BACKLOG.md'}):`,
   `- ${phase}`,
-  `- Now: ${now} | Next: ${next}`,
+  `- Now: ${short(now)} | Next: ${short(next)}`,
+  '- What waits on Alex or the teacher: the lists under Now / Next in kanban/README.md',
   `- In progress: ${list(inProgress)}${blocked.length ? ` | Blocked: ${list(blocked)}` : ''}`,
   `- Open P0: ${openP0.map(t => t.id).join(', ') || 'none'}`,
   ...(problems.length ? [`- Backlog needs tidying: ${problems.join(' ')}`] : []),

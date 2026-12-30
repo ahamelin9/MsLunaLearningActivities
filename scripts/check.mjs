@@ -47,6 +47,9 @@ const SHELL = `${ENGINE}GameShell/`;
 // (OPS-26): a game's folder that changed is checked alone, and everything again
 // when a shared path did. A new check over every game needs it, or it grows
 // with each game we add.
+// `mayTake` (ms) is for one that can't get under 2 minutes without checking less:
+// it's named only past that (OPS-29). Boat Race and Word Quest play whole races
+// and trips, four parts at once already.
 const node = (file, ...args) => ['node', file, ...args];
 const kh = (file, ...args) => node(`${KNOW_HOW}/${file}`, ...args);
 // fit-check's rows, and how each kind is drawn: a change there opens them all again
@@ -55,7 +58,7 @@ const FIT_DRAWN = { stories: [`${GAMES}StoryTime/`], passages: [`${GAMES}Treasur
 const CHECKS = [
   // -- no browser
   // the skills and docs: every one found, linked and short (npm run know)
-  { name: 'know-check', cmd: node('scripts/know.mjs', '--check'), on: ['.claude/skills/', 'docs/', 'CLAUDE.md', 'README.md', 'src/', 'scripts/', 'worker/'] },
+  { name: 'know-check', cmd: node('scripts/know.mjs', '--check'), on: ['.claude/', 'docs/', 'CLAUDE.md', 'README.md', 'src/', 'scripts/', 'worker/'] },
   // this table: every file in src watched, every check with a row
   { name: 'table-check', cmd: node('scripts/check-table.mjs'), on: ['src/', 'scripts/check.mjs', `${KNOW_HOW}/`] },
   { name: 'distractor-check', cmd: kh('distractor-check.mjs'), on: [`${ENGINE}distractors.ts`, `${ENGINE}content.ts`, `${ENGINE}deck.ts`, DATA, GAMES, LESSONS] },
@@ -76,7 +79,7 @@ const CHECKS = [
   { name: 'guide-check', cmd: node('.claude/skills/luna-design/guide-check.mjs', process.cwd()), on: ['.claude/hooks/design-guide.mjs', 'docs/design-system/'] },
   { name: 'guard-check', cmd: node('.claude/skills/backlog/guard-check.mjs', process.cwd()), on: ['.claude/hooks/backlog-guard.mjs', '.claude/hooks/backlog-lib.mjs'] },
   { name: 'voice-audit', cmd: node('scripts/voice/audit.mjs', '--lines-only'), on: ['scripts/voice/', 'public/voice/', `${UTILS}pronunciation.ts`, `${UTILS}phonics.ts`, `${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}speechParts.ts`, `${ENGINE}content.ts`, `${ENGINE}luna.ts`, `${ENGINE}lessons.ts`, `${ENGINE}squishies.ts`, DATA, GAMES] },
-  { name: 'password-check', build: true, cmd: kh('password-check.mjs'), on: ['worker/', 'gate.html', 'src/gate.tsx', 'wrangler.jsonc'] },
+  { name: 'password-check', build: true, cmd: kh('password-check.mjs'), on: ['worker/', 'gate.html', 'src/gate.tsx', `${OS}SignIn/`, 'wrangler.jsonc'] },
   // -- in a browser, on the shared Vite
   { name: 'kit-check', browser: true, cmd: kh('kit-check.mjs', 'PORT'), on: [KIT, `${UTILS}motion.ts`, 'src/dev/KitPage/', 'src/styles/tokens/'] },
   { name: 'layout-audit', browser: true, cores: 3, slow: true, cmd: kh('layout-audit.mjs', 'PORT'), on: [PAGES, OS, SHELL, `${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${GAMES}shared/`, `${LESSONS}shared/`, 'src/styles/', 'src/App.', `${APP}ReadingApp.tsx`] },
@@ -108,16 +111,17 @@ const CHECKS = [
   { name: 'grade-shelf-check', browser: true, cmd: kh('grade-shelf-check.mjs', 'PORT'), on: [GAMES, `${ENGINE}types.ts`, `${ENGINE}lessons.ts`, `${DATA}readingCurriculum.ts`, 'src/types/reading.ts', `${PAGES}Hub/`, `${PAGES}GradeSelect/`, `${OS}CheatSheet/`, `${OS}SettingsModal/`, 'src/navigation/', `${APP}ReadingApp.tsx`] },
   { name: 'week-words-check', browser: true, cmd: kh('week-words-check.mjs', 'PORT'), on: [`${OS}WeekWords/`, `${ENGINE}weekWords.ts`, `${GAMES}index.ts`, `${GAMES}SentenceBakery/rounds.ts`, `${DATA}bakerySentences.ts`] },
   ...['good', 'weak', 'older', 'twenty'].map(part => (
-    { name: `practice-${part}`, browser: true, cmd: kh('practice-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] }
+    // `twenty` plays 20 rounds twice: what comes back in the second is what it checks
+    { name: `practice-${part}`, browser: true, ...(part === 'twenty' && { mayTake: 200000 }), cmd: kh('practice-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}practice.ts`, `${ENGINE}deck.ts`, `${ENGINE}lessons.ts`, `${LESSONS}shared/`, `${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${DATA}readingCurriculum.ts`] }
   )),
   { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
-  { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
-  { name: 'reveal-check', browser: true, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
+  { name: 'twenty-check', browser: true, cores: 3, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
+  { name: 'reveal-check', browser: true, cores: 4, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
   { name: 'answer-check', browser: true, cores: 3, cmd: kh('answer-check.mjs', 'PORT'), on: [SHELL, `${GAMES}shared/`, `${GAMES}index.ts`] },
   { name: 'difficulty-memory-check', browser: true, cmd: kh('difficulty-memory-check.mjs', 'PORT'), on: [SHELL, `${GAMES}LetterHunt/`] },
-  { name: 'timer-check', browser: true, cmd: kh('timer-check.mjs', 'PORT'), on: [`${ENGINE}timer.ts`, `${KIT}CountdownPie/`, SHELL] },
+  { name: 'timer-check', browser: true, cores: 4, cmd: kh('timer-check.mjs', 'PORT'), on: [`${ENGINE}timer.ts`, `${KIT}CountdownPie/`, SHELL] },
   { name: 'time-check', browser: true, cmd: kh('time-check.mjs', 'PORT'), on: [`${ENGINE}times.ts`, `${KIT}LessonCard/`, `${KIT}Tile/`] },
-  ...['lesson', 'game', 'older'].map(part => (
+  ...['lesson', 'again', 'game', 'older'].map(part => (
     { name: `stars-${part}`, browser: true, cmd: kh('stars-check.mjs', 'PORT', `only=${part}`), on: [`${ENGINE}stars.ts`, `${KIT}StarRow/`, `${ENGINE}DoneScreen/`] }
   )),
   ...['fast', 'normal', 'slow'].map(part => (
@@ -153,10 +157,10 @@ const CHECKS = [
   { name: 'story-found-space-check', browser: true, cmd: kh('story-found-space-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
   { name: 'treasure-check', browser: true, cmd: kh('treasure-check.cjs', 'PORT'), pass: out => !/❌|"leak": true/.test(out), on: [`${GAMES}TreasureRead/`] },
   // plays every world, and trips that miss and run out, in four parts at once
-  { name: 'word-quest-check', browser: true, cores: 4, cmd: kh('word-quest-check.mjs', 'PORT'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`] },
+  { name: 'word-quest-check', browser: true, cores: 4, mayTake: 180000, cmd: kh('word-quest-check.mjs', 'PORT'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`] },
   // plays races at 1, 2 and 5 players and every length, its four kinds of
   // question, the hint, misses, End race and the done screen, in four parts at once
-  { name: 'boat-race-check', browser: true, cores: 4, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  { name: 'boat-race-check', browser: true, cores: 4, mayTake: 180000, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
   // the start screen and its save, a round of each level with its misses, the
   // end, the tickets and a new car, the class train and Start a new train
   { name: 'comma-train-check', browser: true, cmd: kh('comma-train-check.mjs', 'PORT'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
@@ -493,7 +497,7 @@ if (leftForPush.length) parts.push(`slow, left for --push: ${leftForPush.map(c =
 if (shotsResult) parts.push(shotsResult.ok ? 'screenshots in screenshots/check/' : 'ui:shots failed');
 // over 2 minutes is where the last slowdowns began unseen (OPS-26); a `slow` row is known to be
 const OVER_MS = 120000;
-const over = checks.filter(r => r.ms > OVER_MS && !CHECKS.find(c => c.name === r.label)?.slow).sort((a, b) => b.ms - a.ms);
+const over = checks.filter(r => r.ms > (CHECKS.find(c => c.name === r.label)?.mayTake ?? OVER_MS) && !CHECKS.find(c => c.name === r.label)?.slow).sort((a, b) => b.ms - a.ms);
 const logs = all || push || serial ? ` (logs and timings: ${logDir})` : '';
 console.log(`check: ${failed.length ? 'FAILED' : 'ok'}: ${parts.join('; ')} in ${secs(Date.now() - started)}${logs}`);
 if (over.length) console.log(`⏱ over 2 minutes: ${over.map(r => `${r.label} ${secs(r.ms)}`).join(', ')}. Speed it up, split it, or log a ticket (know-how, checking.md, "Keeping it quick").`);

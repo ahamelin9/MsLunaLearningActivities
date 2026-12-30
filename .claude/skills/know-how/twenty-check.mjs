@@ -11,11 +11,18 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard, startGame } from './library.mjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
 
 const port = process.argv.slice(2).find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const GRADES = ['kindergarten', 'grade1', 'grade2'];
+
+// each grade in a Chrome of its own, side by side (OPS-29)
+if (!partOf()) {
+  const { ok } = await sideBySide(GRADES);
+  process.exit(ok ? 0 : 1);
+}
 
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const page = await browser.newPage();
@@ -59,7 +66,7 @@ const barCount = async tile => {
 };
 
 const rows = [];
-for (let grade = 0; grade < 3; grade++) {
+for (const grade of [0, 1, 2].filter(g => partOf(GRADES[g]))) {
   await enter(grade);
   const names = await page.$$eval(at('game-tile'), ts => ts.map(t => { const ls = t.innerText.split('\n'); return ls[ls.findIndex(l => /min$/.test(l)) - 1]; }));
   for (const [i, name] of names.entries()) {
