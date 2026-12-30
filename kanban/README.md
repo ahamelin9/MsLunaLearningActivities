@@ -136,3 +136,4 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | OPS-20 | ui:shots at 3rd & 4th gets past Word Quest's start screen | Bug | P2 | S | Todo |
 | OPS-22 | deck-check's "soonest back" fails now and then at random | Bug | P3 | S | Todo |
 | OPS-23 | reveal-check crashes now and then, tapping a revealed bubble | Bug | P3 | S | Todo |
+| OPS-29 | The last checks over 2 minutes, made quicker | Task | P3 | M | Todo |

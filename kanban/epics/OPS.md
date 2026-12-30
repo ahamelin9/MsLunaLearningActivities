@@ -32,3 +32,9 @@ Bug · P3 · S · needs: —
 - **How:** in `tapRevealed`, wait for the revealed piece to stand still and be on screen (a bubble floats) before tapping it, or tap its centre from its box with `page.mouse` after a fresh read, and retry a tap that misses once. Run it beside a busy machine (a `layout-audit` run) to reproduce first.
 - **Partly done (2026-12-29, in DES-45):** the crash came back twice in a busy run as "Node is detached from document": the bubble popped between being found and being tapped. `tapRevealed` now looks again when that happens, and passed in the next run. The 20 runs below are still to do.
 - **Complete when:** `reveal-check` passes 20 runs in a row with a `layout-audit` running beside it; it still fails with the reveal switched off; build and lint pass.
+
+### OPS-29 · The last checks over 2 minutes, made quicker
+Task · P3 · M · needs: —
+- **Why:** found in OPS-28 (2026-12-30): a change to the game shell every game shares (`GameShell/`) still wakes about 30 checks, estimated at 21 minutes. Most games' own changes are about 5. These still took over 2 minutes when last timed: `lesson-order-check` 198 s, `time-check` 185, `timer-check` 183, `reveal-check` 180, `practice-twenty` 170, `stars-lesson` 155, `twenty-check` 143.
+- **How:** time each alone first, since some of those times come from busy runs. Then the know-how skill's `checking.md`, "Keeping it quick": short plays where the 20 isn't what's checked (`plays.mjs`), grades or parts side by side (`side-by-side.mjs`) with the row's `cores` set.
+- **Complete when:** each is under 2 minutes alone; each finds the same as before, on the app and with its feature broken on purpose; `npm run check -- --which src/apps/reading/engine/GameShell/GameShell.tsx` says 12 minutes or less.
