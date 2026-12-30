@@ -43,6 +43,9 @@
 // tile, wrapping on a phone.
 // BUG-37: a Tile's time drops "about" (still read out) wherever its words
 // are too narrow for it, as on the iPad mini's Play Shelf, not only on a phone.
+// GAME-22: Choice's mark (a cross on a wrong one and a check on a right one,
+// none while it's idle) and its found state (a part of the answer in its own
+// colour, with no ledge); StepTracker's steps (done, now, next) and its line.
 // GAME-14: PopUp's lost tone is the try-again red, at="bottom" sits it at
 // its box's foot, and Verdict says how an
 // answer went, right in green, missed in red, in the reading font, bold.
@@ -1055,6 +1058,32 @@ const phrase = await page.evaluate(() => {
   return { size: s.fontSize, weight: s.fontWeight, tall: c.offsetHeight };
 });
 ok('a phrase Choice is the reading type, bold, and an answer tall', phrase.size === '22px' && phrase.weight === '700' && phrase.tall >= 64 && phrase.tall < 88, JSON.stringify(phrase));
+
+// ── Choice's mark and found state, and the StepTracker (GAME-22) ──
+const marks = await page.evaluate(() => {
+  const el = n => document.querySelector(`[data-shot="kit-choice-${n}"]`);
+  const look = n => {
+    const s = getComputedStyle(el(n));
+    return { fill: s.backgroundColor, ledge: s.boxShadow };
+  };
+  return {
+    icons: ['mark-wrong', 'mark-right', 'mark-idle'].map(n => el(n).querySelectorAll('svg').length),
+    fills: ['found-blue', 'found-soft', 'found-purple', 'mark-idle'].map(n => look(n).fill),
+    ledges: ['found-blue', 'found-purple'].map(n => look(n).ledge),
+    captions: ['found-blue', 'found-purple'].map(n => el(n).textContent)
+  };
+});
+ok('a marked Choice has a cross when wrong and a check when right, and nothing while idle', marks.icons.join() === '1,1,0', marks.icons.join());
+ok('a found Choice takes its part\'s own colour, with no ledge, and can say what it is', new Set(marks.fills).size === 4 && marks.ledges.every(l => l === 'none') && /preposition/.test(marks.captions[0]) && /object/.test(marks.captions[1]), JSON.stringify(marks));
+const trackers = await page.evaluate(() => {
+  const read = n => {
+    const el = document.querySelector(`[data-shot="kit-tracker-${n}"]`);
+    return { line: document.querySelector(`[data-shot="kit-tracker-${n}-line"]`).textContent, steps: [...el.querySelectorAll('li')].map(l => l.dataset.state).join(), now: [...el.querySelectorAll('[aria-current="step"]')].length };
+  };
+  return { first: read('3-0'), last: read('3-2'), all: read('3-3'), two: read('2-1'), both: read('2-2') };
+});
+ok('a StepTracker says which step it is, and marks the ones done, now and next', trackers.first.line === 'Step 1 of 3' && trackers.first.steps === 'now,next,next' && trackers.last.steps === 'done,done,now' && trackers.first.now === 1 && trackers.two.line === 'Step 2 of 2', JSON.stringify(trackers));
+ok('… and when they\'re all done', trackers.all.line === 'All 3 steps done!' && trackers.all.steps === 'done,done,done' && trackers.all.now === 0 && trackers.both.line === 'Both steps done!', JSON.stringify(trackers));
 
 // ── Choice's picked state (GAME-10b): picked before a Check, never revealed's dashed ring ──
 const picked = await page.evaluate(() => {

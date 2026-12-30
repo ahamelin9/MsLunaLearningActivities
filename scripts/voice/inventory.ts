@@ -49,6 +49,8 @@ import { parseList, whyOf } from '../../src/apps/reading/games/CommaTrain/commaR
 import * as COMMA_TRAIN_LINES from '../../src/apps/reading/games/CommaTrain/lines';
 import { BAKERY_SENTENCES } from '../../src/data/bakerySentences';
 import * as BAKERY_LINES from '../../src/apps/reading/games/SentenceBakery/lines';
+import { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, sentenceOf } from '../../src/data/hideAndSeek';
+import * as HIDE_LINES from '../../src/apps/reading/games/HideAndSeek/lines';
 
 export { RATE_BUCKETS, RATE_BUCKET_NAMES, keyOf, speedFor };
 export type { ClipKind, RateBucket };
@@ -447,6 +449,12 @@ export function buildInventory(): Clip[] {
       tappable.add(s.text);
     }
   harvest({ ...BAKERY_LINES });
+  // Mochi's Hide & Seek's (GAME-22h): each sentence whole, for its speaker and once
+  // it's solved, and its lines, those made for each picture and friend too. Its
+  // words are never said alone
+  for (const spot of ASKED_SPOTS) prose.add(sentenceOf(spot));
+  for (const s of [...GRADE2_SENTENCES, ...GRADE34_SENTENCES, ...HERE_SENTENCES]) prose.add(s.text);
+  harvest({ ...HIDE_LINES });
 
   // every literal at a speak*() call site, read straight from the source
   harvestSourceLiterals(out);

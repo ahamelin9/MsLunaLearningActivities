@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mochi's Hide &amp; Seek look</title>
+<meta name="claude:search" content="A look-and-pick page for a children's preposition game about a kitten that hides in, on, under and behind things. It compares four kittens, lets you try a round at four levels, shows nineteen hiding spots with a pose for each place, and three ways a new animal friend can be hiding. Soft tan storybook drawings, light and dark. Picks are saved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fraunces:opsz,wght,SOFT@9..144,600,100&display=swap">
+<style>
+/* GAME-22a. Colors are the app's own roles (src/styles/tokens/_roles.scss), light and dark; --m-* are the pictures' rooms, day and evening. */
+:root{color-scheme:light dark;
+ --ground:light-dark(#F5EDE1,#1E1813);--card:light-dark(#FFFBF5,#2A211B);--edge:light-dark(#E9DCC9,#433629);--well:light-dark(#F5EDE1,#352A21);
+ --ink:light-dark(#3B2A20,#F4EADC);--soft:light-dark(#6E5747,#C9B6A1);
+ --action:light-dark(#9A6B45,#D9AE7C);--action-ink:light-dark(#fff,#1E1813);--action-edge:light-dark(#6B4C35,#9C7651);
+ --accent-soft:light-dark(#F2E6D3,#3F3125);--accent-edge:light-dark(#C4996A,#A57F57);
+ --right-soft:light-dark(#E7EADF,#2F3527);--right:light-dark(#5C6849,#A9B88C);--right-text:light-dark(#4B5639,#C5D0AA);
+ --miss-soft:light-dark(#F3E0D6,#46302A);--miss-edge:light-dark(#9A5A44,#D79C86);--miss-text:light-dark(#7F4433,#EDBBA8);
+ --prep:light-dark(#CADBE4,#2F4552);--prep-e:light-dark(#5B86A0,#8DB4CB);--obj:light-dark(#DCCFE6,#453954);--obj-e:light-dark(#8A72A8,#B9A3CF);
+ --rare:light-dark(#F3E0D6,#46302A);--rare-t:light-dark(#7F4433,#EDBBA8);--super:light-dark(#F5E8C6,#4A3D20);--super-t:light-dark(#6B4F12,#F0D891);
+ --gone:light-dark(#DDD0BC,#4A3D31);
+ --m-wall:light-dark(#F4E8D6,#5B493B);--m-wall-2:light-dark(#F0E1CB,#63503F);--m-floor:light-dark(#D8BD97,#7E644A);--m-floor-2:light-dark(#C5A67C,#6B543D);--m-board:light-dark(#FFF6E8,#8A7158);
+ --m-sky:light-dark(#DDE9EC,#46525E);--m-sun:light-dark(#FBEFC9,#F2DFA8);--m-cloud:light-dark(#fff,#66727D);--m-hill:light-dark(#C2CBA9,#5E6B50);--m-grass:light-dark(#D3DABD,#6E7B5D);
+ --read:'Andika',system-ui,sans-serif;--display:'Fraunces',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 var(--read);overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:clamp(20px,3vw,40px) max(16px,3vw) 64px}
+h1,h2{font-family:var(--display);font-weight:600;font-variation-settings:'SOFT' 100;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(25px,3.4vw,33px);margin-top:64px}
+p{margin:0;max-width:68ch}.lead{margin:8px 0 20px;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+.scene svg,.shot svg{border-radius:18px}
+
+/* the kittens */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat{background:var(--card);border:2px solid var(--edge);border-bottom-width:6px;border-radius:24px;padding:16px 10px 14px;display:grid;justify-items:center;gap:10px;font-weight:700;line-height:1.2}
+.cat svg{width:min(150px,86%)}
+.cat[aria-pressed=true]{border-color:var(--action);background:var(--accent-soft)}
+.tag{font-size:15px;font-weight:700;border-radius:99px;padding:5px 14px;background:var(--action);color:var(--action-ink)}
+[aria-pressed=true]>.tag{background:var(--right-soft);color:var(--right-text)}
+.places{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px;margin-top:22px}
+.shot{border:0;background:none;padding:0;text-align:center;font-weight:700;line-height:1.3}
+.shot span{display:block;margin-top:6px}
+
+/* a round */
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--accent-soft);border-radius:26px;padding:4px;width:fit-content;max-width:100%}
+.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:4px 18px;line-height:1.15}
+.seg [aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 2px 0 var(--edge)}
+.stage{background:var(--card);border-radius:28px;border-bottom:6px solid var(--edge);margin-top:14px;padding:18px clamp(14px,2.6vw,30px) 28px;display:grid;gap:18px;justify-items:center}
+.paws{display:flex;align-items:center;gap:clamp(2px,.7vw,8px);width:100%;justify-content:center}
+.paws svg{width:clamp(20px,3.2vw,30px);color:var(--gone)}.paws svg.on{color:var(--action)}
+.paws .bush{width:56px;margin-left:6px}
+.ask{font-size:clamp(20px,2.7vw,27px);font-weight:700;line-height:1.25;text-align:center}
+.say{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;width:100%;max-width:720px;border-radius:18px;padding:8px 18px;line-height:1.35;text-align:center;font-size:18px;color:var(--soft)}
+.say[data-t=miss]{background:var(--miss-soft);color:var(--miss-text);font-weight:700}
+.say[data-t=right]{background:var(--right-soft);color:var(--right-text);font-weight:700}
+.one{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center;width:100%}
+.ways{display:grid;gap:14px}
+.way{position:relative;border:2px solid var(--edge);border-bottom-width:6px;border-radius:20px;background:var(--card);min-height:66px;padding:8px 16px;font-size:clamp(18px,2.3vw,23px);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.way i,.big i{font-style:normal;background:var(--prep);box-shadow:inset 0 -3px 0 var(--prep-e);border-radius:7px 7px 3px 3px;padding:0 .22em}
+.hear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}.hear svg{width:20px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+.pic{position:relative;border:3px solid var(--edge);border-bottom-width:7px;border-radius:22px;background:var(--card);padding:6px;font-weight:700;line-height:1.25}
+.pic svg{border-radius:15px}.pic small{display:block;font-size:16px;padding:8px 4px 4px;min-height:52px}
+:is(.way,.pic,.word)[data-s=wrong]{background:var(--miss-soft);border-color:var(--miss-edge);color:var(--miss-text);cursor:default}
+:is(.way,.pic,.word)[data-s=right]{background:var(--right-soft);border-color:var(--right);color:var(--right-text)}
+:is(.way,.pic,.word)[data-s=glow]{border-color:var(--action);box-shadow:0 0 0 5px var(--accent-edge)}
+[data-s=wrong]::before,[data-s=right]::before{content:'✕';position:absolute;top:-13px;right:-9px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700;background:var(--miss-edge);color:light-dark(#fff,#1E1813);line-height:1}
+[data-s=right]::before{content:'✓';background:var(--right)}
+.new{animation:no .45s}@keyframes no{25%,75%{translate:-7px 0}50%{translate:7px 0}}
+.big{font-size:clamp(24px,3.6vw,36px);font-weight:700;text-align:center;line-height:1.35}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;align-items:flex-end}
+.word{position:relative;border:2px solid var(--edge);border-bottom-width:6px;border-radius:18px;background:var(--card);min-height:70px;padding:6px clamp(12px,2vw,22px);font-size:clamp(21px,3.2vw,32px);font-weight:700;line-height:1.1}
+.word[data-k=prep]{background:var(--prep);border-color:var(--prep-e);color:var(--ink)}
+.word[data-k=obj]{background:var(--obj);border-color:var(--obj-e);color:var(--ink)}
+.word[data-k=in]{background:var(--accent-soft);border-color:var(--accent-edge)}
+.word em{display:block;font-size:14px;font-style:normal;font-weight:700;line-height:1.2;margin-top:3px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(100%,640px)}
+.steps li{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;background:var(--well);color:var(--soft);font-weight:700;font-size:clamp(15px,2vw,19px);line-height:1.15;padding:6px 10px}
+.steps li:first-child{border-radius:16px 0 0 16px}.steps li:last-child{border-radius:0 16px 16px 0}
+.steps b{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);font-size:17px}
+.steps [data-x=now]{background:var(--action);color:var(--action-ink)}.steps [data-x=done]{background:var(--right-soft);color:var(--right-text)}
+.go{background:var(--action);color:var(--action-ink);border:0;border-radius:99px;min-height:52px;padding:0 28px;font-weight:700;font-size:18px;box-shadow:0 5px 0 var(--action-edge)}
+.go:active{translate:0 3px;box-shadow:0 2px 0 var(--action-edge)}
+.go[hidden]{display:none}
+.quiet{color:var(--soft);font-size:15px;margin:12px 4px 0}
+
+/* the hiding spots and the friends */
+.spots{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}
+.spots .shot{font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.opt{background:var(--card);border:2px solid var(--edge);border-bottom-width:6px;border-radius:24px;padding:12px;display:grid;gap:10px}
+.opt[data-on]{border-color:var(--action);background:var(--accent-soft)}
+.peek{border:0;background:none;padding:0}.peek svg{border-radius:16px}
+.peek .who{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 4px;font-weight:700;line-height:1.25}
+.row button{border:0;flex:none}
+.club{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.fr{position:relative;border:2px solid var(--edge);border-bottom-width:6px;border-radius:24px;background:var(--card);padding:10px 6px 12px;display:grid;justify-items:center;align-content:end;gap:4px;line-height:1.25}
+.fr svg{width:min(148px,88%)}.fr b{font-size:18px}.fr small{font-size:15px;color:var(--soft)}
+.fr u{text-decoration:none;font-size:14px;font-weight:700;border-radius:99px;padding:3px 12px;background:var(--rare);color:var(--rare-t)}
+.fr u.super{background:var(--super);color:var(--super-t)}
+.fr[aria-pressed=true]{background:var(--miss-soft);border-color:var(--miss-edge)}.fr[aria-pressed=true] svg{opacity:.4}
+.fr[aria-pressed=true]::before{content:'Change';position:absolute;top:10px;right:10px;background:var(--miss-edge);color:light-dark(#fff,#1E1813);border-radius:99px;font-weight:700;font-size:14px;padding:3px 12px}
+.gone *{fill:var(--gone)!important;stroke:var(--gone)!important;opacity:1!important}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 28px;margin-bottom:18px}.bar .lead{margin-bottom:0}
+.send{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:40px;background:var(--card);border-radius:22px;border-bottom:6px solid var(--edge);padding:18px 22px}
+.send p{flex:1 1 320px}
+@media(max-width:900px){.spots{grid-template-columns:repeat(4,1fr)}.club{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.cats,.places,.club{grid-template-columns:repeat(2,1fr)}.spots{grid-template-columns:repeat(2,1fr)}.opts,.one{grid-template-columns:1fr}.pics{gap:8px}.pic{padding:3px;border-radius:16px}.pic small{font-size:14px;min-height:74px}.stage{padding-inline:12px}.word{min-height:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mochi's Hide &amp; Seek</h1>
+<p class="lead">Pick a kitten first: every picture on this page changes to the one you pick.</p>
+<div class="cats" id="cats"></div>
+<div class="places" id="places"></div>
+
+<h2>Try a round</h2>
+<p class="lead">Get some wrong on purpose. What you tapped stays marked and says why; the answer only lights up on the third miss.</p>
+<div class="seg" id="levels"></div>
+<section class="stage" id="stage" aria-label="A round to try"></section>
+<p class="quiet">This page has no sound. In the game Luna says what to do, and only reads a sentence when its speaker is tapped, or once it's solved.</p>
+
+<h2>Where Mochi hides</h2>
+<p class="lead">Tap a picture to see the other places. There are <span id="many"></span> pictures in all, so none comes back in a play of 20.</p>
+<div class="spots" id="spots"></div>
+
+<h2>A new friend is hiding</h2>
+<p class="lead">Every 10 questions, someone is waiting. Tap a picture to see who comes out, then pick the hiding place you like.</p>
+<div class="opts" id="hides"></div>
+
+<div class="bar" style="margin-top:64px"><div><h2 style="margin:0">Mochi's friends</h2><p class="lead">Twenty to meet, two of them only in each season. Tap any you'd like changed.</p></div>
+<div class="seg" id="fill"><button value="3" aria-pressed="false">First day</button><button value="9" aria-pressed="false">A few plays in</button><button value="20" aria-pressed="true">All 20</button></div></div>
+<div class="club" id="club"></div>
+
+<div class="send"><p id="sum" aria-live="polite"></p></div>
+</main>
+<script src="mochi-art.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), root = document.documentElement;
+const picks = { coat: '', hide: '', change: [] }; let store = null, saving = Promise.resolve();
+const coat = () => COATS[picks.coat || 'patches'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const at = (t, p) => `${PLACES[p]} ${THINGS[t].the}`;
+
+// ---- the kittens, and the eight places
+const EIGHT = [['box', 'in'], ['table', 'on'], ['chair', 'under'], ['sofa', 'behind'], ['drum', 'front'], ['basket', 'next'], ['plants', 'between'], ['bathtub', 'above']];
+function cats() {
+  $('cats').innerHTML = Object.entries(COATS).map(([k, c]) => `<button class="cat" data-coat="${k}" aria-pressed="${picks.coat === k}">${kitten(c, 'front', '-64 -58 128 150')}${c.name}<span class="tag">${picks.coat === k ? '✓ Picked' : 'Pick this'}</span></button>`).join('');
+  $('places').innerHTML = EIGHT.map(([t, p]) => `<div class="shot">${scene(t, p, { coat: coat() })}<span>${PLACES[p]}</span></div>`).join('');
+}
+
+// ---- the hiding spots: a tap shows the next place
+const spotAt = {}; $('many').textContent = Object.values(THINGS).reduce((n, t) => n + t.places.length, 0);
+const spot = t => { const p = THINGS[t].places[(spotAt[t] ?? 0) % THINGS[t].places.length]; return `${scene(t, p, { coat: coat() })}<span>${at(t, p)}</span>`; };
+function spots() { $('spots').innerHTML = Object.keys(THINGS).map(t => `<button class="shot" data-t="${t}">${spot(t)}</button>`).join(''); }
+$('spots').onclick = e => { const b = e.target.closest('.shot'); if (!b) return; const t = b.dataset.t; spotAt[t] = (spotAt[t] ?? 0) + 1; b.innerHTML = spot(t); };
+
+// ---- a round
+const PAW = '<svg viewBox="0 0 40 40" class="CLASS" aria-hidden="true"><g fill="currentColor"><ellipse cx="20" cy="27" rx="10" ry="8.500"/><ellipse cx="7.500" cy="19" rx="4" ry="5.500" transform="rotate(-24 7.500 19)"/><ellipse cx="15" cy="11" rx="4.200" ry="6" transform="rotate(-8 15 11)"/><ellipse cx="25" cy="11" rx="4.200" ry="6" transform="rotate(8 25 11)"/><ellipse cx="32.500" cy="19" rx="4" ry="5.500" transform="rotate(24 32.500 19)"/></g></svg>';
+const EAR = '<span class="hear" title="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></span>';
+const ROUNDS = {
+  1: [{ t: 'chair', p: 'behind', not: ['on', 'under'] }, { t: 'table', p: 'under', not: ['next', 'on'] }, { t: 'plants', p: 'between', not: ['front', 'above'] }],
+  2: [{ t: 'drum', p: 'on', not: ['behind', 'front'] }, { t: 'bed', p: 'under', not: ['on', 'above'] }, { t: 'basket', p: 'next', not: ['in', 'behind'] }],
+  3: [{ s: 'The/the fox/n hid/v behind/prep the/the tall/adj barn/obj', tells: 'where' }, { s: 'We/pro play/v soccer/n after/prep school/obj', tells: 'when' }],
+  4: [{ s: 'My/my sister/n made/v soup/n for/prep the/the family/obj', tells: 'who it’s for' }, { s: 'The/the owl/n sleeps/v in/prep the/the old/adj tree/obj', tells: 'where' }]
+};
+const WHY = {
+  1: { v: 'tells what happens.', n: 'names a person, a place or a thing.', obj: 'names a person, a place or a thing.', the: 'goes with a naming word. It doesn’t tell where or when.', my: 'tells whose. It doesn’t tell where or when.', adj: 'tells what something is like.', pro: 'stands for a person or a thing.' },
+  2: { v: 'tells what happens. The object is a noun or a pronoun.', n: 'comes before the preposition. The object comes after it.', the: 'leads up to the object. What does it go with?', my: 'leads up to the object. What does it go with?', adj: 'tells what the object is like. What is it like that?', pro: 'comes before the preposition. The object comes after it.' }
+};
+let level = 1, turn = 0, wrong = [], step = 1, solved = false, done = 3;
+const R0 = () => ROUNDS[level][turn % ROUNDS[level].length];
+const words = r => r.s.split(' ').map(w => w.split('/'));
+const order = r => { const all = [r.p, ...r.not]; const k = (turn + level) % 3; return [...all.slice(k), ...all.slice(0, k)]; };
+function levels() { $('levels').innerHTML = [[1, 'Level 1: pick the sentence'], [2, 'Level 2: pick the picture'], [3, 'Level 3: the preposition'], [4, 'Level 4: and its object']].map(([n, t]) => `<button value="${n}" aria-pressed="${n === level}">${t}</button>`).join(''); }
+function round(fresh) {
+  const r = R0(), last = wrong.at(-1), show = wrong.length >= 3 && !solved;
+  const paws = `<div class="paws" role="img" aria-label="${done} of 10 paw prints">${Array.from({ length: 10 }, (_, i) => PAW.replace('CLASS', i < done ? 'on' : '')).join('')}<svg class="bush" viewBox="-94 -92 188 100" aria-hidden="true">${THINGS.bush.front()}</svg></div>`;
+  let ask, body, say = ['', ''];
+  const mark = (k, isRight) => solved && isRight ? 'right' : wrong.includes(k) ? 'wrong' : '';
+  if (level < 3) {
+    const { t, p } = r, sentence = q => `Mochi is <i>${PLACES[q]}</i> ${THINGS[t].the}.`;
+    if (level === 1) {
+      ask = 'Where is Mochi hiding?';
+      body = `<div class="one"><div class="scene">${scene(t, p, { coat: coat(), label: false })}</div><div class="ways">${order(r).map(q => `<button class="way${fresh && q === last ? ' new' : ''}" data-q="${q}" data-s="${mark(q, q === p)}"><span>${sentence(q)}</span>${EAR}</button>`).join('')}</div></div>`;
+      say = solved ? ['right', `Yes! “${cap(PLACES[p])}” tells where Mochi is.`] : last ? ['miss', `Look again. Mochi isn’t ${at(t, last)}.`] : ['', 'Read the sentences. Tap the one that tells about the picture.'];
+    } else {
+      ask = 'Find the picture.';
+      body = `<p class="big">${sentence(p)}</p><div class="pics">${order(r).map(q => `<button class="pic${fresh && q === last ? ' new' : ''}" data-q="${q}" data-s="${mark(q, q === p)}">${scene(t, q, { coat: coat(), label: false })}<small>${wrong.includes(q) ? `Here Mochi is ${at(t, q)}.` : solved && q === p ? `Mochi is ${at(t, p)}.` : ''}</small></button>`).join('')}</div>`;
+      say = solved ? ['right', `Yes! “${cap(PLACES[p])}” tells where Mochi is.`] : last ? ['miss', 'Not that one. Read the sentence again.'] : ['', 'Read the sentence. Tap the picture that shows it.'];
+    }
+  } else {
+    const ws = words(r), pre = ws.findIndex(w => w[1] === 'prep'), W0 = ws[pre][0], obj = ws.at(-1)[0], phrase = ws.slice(pre).map(w => w[0]).join(' ');
+    ask = step === 1 ? 'Tap the preposition.' : `Now tap the object of “${W0}”.`;
+    if (solved) ask = level === 3 ? 'You found the preposition!' : 'You found them both!';
+    const last2 = last === undefined ? null : ws[last];
+    say = solved ? ['right', `${cap(phrase)}: “${W0}” tells ${r.tells}.`] : last2 ? ['miss', `“${last2[0]}” ${WHY[step][last2[1]]}`] : step === 2 ? ['', `“${cap(W0)}” is right! Its object is the noun or pronoun it goes with.`] : ['', 'A preposition goes with a noun. It often tells where or when.'];
+    const goal = step === 1 ? 'prep' : 'obj';
+    body = (level === 4 ? `<ol class="steps"><li data-x="${step === 1 ? 'now' : 'done'}"><b>${step === 1 ? 1 : '✓'}</b>Find the preposition</li><li data-x="${solved ? 'done' : step === 2 ? 'now' : ''}"><b>${solved ? '✓' : 2}</b>Find its object</li></ol>` : '')
+      + `<div class="words">${ws.map(([w, k], i) => { const found = k === 'prep' && (step === 2 || solved), isObj = k === 'obj' && solved && level === 4, inside = solved && i > pre; return `<button class="word${fresh && i === last ? ' new' : ''}" data-i="${i}" data-k="${found ? 'prep' : isObj ? 'obj' : inside ? 'in' : ''}" data-s="${found || isObj || inside ? '' : wrong.includes(i) ? 'wrong' : show && k === goal ? 'glow' : ''}">${w}${i === ws.length - 1 ? '.' : ''}${found ? '<em>preposition</em>' : isObj ? '<em>object</em>' : ''}</button>`; }).join('')}</div>`;
+    if (show) say = ['miss', step === 1 ? 'Look for the one that’s glowing.' : 'The object is glowing. Tap it.'];
+  }
+  $('stage').innerHTML = `${paws}${level === 4 ? '' : `<p class="ask">${ask}</p>`}${level === 4 ? body.replace('<div class="words">', `<p class="ask">${ask}</p><div class="words">`) : body}<p class="say" data-t="${say[0]}" aria-live="polite">${say[1]}</p><button class="go" id="next"${solved ? '' : ' hidden'}>Next question</button>`;
+}
+const start = () => { wrong = []; step = 1; solved = false; round(); };
+$('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; level = +b.value; turn = 0; levels(); start(); };
+$('stage').onclick = e => {
+  if (e.target.closest('#next')) { turn++; start(); $('stage').querySelector('button').focus({ preventScroll: true }); return; }
+  if (e.target.closest('.hear')) return;
+  const b = e.target.closest('[data-q],[data-i]'); if (!b || solved) return;
+  const win = () => { solved = true; done = done % 10 + 1; round(); };
+  if (b.dataset.q) { const q = b.dataset.q; if (wrong.includes(q)) return; if (q === R0().p) return win(); wrong.push(q); return round(true); }
+  const i = +b.dataset.i, k = words(R0())[i][1]; if (wrong.includes(i) || (step === 2 && k === 'prep')) return;
+  if (step === 1 && k === 'prep') { if (level === 3) return win(); step = 2; wrong = []; return round(); }
+  if (step === 2 && k === 'obj') return win();
+  wrong.push(i); round(true);
+};
+
+// ---- where a friend hides: the friend waits low, and comes up on a tap
+const HIDE = { bush: ['Behind a bush', 'Clover'], box: ['In a box', 'Waffles'], tent: ['In a tent', 'Juniper'] }; const open = {};
+function hiding(k) {
+  const who = FRIENDS.map(f => f.name), n = open[k] ?? 0, out = n % 2 === 1, name = n ? who[(who.indexOf(HIDE[k][1]) + (n >> 1) * 3) % who.length] : HIDE[k][1];
+  const f = friend(name, { label: false }).replace(/^<svg[^>]*>|<\/svg>$/g, ''), t = THINGS[k];
+  const y = k === 'tent' ? (out ? 262 : 262) : out ? (k === 'bush' ? 176 : 196) : 300, s = k === 'tent' ? (out ? 0.98 : 0.5) : 1.1;
+  const who1 = `<g class="who" style="transform:translate(200px,${y - 86 * s}px) scale(${s})">${f}</g>`;
+  const eyes = `<g fill="#fff"><circle cx="190" cy="226" r="6"/><circle cx="210" cy="226" r="6"/></g><g fill="#3B2A20"><circle cx="191" cy="227" r="3"/><circle cx="211" cy="227" r="3"/></g>`;
+  const front = `<g transform="translate(200 262) scale(1.150)">${t.front()}</g>`, back = `<g transform="translate(200 262) scale(1.150)">${t.back()}</g>`;
+  const bg = t.out ? garden() : room();
+  return `<svg viewBox="0 0 400 320" role="img" aria-label="${out ? `${name} came out` : 'Someone is hiding'}"><defs><clipPath id="hc-${k}"><rect width="400" height="${k === 'tent' ? 320 : 262}"/></clipPath></defs>${bg}${back}${k === 'tent' ? (out ? front + who1 : eyes + front) : `<g clip-path="url(#hc-${k})">${who1}</g>${front}`}${out ? '' : '<text x="200" y="70" text-anchor="middle" font-size="46" font-weight="700" fill="var(--ink)" font-family="Andika">?</text>'}</svg><span class="row" style="justify-content:center;padding-top:8px">${out ? `${name} the ${FRIENDS.find(x => x.name === name).kind}!` : 'Someone is hiding'}</span>`;
+}
+function hides() { $('hides').innerHTML = Object.keys(HIDE).map(k => `<div class="opt" data-hide="${k}"${picks.hide === k ? ' data-on' : ''}><button class="peek">${hiding(k)}</button><div class="row">${HIDE[k][0]}<button class="tag" ${picks.hide === k ? 'style="background:var(--right-soft);color:var(--right-text)"' : ''}>${picks.hide === k ? '✓ Picked' : 'Pick this'}</button></div></div>`).join(''); }
+$('hides').onclick = e => {
+  const o = e.target.closest('.opt'); if (!o) return; const k = o.dataset.hide;
+  if (e.target.closest('.tag')) { picks.hide = k; save(); hides(); return; }
+  if (e.target.closest('.peek')) { open[k] = (open[k] ?? 0) + 1; o.querySelector('.peek').innerHTML = hiding(k); }
+};
+
+// ---- the friends
+let fill = 20; const SEASON = { spring: 'Spring only', summer: 'Summer only', fall: 'Fall only', winter: 'Winter only' };
+function club() {
+  $('club').innerHTML = FRIENDS.map((f, i) => {
+    const gone = fill === 3 ? ![0, 3, 10].includes(i) : fill === 9 ? ![0, 1, 3, 5, 7, 8, 10, 18, 19].includes(i) : false;
+    return `<button class="fr" data-f="${f.name}" aria-pressed="${picks.change.includes(f.name)}"${gone ? ' disabled' : ''}>${friend(f.name, { gone, label: false })}${gone ? '<b>?</b>' : `<b>${f.name}</b>${f.rare === 'usual' ? '' : `<u class="${f.rare}">✦ ${f.rare === 'super' ? 'Super rare' : 'Rare'}</u>`}`}${f.season ? `<small>${SEASON[f.season]}</small>` : ''}</button>`;
+  }).join('');
+}
+$('club').onclick = e => { const b = e.target.closest('.fr'); if (!b) return; const n = b.dataset.f; picks.change = picks.change.includes(n) ? picks.change.filter(x => x !== n) : [...picks.change, n]; b.ariaPressed = picks.change.includes(n); save(); };
+$('fill').onclick = e => { const b = e.target.closest('button'); if (!b) return; fill = +b.value; $('fill').querySelectorAll('button').forEach(x => { x.ariaPressed = x === b; }); club(); };
+
+// ---- picking
+function sum() {
+  const got = [picks.coat && `the ${COATS[picks.coat].name.toLowerCase()} kitten`, picks.hide && `hiding ${HIDE[picks.hide][0].toLowerCase()}`].filter(Boolean);
+  const more = picks.change.length ? ` To change: ${picks.change.join(', ')}.` : '';
+  $('sum').textContent = got.length ? `Picked: ${got.join(', ')}.${more}${got.length === 2 ? store ? ' All saved. Tell Claude you’ve picked.' : ' Tell Claude these.' : ' One more to pick.'}` : `Two things to pick: the kitten, and where a friend hides.${more}`;
+}
+function save() { sum(); if (store) saving = saving.then(() => store.set({ coat: picks.coat, hide: picks.hide, change: [...picks.change] })).catch(() => { store = null; sum(); }); }
+$('cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; picks.coat = b.dataset.coat; save(); cats(); round(); spots(); };
+const all = () => { cats(); levels(); round(); spots(); hides(); club(); sum(); };
+all();
+window.claude?.use('db').then(async db => {
+  if (!db) return; const doc = db.doc('picks/look'), snap = await doc.get();
+  if (snap.exists) { const d = snap.data(); if (!picks.coat && Object.hasOwn(COATS, d.coat)) picks.coat = d.coat; if (!picks.hide && Object.hasOwn(HIDE, d.hide)) picks.hide = d.hide; if (!picks.change.length && Array.isArray(d.change)) picks.change = d.change.filter(n => FRIENDS.some(f => f.name === n)); }
+  store = doc; all();
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

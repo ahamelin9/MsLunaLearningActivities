@@ -511,7 +511,8 @@ export const GameShell: React.FC<GameShellProps> = ({
       setWinStreak(0);
       setFlash('miss');
       soundManager.playTryAgain();
-      later(() => setFlash(null), 500);
+      // only the miss's own: a right answer this soon after it keeps its win (BUG-44)
+      later(() => setFlash(f => (f === 'miss' ? null : f)), 500);
 
       const nextHintLevel: 0 | 1 | 2 = attemptNumber >= 3 ? 2 : attemptNumber >= 2 ? 1 : 0;
       setHintLevel(nextHintLevel);

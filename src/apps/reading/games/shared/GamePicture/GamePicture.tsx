@@ -29,6 +29,8 @@ export const GAME_TINTS: Record<GameShape, 1 | 2 | 3 | 4 | 5> = {
   train: 4,
   // Sentence Bakery (GAME-23c), in the middle of the K to 2 shelf
   bakery: 5,
+  // Mochi's Hide & Seek (GAME-22h), last on the 1st and 2nd grade shelf and on 3rd & 4th's
+  mochi: 5,
   // a lesson has no Tile; its stage takes the Round board's tint
   lesson: 2
 };
@@ -177,6 +179,25 @@ export function GamePicture({ shape, size = 'tile' }: { shape: GameShape; size?:
               </g>
             );
           })}
+        </svg>
+      );
+    case 'mochi':
+      // Mochi's Hide & Seek: Mochi, a gray tabby, bobbing up out of a box, two
+      // white paws over its edge
+      return (
+        <svg className={styles.picture} data-size={size} width={120} height={68} viewBox="0 0 140 80" aria-hidden="true">
+          <g className={styles.float}>
+            <path className={styles.tabby} d="M49 26l3-19 15 9zM91 26L88 7 73 16z" strokeWidth={3} strokeLinejoin="round" />
+            <ellipse className={styles.tabby} cx={70} cy={33} rx={25} ry={20} strokeWidth={3} />
+            <path className={styles.stripe} d="M70 15v7M62.5 16.5l1 6M77.5 16.5l-1 6" strokeWidth={3} strokeLinecap="round" />
+            <circle className={styles.line} cx={61} cy={33} r={3.5} />
+            <circle className={styles.line} cx={80} cy={33} r={3.5} />
+            <path className={styles.line} d="M67.5 38h6l-3 3.5z" />
+          </g>
+          <path className={styles.cookie} d="M38 47h64l-5 27H43z" strokeWidth={3} strokeLinejoin="round" />
+          <path className={styles.cookieLight} d="M38 47L24 40l6-6 14 7zM102 47l14-7-6-6-14 7z" strokeWidth={3} strokeLinejoin="round" />
+          <rect className={styles.tabbyPaw} x={52} y={42} width={12} height={12} rx={6} strokeWidth={3} />
+          <rect className={styles.tabbyPaw} x={76} y={42} width={12} height={12} rx={6} strokeWidth={3} />
         </svg>
       );
     case 'lesson':

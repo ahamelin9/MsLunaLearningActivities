@@ -1,0 +1,156 @@
+// Mochi's Hide & Seek's start page (GAME-22c): what a preposition is, the
+// levels, the friends' farm (FriendClub), how many, and Start. Kit buttons,
+// roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.start {
+  align-self: stretch;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: var(--space-3);
+  font-family: var(--font-read);
+  color: var(--ink);
+}
+
+// ---------- what a preposition is ----------
+.about {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  width: min(100%, calc(var(--space-16) * 13));
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--well);
+}
+
+.scene {
+  display: block;
+  width: calc(var(--space-16) * 2 + var(--space-8));
+  border-radius: var(--radius-tile);
+
+  @include bp(short) {
+    width: calc(var(--space-16) * 2 + var(--space-2));
+  }
+}
+
+// a phone's page is taller, with room for it larger
+[data-device='phone'] .scene {
+  width: calc(var(--space-16) * 3 + var(--space-8));
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.what {
+  margin: 0;
+  font: var(--text-label);
+  font-weight: 400;
+}
+
+.example {
+  margin: 0;
+  font: var(--text-read);
+  font-weight: 700;
+}
+
+// ---------- the picks ----------
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, calc(var(--space-16) * 14));
+}
+
+.label {
+  margin: 0;
+  font: var(--text-read);
+  font-weight: 700;
+
+  @include bp(short) {
+    font: var(--text-label);
+    font-weight: 700;
+  }
+}
+
+.more {
+  font: var(--text-label);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// all five in a row; upright, three and then two
+.levels {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+
+  @include bp(narrow) {
+    flex-wrap: wrap;
+  }
+}
+
+// a button, and what it means under it
+.option {
+  flex: 0 0 calc((100% - var(--space-3) * 4) / 5);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  text-align: center;
+
+  @include bp(narrow) {
+    flex-basis: calc((100% - var(--space-3) * 2) / 3);
+  }
+}
+
+.note {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+// a button's second line: whose level it is, or how many friends
+.two {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.under {
+  font: var(--text-label-small);
+  font-weight: 400;
+}
+
+// how many, and Start, in one row
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-3) var(--space-10);
+}
+
+.many {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+
+  @include bp(narrow) {
+    flex-direction: column;
+  }
+}
+
+.sizes {
+  display: flex;
+  gap: var(--space-3);
+}

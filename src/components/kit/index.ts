@@ -31,3 +31,4 @@ export { Petals } from './Petals/Petals';
 export { MilestoneMoon, type MoonMood } from './MilestoneMoon/MilestoneMoon';
 export { PopUp, POP_UP_STAY_MS } from './PopUp/PopUp';
 export { Verdict } from './Verdict/Verdict';
+export { StepTracker, type TrackerStep } from './StepTracker/StepTracker';

@@ -79,7 +79,10 @@ const TARGETS = {
   // a round is one shell round of 8 sentences (GAME-13a), dealt from a deck
   // for each kind of list; its one-word lists here, a fresh save's level 1.
   // Each kind's deck at every level is checked below
-  'comma-train': r => r.sentences.filter(s => s.kind === 'words').map(s => s.sentence.id)
+  'comma-train': r => r.sentences.filter(s => s.kind === 'words').map(s => s.sentence.id),
+  // a fresh save's first level: a picture at 1st and 2nd, a sentence at 3rd &
+  // 4th (GAME-22); every mix of levels is mochi-play-check's
+  'hide-and-seek': r => [r.spot ? `${r.spot.thing} ${r.spot.place}` : r.sentence.text]
 };
 const GRADES =['kindergarten', 'grade1', 'grade2'];
 const PLAYS = 60;
@@ -106,9 +109,10 @@ const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [10, 10] };
 /**
  * Games whose pool holds two plays of its own at every grade and dial, so the
  * next play is all new (CUR-17a–c): Sentence Bakery 60 sentences a grade and length,
- * Treasure Path 20 passages a grade, Story Corner 18 stories at a tier and below.
+ * Treasure Path 20 passages a grade, Story Corner 18 stories at a tier and
+ * below, Mochi's Hide & Seek 87 pictures or 120 sentences (GAME-22b).
  */
-const TWO_PLAYS = ['sentence-bakery', 'treasure-read', 'story-time'];
+const TWO_PLAYS = ['sentence-bakery', 'treasure-read', 'story-time', 'hide-and-seek'];
 
 for (const game of GAMES) {
   const targets = TARGETS[game.id];

@@ -15,8 +15,8 @@
 // A check that already passed on the very files it covers is skipped (OPS-24);
 // one named by hand always runs, and so does everything under --all.
 //
-// Everything runs side by side, the browser checks six at a time, longest
-// first, on one Vite on 5199, started here and stopped after. The output is one summary line,
+// Types, lint and the checks with no browser go first, then the browser checks,
+// as many as the Mac's cores hold, longest first, on one Vite on 5199, started here and stopped after. The output is one summary line,
 // plus details for anything that failed; full logs are kept in a temp folder.
 // The know-how skill, checking.md, says how it works and how to add a check.
 import { spawn, execFileSync } from 'node:child_process';
@@ -39,6 +39,14 @@ const SHELL = `${ENGINE}GameShell/`;
 // `slow` marks a check of many minutes: a change wakes it only under --push,
 // --all or by name. Add a row here when you add a check, with every path that
 // can change its answer: a path left out means a run skips it when it shouldn't.
+// `cores` is how many a browser check keeps busy, when it opens several pages or
+// Chromes at once (OPS-26, measured; the rest use under one): the run fills the
+// Mac's cores and no further, since past that every check crawls and some fail
+// for no reason.
+// `perGame` marks a check that opens every game and takes `games=<folders>`
+// (OPS-26): a game's folder that changed is checked alone, and everything again
+// when a shared path did. A new check over every game needs it, or it grows
+// with each game we add.
 const node = (file, ...args) => ['node', file, ...args];
 const kh = (file, ...args) => node(`${KNOW_HOW}/${file}`, ...args);
 const CHECKS = [
@@ -49,6 +57,7 @@ const CHECKS = [
   { name: 'story-check', cmd: kh('story-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}StoryTime/`] },
   { name: 'commas-check', cmd: kh('commas-check.mjs'), on: [`${DATA}grade34/commas.ts`, `${GAMES}CommaTrain/commaRules.ts`, `${GAMES}CommaTrain/rounds.ts`, `${ENGINE}deck.ts`] },
   { name: 'bakery-check', cmd: kh('bakery-check.mjs'), on: [`${DATA}bakerySentences.ts`, `${GAMES}SentenceBakery/treats.ts`, `${GAMES}SentenceBakery/lines.ts`, `${KNOW_HOW}/bakery-orders.mjs`] },
+  { name: 'mochi-check', cmd: kh('mochi-check.mjs'), on: [`${DATA}hideAndSeek.ts`, `${DATA}grade34/kindsOfWords.ts`, `${GAMES}HideAndSeek/lines.ts`] },
   { name: 'kinds-of-words-check', cmd: kh('kinds-of-words-check.mjs'), on: [`${DATA}grade34/kindsOfWords.ts`, `${GAMES}WordQuest/quest.ts`, `${KNOW_HOW}/kinds-of-words-lexicon.mjs`] },
   { name: 'main-idea-check', cmd: kh('main-idea-check.mjs'), on: [`${DATA}grade34/mainIdea.ts`, `${DATA}grade34/mainIdeaLevel2.ts`] },
   // Boat Race's rules in Node: the river, the moves, the boxes' odds, the questions dealt
@@ -59,15 +68,15 @@ const CHECKS = [
   { name: 'module-refs-check', cmd: kh('module-refs-check.mjs', process.cwd(), 'src/components', 'src/apps', 'src/dev', 'src/App.tsx'), on: [/^src\/.*\.(tsx|module\.scss)$/] },
   { name: 'guide-check', cmd: node('.claude/skills/luna-design/guide-check.mjs', process.cwd()), on: ['.claude/hooks/design-guide.mjs', 'docs/design-system/'] },
   { name: 'guard-check', cmd: node('.claude/skills/backlog/guard-check.mjs', process.cwd()), on: ['.claude/hooks/backlog-guard.mjs', '.claude/hooks/backlog-lib.mjs'] },
-  { name: 'voice-audit', cmd: node('scripts/voice/audit.mjs'), on: ['scripts/voice/', 'public/voice/', `${UTILS}pronunciation.ts`, `${UTILS}phonics.ts`, `${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}speechParts.ts`, `${ENGINE}content.ts`, `${ENGINE}luna.ts`, `${ENGINE}lessons.ts`, `${ENGINE}squishies.ts`, DATA, GAMES] },
+  { name: 'voice-audit', cmd: node('scripts/voice/audit.mjs', '--lines-only'), on: ['scripts/voice/', 'public/voice/', `${UTILS}pronunciation.ts`, `${UTILS}phonics.ts`, `${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}speechParts.ts`, `${ENGINE}content.ts`, `${ENGINE}luna.ts`, `${ENGINE}lessons.ts`, `${ENGINE}squishies.ts`, DATA, GAMES] },
   { name: 'password-check', build: true, cmd: kh('password-check.mjs'), on: ['worker/', 'gate.html', 'src/gate.tsx', 'wrangler.jsonc'] },
   // -- in a browser, on the shared Vite
   { name: 'kit-check', browser: true, cmd: kh('kit-check.mjs', 'PORT'), on: [KIT, 'src/dev/KitPage/', 'src/styles/tokens/'] },
-  { name: 'layout-audit', browser: true, slow: true, cmd: kh('layout-audit.mjs', 'PORT'), on: [PAGES, OS, SHELL, `${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${GAMES}shared/`, `${LESSONS}shared/`, 'src/styles/', 'src/App.', `${APP}ReadingApp.tsx`] },
+  { name: 'layout-audit', browser: true, cores: 3, slow: true, cmd: kh('layout-audit.mjs', 'PORT'), on: [PAGES, OS, SHELL, `${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${GAMES}shared/`, `${LESSONS}shared/`, 'src/styles/', 'src/App.', `${APP}ReadingApp.tsx`] },
   { name: 'gate-check', browser: true, cmd: kh('gate-check.mjs', 'PORT'), on: [`${KIT}ChunkyButton/`, `${OS}HomeScreen/`, `${OS}AppHeader/`, `${OS}SettingsModal/`, `${OS}CheatSheet/`] },
   { name: 'theme-check', browser: true, cmd: kh('theme-check.mjs', 'PORT'), on: [`${UTILS}theme.ts`, 'index.html', `${OS}HomeScreen/`, `${OS}StatusBar/`, 'src/styles/tokens/', 'src/styles/base/'] },
   { name: 'fullscreen-check', browser: true, cmd: kh('fullscreen-check.mjs', 'PORT'), on: [`${UTILS}fullscreen.ts`, `${OS}FullscreenButton/`, `${OS}AppHeader/`, `${OS}StatusBar/`, `${KIT}Icon/shapes.tsx`] },
-  { name: 'header-title-check', browser: true, cmd: kh('header-title-check.mjs', 'PORT'), on: [`${OS}AppHeader/`, `${OS}FullscreenButton/`, `${KIT}ChunkyButton/`, `${KIT}CountdownPie/`, `${KIT}ProgressBar/`, SHELL, GAMES] },
+  { name: 'header-title-check', browser: true, cores: 3, perGame: true, cmd: kh('header-title-check.mjs', 'PORT'), on: [`${OS}AppHeader/`, `${OS}FullscreenButton/`, `${KIT}ChunkyButton/`, `${KIT}CountdownPie/`, `${KIT}ProgressBar/`, SHELL, GAMES] },
   { name: 'offline-check', browser: true, cmd: ['node', '--input-type=module', '-e', 'SOURCE:offline-check.mjs', 'LOG/offline-letters.png', 'PORT'], pass: out => /^blocked requests: none$/m.test(out), on: ['src/styles/base/_fonts.scss', 'public/fonts/', 'index.html'] },
   { name: 'icon-check', browser: true, cmd: kh('icon-check.mjs', 'PORT'), on: ['index.html', 'gate.html', 'public/icon', 'public/apple-touch-icon', 'public/manifest.webmanifest'] },
   { name: 'achievements-check', browser: true, cmd: kh('achievements-check.mjs', 'PORT'), on: [`${DATA}achievements.ts`, `${UTILS}storage.ts`, `${OS}TrophyModal/`] },
@@ -75,7 +84,7 @@ const CHECKS = [
   { name: 'audio-engine-check', browser: true, cmd: kh('audio-engine-check.mjs', 'PORT'), on: [`${UTILS}audio.ts`, `${UTILS}audioEngine.ts`, `${UTILS}voiceClips.ts`, `${GAMES}SentenceBakery/readWords.ts`] },
   { name: 'stale-index-check', browser: true, cmd: kh('stale-index-check.cjs', 'PORT'), on: [`${UTILS}voiceClips.ts`, `${UTILS}voiceKeys.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'settings-offline-check', browser: true, cmd: kh('settings-offline-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}voiceClips.ts`] },
-  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}SentenceBakery/save.ts`, `${GAMES}SentenceBakery/BakeryCase.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
+  { name: 'unlock-all-check', browser: true, cmd: kh('unlock-all-check.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}storage.ts`, `${ENGINE}lessons.ts`, `${PAGES}Hub/`, `${APP}ReadingApp.tsx`, `${KIT}LessonCard/`, `${KIT}Switch/`, `${GAMES}CommaTrain/save.ts`, `${GAMES}CommaTrain/ClassTrain.tsx`, `${GAMES}SentenceBakery/save.ts`, `${GAMES}SentenceBakery/BakeryCase.tsx`, `${GAMES}HideAndSeek/save.ts`, `${GAMES}HideAndSeek/FriendClub.tsx`, `${GAMES}WordQuest/quest.ts`, `${GAMES}WordQuest/QuestStart.tsx`, `${GAMES}WordQuest/useQuest.ts`, `${GAMES}WordQuest/Explorers.tsx`, `${ENGINE}squishies.ts`, `${ENGINE}ShelfRows/`, `${PAGES}Shelf/`, `${DATA}achievements.ts`, `${OS}TrophyModal/`, 'src/types/user.ts', `${UTILS}unlock.ts`, 'scripts/dev-unlock.mjs', 'vite.config.ts'] },
   { name: 'settings-audit', browser: true, cmd: kh('settings-audit.mjs', 'PORT'), on: [`${OS}SettingsModal/`, `${UTILS}audio.ts`, `${UTILS}pronunciation.ts`] },
   { name: 'luna-talk-check', browser: true, cmd: kh('luna-talk-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${UTILS}useSpeaking.ts`] },
   { name: 'perch-check', browser: true, cmd: kh('perch-check.mjs', 'PORT'), on: [`${KIT}Luna/`, `${KIT}SpeechBubble/`, SHELL, `${GAMES}shared/StagePrompt/`, `${GAMES}FeedLuna/`] },
@@ -131,13 +140,20 @@ const CHECKS = [
   // Sentence Bakery in three parts, each about a minute: the start page, each way
   // to play with its misses, the countdown and the end; nine whole plays and the
   // case; how to play, a round and all 360 sentences fitting at five sizes
-  { name: 'bakery-play-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=start,cookies,round,other,fix,which,timer,end'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
-  { name: 'bakery-plays-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=plays,case'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`, `${GAMES}shared/seasons.ts`] },
-  { name: 'bakery-fit-check', browser: true, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=front,fit'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${KIT}HowTo/`, `${KIT}Choice/`, 'src/styles/'] },
+  { name: 'bakery-play-check', browser: true, cores: 4, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=start,cookies,round,other,fix,which,timer,end'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  { name: 'bakery-plays-check', browser: true, cores: 3, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=plays,case'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`, `${GAMES}shared/seasons.ts`] },
+  { name: 'bakery-fit-check', browser: true, cores: 4, cmd: kh('bakery-play-check.mjs', 'PORT', 'only=front,fit'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, SHELL, `${KIT}HowTo/`, `${KIT}Choice/`, 'src/styles/'] },
   // the power-up key (GAME-17): its table from the start page and the perch,
   // matching each 3rd & 4th game's rules, heard, and the game waiting while it's open
   // how to play, step by step (GAME-18a): the bar, Back, Next and Skip, each line heard, nothing real shown
-  { name: 'howto-check', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=grade34'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords`, `${GAMES}CommaTrain/`, `${DATA}grade34/commas`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL, `${DATA}grade34/mainIdea`] },
+  { name: 'howto-boat', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=boat'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
+  { name: 'howto-word', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=word'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
+  { name: 'howto-comma', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=comma'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
+  // Mochi's Hide & Seek (GAME-22), in halves that run side by side
+  ...[['mochi-play-check', 4, 'only=start,deal,places,words,steps,here'], ['mochi-plays-check', 3, 'only=friends,plays,end,timer,still'], ['mochi-fit-check', 2, 'only=wide'], ['mochi-fit-upright', 3, 'only=upright,phone']].map(([name, cores, parts]) => (
+    { name, browser: true, cores, cmd: kh('mochi-play-check.mjs', 'PORT', parts), on: [`${GAMES}HideAndSeek/`, `${DATA}hideAndSeek.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`, `${GAMES}shared/seasons.ts`, ...(/fit/.test(name) ? [`${KIT}HowTo/`, `${KIT}Choice/`, `${KIT}StepTracker/`, 'src/styles/'] : [])] }
+  )),
+  { name: 'howto-mochi', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=mochi'), on: [`${GAMES}HideAndSeek/`, `${DATA}hideAndSeek.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, `${KIT}StepTracker/`, SHELL] },
   { name: 'howto-bakery-build', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=build'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'howto-bakery-fix', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=fix'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'howto-bakery-which', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=which'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
@@ -221,10 +237,40 @@ function fileContents() {
   return contents;
 }
 const fingerprint = c => hashOf(fileContents().filter(([f]) => EVERY.includes(f) || wakes(c, f)).map(e => e.join(' ')).sort());
+// ---- A check over every game, one game at a time (OPS-26): a fingerprint for
+// each game's folder, and one for the rest of what wakes it. No game uses
+// another's files. The games' list only names them, so a new game is just a
+// folder that hasn't passed yet.
+const GAME_FILE = new RegExp(`^${GAMES}(?!shared/)([^/]+)/`);
+function gamePrints(c) {
+  const byGame = {}, shared = [];
+  for (const [f, hash] of fileContents()) {
+    if (!EVERY.includes(f) && !wakes(c, f)) continue;
+    const game = f.match(GAME_FILE)?.[1];
+    if (game) (byGame[game] ??= []).push(`${f} ${hash}`);
+    else if (f !== `${GAMES}index.ts`) shared.push(`${f} ${hash}`);
+  }
+  return { shared: hashOf(shared.sort()), games: Object.fromEntries(Object.entries(byGame).map(([g, lines]) => [g, hashOf(lines.sort())])) };
+}
+/** The folders of the games to check, or null for every game. */
+function gamesToCheck(c) {
+  // a path given by hand: its own game, when that's all it names
+  if (paths.length) {
+    const named = paths.map(p => (p.endsWith('/') ? p : `${p}/`).match(GAME_FILE)?.[1]);
+    return named.every(Boolean) ? [...new Set(named)] : null;
+  }
+  const was = passed[c.name], now = prints.get(c.name).byGame;
+  if (!was?.games || was.shared !== now.shared) return null;
+  const changed = Object.keys(now.games).filter(g => was.games[g] !== now.games[g]);
+  return changed.length ? changed : null;
+}
+
 /** Keeps a check's time, and its pass; a failure forgets the pass. Read afresh, as a second chat may have written too. */
-function remember({ label, ok, ms }, print) {
+function remember({ label, ok, ms }, { print, byGame }, only) {
   const now = existsSync(PASSED) ? JSON.parse(readFileSync(PASSED, 'utf8')) : {};
-  now[label] = { print: ok ? print : null, ms };
+  // some of the games failed: the others' passes still stand
+  const kept = only && now[label]?.games ? { shared: now[label].shared, games: now[label].games } : {};
+  now[label] = { print: ok ? print : null, ms, ...(ok ? byGame : kept) };
   mkdirSync('node_modules/.cache', { recursive: true });
   writeFileSync(PASSED, JSON.stringify(now, null, 1));
 }
@@ -241,17 +287,19 @@ else if (names.length || paths.length) {
   picked = files.some(f => EVERY.includes(f)) ? CHECKS : CHECKS.filter(c => files.some(f => wakes(c, f)));
 }
 // what a change woke, less what already passed on these very files
-const prints = new Map(picked.map(c => [c.name, fingerprint(c)]));
-const already = all || names.length || paths.length ? [] : picked.filter(c => passed[c.name]?.print === prints.get(c.name));
+const prints = new Map(picked.map(c => [c.name, { print: fingerprint(c), byGame: c.perGame && gamePrints(c) }]));
+const already = all || names.length || paths.length ? [] : picked.filter(c => passed[c.name]?.print === prints.get(c.name).print);
 picked = picked.filter(c => !already.includes(c));
 // a slow check (`slow`, many minutes on its own) waits for --push, or its name
 const leftForPush = all || push || names.length ? [] : picked.filter(c => c.slow);
 picked = picked.filter(c => !leftForPush.includes(c));
+// one named by hand, or under --all, opens every game
+const onlyGames = new Map(all || names.length ? [] : picked.filter(c => c.perGame).map(c => [c.name, gamesToCheck(c)]).filter(([, games]) => games));
 const browser = picked.filter(c => c.browser), plain = picked.filter(c => !c.browser);
 if (flag('--which')) {
   const slow = leftForPush.length ? ` (slow, left for --push: ${leftForPush.map(c => c.name).join(' ')})` : '';
   const skipped = already.length ? ` (already passed, skipped: ${already.map(c => c.name).join(' ')})` : '';
-  console.log(`${picked.map(c => c.name).join(' ') || 'only types and lint'}${slow}${skipped}`);
+  console.log(`${picked.map(c => c.name + (onlyGames.has(c.name) ? `[${onlyGames.get(c.name).join(',')}]` : '')).join(' ') || 'only types and lint'}${slow}${skipped}`);
   process.exit(0);
 }
 
@@ -314,9 +362,11 @@ const commandOf = c => c.cmd.map(a => {
 let built;
 if (picked.some(c => c.build)) built = await run('build', ['node_modules/.bin/vite', 'build', '--logLevel', 'error']);
 const runCheck = async c => {
-  const result = c.build && !built.ok ? { ...built, label: c.name } : await run(c.name, commandOf(c), c.pass);
+  const only = onlyGames.get(c.name);
+  const cmd = [...commandOf(c), ...(only ? [`games=${only.join(',')}`] : [])];
+  const result = c.build && !built.ok ? { ...built, label: c.name } : await run(c.name, cmd, c.pass);
   // the files as they were when it started, so an edit during the run runs it again
-  remember(result, prints.get(c.name));
+  remember(result, prints.get(c.name), only);
   return result;
 };
 
@@ -331,17 +381,36 @@ if (serial) {
   for (const c of plain) plainResults.push(await runCheck(c));
   for (const c of browser) browserResults.push(await runCheck(c));
 } else {
-  // they mostly wait for Luna, so six leave an 8-core Mac room to spare; the
-  // longest first, so none is left running alone at the end
-  const limit = Math.max(1, Math.min(6, Math.floor(availableParallelism() * 0.75)));
+  // the longest first, so none is left running alone at the end
+  const cores = Math.max(1, availableParallelism() - 1);
   const lasts = c => passed[c.name]?.ms ?? (c.slow ? Infinity : 60000);
-  const queue = [...browser].sort((a, b) => (lasts(a) === lasts(b) ? 0 : lasts(b) - lasts(a)));
-  const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
-    while (queue.length) browserResults.push(await runCheck(queue.shift()));
+  const inTurn = (checks, atOnce, results) => {
+    const queue = [...checks].sort((a, b) => (lasts(a) === lasts(b) ? 0 : lasts(b) - lasts(a)));
+    return Array.from({ length: Math.min(atOnce, queue.length) }, async () => {
+      while (queue.length) results.push(await runCheck(queue.shift()));
+    });
+  };
+  // the browser checks, as many as the cores hold: the longest that fits goes next
+  const fill = checks => new Promise(resolve => {
+    const queue = [...checks].sort((a, b) => (lasts(a) === lasts(b) ? 0 : lasts(b) - lasts(a)));
+    let free = cores, running = 0;
+    const next = () => {
+      if (!queue.length && !running) return resolve();
+      for (let i = queue.findIndex(c => needs(c) <= free); i !== -1; i = queue.findIndex(c => needs(c) <= free)) {
+        const [c] = queue.splice(i, 1);
+        free -= needs(c);
+        running += 1;
+        runCheck(c).then(r => { browserResults.push(r); free += needs(c); running -= 1; next(); });
+      }
+    };
+    const needs = c => Math.min(c.cores ?? 1, cores);
+    next();
   });
-  [quickResults, plainResults] = await Promise.all([
-    Promise.all(QUICK.map(([label, cmd]) => run(label, cmd))), Promise.all(plain.map(runCheck)), ...workers
-  ]);
+  // types, lint and the no-browser checks first, then the browsers (OPS-26):
+  // side by side, a 15 s check took 215
+  plainResults = [];
+  [quickResults] = await Promise.all([Promise.all(QUICK.map(([label, cmd]) => run(label, cmd))), ...inTurn(plain, 3, plainResults)]);
+  await fill(browser);
 }
 stopVite();
 writeFileSync(join(logDir, 'timings.txt'), [...quickResults, ...plainResults, ...browserResults]
@@ -363,8 +432,12 @@ if (checks.length) {
 if (already.length) parts.push(`${already.length} skipped, already passed on these files`);
 if (leftForPush.length) parts.push(`slow, left for --push: ${leftForPush.map(c => c.name).join(', ')}`);
 if (shotsResult) parts.push(shotsResult.ok ? 'screenshots in screenshots/check/' : 'ui:shots failed');
+// over 2 minutes is where the last slowdowns began unseen (OPS-26); a `slow` row is known to be
+const OVER_MS = 120000;
+const over = checks.filter(r => r.ms > OVER_MS && !CHECKS.find(c => c.name === r.label)?.slow).sort((a, b) => b.ms - a.ms);
 const logs = all || push || serial ? ` (logs and timings: ${logDir})` : '';
 console.log(`check: ${failed.length ? 'FAILED' : 'ok'}: ${parts.join('; ')} in ${secs(Date.now() - started)}${logs}`);
+if (over.length) console.log(`⏱ over 2 minutes: ${over.map(r => `${r.label} ${secs(r.ms)}`).join(', ')}. Speed it up, split it, or log a ticket (know-how, checking.md, "Keeping it quick").`);
 for (const r of failed) {
   console.log(`\n✗ ${r.label} (${secs(r.ms)}), full log: ${join(logDir, `${r.label}.log`)}`);
   const fails = r.out.split('\n').filter(l => /^\s*(❌|✗|FAIL\b)/.test(l));

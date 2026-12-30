@@ -1,0 +1,537 @@
+// Mochi's Hide & Seek's content (GAME-22b): the hiding spots for levels 1 and
+// 2, the sentences for levels 3 and 4, and level 5's.
+//
+// Levels 1 and 2 need no writing: a question is a thing and one of the places
+// it's drawn with, and its two wrong answers are other places of that same
+// thing. So a wrong answer always makes sense ("in the table" can't come up),
+// and there's a drawing of every one. `CLASH` is the pairs that could both be
+// true of one picture, which no thing has together.
+//
+// Levels 3 and 4 share their sentences, every word tagged with its kind, as
+// Word Quest's are (grade34/kindsOfWords.ts has what each tag means), so a
+// miss can say why by the word tapped. The phrase is in brackets, its
+// preposition first and its object last, and the second part is what the
+// phrase tells:
+//
+//   q('The/art cat/n sleeps/v [under/prep the/art bed/n].', 'where')
+//
+// Level 5's have one word marked, which is a preposition in one sentence and
+// not in the next. `[up the stairs]` is a phrase, so its first word is one;
+// `*up*` isn't, and the second part says why.
+//
+// The rules, held by .claude/skills/know-how/mochi-check.mjs:
+// - at least 120 sentences for 1st and 2nd grade, 5 to 7 words, and 120 for 3rd & 4th,
+//   5 to 8 words, with at least 25 prepositions; about 1 in 10 starts with one;
+// - one preposition in a sentence, and no other word that could be one
+//   ("to swim", "come in"), so only one tap is right;
+// - one noun or pronoun in the phrase, last, so its object is never in doubt
+//   ("the school bus" has two);
+// - no form of "be": its miss line would say it tells what happens;
+// - the same word always has the same tag;
+// - what each preposition tells has Luna's line for it (HideAndSeek/lines.ts);
+// - level 5 has 60 of each, and every word marked is there in both jobs.
+//
+// Write them plain and true to everyday sense, our own words. No word that is
+// said two ways (dove, desert, read), since the voice may say the other one.
+
+import { TAG_KINDS, type WordTag } from './grade34/kindsOfWords';
+
+// ---------- levels 1 and 2: where Mochi is ----------
+
+/** How each place reads, in a sentence: "Mochi is in front of the box." */
+export const PLACES = {
+  in: 'in',
+  on: 'on',
+  under: 'under',
+  behind: 'behind',
+  front: 'in front of',
+  next: 'next to',
+  between: 'between',
+  above: 'above'
+} as const;
+export type Place = keyof typeof PLACES;
+
+/** Two places that could both be true of one picture: no thing has both. */
+export const CLASH: readonly (readonly [Place, Place])[] = [['next', 'between']];
+
+/** The things Mochi hides at, and the places each is drawn with (HideAndSeek/Scene). */
+export const THINGS = {
+  box: { the: 'the box', places: ['in', 'behind', 'front', 'next', 'above'] },
+  basket: { the: 'the basket', places: ['in', 'behind', 'front', 'next', 'above'] },
+  bathtub: { the: 'the bathtub', places: ['in', 'behind', 'front', 'next', 'above'] },
+  cup: { the: 'the cup', places: ['in', 'behind', 'front', 'next', 'above'] },
+  wagon: { the: 'the wagon', places: ['in', 'behind', 'front', 'next', 'above'] },
+  tent: { the: 'the tent', places: ['in', 'behind', 'front', 'next', 'above'] },
+  table: { the: 'the table', places: ['on', 'under', 'next', 'above'] },
+  chair: { the: 'the chair', places: ['on', 'under', 'behind', 'next'] },
+  bed: { the: 'the bed', places: ['on', 'under', 'next', 'above'] },
+  sofa: { the: 'the sofa', places: ['on', 'behind', 'front', 'next', 'above'] },
+  drum: { the: 'the drum', places: ['on', 'behind', 'front', 'next', 'above'] },
+  rug: { the: 'the rug', places: ['on', 'under', 'next', 'above'] },
+  bench: { the: 'the bench', places: ['on', 'under', 'behind', 'next'] },
+  stump: { the: 'the stump', places: ['on', 'behind', 'front', 'next', 'above'] },
+  bush: { the: 'the bush', places: ['behind', 'front', 'next', 'above'] },
+  umbrella: { the: 'the umbrella', places: ['under', 'next', 'above'] },
+  plants: { the: 'the plants', places: ['between', 'behind', 'front', 'above'] },
+  pillows: { the: 'the pillows', places: ['between', 'behind', 'front', 'above'] },
+  trees: { the: 'the trees', places: ['between', 'front', 'above'] },
+  boxes: { the: 'the boxes', places: ['between', 'behind', 'front', 'above'] },
+  drums: { the: 'the drums', places: ['between', 'behind', 'front', 'above'] }
+} as const satisfies Record<string, { the: string; places: readonly Place[] }>;
+export type Thing = keyof typeof THINGS;
+
+export interface Spot {
+  thing: Thing;
+  place: Place;
+}
+
+/** Every picture there is: a thing with a place. */
+export const SPOTS: readonly Spot[] = (Object.keys(THINGS) as Thing[]).flatMap(thing => THINGS[thing].places.map(place => ({ thing, place })));
+
+/** Where Mochi is, as it's read: "in front of the box". */
+/** The thing the start page and how to play show Mochi at. No question asks about it, so neither gives one away. */
+export const DEMO_THING = 'chair' satisfies Thing;
+/** The pictures questions ask about. */
+export const ASKED_SPOTS: readonly Spot[] = SPOTS.filter(s => s.thing !== DEMO_THING);
+
+export const whereOf = ({ thing, place }: Spot) => `${PLACES[place]} ${THINGS[thing].the}`;
+/** Its whole sentence: "Mochi is in front of the box." */
+export const sentenceOf = (spot: Spot) => `Mochi is ${whereOf(spot)}.`;
+
+// ---------- levels 3 and 4: the preposition, and its object ----------
+
+/** What a phrase tells about its sentence. */
+export type Tells = 'where' | 'when' | 'who' | 'what' | 'how';
+
+export interface TaggedWord {
+  /** as written, without its punctuation */
+  word: string;
+  tag: WordTag;
+  /** the punctuation after it, if any */
+  after: string;
+}
+
+export interface PhraseSentence {
+  /** the sentence as shown and read */
+  text: string;
+  words: TaggedWord[];
+  /** where its preposition is in `words`, and its object; the phrase is all from one to the other */
+  prep: number;
+  object: number;
+  tells: Tells;
+}
+
+const TOKEN = /^(\[?)([A-Za-z]+)\/([a-z]+)(\]?)([.,!]?)$/;
+
+/** A sentence, every word tagged and its phrase in brackets. */
+export function q(tagged: string, tells: Tells): PhraseSentence {
+  let prep = -1;
+  let object = -1;
+  const words = tagged.split(' ').map((token, i) => {
+    const m = TOKEN.exec(token);
+    if (!m || !(m[3] in TAG_KINDS)) throw new Error(`Hide & Seek: can't read "${token}" in "${tagged}"`);
+    if (m[1]) prep = i;
+    if (m[4]) object = i;
+    return { word: m[2], tag: m[3] as WordTag, after: m[5] };
+  });
+  if (prep < 0 || object <= prep) throw new Error(`Hide & Seek: no phrase in "${tagged}"`);
+  return { text: words.map(w => w.word + w.after).join(' '), words, prep, object, tells };
+}
+
+/** Levels 3 and 4 for 1st and 2nd grade: short everyday words. */
+export const GRADE2_SENTENCES: readonly PhraseSentence[] = [
+  q('The/art cat/n sleeps/v [under/prep the/art bed/n].', 'where'),
+  q('My/pos dog/n hides/v [behind/prep the/art door/n].', 'where'),
+  q('We/pro play/v ball/n [in/prep the/art park/n].', 'where'),
+  q('The/art bird/n sits/v [on/prep a/art branch/n].', 'where'),
+  q('A/art frog/n jumps/v [into/prep the/art pond/n].', 'where'),
+  q('The/art kids/n run/v [across/prep the/art grass/n].', 'where'),
+  q('Dad/n parks/v the/art car/n [by/prep the/art house/n].', 'where'),
+  q('The/art moon/n shines/v [above/prep the/art trees/n].', 'where'),
+  q('She/pro puts/v milk/n [in/prep her/pos cup/n].', 'where'),
+  q('The/art bus/n stops/v [near/prep my/pos school/n].', 'where'),
+  q('Two/num ducks/n swim/v [around/prep the/art lake/n].', 'where'),
+  q('He/pro sits/v [between/prep his/pos two/num sisters/n].', 'where'),
+  q('The/art ant/n walks/v [along/prep the/art wall/n].', 'where'),
+  q('We/pro slide/v [down/prep the/art big/adj hill/n].', 'where'),
+  q('The/art plane/n flies/v [over/prep the/art clouds/n].', 'where'),
+  q('I/pro keep/v my/pos coat/n [inside/prep the/art closet/n].', 'where'),
+  q('The/art train/n goes/v [through/prep a/art tunnel/n].', 'where'),
+  q('A/art spider/n climbs/v [up/prep the/art wall/n].', 'where'),
+  q('Mom/n drives/v us/pro [to/prep the/art store/n].', 'where'),
+  q('The/art boy/n waits/v [at/prep the/art gate/n].', 'where'),
+  q('The/art fish/n hides/v [behind/prep a/art rock/n].', 'where'),
+  q('I/pro found/v a/art shell/n [on/prep the/art beach/n].', 'where'),
+  q('The/art girl/n skips/v [down/prep the/art street/n].', 'where'),
+  q('Grandpa/n naps/v [in/prep his/pos soft/adj chair/n].', 'where'),
+  q('The/art puppy/n ran/v [to/prep the/art red/adj ball/n].', 'where'),
+  q('We/pro stand/v [under/prep one/num big/adj umbrella/n].', 'where'),
+  q('The/art bear/n walks/v [into/prep its/pos dark/adj cave/n].', 'where'),
+  q('They/pro grow/v beans/n [in/prep the/art garden/n].', 'where'),
+  q('A/art kite/n floats/v [above/prep the/art beach/n].', 'where'),
+  q('[Under/prep the/art leaf/n], a/art bug/n sleeps/v.', 'where'),
+  q('Cold/adj wind/n blows/v [from/prep the/art sea/n].', 'where'),
+  q('My/pos brother/n rides/v [around/prep the/art park/n].', 'where'),
+  q('We/pro eat/v eggs/n [in/prep the/art morning/n].', 'when'),
+  q('[After/prep lunch/n], we/pro play/v tag/n.', 'when'),
+  q('I/pro brush/v my/pos teeth/n [at/prep night/n].', 'when'),
+  q('We/pro wash/v our/pos hands/n [before/prep dinner/n].', 'when'),
+  q('The/art class/n sings/v [after/prep lunch/n].', 'when'),
+  q('[At/prep night/n], the/art owl/n hunts/v.', 'when'),
+  q('[On/prep Monday/n], we/pro paint/v pictures/n.', 'when'),
+  q('Snow/n falls/v softly/adv [in/prep the/art winter/n].', 'when'),
+  q('We/pro swim/v [during/prep the/art summer/n].', 'when'),
+  q('She/pro naps/v [after/prep a/art long/adj trip/n].', 'when'),
+  q('[Before/prep bed/n], Dad/n sings/v softly/adv.', 'when'),
+  q('I/pro feed/v the/art fish/n [before/prep school/n].', 'when'),
+  q('My/pos friend/n visits/v [on/prep Friday/n].', 'when'),
+  q('[In/prep the/art fall/n], leaves/n turn/v red/adj.', 'when'),
+  q('I/pro made/v a/art card/n [for/prep my/pos mom/n].', 'who'),
+  q('Grandma/n bakes/v bread/n [for/prep us/pro].', 'who'),
+  q('I/pro play/v games/n [with/prep my/pos friends/n].', 'who'),
+  q('She/pro shares/v her/pos snack/n [with/prep me/pro].', 'who'),
+  q('He/pro gives/v a/art flower/n [to/prep his/pos teacher/n].', 'who'),
+  q('The/art dog/n brings/v a/art stick/n [to/prep me/pro].', 'who'),
+  q('I/pro got/v a/art letter/n [from/prep my/pos uncle/n].', 'who'),
+  q('We/pro sing/v a/art song/n [about/prep the/art rain/n].', 'what'),
+  q('The/art story/n tells/v [about/prep a/art lost/adj puppy/n].', 'what'),
+  q('The/art baby/n claps/v [with/prep her/pos dad/n].', 'who'),
+  q('I/pro draw/v [with/prep a/art blue/adj crayon/n].', 'what'),
+  q('We/pro eat/v soup/n [with/prep big/adj spoons/n].', 'what'),
+  q('He/pro holds/v the/art door/n [for/prep them/pro].', 'who'),
+  q('The/art team/n cheers/v loudly/adv [for/prep Sam/n].', 'who'),
+  q('The/art kitten/n hides/v [inside/prep my/pos big/adj boot/n].', 'where'),
+  q('A/art duck/n sits/v [on/prep its/pos warm/adj nest/n].', 'where'),
+  q('The/art boat/n floats/v [under/prep the/art old/adj bridge/n].', 'where'),
+  q('We/pro walk/v [through/prep the/art tall/adj grass/n].', 'where'),
+  q('The/art squirrel/n runs/v [up/prep the/art tall/adj tree/n].', 'where'),
+  q('My/pos ball/n rolled/v [under/prep the/art couch/n].', 'where'),
+  q('The/art bee/n lands/v [on/prep a/art pink/adj flower/n].', 'where'),
+  q('He/pro hangs/v his/pos hat/n [by/prep the/art door/n].', 'where'),
+  q('The/art baby/n crawls/v [to/prep the/art soft/adj blanket/n].', 'where'),
+  q('The/art mouse/n ran/v [into/prep a/art tiny/adj hole/n].', 'where'),
+  q('Our/pos teacher/n stands/v [near/prep the/art board/n].', 'where'),
+  q('The/art goat/n jumps/v [over/prep the/art low/adj fence/n].', 'where'),
+  q('The/art cows/n stand/v [behind/prep the/art red/adj barn/n].', 'where'),
+  q('I/pro put/v my/pos socks/n [in/prep the/art drawer/n].', 'where'),
+  q('A/art rainbow/n stretches/v [across/prep the/art sky/n].', 'where'),
+  q('The/art pig/n rolls/v [in/prep the/art mud/n].', 'where'),
+  q('We/pro plant/v a/art tree/n [near/prep the/art pond/n].', 'where'),
+  q('The/art clock/n hangs/v [above/prep the/art window/n].', 'where'),
+  q('The/art penguin/n slides/v [down/prep the/art icy/adj hill/n].', 'where'),
+  q('A/art bug/n crawls/v [along/prep the/art branch/n].', 'where'),
+  q('The/art waves/n crash/v [on/prep the/art sand/n].', 'where'),
+  q('They/pro skip/v [around/prep the/art tall/adj tree/n].', 'where'),
+  q('Grandma/n found/v her/pos glasses/n [on/prep the/art shelf/n].', 'where'),
+  q('The/art snail/n hides/v [inside/prep its/pos shell/n].', 'where'),
+  q('The/art bus/n goes/v [past/prep our/pos house/n].', 'where'),
+  q('The/art dog/n sits/v [beside/prep its/pos bowl/n].', 'where'),
+  q('My/pos pencil/n rolled/v [between/prep the/art books/n].', 'where'),
+  q('The/art children/n wait/v [outside/prep the/art school/n].', 'where'),
+  q('[In/prep the/art pond/n], two/num ducks/n splash/v.', 'where'),
+  q('[On/prep the/art farm/n], a/art rooster/n crows/v.', 'where'),
+  q('[Under/prep the/art table/n], the/art dog/n naps/v.', 'where'),
+  q('The/art fox/n runs/v [into/prep the/art woods/n].', 'where'),
+  q('The/art plane/n lands/v [at/prep the/art airport/n].', 'where'),
+  q('The/art snowman/n stands/v [by/prep the/art gate/n].', 'where'),
+  q('Rain/n falls/v [on/prep our/pos roof/n].', 'where'),
+  q('The/art cat/n jumps/v [from/prep the/art tall/adj shelf/n].', 'where'),
+  q('We/pro climb/v [up/prep the/art ladder/n].', 'where'),
+  q('The/art bunny/n hops/v [across/prep the/art yard/n].', 'where'),
+  q('We/pro eat/v popcorn/n [during/prep the/art movie/n].', 'when'),
+  q('I/pro make/v my/pos bed/n [in/prep the/art morning/n].', 'when'),
+  q('My/pos dog/n barks/v [at/prep night/n].', 'when'),
+  q('We/pro visit/v Grandma/n [on/prep Sunday/n].', 'when'),
+  q('[After/prep dinner/n], I/pro wash/v the/art plates/n.', 'when'),
+  q('[Before/prep school/n], I/pro pack/v my/pos lunch/n.', 'when'),
+  q('The/art bell/n rings/v [at/prep noon/n].', 'when'),
+  q('We/pro rest/v [after/prep the/art game/n].', 'when'),
+  q('She/pro reads/v a/art book/n [before/prep bed/n].', 'when'),
+  q('Flowers/n bloom/v [in/prep the/art spring/n].', 'when'),
+  q('The/art bear/n sleeps/v [until/prep spring/n].', 'when'),
+  q('[On/prep Friday/n], we/pro eat/v pizza/n.', 'when'),
+  q('I/pro wear/v boots/n [during/prep a/art storm/n].', 'when'),
+  q('I/pro save/v a/art cookie/n [for/prep my/pos sister/n].', 'who'),
+  q('Mom/n gives/v milk/n [to/prep the/art baby/n].', 'who'),
+  q('I/pro ride/v bikes/n [with/prep my/pos brother/n].', 'who'),
+  q('We/pro got/v a/art gift/n [from/prep our/pos aunt/n].', 'who'),
+  q('He/pro told/v a/art joke/n [about/prep cows/n].', 'what'),
+  q('She/pro eats/v rice/n [with/prep a/art fork/n].', 'what'),
+  q('I/pro paint/v [with/prep my/pos fingers/n].', 'what'),
+  q('He/pro walks/v [without/prep his/pos shoes/n].', 'what'),
+  q('Dad/n cooks/v soup/n [for/prep our/pos neighbors/n].', 'who')
+];
+
+/** Levels 3 and 4 for 3rd & 4th grade: richer words, and many more prepositions. */
+export const GRADE34_SENTENCES: readonly PhraseSentence[] = [
+  q('The/art old/adj owl/n sleeps/v [inside/prep a/art hollow/adj tree/n].', 'where'),
+  q('A/art squirrel/n races/v [along/prep the/art wooden/adj fence/n].', 'where'),
+  q('The/art hikers/n walked/v [through/prep the/art quiet/adj forest/n].', 'where'),
+  q('Our/pos class/n sat/v [around/prep the/art campfire/n].', 'where'),
+  q('The/art turtle/n crawled/v slowly/adv [toward/prep the/art water/n].', 'where'),
+  q('My/pos cousin/n works/v [near/prep a/art busy/adj airport/n].', 'where'),
+  q('The/art ladder/n leans/v [against/prep the/art tall/adj wall/n].', 'where'),
+  q('We/pro found/v a/art map/n [beneath/prep the/art rug/n].', 'where'),
+  q('The/art ship/n sailed/v [across/prep the/art wide/adj ocean/n].', 'where'),
+  q('Two/num foxes/n hid/v [behind/prep the/art empty/adj barn/n].', 'where'),
+  q('The/art lamp/n hangs/v [above/prep the/art round/adj table/n].', 'where'),
+  q('A/art cat/n leaped/v [onto/prep the/art windowsill/n].', 'where'),
+  q('The/art runners/n jogged/v [past/prep the/art library/n].', 'where'),
+  q('We/pro dried/v our/pos feet/n [beside/prep the/art pool/n].', 'where'),
+  q('The/art road/n bends/v [beyond/prep the/art last/adj house/n].', 'where'),
+  q('Fish/n swim/v [below/prep the/art thick/adj ice/n].', 'where'),
+  q('The/art tiny/adj crab/n hid/v [under/prep a/art shell/n].', 'where'),
+  q('The/art children/n waited/v [outside/prep the/art museum/n].', 'where'),
+  q('She/pro found/v her/pos name/n [among/prep the/art winners/n].', 'where'),
+  q('The/art goat/n climbed/v [up/prep the/art steep/adj mountain/n].', 'where'),
+  q('Water/n rushed/v [down/prep the/art narrow/adj stream/n].', 'where'),
+  q('The/art pilot/n flew/v [over/prep the/art snowy/adj mountains/n].', 'where'),
+  q('He/pro dropped/v a/art coin/n [into/prep the/art deep/adj pond/n].', 'where'),
+  q('I/pro left/v my/pos lunch/n [on/prep the/art bus/n].', 'where'),
+  q('We/pro met/v our/pos friends/n [at/prep the/art new/adj playground/n].', 'where'),
+  q('The/art library/n stands/v [between/prep two/num tall/adj buildings/n].', 'where'),
+  q('The/art dog/n followed/v me/pro [to/prep the/art corner/n].', 'where'),
+  q('A/art warm/adj breeze/n blew/v [from/prep the/art sea/n].', 'where'),
+  q('The/art gardener/n planted/v roses/n [by/prep the/art gate/n].', 'where'),
+  q('The/art penguins/n stand/v together/adv [in/prep the/art cold/adj snow/n].', 'where'),
+  q('The/art baker/n put/v bread/n [inside/prep the/art hot/adj oven/n].', 'where'),
+  q('The/art train/n rolled/v [past/prep the/art sleepy/adj town/n].', 'where'),
+  q('Bees/n buzzed/v loudly/adv [around/prep the/art flowers/n].', 'where'),
+  q('The/art rabbit/n squeezed/v [under/prep the/art rusty/adj gate/n].', 'where'),
+  q('My/pos uncle/n hung/v pictures/n [along/prep the/art hallway/n].', 'where'),
+  q('The/art lizard/n sits/v [on/prep a/art warm/adj rock/n].', 'where'),
+  q('The/art firefighter/n climbed/v [onto/prep the/art roof/n].', 'where'),
+  q('The/art geese/n flew/v [toward/prep the/art distant/adj hills/n].', 'where'),
+  q('The/art mole/n digs/v [beneath/prep our/pos garden/n].', 'where'),
+  q('A/art little/adj boat/n drifted/v [near/prep the/art shore/n].', 'where'),
+  q('The/art students/n walked/v quietly/adv [through/prep the/art hall/n].', 'where'),
+  q('He/pro leaned/v his/pos bike/n [against/prep the/art tree/n].', 'where'),
+  q('I/pro spotted/v a/art rainbow/n [above/prep the/art hills/n].', 'where'),
+  q('The/art submarine/n moved/v [below/prep the/art waves/n].', 'where'),
+  q('The/art twins/n sat/v quietly/adv [beside/prep their/pos grandmother/n].', 'where'),
+  q('The/art deer/n ran/v quickly/adv [across/prep the/art road/n].', 'where'),
+  q('One/num small/adj star/n glowed/v [among/prep the/art clouds/n].', 'where'),
+  q('The/art path/n continues/v [beyond/prep the/art old/adj bridge/n].', 'where'),
+  q('The/art puppy/n waited/v patiently/adv [outside/prep the/art shop/n].', 'where'),
+  q('The/art cook/n poured/v soup/n [into/prep six/num bowls/n].', 'where'),
+  q('[Behind/prep the/art curtain/n], the/art actors/n waited/v.', 'where'),
+  q('[Under/prep the/art bridge/n], we/pro heard/v an/art echo/n.', 'where'),
+  q('[Near/prep the/art river/n], we/pro found/v tracks/n.', 'where'),
+  q('[Across/prep the/art street/n], a/art dog/n barked/v.', 'where'),
+  q('We/pro play/v soccer/n [after/prep school/n].', 'when'),
+  q('The/art bakery/n opens/v [before/prep sunrise/n].', 'when'),
+  q('My/pos family/n camps/v [during/prep the/art summer/n].', 'when'),
+  q('The/art party/n lasted/v [until/prep midnight/n].', 'when'),
+  q('[During/prep the/art storm/n], the/art lights/n flickered/v.', 'when'),
+  q('[After/prep the/art movie/n], we/pro shared/v popcorn/n.', 'when'),
+  q('[Before/prep the/art race/n], the/art runners/n stretched/v.', 'when'),
+  q('[In/prep the/art evening/n], Grandpa/n tells/v stories/n.', 'when'),
+  q('[On/prep Saturday/n], my/pos cousins/n visited/v us/pro.', 'when'),
+  q('[At/prep noon/n], the/art bells/n rang/v loudly/adv.', 'when'),
+  q('Bats/n hunt/v insects/n [at/prep night/n].', 'when'),
+  q('The/art snow/n melted/v [by/prep lunchtime/n].', 'when'),
+  q('My/pos sister/n practices/v piano/n [before/prep dinner/n].', 'when'),
+  q('The/art leaves/n change/v color/n [in/prep fall/n].', 'when'),
+  q('The/art owls/n hooted/v [until/prep dawn/n].', 'when'),
+  q('The/art class/n cleaned/v tables/n [after/prep the/art party/n].', 'when'),
+  q('The/art crowd/n cheered/v [during/prep the/art final/adj game/n].', 'when'),
+  q('[Until/prep bedtime/n], the/art children/n built/v towers/n.', 'when'),
+  q('The/art team/n practices/v [on/prep rainy/adj days/n].', 'when'),
+  q('We/pro planted/v seeds/n [in/prep early/adj spring/n].', 'when'),
+  q('The/art library/n closes/v [during/prep the/art holidays/n].', 'when'),
+  q('The/art guests/n danced/v [until/prep the/art last/adj song/n].', 'when'),
+  q('My/pos sister/n made/v soup/n [for/prep the/art family/n].', 'who'),
+  q('The/art teacher/n told/v a/art story/n [about/prep dolphins/n].', 'what'),
+  q('I/pro sent/v a/art postcard/n [to/prep my/pos grandmother/n].', 'who'),
+  q('We/pro got/v a/art package/n [from/prep our/pos aunt/n].', 'who'),
+  q('He/pro cleaned/v the/art fence/n [with/prep a/art wet/adj sponge/n].', 'what'),
+  q('The/art scientist/n talked/v [about/prep the/art planets/n].', 'what'),
+  q('She/pro walked/v [with/prep her/pos little/adj brother/n].', 'who'),
+  q('The/art mayor/n gave/v medals/n [to/prep them/pro].', 'who'),
+  q('They/pro saved/v a/art seat/n [for/prep me/pro].', 'who'),
+  q('I/pro drew/v a/art picture/n [for/prep him/pro].', 'who'),
+  q('The/art pirates/n sailed/v [without/prep a/art map/n].', 'what'),
+  q('He/pro left/v [without/prep his/pos warm/adj jacket/n].', 'what'),
+  q('The/art chef/n cooks/v soup/n [without/prep any/det salt/n].', 'what'),
+  q('My/pos friend/n borrowed/v a/art pencil/n [from/prep me/pro].', 'who'),
+  q('We/pro wrote/v poems/n [about/prep the/art sea/n].', 'what'),
+  q('The/art coach/n cheered/v loudly/adv [for/prep us/pro].', 'who'),
+  q('The/art nurse/n spoke/v softly/adv [to/prep the/art patient/n].', 'who'),
+  q('She/pro cut/v the/art paper/n [with/prep sharp/adj scissors/n].', 'what'),
+  q('[With/prep a/art smile/n], she/pro opened/v the/art gift/n.', 'how'),
+  q('The/art crowd/n sang/v [with/prep great/adj joy/n].', 'how'),
+  q('The/art monkey/n swings/v [from/prep a/art long/adj vine/n].', 'where'),
+  q('The/art swimmer/n jumped/v [into/prep the/art cool/adj lake/n].', 'where'),
+  q('The/art marble/n rolled/v [between/prep my/pos fingers/n].', 'where'),
+  q('Snow/n drifted/v slowly/adv [against/prep the/art door/n].', 'where'),
+  q('The/art spider/n hung/v [over/prep the/art old/adj piano/n].', 'where'),
+  q('The/art parade/n marched/v [down/prep the/art main/adj street/n].', 'where'),
+  q('The/art kitten/n climbed/v [up/prep the/art green/adj curtain/n].', 'where'),
+  q('A/art lost/adj glove/n sat/v [beside/prep the/art path/n].', 'where'),
+  q('The/art bear/n fished/v [by/prep the/art waterfall/n].', 'where'),
+  q('The/art bus/n stopped/v [at/prep a/art tiny/adj village/n].', 'where'),
+  q('The/art treasure/n waited/v [inside/prep a/art locked/adj chest/n].', 'where'),
+  q('The/art farmer/n stacked/v hay/n [in/prep the/art barn/n].', 'where'),
+  q('The/art ball/n bounced/v [over/prep the/art high/adj net/n].', 'where'),
+  q('The/art river/n flows/v [to/prep the/art sea/n].', 'where'),
+  q('The/art horses/n galloped/v [around/prep the/art dusty/adj track/n].', 'where'),
+  q('[Between/prep the/art rocks/n], a/art crab/n waved/v.', 'where'),
+  q('[Above/prep the/art stage/n], bright/adj lights/n glowed/v.', 'where'),
+  q('The/art old/adj map/n fell/v [behind/prep the/art shelf/n].', 'where'),
+  q('The/art explorers/n camped/v [near/prep a/art frozen/adj lake/n].', 'where'),
+  q('Thunder/n rumbled/v [beyond/prep the/art mountains/n].', 'where'),
+  q('The/art magician/n pulled/v a/art rabbit/n [from/prep his/pos hat/n].', 'where'),
+  q('The/art wagon/n rolled/v slowly/adv [along/prep the/art trail/n].', 'where'),
+  q('The/art diver/n swam/v [toward/prep a/art bright/adj light/n].', 'where'),
+  q('[Inside/prep the/art cave/n], the/art bats/n slept/v quietly/adv.', 'where')
+];
+
+// ---------- level 5: is it a preposition here? ----------
+
+/** Why a word isn't a preposition: nothing comes after it, it belongs to the verb, or it's "to" before a verb. */
+export type NotHere = 'alone' | 'verb' | 'to';
+
+export interface HereSentence {
+  text: string;
+  /** its words with their punctuation, and which is the marked one */
+  words: string[];
+  marked: number;
+  /** a preposition here: its phrase is all from `marked` to the end; left out when it isn't one */
+  phrase?: string;
+  /** why it isn't one */
+  why?: NotHere;
+}
+
+/** A sentence with its phrase in brackets, or a word that isn't a preposition here in stars, and why. */
+export function h(written: string, why?: NotHere): HereSentence {
+  const parts = written.split(' ');
+  const marked = parts.findIndex(w => w.startsWith(why ? '*' : '['));
+  if (marked < 0) throw new Error(`Hide & Seek: nothing marked in "${written}"`);
+  const words = parts.map(w => w.replace(/[[\]*]/g, ''));
+  const phrase = why ? undefined : words.slice(marked).join(' ').replace(/\.$/, '');
+  return { text: words.join(' '), words, marked, phrase, why };
+}
+
+/** Level 5, at every grade: the same words in both jobs. */
+export const HERE_SENTENCES: readonly HereSentence[] = [
+  h('The cat ran [up the stairs].'),
+  h('The red balloon floated *up*.', 'alone'),
+  h('We walked [up the hill].'),
+  h('Please clean your room *up*.', 'verb'),
+  h('The ball rolled [down the street].'),
+  h('My little brother fell *down*.', 'alone'),
+  h('Rain ran [down the window].'),
+  h('Please put that heavy box *down*.', 'verb'),
+  h('The fish swims [in the tank].'),
+  h('Open the door and come *in*.', 'alone'),
+  h('The soup is [in the blue pot].'),
+  h('Please hand your homework *in*.', 'verb'),
+  h('Your hat is [on the chair].'),
+  h('Please turn the lamp *on*.', 'verb'),
+  h('We sat [on the porch].'),
+  h('She put her warm coat *on*.', 'verb'),
+  h('The cup fell [off the table].'),
+  h('Please turn the music *off*.', 'verb'),
+  h('He jumped [off the rock].'),
+  h('The big plane took *off*.', 'verb'),
+  h('The horse jumped [over the fence].'),
+  h('The long movie is *over*.', 'alone'),
+  h('We ran [around the track].'),
+  h('The curious puppy looked *around*.', 'alone'),
+  h('The earth moves [around the sun].'),
+  h('The driver turned the truck *around*.', 'verb'),
+  h('We sat [by the fire].'),
+  h('A big parade went *by*.', 'alone'),
+  h('The keys are [inside the drawer].'),
+  h('It is raining, so stay *inside*.', 'alone'),
+  h('The mailbox is [outside the gate].'),
+  h('The children love playing *outside*.', 'alone'),
+  h('We walked [along the beach].'),
+  h('Bring your little sister *along*.', 'verb'),
+  h('A boat sailed [across the bay].'),
+  h('The river was wide, but we swam *across*.', 'alone'),
+  h('We drove [past the old farm].'),
+  h('The fast train rushed *past*.', 'alone'),
+  h('The sun went [behind a cloud].'),
+  h('The slow turtle stayed *behind*.', 'alone'),
+  h('The divers swam [below the waves].'),
+  h('The pilot could see the city *below*.', 'alone'),
+  h('A lamp hangs [above the desk].'),
+  h('The stars twinkled *above*.', 'alone'),
+  h('Light came [through the curtain].'),
+  h('The gate is open, so walk *through*.', 'alone'),
+  h('The ball rolled [under the couch].'),
+  h('The swimmer held her nose and went *under*.', 'alone'),
+  h('They work [near the harbor].'),
+  h('A big storm is coming *near*.', 'alone'),
+  h('Wash your hands [before lunch].'),
+  h('I have seen this movie *before*.', 'alone'),
+  h('We walked [to the museum].'),
+  h('I want *to* swim.', 'to'),
+  h('She gave a card [to her teacher].'),
+  h('We like *to* paint.', 'to'),
+  h('The bus goes [to the zoo].'),
+  h('He forgot *to* lock the gate.', 'to'),
+  h('The bird flew [to its nest].'),
+  h('The baby is learning *to* walk.', 'to'),
+  h('The monkey climbed [up the tall tree].'),
+  h('The sun came *up*.', 'alone'),
+  h('The spider crawled [up my sleeve].'),
+  h('I woke my sister *up*.', 'verb'),
+  h('We slid [down the snowy hill].'),
+  h('The tired puppy lay *down*.', 'alone'),
+  h('The squirrel ran [down the trunk].'),
+  h('Please write your name *down*.', 'verb'),
+  h('My shoes are [in the closet].'),
+  h('The door was open, so we walked *in*.', 'alone'),
+  h('The frog sat [in the tall grass].'),
+  h('Please bring the groceries *in*.', 'verb'),
+  h('The cat slept [on my pillow].'),
+  h('Dad turned the radio *on*.', 'verb'),
+  h('The picture hangs [on the wall].'),
+  h('Put your new shoes *on*.', 'verb'),
+  h('The leaf blew [off the branch].'),
+  h('Take your wet boots *off*.', 'verb'),
+  h('The duck jumped [off the log].'),
+  h('Please switch the fan *off*.', 'verb'),
+  h('The plane flew [over the city].'),
+  h('The tall tower fell *over*.', 'alone'),
+  h('The rabbit hopped [over the puddle].'),
+  h('Now turn your paper *over*.', 'verb'),
+  h('We sat [around the campfire].'),
+  h('The children ran *around*.', 'alone'),
+  h('Dad built a fence [around the garden].'),
+  h('Please pass the snacks *around*.', 'verb'),
+  h('The bus stopped [by the park].'),
+  h('A yellow taxi drove *by*.', 'alone'),
+  h('The puppy slept [inside its basket].'),
+  h('The rain started, so we ran *inside*.', 'alone'),
+  h('The bikes are [outside the garage].'),
+  h('Please let the dog go *outside*.', 'alone'),
+  h('Flowers grow [along the path].'),
+  h('We hummed, and the baby sang *along*.', 'alone'),
+  h('The deer ran [across the field].'),
+  h('The bridge was open, so we drove *across*.', 'alone'),
+  h('The dog ran [past the mailbox].'),
+  h('I waved, but the bus drove *past*.', 'alone'),
+  h('The cat hid [behind the curtain].'),
+  h('Do not leave your backpack *behind*.', 'verb'),
+  h('The fish swam [below the boat].'),
+  h('The climber saw the tiny town *below*.', 'alone'),
+  h('The kite flew [above the rooftops].'),
+  h('I heard loud footsteps *above*.', 'alone'),
+  h('The mouse ran [through the tiny hole].'),
+  h('The window was open, so a bird flew *through*.', 'alone'),
+  h('The keys fell [under the seat].'),
+  h('The seal took a breath and went *under*.', 'alone'),
+  h('The bakery is [near the library].'),
+  h('The deer ran when we came *near*.', 'alone'),
+  h('Stretch your legs [before the race].'),
+  h('We have never played this game *before*.', 'alone'),
+  h('We drove [to the beach].'),
+  h('I love *to* dance.', 'to'),
+  h('Dad sent a letter [to my aunt].'),
+  h('She wants *to* bake a cake.', 'to'),
+  h('The path goes [to the river].'),
+  h('We need *to* find our tent.', 'to')
+];

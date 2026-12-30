@@ -228,6 +228,8 @@ $text-pairs: (
   // … and its picture's cookies, rolling along their belt (GAME-23h)
   --motion-ride: luna-ride calc(var(--dur-loop) * 2) linear infinite;
   --motion-turn: luna-turn calc(var(--dur-loop) * 2) linear infinite;
+  // Mochi's friends coming up out of where they hid, once it's been seen (GAME-22g)
+  --motion-rise: luna-rise var(--dur-celebrate) var(--ease-soft-spring) var(--dur-emphasis) both;
 
   // stacking
   @each $name, $z in p.$z {

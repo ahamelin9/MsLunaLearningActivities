@@ -1,0 +1,111 @@
+// Levels 1 and 2 (GAME-22c): a picture beside three sentences, or a sentence
+// over three pictures. Kit answers, roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+// ---------- level 1 ----------
+.look {
+  // three answers, and the gaps between them
+  --ways: calc(var(--target-answer) * 3 + var(--target-gap) * 2);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  width: 100%;
+
+  @include bp(narrow) {
+    flex-direction: column;
+  }
+}
+
+// as big as the room there is for it: a picture is 5 wide to 4 high
+.scene {
+  flex: none;
+  display: block;
+  width: min(48%, 100cqh * 1.25);
+  border-radius: var(--radius-stage);
+
+  @include bp(narrow) {
+    width: min(100%, (100cqh - var(--ways) - var(--space-8)) * 1.25);
+  }
+}
+
+.ways {
+  display: grid;
+  gap: var(--target-gap);
+  flex: 0 1 calc(var(--space-16) * 8 + var(--space-8));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp(narrow) {
+    flex: none;
+    width: min(100%, calc(var(--space-16) * 9));
+  }
+}
+
+.way {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sentence {
+  flex: 1;
+}
+
+// ---------- level 2 ----------
+.read {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  min-height: var(--target-chrome);
+  font: var(--text-display-l);
+  font-family: var(--font-read);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pictures {
+  // where Mochi is in one, under it: two lines, or one on a short screen
+  --caption: var(--space-12);
+  // a picture's own frame and the caption, the sentence, and the gap
+  --around: calc(var(--caption) + var(--space-8) + var(--target-chrome) + var(--space-5));
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, calc((100cqh - var(--around)) * 1.25)));
+  justify-content: center;
+  gap: var(--target-gap);
+  width: 100%;
+
+  @include bp(short) {
+    --caption: var(--space-6);
+  }
+}
+
+.picture {
+  padding: var(--space-2);
+  // the button's own face takes its whole width, picture over words
+  > :last-child {
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-tile);
+}
+
+// always there, so a picture picked wrong keeps its size
+.caption {
+  display: grid;
+  place-items: center;
+  min-height: var(--caption);
+  font: var(--text-label);
+}

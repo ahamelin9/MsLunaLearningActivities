@@ -18,6 +18,8 @@
 // watchdog reacts instead), no clip was cut while it played, and Luna's
 // reaction (a clip) started after it ended. With the shell reacting at once
 // instead, the game's line still ends but Luna's line is lost or cuts it.
+// Mochi's Hide & Seek isn't at Kindergarten: it's opened at 1st grade
+// whatever the grade given, unless that's 2nd (GAME-22).
 // It fails on the commit before FB-1, where most games spoke and reacted at
 // once (no answer sequence at all, and the game's clip cut by Luna's line).
 
@@ -33,7 +35,7 @@ const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`); };
 
 // found on the shelf by a part of each title (What’s Missing? has a curly apostrophe)
-const ALL = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner'];
+const ALL = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner', 'Mochi'];
 const only = process.argv.indexOf('--only');
 const quick = process.argv.includes('--quick');
 const GAMES = only === -1 ? ALL : ALL.filter(t => t.includes(process.argv[only + 1]));
@@ -90,7 +92,7 @@ async function open(title) {
   });
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
-  await (await page.$$(at('grade-card')))[grade].click();
+  await (await page.$$(at('grade-card')))[title === 'Mochi' ? Math.max(1, grade) : grade].click();
   await page.waitForSelector(at('hub'));
   let found = false;
   for (const t of await page.$$(at('game-tile'))) {
@@ -139,7 +141,7 @@ for (const title of GAMES) {
   while (Date.now() < deadline && !(await page.$(at('shell-reward')))) {
     const seen = await page.evaluate(() => window.__answers.length);
     if (quick ? changes >= 3 : (await rounds()) !== first && seen >= 2) break;
-    if (quick && title !== 'Sentence Bakery') {
+    if (quick && title !== 'Sentence Bakery' && title !== 'Mochi') {
       // tap the moment the round's pieces are there, then wait for the next round
       const now = await rounds();
       await page.waitForSelector(PIECES, { timeout: 10000 }).catch(() => {});
@@ -161,7 +163,9 @@ for (const title of GAMES) {
       await wait(300);
       continue;
     }
-    const pieces = await page.$$(PIECES);
+    // a solved question of Mochi's waits for "Next"; its speakers aren't answers
+    if (title === 'Mochi' && (await page.$(at('mochi-next')))) { await page.click(at('mochi-next')); await wait(400); continue; }
+    const pieces = await page.$$(title === 'Mochi' ? `${at('mochi-way')}:not([aria-disabled])` : PIECES);
     if (!pieces.length) { await wait(500); continue; }
     await pieces[k % pieces.length].click().catch(() => {});
     k += 1;

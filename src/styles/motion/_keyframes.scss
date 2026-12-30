@@ -182,6 +182,13 @@
   100% { opacity: 1; transform: none; }
 }
 
+// a friend coming up from behind a bush or out of a box (GAME-22g): all of its
+// own height, as its transform-box is its fill-box. What it hides in clips it
+@keyframes luna-rise {
+  0% { transform: translateY(100%); }
+  100% { transform: none; }
+}
+
 // Luna's eyes: a quick blink near the end of each slow loop (DES-15, as on the
 // round 2 Ms. Luna board)
 @keyframes luna-blink {

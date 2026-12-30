@@ -171,6 +171,11 @@ const GAME_CHOICES = {
         target: text(q.choices.find(c => c.kind === 'right').text),
         wrong: q.choices.filter(c => c.kind !== 'right').map(c => text(c.text))
       })),
+  // Mochi's Hide & Seek (GAME-22): a fresh save's first level offers three
+  // places at 1st and 2nd (mochi-play-check says no other is true of the
+  // picture too). At 3rd & 4th it offers nothing of its own: the child taps a
+  // word in the sentence, and mochi-check says only one is a preposition
+  'hide-and-seek': r => (r.spot ? [{ target: text(r.spot.place), wrong: r.places.filter(p => p !== r.spot.place).map(text) }] : []),
   // Comma Train (GAME-13a): a round of 8 sentences; level 1 offers each
   // written three ways, right and with two wrong sets of commas (commas-check
   // says which is right); levels 2 to 4 tap the gaps and offer no choices

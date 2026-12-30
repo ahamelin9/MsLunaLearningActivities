@@ -266,7 +266,11 @@ const PARTS = {
       let t = await g.tracker();
       report(t.line === 'Step 1 of 3' && t.states.join() === 'now,next,next' && t.current === 0, 'fix: the tracker starts at step 1 of 3', t);
       const colour = part => g.page.evaluate(p => getComputedStyle(document.documentElement).getPropertyValue(`--part-${p}`).trim(), part);
-      const drawn = s => g.page.$eval(s, e => getComputedStyle(e).backgroundColor);
+      // once its color has faded in: on a busy machine it was read halfway (2026-12-26)
+      const drawn = s => g.page.$eval(s, async e => {
+        await Promise.all(e.getAnimations().map(a => a.finished.catch(() => {})));
+        return getComputedStyle(e).backgroundColor;
+      });
       const same = (rgb, hex) => rgb === `rgb(${hex.match(/\w\w/g).map(n => parseInt(n, 16)).join(', ')})`;
       const step = n => `${at('bakery-tracker')} li:nth-child(${n})`;
       const tag = () => g.page.$$eval(`${at('bakery-said')} ${at('part-tag')}`, e => e.map(x => x.dataset.part).join());
@@ -278,9 +282,22 @@ const PARTS = {
 
       // the capital
       await g.forget();
+      // watched by the page from before it starts to when it ends: it's over in
+      // two seconds, and a second trip to read it came too late on a busy Mac
+      const watching = g.page.waitForFunction(() => {
+        const q = s => document.querySelectorAll(s);
+        if (q('[data-shot="bakery-round"]')[0].dataset.state !== 'alone') return window.__alone;
+        const was = window.__alone ?? { buttons: 0, hops: 0 };
+        window.__alone = {
+          said: q('[data-shot="bakery-said"]')[0].textContent,
+          buttons: Math.max(was.buttons, q('[data-shot="bakery-belt"] button, [data-shot="bakery-counter"] button').length),
+          hops: Math.max(was.hops, window.__hops.length)
+        };
+        return false;
+      }, { timeout: 20000, polling: 20 }).then(h => h.jsonValue(), () => null);
       await g.build(r.order);
-      report(await g.phase('alone'), 'fix: the capital step\'s line shows alone');
-      const alone = await g.page.evaluate(() => ({ said: document.querySelector('[data-shot="bakery-said"]').textContent, buttons: document.querySelectorAll('[data-shot="bakery-belt"] button, [data-shot="bakery-counter"] button').length, hops: window.__hops.length }));
+      const alone = await watching ?? {};
+      report(Boolean(alone.said), 'fix: the capital step\'s line shows alone');
       report(alone.said === 'Tap the word that needs a capital letter.' && alone.buttons === 0 && alone.hops === 0, 'fix: … nothing can be tapped yet, and nothing hops', alone);
       t = await g.tracker();
       report(t.line === 'Step 2 of 3' && t.states.join() === 'done,now,next', 'fix: the tracker shows step 1 done and step 2 now', t);
@@ -403,7 +420,7 @@ const PARTS = {
       report(order[0] === 'I', 'fix: "I" keeps its capital on the cookie', order);
       await g.build(order);
       const straight = await g.phase('end');
-      report(straight && (await g.hops()).length === 0 && (await g.text('bakery-said')).includes('always a capital letter') && (await g.says()).some(s => s.includes('The word I is always a capital letter')), 'fix: a sentence that starts with "I" goes on to the end mark, and says why', [await g.text('bakery-said'), await g.says()]);
+      report(straight && (await g.hops()).length === 0 && (await g.lines()).some(l => l.includes('always a capital letter')) && (await g.says()).some(s => s.includes('The word I is always a capital letter')), 'fix: a sentence that starts with "I" goes on to the end mark, and says why', [await g.lines(), await g.says()]);
       report((await g.tracker()).states.join() === 'done,done,now', 'fix: … with the capital step done', await g.tracker());
       await g.tapEnd(true);
       report(await g.solved(), 'fix: … and bakes');

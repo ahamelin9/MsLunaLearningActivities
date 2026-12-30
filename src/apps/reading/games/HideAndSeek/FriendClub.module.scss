@@ -1,0 +1,200 @@
+// Mochi's friends (GAME-22g): the button with the newest ones, and the club in
+// the kit's Modal, five to a row as on the look page. Roles and the space
+// scale only; the friends' colours are their own (Mochi.module.scss).
+
+@use 'styles/mixins' as *;
+
+// ---------- the button ----------
+.strip {
+  gap: var(--space-3);
+}
+
+.newest {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.mini {
+  width: var(--space-8);
+}
+
+// ---------- the farm, on the start page ----------
+// one wide button: its sign, the newest friends on the grass, and "See all"
+.farm {
+  @include press(var(--ledge-medium), var(--soil-deep));
+
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, calc(var(--space-16) * 13));
+  padding: var(--space-2) var(--space-4);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--well);
+  color: var(--ink);
+  font-family: var(--font-read);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+}
+
+.sign,
+.see-all {
+  position: relative;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--card);
+  box-shadow: 0 var(--ledge-small) 0 var(--soil-deep);
+  font: var(--text-label);
+}
+
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.how-many {
+  font: var(--text-display-s);
+}
+
+.yard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+}
+
+// every other one stands a little further back
+.stands {
+  width: min(100%, calc(var(--space-12) + var(--space-2)));
+
+  @include bp(narrow) {
+    width: min(100%, var(--space-16));
+  }
+
+  &:nth-child(even) {
+    padding-bottom: var(--space-3);
+  }
+
+  &:nth-child(odd) {
+    padding-top: var(--space-3);
+  }
+}
+
+// someone still to meet, dark enough to show on the grass
+.stands[data-state='waiting'] svg * {
+  fill: var(--illo-mochi-leaf);
+  stroke: var(--illo-mochi-leaf);
+}
+
+// upright, the sign and "See all" go over the friends, who have the whole width
+@include bp(narrow) {
+  .farm {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  .sign {
+    flex-direction: row;
+    justify-self: start;
+    gap: var(--space-3);
+  }
+
+  .yard {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}
+
+// a phone's page is scaled down: fewer, larger
+[data-device='phone'] .yard {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  .stands:nth-child(n + 7) { display: none; }
+}
+
+// ---------- the club ----------
+.panel {
+  --modal-width: calc(var(--space-16) * 14);
+}
+
+.note {
+  margin: 0;
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.club {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp(narrow) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// a phone's bigger words need wider places
+[data-device='phone'] .club {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--well);
+  text-align: center;
+
+  &[data-state='fresh'] {
+    animation: var(--motion-pop);
+  }
+}
+
+.art {
+  position: relative;
+  width: min(72%, calc(var(--space-16) + var(--space-10)));
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  right: calc(var(--space-4) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: var(--text-label-small);
+}
+
+.name {
+  font: var(--text-label);
+  color: var(--ink);
+}
+
+.season {
+  font: var(--text-label-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}

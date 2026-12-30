@@ -159,6 +159,13 @@ export const PER_GAME: Record<string, Partial<Bank>> = {
       { text: 'The whole shop smells like fresh sentences! Thank you, baker.', mood: 'cheer' },
       { text: 'Every sentence came out just right. What a day of baking!', mood: 'happy' }
     ]
+  },
+  // Mochi's Hide & Seek (GAME-22c): the rest of its lines are the game's own (games/HideAndSeek/lines.ts)
+  'hide-and-seek': {
+    finish: [
+      { text: 'You looked high and low, and nothing stayed hidden!', mood: 'cheer' },
+      { text: 'Those small words are not hiding from you anymore!', mood: 'happy' }
+    ]
   }
 };
 

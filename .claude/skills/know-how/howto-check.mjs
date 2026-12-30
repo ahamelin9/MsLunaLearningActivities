@@ -2,7 +2,7 @@
 // How to play, step by step (GAME-18a): between a game's start page and its
 // first round.
 //
-//   node .claude/skills/know-how/howto-check.mjs [port=5199] [--reduced-motion] [only=grade34|build|fix|which]
+//   node .claude/skills/know-how/howto-check.mjs [port=5199] [--reduced-motion] [only=boat|word|comma|build|fix|which|mochi]
 //
 // Needs Vite on the port. From a fresh save, for each game with steps (3rd &
 // 4th's three, and each of Sentence Bakery's three ways to play), it checks:
@@ -36,8 +36,11 @@ import { chromePath } from '../../../scripts/chrome-path.cjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const reduced = process.argv.includes('--reduced-motion');
-// grade34: 3rd & 4th's; build, fix or which: that way of Sentence Bakery's; none: all of them
+// boat, word or comma: that 3rd & 4th game's; build, fix or which: that way of Sentence Bakery's;
+// mochi: Mochi's Hide & Seek's, every level; none: all of them
+const PARTS = ['boat', 'word', 'comma', 'build', 'fix', 'which', 'mochi'];
 const only = process.argv.find(a => a.startsWith('only='))?.slice(5);
+if (only !== undefined && !PARTS.includes(only)) { console.error(`❌ only= takes ${PARTS.join(', ')}`); process.exit(2); }
 const wants = set => !only || only === set;
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -73,8 +76,8 @@ const hook = () =>
 const said = () => page.evaluate(() => [...new Set(window.__said ?? [])]);
 const clearSaid = () => page.evaluate(() => { window.__said = []; });
 
-/** A game's start page from a fresh save; `way`: which of Sentence Bakery's ways to pick there. */
-async function openStart(title, { grade = /3\s*&\s*4|3rd/, way } = {}) {
+/** A game's start page from a fresh save; `way`: which of Sentence Bakery's ways to pick there; `levels`: Mochi's all picked. */
+async function openStart(title, { grade = /3\s*&\s*4|3rd/, way, levels } = {}) {
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'networkidle0' });
@@ -87,6 +90,7 @@ async function openStart(title, { grade = /3\s*&\s*4|3rd/, way } = {}) {
   await page.waitForSelector(at('own-start'));
   await wait(400);
   if (way !== undefined) await (await page.$$(at('bakery-way')))[way].click();
+  if (levels) for (const b of await page.$$(`${at('mochi-level')}[aria-pressed="false"]`)) await b.click();
 }
 
 /** Past the page before the steps (GAME-20), to the first step. */
@@ -128,8 +132,26 @@ const GAMES = [
     part: id,
     content: [['/src/data/bakerySentences.ts', 'BAKERY_SENTENCES']]
   })),
+  // Mochi's: a step for each level picked. Every grade has all five since
+  // 2026-12-29, with the same steps, so one grade covers them; that a level
+  // left out has no step is mochi-play-check's
+  {
+    title: 'Mochi',
+    name: 'Mochi\'s Hide & Seek, every level',
+    at: { levels: true },
+    go: 'mochi-go',
+    module: '/src/apps/reading/games/HideAndSeek/MochiHowTo.tsx',
+    key: 'MOCHI_HOW_TO',
+    part: 'mochi',
+    content: [
+      ['/src/data/hideAndSeek.ts', 'GRADE2_SENTENCES'],
+      ['/src/data/hideAndSeek.ts', 'GRADE34_SENTENCES'],
+      ['/src/data/hideAndSeek.ts', 'HERE_SENTENCES']
+    ]
+  },
   {
     title: 'Boat Race',
+    only: 'boat',
     go: 'race-go',
     module: '/src/apps/reading/games/BoatRace/RaceHowTo.tsx',
     key: 'RACE_HOW_TO',
@@ -140,6 +162,7 @@ const GAMES = [
   },
   {
     title: 'Word Quest',
+    only: 'word',
     go: 'quest-go',
     module: '/src/apps/reading/games/WordQuest/QuestHowTo.tsx',
     key: 'QUEST_HOW_TO',
@@ -147,20 +170,22 @@ const GAMES = [
   },
   {
     title: 'Comma Train',
+    only: 'comma',
     go: 'train-go',
     module: '/src/apps/reading/games/CommaTrain/TrainHowTo.tsx',
     key: 'TRAIN_HOW_TO',
     content: [['/src/data/grade34/commas.ts', 'LISTS']]
   }
-].filter(g => wants(g.part ?? 'grade34'));
+].filter(g => wants(g.only ?? g.part));
 
 for (const game of GAMES) {
-  if (game.part) console.log(`\nSentence Bakery, ${game.part}:`);
+  if (game.part) console.log(`\n${game.name ?? `Sentence Bakery, ${game.part}`}:`);
   await openStart(game.title, game.at);
-  const steps = await page.evaluate(async (m, k, part) => {
+  const steps = await page.evaluate(async (m, k, part, every) => {
     const all = (await import(m))[k];
-    return (part ? all[part] : all).map(s => ({ id: s.id, line: s.line }));
-  }, game.module, game.key, game.part);
+    const own = every || !part ? all : all[part];
+    return own.map(s => ({ id: s.id, line: s.line }));
+  }, game.module, game.key, game.part, game.at?.levels);
   // the game's own questions and answers, to hold the steps' words out of:
   // every string in every passage of every level, whatever its field
   const own = await page.evaluate(async sources => {
@@ -270,7 +295,7 @@ for (const game of GAMES) {
 // river draws (the boat's data-at, the spaces' data-kind, an opened box's
 // data-prize, the chip's holds), against the rules read from race.ts; and
 // each line against the power-up key's (GAME-17), so the two can't disagree.
-if (wants('grade34')) {
+if (wants('boat')) {
   await openStart('Boat Race');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/BoatRace/RaceHowTo.tsx')).RACE_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -405,7 +430,7 @@ if (wants('grade34')) {
 // The explorer's walk and the landmark as the map draws them (data-at), the
 // stars' bands against quest.ts's tripStars, and the three lines against the
 // power-up key's (GAME-17).
-if (wants('grade34')) {
+if (wants('word')) {
   await openStart('Word Quest');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/WordQuest/QuestHowTo.tsx')).QUEST_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -481,7 +506,7 @@ if (wants('grade34')) {
 // commas a tap at a time to the right ones, the tickets and the new car
 // against rounds.ts's ticketsFor and cars.ts's TICKETS_PER_CAR, and the two
 // lines against the power-up key's (GAME-17).
-if (wants('grade34')) {
+if (wants('comma')) {
   await openStart('Comma Train');
   const steps = await page.evaluate(async () => (await import('/src/apps/reading/games/CommaTrain/TrainHowTo.tsx')).TRAIN_HOW_TO.map(s => ({ id: s.id, line: s.line })));
   const rules = await page.evaluate(async () => {
@@ -573,7 +598,7 @@ if (wants('grade34')) {
 
 // ── Sentence Bakery's (GAME-23g) ──────────────────────────────────────────
 // Each step watched through a loop, against the game's own rules.
-if (only !== 'grade34') {
+if (['build', 'fix', 'which'].some(wants)) {
   const rules = await page.evaluate(async m => {
     const { DEMO } = await import(m);
     const { MISWRITTEN } = await import('/src/apps/reading/games/SentenceBakery/rounds.ts');

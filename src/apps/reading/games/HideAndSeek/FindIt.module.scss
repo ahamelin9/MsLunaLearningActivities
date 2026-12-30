@@ -1,0 +1,27 @@
+// Levels 3 and 4 (GAME-22d, GAME-22e): a sentence of word tiles. Kit answers,
+// roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-5) var(--space-3);
+
+  @include bp(short) {
+    gap: var(--space-4) var(--space-3);
+  }
+}
+
+// found, its name goes under it: tall enough for both from the start
+.word {
+  flex: none;
+
+  // two rows of them under level 4's steps
+  @include bp(short) {
+    min-height: calc(var(--space-16) + var(--space-4));
+    padding: var(--space-1) var(--space-4);
+  }
+}

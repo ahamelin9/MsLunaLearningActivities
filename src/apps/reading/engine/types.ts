@@ -174,6 +174,7 @@ export type GameShape =
   | 'boat'
   | 'train'
   | 'bakery'
+  | 'mochi'
   | 'lesson';
 
 export type SkillArea = 'phonics' | 'letters' | 'vocabulary' | 'reading' | 'listening';

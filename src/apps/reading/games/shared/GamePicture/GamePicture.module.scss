@@ -49,6 +49,22 @@
   stroke: var(--illo-tile-toffee);
 }
 
+// Mochi, in the kitten's own colours
+.tabby {
+  fill: var(--illo-mochi-gray);
+  stroke: var(--illo-mochi-gray-edge);
+}
+
+.tabby-paw {
+  fill: var(--illo-shine);
+  stroke: var(--illo-mochi-gray-edge);
+}
+
+.stripe {
+  fill: none;
+  stroke: var(--illo-mochi-gray-stripe);
+}
+
 .leaf {
   fill: var(--illo-tile-sage);
   stroke: var(--illo-tile-olive);

@@ -9,7 +9,7 @@
 // app has two kinds of lock: each skill's lessons open one at a time
 // (`lessonStates`), and a game's levels or worlds open as each is finished
 // (`gameLevels`: Word Quest's worlds); Sentence Bakery's case shows every treat
-// (GAME-23f), and Comma Train's class train shows every
+// (GAME-23f), Mochi's club every friend (GAME-22g), and Comma Train's class train shows every
 // car (GAME-13c). It checks:
 //   - the rule, read through Vite, at every grade with a few lessons done:
 //     on, no lesson is locked; each one locked off is open on; done and up
@@ -110,7 +110,8 @@ const SAVE = {
   gameSetups: {
     'word-quest': { world: 1, stars: [3, 1, 0, 0, 0, 0, 0, 0] },
     'comma-train': { level: 2, lastComma: 'needed', tickets: 4, cars: ['teddy', 'books'] },
-    'sentence-bakery': { way: 'fix', length: 'short', size: 20, inCase: { 'chocolate-chip': 1, 'pink-sugar-swirl': 1, 'birthday-cake': 1, 'lemon-cloud': 2 } }
+    'sentence-bakery': { way: 'fix', length: 'short', size: 20, inCase: { 'chocolate-chip': 1, 'pink-sugar-swirl': 1, 'birthday-cake': 1, 'lemon-cloud': 2 } },
+    'hide-and-seek': { picks: {}, club: { waffles: 2, clover: 1 } }
   }
 };
 // on top of the app's own empty save, so the first write adds no keys of its own
@@ -198,6 +199,16 @@ const bakeryCase = async () => {
   await page.keyboard.press('Escape');
   return { count, baked, all };
 };
+/** Mochi's friends' club, from its start page at 1st grade: the button's count, and who's met (GAME-22g). */
+const mochiClub = async () => {
+  await startScreen('Mochi', 'grade1');
+  const count = await page.$eval(at('mochi-club'), el => el.textContent.match(/\d+ of \d+/)?.[0]);
+  await page.click(at('mochi-club'));
+  await page.waitForSelector(at('mochi-club-panel'));
+  const met = await page.$$eval(`${at('club-friend')}[data-met]`, els => els.length);
+  await page.keyboard.press('Escape');
+  return { count, met };
+};
 /** The library's tin: "N of 18". */
 const tin = () => page.$eval(at('hub-tin'), el => el.textContent.match(/(\d+) of (\d+)/)?.[0]);
 /** The Squishy Shelf, from the library: its count, the kinds shown found, those with all 3 colours, and Pearl Moon. */
@@ -263,6 +274,8 @@ const trainOff = await classTrain();
 ok('off: Comma Train\'s class train has the 3 cars the save has, level 2 picked', trainOff.count === '3 of 16' && trainOff.on === 3 && trainOff.level === 2, JSON.stringify(trainOff));
 const caseOff = await bakeryCase();
 ok('off: Sentence Bakery\'s case has the 4 treats the save has', same(caseOff, { count: '4 of 36', baked: 4, all: 36 }), JSON.stringify(caseOff));
+const clubOff = await mochiClub();
+ok('off: Mochi\'s club has the 2 friends the save has', same(clubOff, { count: '2 of 20', met: 2 }), JSON.stringify(clubOff));
 await backToK();
 
 // ---- on, from the Teacher's corner
@@ -311,6 +324,8 @@ const trainOn = await classTrain();
 ok('on: Comma Train\'s class train has all 16 cars, and level 2 is still the one picked', trainOn.count === '16 of 16' && trainOn.on === 16 && trainOn.level === 2, JSON.stringify(trainOn));
 const caseOn = await bakeryCase();
 ok('on: Sentence Bakery\'s case has all 36 treats', same(caseOn, { count: '36 of 36', baked: 36, all: 36 }), JSON.stringify(caseOn));
+const clubOn = await mochiClub();
+ok('on: Mochi\'s club has all 20 friends', same(clubOn, { count: '20 of 20', met: 20 }), JSON.stringify(clubOn));
 await backToK();
 
 // ---- the save, while it's on
@@ -358,6 +373,8 @@ const trainAfter = await classTrain();
 ok('off again: Comma Train\'s class train is back to its 3 cars', same(trainAfter, trainOff), JSON.stringify(trainAfter));
 const caseAfter = await bakeryCase();
 ok('off again: Sentence Bakery\'s case is back to its 4 treats', same(caseAfter, caseOff), JSON.stringify(caseAfter));
+const clubAfter = await mochiClub();
+ok('off again: Mochi\'s club is back to its 2', same(clubAfter, clubOff), JSON.stringify(clubAfter));
 await backToK();
 
 // ---- the save: only what was played changed it, never the switch

@@ -9,7 +9,8 @@
 // which grades it's for (`grades`, engine/types.ts). It checks:
 //   - the data, read through Vite: every game has `grades`, only known grade
 //     ids, and none is for both a K–2 grade and 3rd & 4th; the 8 K–2 games
-//     are for Kindergarten, 1st and 2nd; 3rd & 4th has no lessons; gamesFor
+//     are for Kindergarten, 1st and 2nd; Mochi's Hide & Seek alone is for 1st,
+//     2nd and 3rd & 4th (Alex, 2026-12-25); 3rd & 4th has no lessons; gamesFor
 //     and "Another game" (surprisePick, many tries) give only a grade's own
 //     games, never the one just played, and nothing where there's none;
 //   - a self-test plants a game for both kinds of grade, one with no grades
@@ -42,6 +43,9 @@ const K2 = ['kindergarten', 'grade1', 'grade2'];
 const G34 = 'grade34';
 const K2_GAMES = ['letter-hunt', 'bubble-sounds', 'feed-luna', 'memory-match', 'sentence-bakery', 'whats-missing', 'treasure-read', 'story-time'];
 
+/** Both kinds of grade have these, with levels of their own for each: the teacher's pick, Alex's grades (GAME-22). */
+const SHARED = { 'hide-and-seek': ['grade1', 'grade2', G34] };
+
 /** Every broken grade rule in a list of games, as lines. */
 function gradeProblems(games, gradeIds) {
   const problems = [];
@@ -49,7 +53,9 @@ function gradeProblems(games, gradeIds) {
     if (!Array.isArray(g.grades) || g.grades.length === 0) { problems.push(`${g.id}: no grades`); continue; }
     const unknown = g.grades.filter(id => !gradeIds.includes(id));
     if (unknown.length) problems.push(`${g.id}: unknown grade ${unknown.join(', ')}`);
-    if (g.grades.includes(G34) && g.grades.some(id => K2.includes(id))) problems.push(`${g.id}: for 3rd & 4th and for K–2 (${g.grades.join(', ')})`);
+    if (SHARED[g.id]) {
+      if (JSON.stringify([...g.grades].sort()) !== JSON.stringify([...SHARED[g.id]].sort())) problems.push(`${g.id}: for ${g.grades.join(', ')}, not ${SHARED[g.id].join(', ')}`);
+    } else if (g.grades.includes(G34) && g.grades.some(id => K2.includes(id))) problems.push(`${g.id}: for 3rd & 4th and for K–2 (${g.grades.join(', ')})`);
   }
   return problems;
 }
@@ -109,17 +115,18 @@ const planted = [
   { id: 'planted-both', grades: ['kindergarten', G34] },
   { id: 'planted-none', grades: [] },
   { id: 'planted-missing' },
-  { id: 'planted-unknown', grades: ['grade5'] }
+  { id: 'planted-unknown', grades: ['grade5'] },
+  { id: 'hide-and-seek', grades: ['kindergarten', 'grade1', G34] }
 ];
 const caught = planted.filter(g => gradeProblems([g], gradeIds).length === 1);
-ok('self-test: a game for K–2 and 3rd & 4th, one with no grades, one missing them and one with an unknown grade are each caught',
+ok('self-test: a game for K–2 and 3rd & 4th, one with no grades, one missing them, one with an unknown grade and Mochi\'s at the wrong ones are each caught',
   caught.length === planted.length, `${caught.length} of ${planted.length}`);
 
 ok('the grades are Kindergarten, 1st, 2nd and "3rd & 4th" (one choice)',
   JSON.stringify(gradeIds) === JSON.stringify([...K2, G34]) && data.grades.find(g => g.id === G34)?.title === '3rd & 4th',
   data.grades.map(g => `${g.id}=${g.title}`).join(', '));
 const problems = gradeProblems(data.games, gradeIds);
-ok(`all ${data.games.length} games say their grades, and none is for both K–2 and 3rd & 4th`, problems.length === 0, problems.join('; '));
+ok(`all ${data.games.length} games say their grades, and none but Mochi's is for both K–2 and 3rd & 4th`, problems.length === 0, problems.join('; '));
 const k2Wrong = K2_GAMES.filter(id => {
   const g = data.games.find(x => x.id === id);
   return !g || JSON.stringify([...(g.grades ?? [])].sort()) !== JSON.stringify([...K2].sort());

@@ -3,9 +3,11 @@
 // portrait iPads, with Library and Again as icons there.
 //
 //   node .claude/skills/know-how/header-title-check.mjs [port=5199] [grade=0|1|2]
-//        [sizes=ipad|…] [shots=<dir>]
+//        [sizes=ipad|…] [games=Mochi,Boat…] [shots=<dir>]
 //
-// grade= and sizes= check fewer (every grade and the four iPads by default);
+// grade=, sizes= and games= check fewer (every grade, the four iPads and
+// every game by default; a game by its folder, HideAndSeek, as check.mjs
+// passes the ones that changed);
 // shots= also saves each game's header as <dir>/<W>x<H>-<grade>-<n>.png, for a
 // review sheet.
 //
@@ -21,8 +23,8 @@
 // words, or either one losing its name; at 1180×820 and 1024×768 on Library
 // or Again losing their words. A name cut at 1024 or 1180 is listed, not
 // failed: DES-35 doesn't cover the landscape iPads.
-// About 7 minutes for all 96 games, one page at a time: four pages at once,
-// beside two layout audits, timed out.
+// Each size runs in a browser of its own, side by side (OPS-26): one page at a
+// time, all 96 games took 7 to 10 minutes, and every game added more.
 
 import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
@@ -43,11 +45,20 @@ const shotsDir = args.find(a => a.startsWith('shots='))?.slice('shots='.length);
 if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 const PORTRAIT = new Set([744, 820]);
 
-const browser = await puppeteer.launch({
+const launch = () => puppeteer.launch({
   executablePath: chromePath(),
   headless: true,
   args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required']
 });
+const onlyGames = args.find(a => a.startsWith('games='))?.slice('games='.length).split(',').filter(Boolean);
+if (onlyGames && !onlyGames.length) { console.error('❌ games= names no game'); process.exit(2); }
+
+/** The names on a grade's shelf, in order, and which are to be checked: a folder's game is the one its module exports. */
+const shelfAt = (page, grade) => page.evaluate(async (g, only) => {
+  const { gamesFor } = await import('/src/apps/reading/games/index.ts');
+  const wanted = only && new Set((await Promise.all(only.map(async f => Object.values(await import(`/src/apps/reading/games/${f}/${f}.tsx`))))).flat().map(v => v?.id).filter(Boolean));
+  return gamesFor(g).map(game => ({ id: game.id, title: game.title, wanted: !wanted || wanted.has(game.id) }));
+}, grade, onlyGames ?? null);
 
 /** In the page: the header's title and its Library and Again buttons. */
 function readHeader() {
@@ -72,7 +83,7 @@ function readHeader() {
 }
 
 /** A page at a size, from a save at a grade (kept across reloads). */
-async function open(size, grade) {
+async function open(browser, size, grade) {
   const page = await browser.newPage();
   await page.setViewport(viewportFor(size));
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
@@ -108,15 +119,17 @@ const failures = [];
 const listed = [];
 let steps = 0;
 
-for (const size of sizesFrom(args)) {
+/** Every grade's games at one size, in a browser of its own. */
+async function checkSize(size) {
+  const browser = await launch();
   const portrait = PORTRAIT.has(size.width);
   for (const grade of GRADES) {
-    const page = await open(size, grade);
-    let count = 1;
-    for (let i = 0; i < count; i++) {
+    const page = await open(browser, size, grade);
+    const shelf = await shelfAt(page, grade);
+    for (let i = 0; i < shelf.length; i++) {
+      if (!shelf[i].wanted) continue;
       const r = await visit(page, i, shotsDir && `${shotsDir}/${size.width}x${size.height}-${grade}-${i + 1}.png`);
-      count = r.count;
-      if (!r.read) continue;
+      if (r.count !== shelf.length || !r.read) { failures.push(`${size.width}×${size.height} ${grade}: the shelf shows ${r.count} games, not ${shelf.length}`); break; }
       const { title, cut, over, library, again } = r.read;
       const where = `${size.width}×${size.height} ${grade} "${title}"`;
       steps += 1;
@@ -130,9 +143,11 @@ for (const size of sizesFrom(args)) {
     }
     await page.close();
   }
+  await browser.close();
 }
-
-await browser.close();
+await Promise.all(sizesFrom(args).map(checkSize));
+// looking at nothing is a pass only when the games asked for are all 3rd & 4th's
+if (!steps && !failures.length && !onlyGames) failures.push('no game header was read');
 for (const l of listed) console.log(`ℹ️  ${l} (a landscape iPad: listed, not failed)`);
 for (const f of failures) console.log(`❌ ${f}`);
 console.log(failures.length

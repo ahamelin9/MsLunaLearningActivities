@@ -46,7 +46,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { sizesFrom, viewportFor } from '../../../scripts/ui/sizes.mjs';
-import { allLessonCards, lessonCard, lessonCount } from './library.mjs';
+import { allLessonCards, lessonCard, lessonCount, startGame } from './library.mjs';
 
 // DES-32: `sizes=phone` (or `ipad,phone,big`, …) from scripts/ui/sizes.mjs;
 // the four iPads without it. A phone turned sideways may scroll (its scrolling
@@ -230,6 +230,8 @@ async function auditSize(size) {
       '--disable-renderer-backgrounding'
     ]
   });
+  // a crash in one size would leave the others' browsers running (2026-12-26)
+  process.on('exit', () => browser.process()?.kill());
   const page = await browser.newPage();
   await page.setViewport(viewportFor(size));
   // the macOS voice stays quiet if a line ever falls back to it
@@ -244,8 +246,7 @@ async function auditSize(size) {
     await page.waitForSelector(go);
     await wait(900);
     const screens = [await page.evaluate(audit, { screen: `${unfinished}, start`, midRound: true, must: go })];
-    await page.click(go);
-    await page.waitForSelector(at('shell-play'));
+    await startGame(page); // past how to play, which comes first
     await wait(1200);
     screens.push(await page.evaluate(audit, { screen: `${unfinished}, round 1`, midRound: true, mayScroll }));
     await browser.close();

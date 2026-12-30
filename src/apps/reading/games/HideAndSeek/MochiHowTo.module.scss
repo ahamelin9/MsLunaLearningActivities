@@ -1,0 +1,102 @@
+// Mochi's Hide & Seek's how-to steps (GAME-22h): the round's own pieces, a
+// little smaller, filling the steps' stage. Roles and the space scale only;
+// the motion is the shared pop and bake.
+
+@use 'styles/mixins' as *;
+
+.what,
+.find,
+.look {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.look {
+  flex-direction: row;
+
+  @include bp(narrow) {
+    flex-direction: column;
+  }
+}
+
+.scene {
+  flex: none;
+  display: block;
+  width: calc(var(--space-16) * 5);
+  border-radius: var(--radius-card);
+
+  @include bp(short) {
+    width: calc(var(--space-16) * 4);
+  }
+}
+
+.sentence {
+  margin: 0;
+  font: var(--text-answer-word);
+  text-align: center;
+}
+
+.ways {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--target-gap);
+  width: min(100%, calc(var(--space-16) * 11));
+}
+
+.picture {
+  padding: var(--space-2);
+
+  > :last-child {
+    width: 100%;
+  }
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-tile);
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-3);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap);
+}
+
+// ---------- the paw prints and the friends ----------
+.hiding {
+  width: calc(var(--space-16) * 2.75);
+  border-radius: var(--radius-card);
+}
+
+.name {
+  font: var(--text-display-m);
+}
+
+.club {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: min(100%, calc(var(--space-16) * 12));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

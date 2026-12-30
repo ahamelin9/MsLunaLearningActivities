@@ -80,6 +80,28 @@ export default function ChoiceKit() {
           </Specimen>
         ))}
       </Specimens>
+      <Specimens title="mark: a cross or a check on its corner, for one that stays (GAME-22c)">
+        <Specimen label="wrong">
+          <Choice kind="phrase" state="wrong" mark data-shot="kit-choice-mark-wrong">Under the bed</Choice>
+        </Specimen>
+        <Specimen label="right">
+          <Choice kind="phrase" state="right" mark data-shot="kit-choice-mark-right">On the bed</Choice>
+        </Specimen>
+        <Specimen label="idle: none">
+          <Choice kind="phrase" mark data-shot="kit-choice-mark-idle">By the bed</Choice>
+        </Specimen>
+      </Specimens>
+      <Specimens title="found: a part of the answer, in its part's colour (GAME-22d)">
+        <Specimen label="blue">
+          <Choice kind="word" state="found" colour="blue" caption="preposition" data-shot="kit-choice-found-blue">behind</Choice>
+        </Specimen>
+        <Specimen label="soft">
+          <Choice kind="word" state="found" colour="soft" data-shot="kit-choice-found-soft">the</Choice>
+        </Specimen>
+        <Specimen label="purple">
+          <Choice kind="word" state="found" colour="purple" caption="object" data-shot="kit-choice-found-purple">barn</Choice>
+        </Specimen>
+      </Specimens>
       <TryIt />
     </>
   );

@@ -1,0 +1,69 @@
+// Mochi's, the things' and the friends' colours (GAME-22c), by name: each ink
+// as a fill and as a line, for pen.ts, from the illustration palette. The same
+// in light and dark, like every drawn thing; the two rooms have a day and an
+// evening, and a friend not met yet is a plain shape.
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// a scene fills its frame, whatever its corners are
+.scene {
+  border-radius: inherit;
+}
+
+// quoted: some are CSS colours' names too (red, teal), and Sass warns about those
+$inks:
+  'eye', 'cocoa', 'panda', 'barn-edge', 'maple-edge', 'slate-edge', 'bark-edge', 'barn', 'acorn-edge', 'ash-edge', 'iron',
+  'plum-brown', 'leaf-edge', 'clay-edge', 'amber-edge', 'wood-edge', 'wicker-edge', 'stone-edge', 'mouse-edge',
+  'gray', 'gray-edge', 'gray-stripe', 'rose-edge', 'iron-light', 'beak-edge', 'nose', 'ear-brown', 'blush-edge', 'lilac-edge', 'bark', 'wagon', 'maple',
+  'honey-edge', 'sky-edge', 'teal-edge', 'pink-nose', 'coat-edge', 'acorn', 'clay', 'balloon-knot', 'amber', 'scarf',
+  'snow-edge', 'wood', 'cream-edge', 'cheek', 'leaf', 'ash', 'patch', 'beak', 'wood-light', 'frog', 'balloon', 'blush',
+  'mouse', 'stone', 'honey', 'leaf-light', 'lilac', 'teal', 'teal-light', 'sky', 'puppy', 'iron-pale', 'card-light', 'ear',
+  'butter', 'sand', 'sky-light', 'lilac-light', 'piglet-light', 'frog-light', 'butter-light', 'cream';
+
+@each $ink in $inks {
+  .fill-#{$ink} { fill: var(--illo-mochi-#{$ink}); }
+  .line-#{$ink} { stroke: var(--illo-mochi-#{$ink}); }
+}
+
+// the two every drawing shares
+.fill-line { fill: var(--illo-line); }
+.line-line { stroke: var(--illo-line); }
+.fill-shine { fill: var(--illo-shine); }
+.line-shine { stroke: var(--illo-shine); }
+
+// ---------- the two rooms ----------
+$rooms: wall, floor, board, sky, sun, cloud, hill, grass;
+
+@each $part in $rooms {
+  .fill-room-#{$part} { fill: var(--illo-mochi-room-#{$part}); }
+}
+
+.line-room-wall-2 { stroke: var(--illo-mochi-room-wall-2); }
+.line-room-floor-2 { stroke: var(--illo-mochi-room-floor-2); }
+.line-room-hill { stroke: var(--illo-mochi-room-hill); }
+
+// ---------- a friend coming out of where it hid ----------
+// up from behind the bush or out of the box
+.rise {
+  transform-box: fill-box;
+  animation: var(--motion-rise);
+}
+
+// or out through the tent's opening, growing as it comes
+.step-out {
+  transform-box: fill-box;
+  transform-origin: 50% 40%;
+  animation: var(--motion-bake);
+  animation-delay: var(--dur-emphasis);
+}
+
+// ---------- a friend not met yet ----------
+.gone * {
+  fill: var(--illo-mochi-gone);
+  stroke: var(--illo-mochi-gone);
+  opacity: 1;
+}

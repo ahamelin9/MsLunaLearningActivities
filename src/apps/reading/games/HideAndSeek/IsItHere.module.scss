@@ -1,0 +1,28 @@
+// Level 5 (GAME-22f): a sentence with one word boxed, over two wide answers.
+// Kit answers, roles and the space scale only.
+
+.sentence {
+  margin: 0 0 var(--space-5);
+  font: var(--text-answer-word);
+  text-align: center;
+  text-wrap: balance;
+}
+
+// the rest of the preposition's phrase, once it's solved
+.phrase {
+  text-decoration: underline;
+  text-decoration-color: var(--part-capital-edge);
+  text-decoration-thickness: var(--border-thick);
+  text-underline-offset: var(--space-1);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--target-gap);
+  width: min(100%, calc(var(--space-16) * 11));
+}
+
+.answer {
+  width: 100%;
+}

@@ -16,6 +16,7 @@
   --choice-motion: none;
 
   @include press(var(--ledge-large), var(--choice-edge));
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -78,6 +79,28 @@
   justify-content: center;
 }
 
+// how it went, on its corner (GAME-22c): it hangs over the edge, so it never
+// covers the answer
+.mark {
+  position: absolute;
+  z-index: var(--z-raised);
+  top: calc(var(--space-3) * -1);
+  right: calc(var(--space-2) * -1);
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-chip);
+  background: var(--try-again-edge);
+  color: var(--card);
+  animation: var(--motion-pop);
+
+  .root[data-state~='right'] & {
+    background: var(--right-soft);
+    color: var(--right-text);
+  }
+}
+
 // ── states ─────────────────────────────────────────────────────────────────
 .root[data-state~='wrong'] {
   --choice-bg: var(--try-again-soft);
@@ -110,6 +133,32 @@
   --choice-border: var(--accent-edge);
   --choice-border-style: dashed;
   --choice-edge: var(--accent-edge);
+}
+
+// a part of the answer, found (GAME-22d): in its part's colour, where it was
+.root[data-state~='found'] {
+  --choice-bg: var(--accent-soft);
+  --choice-border: var(--accent-edge);
+
+  cursor: default;
+
+  &,
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+
+  &[data-colour='blue'] {
+    --choice-bg: var(--part-capital);
+    --choice-border: var(--part-capital-edge);
+    --choice-motion: var(--motion-pop);
+  }
+
+  &[data-colour='purple'] {
+    --choice-bg: var(--part-spaces);
+    --choice-border: var(--part-spaces-edge);
+    --choice-motion: var(--motion-pop);
+  }
 }
 
 .root[data-state~='faded'],

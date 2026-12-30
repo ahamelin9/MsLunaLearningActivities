@@ -1,0 +1,187 @@
+// The frame every question is asked in (GAME-22c): the level and the paw
+// prints, what to do, the question, and how it went. Roles and the space scale
+// only; the preposition and its object borrow the bakery's part colours, blue
+// and purple, which keep clear of right and wrong.
+
+@use 'styles/mixins' as *;
+
+.frame {
+  height: 100%;
+  max-width: calc(var(--space-16) * 16);
+  justify-content: flex-start;
+  gap: var(--space-4);
+  font-family: var(--font-read);
+  color: var(--ink);
+
+  @include bp(short) {
+    gap: var(--space-3);
+  }
+}
+
+.head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-5);
+}
+
+.level {
+  font: var(--text-label);
+}
+
+.asks {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.ask {
+  text-wrap: balance;
+}
+
+.how {
+  display: block;
+  font: var(--text-label);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.hear {
+  flex: none;
+  white-space: nowrap;
+}
+
+// the question takes what's left, and is the box its pictures size themselves
+// by (cqh in WhereIsMochi.module.scss), so they never reach over what's above
+.question {
+  container-type: size;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+// how it went, and on to the next: always this tall
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  width: 100%;
+  min-height: calc(var(--space-16) + var(--space-3));
+
+  @include bp(narrow) {
+    flex-direction: column;
+    min-height: calc(var(--space-16) * 2 + var(--space-10));
+  }
+}
+
+.said {
+  min-width: 0;
+}
+
+// ---------- the preposition, and its object ----------
+.mark {
+  padding: 0 0.18em;
+  // its own ink, on a solved answer's green too
+  color: var(--ink);
+  border-radius: var(--radius-tag);
+
+  &[data-part='prep'] {
+    background: var(--part-capital);
+    box-shadow: inset 0 calc(var(--ledge-small) * -1) 0 var(--part-capital-edge);
+  }
+
+  &[data-part='object'] {
+    background: var(--part-spaces);
+    box-shadow: inset 0 calc(var(--ledge-small) * -1) 0 var(--part-spaces-edge);
+  }
+}
+
+// the word being asked about, boxed, before anyone says what it is
+.mark[data-part='asked'] {
+  padding: 0 0.3em;
+  outline: var(--border-thick) solid var(--action);
+  background: var(--accent-soft);
+}
+
+// ---------- a friend (GAME-22g) ----------
+// where someone hides is a button, so it stands on a ledge as one
+.someone {
+  @include press(var(--ledge-large), var(--accent-edge));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font: var(--text-read);
+  font-family: var(--font-read);
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.hideout {
+  width: calc(var(--space-16) + var(--space-4));
+  animation: var(--motion-sway);
+}
+
+.met {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin: 0;
+  font: var(--text-read);
+
+  @include bp(narrow) {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+}
+
+// where they hid, large: as tall as the question's room, less its words on an
+// upright screen. It's drawn 7 wide to 7.8 high
+.friend {
+  flex: none;
+  width: calc(100cqh * 0.897);
+  max-width: calc(var(--space-16) * 6);
+  border-radius: var(--radius-card);
+
+  @include bp(narrow) {
+    width: calc((100cqh - var(--space-16) * 2) * 0.897);
+  }
+}
+
+// who it is shows once they're out
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  animation: var(--motion-roll-in-words);
+
+  @include bp(narrow) {
+    align-items: center;
+  }
+}
+
+.name {
+  font: var(--text-display-l);
+}

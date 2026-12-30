@@ -66,7 +66,10 @@ export async function bakeryPage(browser, port, report, { grade = 'kindergarten'
       };
       window.__pies = [];
       window.__hops = [];
+      window.__lines = [];
       setInterval(() => {
+        const line = document.querySelector('[data-shot="bakery-said"]')?.textContent.trim();
+        if (line && line !== window.__lines.at(-1)) window.__lines.push(line);
         const pie = document.querySelector('[data-shot="countdown-pie"]')?.getAttribute('aria-label').match(/\d+/)?.[0];
         if (pie) window.__pies.push(Number(pie));
         const hops = [...document.querySelectorAll('[data-shot="bakery-belt"] [data-cookie]')].flatMap((c, i) => (c.dataset.state === 'hop' ? [i] : []));
@@ -220,9 +223,11 @@ export async function bakeryPage(browser, port, report, { grade = 'kindergarten'
     forgetPie: () => page.evaluate(() => { window.__pies = []; }),
     glides: () => page.evaluate(() => window.__glides),
     hops: () => page.evaluate(() => window.__hops.slice()),
+    /** Every line the round has shown, some for only a moment. */
+    lines: () => page.evaluate(() => window.__lines.slice()),
     /** The three steps along the top of Build & fix: each one's state, and the line over them. */
     tracker: () => page.evaluate(() => ({
-      line: document.querySelector('[data-shot="bakery-step"]')?.textContent,
+      line: document.querySelector('[data-shot="bakery-tracker-line"]')?.textContent,
       states: [...document.querySelectorAll('[data-shot="bakery-tracker"] li')].map(l => l.dataset.state),
       current: [...document.querySelectorAll('[data-shot="bakery-tracker"] li')].findIndex(l => l.getAttribute('aria-current') === 'step')
     })),

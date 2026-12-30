@@ -9,7 +9,7 @@
 //
 //   npm run voice:audit
 
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,15 +20,11 @@ const root = resolve(here, '../..');
 const tmp = join(root, '.voice-tmp');
 const esbuild = join(root, 'node_modules/.bin/esbuild');
 
-// The lines are shared out: one after another they took over 5 minutes, nearly
-// all of it waiting for a line to end. The first process bundles the app, then
-// starts PARTS for each speed (`--speed=slow --part=0 --seed=…`), and each plays
-// every PARTS-th line. Rounds are dealt at random, so they all deal from one
-// seed, and the first process fails if any two made different lists.
-const PARTS = 4;
+// Each speed runs in a process of its own (`--speed=slow --seed=…`), started by
+// the first, which bundles the app. Rounds are dealt at random, so they all deal
+// from one seed, and the first process fails if any made a different list.
 const given = name => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const onlySpeed = given('speed');
-const onlyPart = Number(given('part') ?? 0);
 const seed = Number(given('seed') ?? Date.now() % 1e9);
 {
   let a = seed;
@@ -67,6 +63,8 @@ export { SHELF_LINES, SQUISHY_KINDS } from '../src/apps/reading/engine/squishies
 export { SENTENCES as WORD_QUEST_SENTENCES } from '../src/data/grade34/kindsOfWords';
 export { BAKERY_SENTENCES } from '../src/data/bakerySentences';
 export * as BAKERY_LINES from '../src/apps/reading/games/SentenceBakery/lines';
+export { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, sentenceOf } from '../src/data/hideAndSeek';
+export * as HIDE_LINES from '../src/apps/reading/games/HideAndSeek/lines';
 TS`]);
 if (!onlySpeed) bundle(ENTRY, '_audit-entry.mjs');
 
@@ -94,6 +92,34 @@ globalThis.fetch = async url => {
   return { ok: true, status: 200, json: async () => JSON.parse(buf.toString('utf8')),
            arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) };
 };
+
+// Nothing here is heard, so nothing needs waiting for: a timer runs as soon as
+// everything before it has settled, in the order the app would see (OPS-26).
+// The clock jumps to each timer's time, so a pause costs nothing, and the
+// app's own Date.now() reads that clock.
+{
+  let now = Date.now();
+  let ids = 0;
+  let running = false;
+  const timers = new Map();
+  const step = () => {
+    let first;
+    for (const t of timers.values()) if (!first || t.at < first.at) first = t;
+    if (!first) { running = false; return; }
+    timers.delete(first.id);
+    now = Math.max(now, first.at);
+    first.fn();
+    setImmediate(step);
+  };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    const id = (ids += 1);
+    timers.set(id, { id, at: now + Math.max(0, ms), fn });
+    if (!running) { running = true; setImmediate(step); }
+    return id;
+  };
+  globalThis.clearTimeout = id => { timers.delete(id); };
+  Date.now = () => now;
+}
 
 const mod = await import(`${join(tmp, '_audit-entry.mjs')}?v=${Date.now()}`);
 const { pronunciation, content, curriculum, luna, LETTER_PHONICS, TEAM_PHONICS, GAMES, SHELF_LINES, SQUISHY_KINDS, lessonsFor } = mod;
@@ -156,6 +182,8 @@ for (const w of content.WORDS) push(w.word, o => pronunciation.speakWord(w.word,
 for (const st of content.MINI_STORIES) {
   if (st.title) push(st.title, o => pronunciation.speakText(st.title, o));
   if (st.question) push(st.question, o => pronunciation.speakSentence(st.question, o));
+  // "Hear the answers" (CUR-23)
+  for (const a of st.answers) push(a.text, o => pronunciation.speakSequence([{ text: a.text }], o));
   for (const line of st.lines ?? []) {
     push(line, o => pronunciation.speakSentence(line, o));
     for (const word of line.split(/\s+/)) {
@@ -179,6 +207,14 @@ for (const s of Object.values(mod.BAKERY_SENTENCES).flatMap(lengths => Object.va
   for (const text of [s.text, ...(s.alsoRight ?? [])]) push(text, o => pronunciation.speakSequence([{ text }], o));
   for (const word of s.text.slice(0, -1).split(' ')) push(word, o => pronunciation.speakWord(word, o));
 }
+// Mochi's Hide & Seek (GAME-22): every sentence whole, as its speaker and a
+// solved round read it, and every line, those made from the places and the
+// friends' names too
+for (const text of [...mod.ASKED_SPOTS.map(mod.sentenceOf), ...[...mod.GRADE2_SENTENCES, ...mod.GRADE34_SENTENCES, ...mod.HERE_SENTENCES].map(s => s.text)])
+  push(text, o => pronunciation.speakSentence(text, o));
+const everyLine = v => (typeof v?.text === 'string' ? [v.text] : v && typeof v === 'object' ? Object.values(v).flatMap(everyLine) : []);
+for (const text of new Set(everyLine({ ...mod.HIDE_LINES }))) push(text, o => pronunciation.speakText(text, o));
+
 // Luna's own dialogue, walked generically so a new bank is covered for free
 const lunaLines = [];
 const walk = v => {
@@ -339,19 +375,22 @@ for (const skill of Object.values(curriculum.READING_CURRICULUM).flat()) {
 // how the first version of this script passed while a clip was missing.
 const RATES = { slow: 0.75, normal: 0.95, quick: 1.15 };
 
+// longer than any line, pauses and all; it costs nothing on this clock
+const LINE_LIMIT_MS = 60000;
+
 const broken = new Map();
 
-/** This process's share of the lines at one speed; what fell back goes in `broken`. */
+/** Every line at one speed; what fell back goes in `broken`. */
 async function runSpeed(bucket, rate) {
   pronunciation.setRate(rate);
   let bucketBroken = 0;
-  for (const { what, how } of calls.filter((_, i) => i % PARTS === onlyPart)) {
+  for (const { what, how } of calls) {
     fellBack.length = 0;
     await new Promise(done => {
       let settled = false;
       const finish = () => { if (!settled) { settled = true; done(); } };
       how({ interrupt: false, onEnd: finish, onStart: undefined });
-      setTimeout(finish, 60);
+      setTimeout(finish, LINE_LIMIT_MS);
     });
     // let a late fallback land before the next utterance clears the buffer
     await new Promise(r => setTimeout(r, 0));
@@ -367,17 +406,23 @@ const listOf = all => createHash('sha1').update(all.map(c => c.what).join('\n'))
 
 if (onlySpeed) {
   await runSpeed(onlySpeed, RATES[onlySpeed]);
-  const ran = calls.filter((_, i) => i % PARTS === onlyPart).length;
-  await new Promise(done => process.stdout.write(`\n@@${JSON.stringify({ ran, list: listOf(calls), broken: [...broken] })}\n`, done));
+  await new Promise(done => process.stdout.write(`\n@@${JSON.stringify({ ran: calls.length, list: listOf(calls), broken: [...broken] })}\n`, done));
   process.exit(0);
 }
 
-console.log(`• auditing ${calls.length} utterances × ${Object.keys(RATES).length} speeds, in ${Object.keys(RATES).length * PARTS} parts at once`);
+console.log(`• auditing ${calls.length} utterances × ${Object.keys(RATES).length} speeds`);
 
-/** One part, in a process of its own: its share of the lines at one speed. */
-const runPart = (bucket, part) =>
+// the content's own checks (below) run meanwhile; `npm run check` has a row for
+// each of them, so it asks for the lines only
+const linesOnly = process.argv.includes('--lines-only');
+const KNOW_HOW = join(root, '.claude/skills/know-how');
+const contentChecks = (linesOnly ? [] : ['distractor-check.mjs', 'passage-check.mjs', 'story-check.mjs']).map(check =>
+  new Promise(done => execFile(process.execPath, [join(KNOW_HOW, check)], { cwd: root, encoding: 'utf8' }, (error, out) => done({ check, error, out }))));
+
+/** One speed, in a process of its own. */
+const runApart = bucket =>
   new Promise((done, fail) => {
-    const run = spawn(process.execPath, [fileURLToPath(import.meta.url), `--speed=${bucket}`, `--part=${part}`, `--seed=${seed}`], { cwd: root });
+    const run = spawn(process.execPath, [fileURLToPath(import.meta.url), `--speed=${bucket}`, `--seed=${seed}`], { cwd: root });
     let out = '';
     let err = '';
     run.stdout.on('data', d => { out += d; });
@@ -385,16 +430,16 @@ const runPart = (bucket, part) =>
     run.on('close', code => {
       // no result is a failure, never a pass
       const result = out.split('\n').find(l => l.startsWith('@@'));
-      if (code !== 0 || !result) return fail(new Error(`the ${bucket} speed's part ${part} stopped (${code}): ${err.trim().split('\n').at(-1) ?? ''}`));
+      if (code !== 0 || !result) return fail(new Error(`the ${bucket} speed stopped (${code}): ${err.trim().split('\n').at(-1) ?? ''}`));
       const { ran, list, broken: fell } = JSON.parse(result.slice(2));
-      if (list !== listOf(calls)) return fail(new Error(`the ${bucket} speed's part ${part} made a different list of lines, so some may not have been played`));
+      if (list !== listOf(calls)) return fail(new Error(`the ${bucket} speed made a different list of lines, so some may not have been played`));
       for (const [id, what] of fell) broken.set(id, what);
       done(ran);
     });
   });
 await Promise.all(
   Object.keys(RATES).map(async bucket => {
-    const ran = (await Promise.all(Array.from({ length: PARTS }, (_, part) => runPart(bucket, part)))).reduce((a, b) => a + b, 0);
+    const ran = await runApart(bucket);
     if (ran !== calls.length) throw new Error(`the ${bucket} speed played ${ran} of ${calls.length} lines`);
     const fell = [...broken.keys()].filter(id => id.startsWith(`${bucket}  `)).length;
     console.log(`  ${bucket.padEnd(7)} ${fell ? `✗ ${fell} fell back` : '✓ all rendered'}`);
@@ -423,14 +468,12 @@ if (!broken.size) {
 // and no story twice in a play among them (story-check, GAME-2), and one
 // picture per word (CNT-3's mismatches).
 console.log('• checking the content');
-const KNOW_HOW = join(root, '.claude/skills/know-how');
-for (const check of ['distractor-check.mjs', 'passage-check.mjs', 'story-check.mjs']) {
-  try {
-    const out = execFileSync(process.execPath, [join(KNOW_HOW, check)], { cwd: root, encoding: 'utf8' });
+for (const { check, error, out } of await Promise.all(contentChecks)) {
+  if (!error) {
     console.log(`  ✓ ${check}: ${out.trim().split('\n').at(-1).replace(/^✅\s*/, '')}`);
-  } catch (e) {
+  } else {
     failed = true;
-    console.error(`  ✗ ${check}:\n${String(e.stdout ?? '').trim().split('\n').slice(-12).map(l => `      ${l}`).join('\n')}`);
+    console.error(`  ✗ ${check}:\n${String(out).trim().split('\n').slice(-12).map(l => `      ${l}`).join('\n')}`);
   }
 }
 

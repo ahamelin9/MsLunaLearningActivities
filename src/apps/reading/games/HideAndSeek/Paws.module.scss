@@ -1,0 +1,61 @@
+// The ten paw prints on the way to a friend (GAME-22c). They show how far a
+// child is and are never tapped, so no ledge. Roles and the space scale only.
+
+.paws {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.trail {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.paw {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: var(--border-thick) solid transparent;
+  border-radius: var(--radius-chip);
+  color: var(--edge);
+
+  svg {
+    width: var(--space-5);
+  }
+
+  &[data-state='now'] {
+    border-color: var(--action);
+    color: var(--ink-soft);
+  }
+
+  &[data-state='first'],
+  &[data-state='done'] {
+    background: var(--right);
+    color: var(--right-ink);
+    animation: var(--motion-pop);
+  }
+
+  // it took more than one try: a paw print all the same
+  &[data-state='done'] {
+    background: var(--right-soft);
+    color: var(--right-text);
+  }
+}
+
+// where a friend hides, and the friend
+.friend {
+  flex: none;
+  width: var(--space-16);
+  // the place is lower than the paws' row is tall
+  margin-block: calc(var(--space-2) * -1);
+
+  &[data-state='met'] {
+    width: var(--space-10);
+    // once the large one is out
+    animation: var(--motion-bake);
+    animation-delay: calc(var(--dur-emphasis) + var(--dur-celebrate));
+  }
+}

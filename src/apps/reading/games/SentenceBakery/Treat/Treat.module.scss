@@ -8,12 +8,13 @@
   height: auto;
 }
 
+// quoted: some are CSS colours' names too (red, teal), and Sass warns about those
 $inks:
-  dough, dough-light, dough-edge, brown, brown-light, brown-edge, cocoa, cocoa-light, cocoa-edge,
-  pale, pale-light, pale-edge, velvet, velvet-light, velvet-edge, cream, cream-edge, blush, blush-edge,
-  butter, butter-edge, honey, honey-edge, sage, sage-edge, sky, sky-edge, lilac, lilac-edge, choc, choc-edge,
-  caramel, caramel-edge, orange, orange-light, orange-edge, berry, berry-edge, blue, blue-edge, red, red-edge,
-  leaf, leaf-edge, milk, milk-edge, wing-edge, banana, lime, comb, cheek;
+  'dough', 'dough-light', 'dough-edge', 'brown', 'brown-light', 'brown-edge', 'cocoa', 'cocoa-light', 'cocoa-edge',
+  'pale', 'pale-light', 'pale-edge', 'velvet', 'velvet-light', 'velvet-edge', 'cream', 'cream-edge', 'blush', 'blush-edge',
+  'butter', 'butter-edge', 'honey', 'honey-edge', 'sage', 'sage-edge', 'sky', 'sky-edge', 'lilac', 'lilac-edge', 'choc', 'choc-edge',
+  'caramel', 'caramel-edge', 'orange', 'orange-light', 'orange-edge', 'berry', 'berry-edge', 'blue', 'blue-edge', 'red', 'red-edge',
+  'leaf', 'leaf-edge', 'milk', 'milk-edge', 'wing-edge', 'banana', 'lime', 'comb', 'cheek';
 
 @each $ink in $inks {
   .fill-#{$ink} { fill: var(--illo-treat-#{$ink}); }
