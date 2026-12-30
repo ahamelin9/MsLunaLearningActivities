@@ -26,7 +26,7 @@ const walk = (dir, keep) => (existsSync(dir) ? readdirSync(dir, { withFileTypes:
   const p = join(dir, e.name);
   return e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(p, keep)) : keep.test(e.name) ? [p] : [];
 });
-const skillFiles = walk(SKILLS, /\.md$/), docFiles = walk('docs', /\.md$/);
+const skillFiles = walk(SKILLS, /\.md$/), docFiles = [...walk('docs', /\.md$/), 'README.md'];
 const skillNames = readdirSync(SKILLS, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
 const topics = readdirSync(KNOW).filter(f => f.endsWith('.md') && f !== 'SKILL.md').sort();
 
@@ -115,6 +115,22 @@ if (flag('--check')) {
       else if (anchor && /\.md$/.test(file) && !headings(read(file)).some(h => slug(h.name) === anchor)) bad.push(`${f}: a link to ${to}, but no such heading`);
     }
   }
+  // the app map: every folder and game on it, and nothing on it that's gone
+  const MAP = `${SKILLS}/app-map/SKILL.md`, map = read(MAP);
+  const dirs = d => readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+  const READING = 'src/apps/reading';
+  // a file git leaves out is on Alex's Mac and not in a fresh copy
+  const ignored = p => { try { execFileSync('git', ['check-ignore', '-q', p]); return true; } catch { return false; } };
+  for (const [where, names, mark] of [
+    ['src', dirs('src'), n => new RegExp(`^ +${n}/`, 'm')],
+    [READING, dirs(READING), n => new RegExp(`^ +${n}/`, 'm')],
+    [`${READING}/games`, dirs(`${READING}/games`), n => new RegExp(n === 'shared' ? '`shared/`' : `^\\| \`${n}\` \\|`, 'm')]
+  ]) for (const n of names) if (!(n === 'apps' ? /^ +apps\/reading\//m : mark(n)).test(map)) bad.push(`${MAP}: ${where}/${n} isn't on it`);
+  for (const f of [MAP, 'CLAUDE.md', 'README.md', ...skillFiles.filter(f => f !== MAP)]) {
+    for (const [, p] of read(f).matchAll(/`((?:src|scripts|worker|docs|\.claude)\/[^`\s*<>{}$…:#]+)`/g)) {
+      if (!existsSync(p.replace(/[.,]$/, '')) && !ignored(p)) bad.push(`${f}: names ${p}, which isn't there`);
+    }
+  }
   // entries named in words: (know-how, "The site stopped updating")
   const written = flat(topics.map(f => read(`${KNOW}/${f}`)).join('\n'));
   const mentions = [...skillFiles, ...docFiles, 'CLAUDE.md', ...walk('src', /\.(tsx?|scss)$/), ...walk('scripts', /\.(mjs|cjs)$/), ...walk(KNOW, /\.(mjs|cjs)$/)];
@@ -159,6 +175,11 @@ for (const f of [...skillFiles, ...docFiles, 'CLAUDE.md', ...walk('kanban/epics'
     weight: (f.startsWith(KNOW) ? 1.3 : 1) * (i === 0 && cuts.length > 1 ? 0.4 : 1)
   }));
 }
+// each row of the app map: the screen, game or thing asked for, and its file
+read(`${SKILLS}/app-map/SKILL.md`).split('\n').forEach((l, i) => {
+  const cells = l.match(/^\| (.+) \|$/)?.[1].split(' | ');
+  if (cells?.length === 3) places.push({ where: `${SKILLS}/app-map/SKILL.md:${i + 1}`, name: `${cells[0]} → ${cells[1]}`, body: cells[2], weight: 1.5 });
+});
 read('kanban/CHANGELOG.md').split('\n').forEach((l, i) => {
   const m = l.match(/^- \*\*(\d{4}-\d{2}-\d{2})\*\* — (.+)$/);
   if (m) places.push({ where: `kanban/CHANGELOG.md:${i + 1}`, name: `${m[1]} ${m[2].split(/ — |: /)[0].slice(0, 90)}`, body: m[2], weight: 0.6 });

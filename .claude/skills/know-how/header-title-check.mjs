@@ -23,8 +23,10 @@
 // words, or either one losing its name; at 1180×820 and 1024×768 on Library
 // or Again losing their words. A name cut at 1024 or 1180 is listed, not
 // failed: DES-35 doesn't cover the landscape iPads.
-// Each size runs in a browser of its own, side by side (OPS-26): one page at a
-// time, all 96 games took 7 to 10 minutes, and every game added more.
+// Each grade runs in a browser of its own, side by side, and opens each game
+// once: the round is then resized through the iPads (OPS-27). Opening it afresh
+// at every size took four times as long, and grew with each game. A phone's
+// page is scaled as it loads, so a phone size still gets a page of its own.
 
 import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
@@ -95,57 +97,77 @@ async function open(browser, size, grade) {
   return page;
 }
 
-/** One game, from a fresh load of home into its first round: how many games, and its header. */
-async function visit(page, index, shot) {
+/** One game, from a fresh load of home into its first round: how many games the shelf shows. */
+async function visit(page, index) {
   await page.goto(url, { waitUntil: 'networkidle0' });
   await wait(600);
   await page.click(at('open-reading'));
   await page.waitForSelector(at('hub'));
   await wait(800);
   const tiles = await page.$$(at('game-tile'));
-  if (index >= tiles.length) return { count: tiles.length, read: null };
+  if (index >= tiles.length) return { count: tiles.length, opened: false };
   await tiles[index].evaluate(e => e.scrollIntoView({ block: 'center' }));
   await tiles[index].click();
   await page.waitForSelector(at('shell-intro'));
   await wait(600);
   await startGame(page);
   await wait(1200);
-  const read = await page.evaluate(readHeader);
-  if (shot) await (await page.$('header')).screenshot({ path: shot });
-  return { count: tiles.length, read };
+  return { count: tiles.length, opened: true };
+}
+
+/** The header once it has stopped moving: the same twice running. */
+async function settledHeader(page) {
+  let last = '';
+  for (let i = 0; i < 20; i++) {
+    const read = await page.evaluate(readHeader);
+    const now = JSON.stringify(read);
+    if (now === last) return read;
+    last = now;
+    await wait(150);
+  }
+  return JSON.parse(last);
 }
 
 const failures = [];
 const listed = [];
 let steps = 0;
 
-/** Every grade's games at one size, in a browser of its own. */
-async function checkSize(size) {
-  const browser = await launch();
+/** What a game's header must be at a size. */
+function judge(size, grade, { title, cut, over, library, again }) {
   const portrait = PORTRAIT.has(size.width);
-  for (const grade of GRADES) {
-    const page = await open(browser, size, grade);
-    const shelf = await shelfAt(page, grade);
-    for (let i = 0; i < shelf.length; i++) {
-      if (!shelf[i].wanted) continue;
-      const r = await visit(page, i, shotsDir && `${shotsDir}/${size.width}x${size.height}-${grade}-${i + 1}.png`);
-      if (r.count !== shelf.length || !r.read) { failures.push(`${size.width}×${size.height} ${grade}: the shelf shows ${r.count} games, not ${shelf.length}`); break; }
-      const { title, cut, over, library, again } = r.read;
-      const where = `${size.width}×${size.height} ${grade} "${title}"`;
-      steps += 1;
-      if (cut) (portrait ? failures : listed).push(`${where}: cut short by ${over}px`);
-      for (const [word, b] of [['Library', library], ['Again', again]]) {
-        if (!b) { failures.push(`${where}: no ${word} button`); continue; }
-        if (b.name !== word) failures.push(`${where}: ${word} lost its name ("${b.name}")`);
-        if (portrait && (b.shown || !b.square)) failures.push(`${where}: ${word} shows its words (${b.width}px wide)`);
-        if (!portrait && !b.shown) failures.push(`${where}: ${word} lost its words`);
-      }
+  const where = `${size.width}×${size.height} ${grade} "${title}"`;
+  steps += 1;
+  if (cut) (portrait ? failures : listed).push(`${where}: cut short by ${over}px`);
+  for (const [word, b] of [['Library', library], ['Again', again]]) {
+    if (!b) { failures.push(`${where}: no ${word} button`); continue; }
+    if (b.name !== word) failures.push(`${where}: ${word} lost its name ("${b.name}")`);
+    if (portrait && (b.shown || !b.square)) failures.push(`${where}: ${word} shows its words (${b.width}px wide)`);
+    if (!portrait && !b.shown) failures.push(`${where}: ${word} lost its words`);
+  }
+}
+
+/** A grade's games, each opened once and read at every one of these sizes, in a browser of its own. */
+async function checkGrade(grade, sizes) {
+  const browser = await launch();
+  const page = await open(browser, sizes[0], grade);
+  const shelf = await shelfAt(page, grade);
+  for (let i = 0; i < shelf.length; i++) {
+    if (!shelf[i].wanted) continue;
+    await page.setViewport(viewportFor(sizes[0]));
+    const { count, opened } = await visit(page, i);
+    if (count !== shelf.length || !opened) { failures.push(`${grade}: the shelf shows ${count} games, not ${shelf.length}`); break; }
+    for (const size of sizes) {
+      await page.setViewport(viewportFor(size));
+      await wait(250);
+      judge(size, grade, await settledHeader(page));
+      if (shotsDir) await (await page.$('header')).screenshot({ path: `${shotsDir}/${size.width}x${size.height}-${grade}-${i + 1}.png` });
     }
-    await page.close();
   }
   await browser.close();
 }
-await Promise.all(sizesFrom(args).map(checkSize));
+const sizes = sizesFrom(args);
+const groups = [sizes.filter(s => !s.phone), ...sizes.filter(s => s.phone).map(s => [s])].filter(g => g.length);
+for (const group of groups) await Promise.all(GRADES.map(g => checkGrade(g, group)));
 // looking at nothing is a pass only when the games asked for are all 3rd & 4th's
 if (!steps && !failures.length && !onlyGames) failures.push('no game header was read');
 for (const l of listed) console.log(`ℹ️  ${l} (a landscape iPad: listed, not failed)`);

@@ -31,6 +31,7 @@ Related: [content.md](content.md), [checking.md](checking.md), [voice.md](voice.
     `layout-audit.mjs <port> <grade> game=<id>` audits its start page and
     first round. Look for one of its words in `dist` after a build, to see
     that it stayed out.
+  - its line on the `app-map` skill's list of games (`know-check` fails without);
   - its own content check and browser check, each with a row in
     `scripts/check.mjs`. 3rd & 4th's: `main-idea-check` and
     `boat-race-check` (`--rules` runs the race's rules in Node; with a port,

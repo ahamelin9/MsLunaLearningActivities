@@ -27,7 +27,8 @@ for an existing entry (`npm run know -- <words>`) and update it instead.
 | A process we will repeat | **A skill**: a section in the closest one, or a new skill if none fits (a row in `CLAUDE.md`; `npm run know -- --check` names what's missing) | This wrap-up |
 | A reusable script | **Next to the skill that uses it**, never the scratchpad (it's deleted after the session) | `luna-design/prototype/gen.py` |
 | What changed today, for the teacher | **`app-updates` skill** (`/app-updates`) | The end-of-day note for Apple Notes |
-| Something the code or git history already says | **Nowhere**: don't save it | The file layout of `src/` |
+| A new folder, game or kind of change, or a file that moved | **`app-map` skill**: one line on its map | `HideAndSeek` is Mochi's Hide & Seek |
+| Something the code or git history already says | **Nowhere**: don't save it | How a function works |
 | Something that only mattered in this conversation | **Nowhere** | A typo fixed along the way |
 
 **Memory or a skill?** Memory is loaded every session but holds short facts

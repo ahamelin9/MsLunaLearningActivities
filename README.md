@@ -3,8 +3,9 @@
 A children's ESL reading app: a tablet-style shell containing Ms. Luna's library,
 a collection of short phonics, vocabulary, listening and reading games.
 
-React 19 + TypeScript + Vite + SCSS. No backend, no API keys. Ms. Luna's voice
-is a neural voice rendered ahead of time and shipped as audio files, so nothing
+React 19 + TypeScript + Vite + SCSS. No accounts, no API keys: a small
+Cloudflare Worker checks the site's password and serves Luna's clips. Her voice is
+a neural voice rendered ahead of time and shipped as audio files, so nothing
 about a child ever leaves the browser.
 
 ```bash
@@ -18,22 +19,8 @@ npm run ui:shots -- --label before   # every screen at four iPad sizes, in scree
 
 ## Layout
 
-```
-src/
-  apps/reading/
-    engine/        game shell, content bank, the deck, Luna's character and dialogue
-    games/         one folder per mini-game
-    lessons/       the guided lessons' question screens (one per question type)
-    pages/         library hub, grade select, the shelf
-  components/
-    kit/           the building blocks every screen is made from
-    os/            tablet shell: status bar, app window, settings, trophies
-  styles/tokens/   the design values: colours, type, spacing, motion
-  utils/           audio (sound effects), pronunciation (speech), phonics, storage
-  data/            the guided reading curriculum, one file of new lessons per grade
-scripts/voice/     renders Ms. Luna's voice to audio files (see below)
-public/voice/      the rendered clips, committed
-```
+Which file does what, which folder is which game, and what to open for each kind
+of change: [the app map](.claude/skills/app-map/SKILL.md).
 
 ## The game system
 
@@ -156,7 +143,7 @@ That trade matters a lot on a tablet:
 
 |                            | on-device synthesis | pre-rendered |
 | -------------------------- | ------------------- | ------------ |
-| download before it speaks  | 21.6 MB WASM + ~325 MB weights | 116 MB of audio in all |
+| download before it speaks  | 21.6 MB WASM + ~325 MB weights | a few KB a line |
 | delay on a tap             | 5–10 s              | none         |
 | `kokoro-js` in the bundle  | yes                 | no           |
 

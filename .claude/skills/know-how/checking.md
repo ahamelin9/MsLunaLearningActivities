@@ -87,6 +87,30 @@ the Python list checks, and the luna-board mod's test (`claude plugin test
    lessons' data, and CUR-13a's longer lessons broke it unseen.
 4. `npm run check -- <its name>`, and keep it under 2 minutes, as below.
 
+## What stops a new thing undoing this
+
+*2026-12-30 · OPS-28. Alex: "ensure when we add things it doesn't mess up the
+great work you did today"*
+
+`npm run check` fails, in about a second, and names the fix:
+
+| You add… | It fails when… | By |
+|---|---|---|
+| a file in `src` | no check watches it | `table-check` |
+| a game | it has no browser check of its own, or isn't on the app map | `table-check`, `know-check` |
+| content for a game, or for the word bank | the checks of what uses it don't watch it | `table-check` |
+| a check | it has no row, or its row's path is gone | `table-check` |
+| a skill, a doc, an entry | it's over 300 lines, unlinked, or names a file that's gone | `know-check` |
+
+And it **warns** (⏱) when a check runs over 2 minutes, or takes half as long
+again as last time. Do something about it in the same ticket: fix it, or log a
+ticket if it isn't yours. What `table-check` can't see is a check that uses a
+shared file its row leaves out, so step 3 above still counts.
+
+- **Why it exists:** Story Corner's later stories are in `src/data/stories.ts`,
+  and neither `story-check` nor the fit check listed it: a new story there was
+  skipped in silence. The first lessons, in `readingCurriculum.ts`, the same.
+
 ## Keeping it quick
 
 *2026-12-29 · OPS-26, OPS-27. Alex: "I thought we have fixed it a few times now
@@ -98,7 +122,7 @@ What made it slow each time, and what stops it:
 |---|---|
 | every game | that opens them all takes `games=<folders>` and is marked `perGame` |
 | every lesson, story or passage | keeps a mark for each one that passed (`fit-check`, `seen=`) |
-| every iPad size | opens a screen once and resizes it, never once a size |
+| every iPad size | opens a screen once and resizes it, never once a size (`header-title-check`: 122 s to 61, the same readings) |
 | 20 rounds a play | plays 3 to 5 (`shortPlays` in `plays.mjs`); 20 only where the 20 is what's checked |
 | its own steps, in a row | over 2 minutes runs its parts at once (`side-by-side.mjs`), or is split into rows (`only=`) |
 | real waiting | moves the clock (`voice:audit` jumps to the next timer; [Testing time](writing-checks.md)) |

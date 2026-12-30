@@ -11,6 +11,7 @@ on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 | For | Read |
 |---|---|
 | **Anything we've written down**, by words, a file's path or a ticket | `npm run know -- <words>`: it prints the file and line |
+| **Which file does it**: what to open for each kind of change, which folder is which game | the `app-map` skill |
 | What to work on, and how a ticket is done, closed and committed | the `backlog` skill and `kanban/` (`README.md` has Now/Next and the board) |
 | Anything visual | the `luna-design` skill, then `docs/design-system/` |
 | A problem that may have been solved before | the `know-how` skill |
