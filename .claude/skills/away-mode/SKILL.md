@@ -5,6 +5,10 @@ description: How to work Ms. Luna's board on your own for a long stretch, when A
 
 # Away mode: working the board while Alex is away
 
+<!-- contents: npm run know -- --index -->
+[Ticket by ticket](#ticket-by-ticket) · [Subagents: a long run on less context](#subagents-a-long-run-on-less-context) · [When he checks in](#when-he-checks-in) · [Starting a run, and ending one](#starting-a-run-and-ending-one)
+<!-- /contents -->
+
 Alex hands over for long stretches and wants as many tickets as possible done
 properly, reviewable and committable in one go when he's back. This is how.
 The `backlog`, `luna-design` and `wrap-up` skills hold the details; this is
@@ -20,8 +24,8 @@ the order of things.
    shots, a review sheet. If the How is wrong or the ticket turns out L,
    write the proposal on the ticket (a recommendation each) and move on.
 3. **Prove it:** reproduce a bug before fixing it, and watch each new check
-   fail with the fix off (know-how: "Prove the check can fail", and its zsh
-   pitfall when swapping files).
+   fail with the fix off ([proving.md](../know-how/proving.md), "Prove the
+   check can fail", and its zsh pitfall when swapping files).
 4. **Never commit** on the Mac (`git-hands-off`). Set the ticket **Blocked**
    "waits for Alex's OK" (one In progress at a time), and add its section to
    `screenshots/review/HANDOVER.md`: what's built, Complete when ✅/❌/⏳,
@@ -52,7 +56,7 @@ so a run lasts longer. Run 11 worked this way:
   must touch the same files, they share one commit (DES-33 and BUG-37).
 - **A small ticket that only touches a check** is quicker done in the main
   chat while a subagent runs (BUG-36). A proof that needs `src` changed goes
-  through a Vite config outside the repo (know-how, `checking.md`), so the
+  through a Vite config outside the repo (know-how, `writing-checks.md`), so the
   subagent's server never sees it.
 - **Several tickets that share files at once** (the 3rd & 4th grade and its
   three games, 2026-12-01):

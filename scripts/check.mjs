@@ -10,7 +10,7 @@
 //   npm run check -- --port 5198          a second chat's port (5199 is the default; 5173 is Alex's)
 //   npm run check -- --all --serial       one check at a time, as if run by hand (slower; for timing)
 //   npm run check -- --list               each check, what wakes it, and the command to run it by hand
-//   npm run check -- --which              which checks this change would run, without running them
+//   npm run check -- --which              which checks this change would run, and about how long, without running them
 //
 // A check that already passed on the very files it covers is skipped (OPS-24);
 // one named by hand always runs, and so does everything under --all.
@@ -49,8 +49,13 @@ const SHELL = `${ENGINE}GameShell/`;
 // with each game we add.
 const node = (file, ...args) => ['node', file, ...args];
 const kh = (file, ...args) => node(`${KNOW_HOW}/${file}`, ...args);
+// fit-check's rows, and how each kind is drawn: a change there opens them all again
+const FIT_PARTS = [0, 1, 2].flatMap(g => [['stories', g, '1/2'], ['stories', g, '2/2'], ['passages', g], ['lessons', g, '1/2'], ['lessons', g, '2/2']]);
+const FIT_DRAWN = { stories: [`${GAMES}StoryTime/`], passages: [`${GAMES}TreasureRead/`], lessons: [LESSONS] };
 const CHECKS = [
   // -- no browser
+  // the skills and docs: every one found, linked and short (npm run know)
+  { name: 'know-check', cmd: node('scripts/know.mjs', '--check'), on: ['.claude/skills/', 'docs/', 'CLAUDE.md'] },
   { name: 'distractor-check', cmd: kh('distractor-check.mjs'), on: [`${ENGINE}distractors.ts`, `${ENGINE}content.ts`, `${ENGINE}deck.ts`, DATA, GAMES, LESSONS] },
   { name: 'deck-check', cmd: kh('deck-check.mjs'), on: [`${ENGINE}deck.ts`, `${ENGINE}practice.ts`, `${ENGINE}lessons.ts`, `${ENGINE}times.ts`, `${ENGINE}content.ts`, DATA, GAMES, LESSONS] },
   { name: 'passage-check', cmd: kh('passage-check.mjs'), on: [`${ENGINE}content.ts`, `${GAMES}TreasureRead/`] },
@@ -106,7 +111,7 @@ const CHECKS = [
   { name: 'partway-check', browser: true, cmd: kh('partway-check.mjs', 'PORT'), on: [`${LESSONS}shared/`, `${KIT}LessonCard/`, `${ENGINE}practice.ts`] },
   { name: 'twenty-check', browser: true, cmd: kh('twenty-check.mjs', 'PORT'), on: [`${ENGINE}deck.ts`, `${KIT}ProgressBar/`, SHELL, `${LESSONS}shared/`] },
   { name: 'reveal-check', browser: true, cmd: kh('reveal-check.mjs', 'PORT'), on: [SHELL, `${LESSONS}shared/`] },
-  { name: 'answer-check', browser: true, cmd: kh('answer-check.mjs', 'PORT'), on: [SHELL, `${GAMES}shared/`, `${GAMES}index.ts`] },
+  { name: 'answer-check', browser: true, cores: 3, cmd: kh('answer-check.mjs', 'PORT'), on: [SHELL, `${GAMES}shared/`, `${GAMES}index.ts`] },
   { name: 'difficulty-memory-check', browser: true, cmd: kh('difficulty-memory-check.mjs', 'PORT'), on: [SHELL, `${GAMES}LetterHunt/`] },
   { name: 'timer-check', browser: true, cmd: kh('timer-check.mjs', 'PORT'), on: [`${ENGINE}timer.ts`, `${KIT}CountdownPie/`, SHELL] },
   { name: 'time-check', browser: true, cmd: kh('time-check.mjs', 'PORT'), on: [`${ENGINE}times.ts`, `${KIT}LessonCard/`, `${KIT}Tile/`] },
@@ -130,11 +135,12 @@ const CHECKS = [
   { name: 'story-speed-check', browser: true, cmd: kh('story-speed-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`, `${UTILS}voiceClips.ts`] },
   { name: 'sight-check', browser: true, cmd: kh('sight-check.mjs', 'PORT'), on: [`${LESSONS}SightWordReader/`, `${DATA}lessons/dolch.ts`] },
   { name: 'blend-gap-check', browser: true, cmd: kh('blend-gap-check.mjs', 'PORT'), on: [`${LESSONS}BlendAndRead/`, `${UTILS}phonics.ts`, `${UTILS}pronunciation.ts`] },
-  // every lesson, story and passage at the four iPads, over an hour in a row: side by side, the lessons a grade at a time (OPS-25)
-  ...['1180x820', '820x1180', '1024x768', '744x1133'].flatMap(size => [['stories'], ['passages'], ['lessons', 'grade=0'], ['lessons', 'grade=1'], ['lessons', 'grade=2']].map(([what, ...grade]) => (
-    { name: ['fit', what, size, ...grade.map(g => g.replace('grade=', 'g'))].join('-'), browser: true, slow: true, cmd: kh('fit-check.mjs', 'PORT', what, size, ...grade), on: [`${DATA}lessons/`, `${DATA}lessonRounds.ts`, `${ENGINE}content.ts`] }
-  ))),
-  { name: 'cookie-check', browser: true, cmd: kh('cookie-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`, 'src/styles/tokens/_illustration.scss'] },
+  // every lesson, story and passage at the four iPads, a grade at a time side by
+  // side; only what hasn't fit before, as it's written and drawn now (OPS-27)
+  ...FIT_PARTS.map(([what, g, part]) => (
+    { name: `fit-${what}-g${g}${part ? `-${part[0]}` : ''}`, browser: true, cmd: kh('fit-check.mjs', 'PORT', what, `grade=${g}`, ...(part ? [`part=${part}`] : []), 'SEEN'), on: [...(what === 'lessons' ? [`${DATA}lessons/`, `${DATA}lessonRounds.ts`] : [`${ENGINE}content.ts`]), ...FIT_DRAWN[what]] }
+  )),
+  { name: 'cookie-check', browser: true, cores: 3, cmd: kh('cookie-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`, 'src/styles/tokens/_illustration.scss'] },
   { name: 'feed-check', browser: true, cmd: kh('feed-check.mjs', 'PORT'), on: [`${GAMES}FeedLuna/`] },
   { name: 'bubble-check', browser: true, cmd: kh('bubble-check.mjs', 'PORT'), on: [`${GAMES}BubbleSounds/`] },
   { name: 'muddled-check', browser: true, cmd: kh('muddled-check.mjs', 'PORT'), on: [`${GAMES}MemoryMatch/`] },
@@ -144,11 +150,11 @@ const CHECKS = [
   { name: 'story-bar-check', browser: true, cmd: kh('story-bar-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
   { name: 'story-found-space-check', browser: true, cmd: kh('story-found-space-check.mjs', 'PORT'), on: [`${GAMES}StoryTime/`] },
   { name: 'treasure-check', browser: true, cmd: kh('treasure-check.cjs', 'PORT'), pass: out => !/❌|"leak": true/.test(out), on: [`${GAMES}TreasureRead/`] },
-  // plays two whole worlds, about 7 minutes
-  { name: 'word-quest-check', browser: true, slow: true, cmd: kh('word-quest-check.mjs', 'PORT'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`] },
+  // plays every world, and trips that miss and run out, in four parts at once
+  { name: 'word-quest-check', browser: true, cores: 4, cmd: kh('word-quest-check.mjs', 'PORT'), on: [`${GAMES}WordQuest/`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`] },
   // plays races at 1, 2 and 5 players and every length, its four kinds of
-  // question, the hint, misses, End race and the done screen, about 4 minutes
-  { name: 'boat-race-check', browser: true, slow: true, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
+  // question, the hint, misses, End race and the done screen, in four parts at once
+  { name: 'boat-race-check', browser: true, cores: 4, cmd: kh('boat-race-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${DATA}grade34/mainIdea`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
   // the start screen and its save, a round of each level with its misses, the
   // end, the tickets and a new car, the class train and Start a new train
   { name: 'comma-train-check', browser: true, cmd: kh('comma-train-check.mjs', 'PORT'), on: [`${GAMES}CommaTrain/`, `${DATA}grade34/commas.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`] },
@@ -216,7 +222,7 @@ if (flag('--list')) {
 }
 
 function handCommand(c) {
-  const cmd = c.cmd.map(a => a === 'PORT' ? PORT : a === 'WAV' ? '<stand-in.wav>' : a.replace(/^LOG\//, '<out>/'))
+  const cmd = c.cmd.filter(a => a !== 'SEEN').map(a => a === 'PORT' ? PORT : a === 'WAV' ? '<stand-in.wav>' : a.replace(/^LOG\//, '<out>/'))
     .map(a => (a === process.cwd() ? '"$PWD"' : a));
   const i = cmd.findIndex(a => a.startsWith('SOURCE:'));
   if (i !== -1) cmd[i] = `"$(cat ${KNOW_HOW}/${cmd[i].slice(7)})"`;
@@ -328,10 +334,18 @@ picked = picked.filter(c => !leftForPush.includes(c));
 // one named by hand, or under --all, opens every game
 const onlyGames = new Map(all || names.length ? [] : picked.filter(c => c.perGame).map(c => [c.name, gamesToCheck(c)]).filter(([, games]) => games));
 const browser = picked.filter(c => c.browser), plain = picked.filter(c => !c.browser);
+const cores = Math.max(1, availableParallelism() - 1);
+const needs = c => Math.min(c.cores ?? 1, cores);
+/** About how long this run takes, from each check's last time: the longest one, or all of them shared over the cores. */
+const estimate = () => {
+  const lasts = picked.map(c => ({ ms: passed[c.name]?.ms ?? 60000, cores: needs(c) }));
+  const ms = 25000 + Math.max(0, ...lasts.map(l => l.ms), lasts.reduce((n, l) => n + l.ms * l.cores, 0) / cores);
+  return ms < 90000 ? 'about a minute' : `about ${Math.round(ms / 60000)} min`;
+};
 if (flag('--which')) {
   const slow = leftForPush.length ? ` (slow, left for --push: ${leftForPush.map(c => c.name).join(' ')})` : '';
   const skipped = already.length ? ` (already passed, skipped: ${already.map(c => c.name).join(' ')})` : '';
-  console.log(`${picked.map(c => c.name + (onlyGames.has(c.name) ? `[${onlyGames.get(c.name).join(',')}]` : '')).join(' ') || 'only types and lint'}${slow}${skipped}`);
+  console.log(`${picked.map(c => c.name + (onlyGames.has(c.name) ? `[${onlyGames.get(c.name).join(',')}]` : '')).join(' ') || 'only types and lint'}${slow}${skipped}${picked.length ? `: ${estimate()}` : ''}`);
   process.exit(0);
 }
 
@@ -382,7 +396,15 @@ function standInWav() {
   }
   return wav;
 }
-const commandOf = c => c.cmd.map(a => {
+/** What already fit, for fit-check: its marks, and a stamp of how its screens are drawn. By name or under --all it opens everything. */
+const seenFor = c => {
+  const what = c.cmd.find(a => a in FIT_DRAWN);
+  const drawn = f => EVERY.includes(f) || f.startsWith('src/styles/') || FIT_DRAWN[what].some(p => f.startsWith(p)) || /\/(fit-check|fit-measure)\.mjs$/.test(f);
+  mkdirSync('node_modules/.cache/luna-fit', { recursive: true });
+  return [`seen=node_modules/.cache/luna-fit/${c.name}.json`, `stamp=${hashOf(fileContents().filter(([f]) => drawn(f)).map(e => e.join(' ')).sort())}`, ...(all || names.length ? ['afresh'] : [])];
+};
+const commandOf = c => c.cmd.flatMap(a => {
+  if (a === 'SEEN') return seenFor(c);
   if (a === 'PORT') return PORT;
   if (a === 'WAV') return standInWav();
   if (a.startsWith('LOG/')) return join(logDir, a.slice(4));
@@ -402,7 +424,10 @@ const runCheck = async c => {
   return result;
 };
 
-if (browser.length) await startVite();
+if (browser.length) {
+  console.log(`check: ${picked.length} checks, ${estimate()}`);
+  await startVite();
+}
 const QUICK = [['types', ['node_modules/.bin/tsc', '-b']], ['lint', ['npm', 'run', 'lint', '--silent']]];
 let quickResults, plainResults;
 const browserResults = [];
@@ -414,7 +439,6 @@ if (serial) {
   for (const c of browser) browserResults.push(await runCheck(c));
 } else {
   // the longest first, so none is left running alone at the end
-  const cores = Math.max(1, availableParallelism() - 1);
   const lasts = c => passed[c.name]?.ms ?? (c.slow ? Infinity : 60000);
   const inTurn = (checks, atOnce, results) => {
     const queue = [...checks].sort((a, b) => (lasts(a) === lasts(b) ? 0 : lasts(b) - lasts(a)));
@@ -435,7 +459,6 @@ if (serial) {
         runCheck(c).then(r => { browserResults.push(r); free += needs(c); running -= 1; next(); });
       }
     };
-    const needs = c => Math.min(c.cores ?? 1, cores);
     next();
   });
   // types, lint and the no-browser checks first, then the browsers (OPS-26):

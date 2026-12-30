@@ -2,9 +2,9 @@
 // Letter Cookies' cookies (DES-14): does every round mix different cookies,
 // and does every letter still read at the answer size?
 //
-//   node .claude/skills/know-how/cookie-check.mjs [port=5199]
+//   node .claude/skills/know-how/cookie-check.mjs [port=5199] [only=0|1|2]
 //
-// Needs Vite running on the port. At each grade it plays Letter Cookies through,
+// Needs Vite running on the port. At each grade (side by side) it plays 8 rounds of Letter Cookies,
 // trying the cookies in turn until the round moves on (the target is heard,
 // never shown, so it can't be read first), and for each round's plate checks:
 //   - at least two different chip layouts (`data-chips`), and no two neighbours alike;
@@ -14,6 +14,13 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { shortPlays } from './plays.mjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
+
+if (!partOf()) {
+  const { ok } = await sideBySide(['0', '1', '2']);
+  process.exit(ok ? 0 : 1);
+}
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -24,13 +31,14 @@ const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pas
 const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ['--mute-audio'] });
 const COOKIE = `${at('stage')} button[aria-label^="letter"]`;
 
-for (const grade of [0, 1, 2]) {
+for (const grade of [0, 1, 2].filter(g => partOf(String(g)))) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1180, height: 820 });
   await page.evaluateOnNewDocument(() => { window.speechSynthesis.speak = () => {}; });
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  await shortPlays(page, 8);
   await page.click(at('open-reading'));
   await page.waitForSelector(at('grade-card'));
   await (await page.$$(at('grade-card')))[grade].click();

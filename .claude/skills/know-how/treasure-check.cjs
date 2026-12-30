@@ -13,8 +13,8 @@
 //
 // Run the three grades side by side (one process each). A run takes a few
 // minutes, because Kindergarten's "Read it to me" is listened to in full. If it
-// prints its result and then doesn't exit, stop it by its path (SKILL.md).
-// Built from speech-check.cjs; see SKILL.md for the reasoning and pitfalls.
+// prints its result and then doesn't exit, stop it by its path (proving.md).
+// Built from speech-check.cjs; see proving.md for the reasoning and pitfalls.
 
 const { createRequire } = require('node:module');
 const { join } = require('node:path');

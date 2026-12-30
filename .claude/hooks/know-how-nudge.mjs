@@ -2,7 +2,7 @@
 // PostToolUse hook: when an edit to the backlog's changelog (kanban/CHANGELOG.md,
 // or the old single BACKLOG.md) adds a line closing a
 // ticket as Done, it reminds Claude to write down anything that took
-// troubleshooting in the know-how skill (.claude/skills/know-how/SKILL.md),
+// troubleshooting in the know-how skill (.claude/skills/know-how/),
 // so the next session doesn't have to work it out again. It never blocks,
 // and it says nothing for any other edit.
 
@@ -40,8 +40,9 @@ process.stdout.write(
       additionalContext:
         `Know-how check: ${ids} just closed as Done. If getting there took troubleshooting ` +
         '(a wrong first theory, a check you had to build, a tool that misbehaved), add a short entry ' +
-        '(symptom, cause, fix, check) to .claude/skills/know-how/SKILL.md now, and put any reusable script ' +
-        'next to it rather than in the scratchpad. If it was a routine fix, skip this.'
+        '(symptom, cause, fix, check) to the closest topic file in .claude/skills/know-how/ now (find it with ' +
+        '`npm run know -- <words>`), then run `npm run know -- --index`. Put any reusable script in that folder ' +
+        'rather than in the scratchpad. If it was a routine fix, skip this.'
     }
   })
 );

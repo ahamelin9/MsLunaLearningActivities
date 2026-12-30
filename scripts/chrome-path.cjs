@@ -2,12 +2,13 @@
 // know-how checks (OPS-10). One place, so they all run on Alex's Mac and in a
 // Claude Code cloud session alike.
 //
-//   1. CHROME_PATH, when it's set;
-//   2. the Mac's Chrome;
-//   3. a Linux Chrome or Chromium (a cloud session): a system one, or one
-//      `npx @puppeteer/browsers install chrome@stable` put in
-//      ~/.cache/puppeteer. It runs through scripts/cloud/chrome.sh, which adds
-//      --no-sandbox: Chrome can't sandbox itself as root in a container.
+//   1. on Linux (a cloud session), scripts/cloud/chrome.sh, which starts
+//      CHROME_PATH's Chrome, a system one, or one `npx @puppeteer/browsers
+//      install chrome@stable` put in ~/.cache/puppeteer, with --no-sandbox:
+//      Chrome can't sandbox itself as root in a container. A cloud session sets
+//      CHROME_PATH to its own Chrome, so it can't be used as it is (OPS-27);
+//   2. CHROME_PATH, when it's set;
+//   3. the Mac's Chrome.
 //
 // CommonJS, so the .cjs checks can require it and the .mjs ones import it.
 // The cloud's setup is in docs/cloud-sessions.md.
@@ -34,8 +35,9 @@ function cachedChrome() {
 exports.cachedChrome = cachedChrome;
 
 exports.chromePath = function chromePath() {
-  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const { CHROME_PATH } = process.env;
+  if (process.platform === 'linux' && (CHROME_PATH || LINUX.some(p => existsSync(p)) || cachedChrome())) return join(__dirname, 'cloud', 'chrome.sh');
+  if (CHROME_PATH) return CHROME_PATH;
   if (existsSync(MAC)) return MAC;
-  if (LINUX.some(p => existsSync(p)) || cachedChrome()) return join(__dirname, 'cloud', 'chrome.sh');
   throw new Error('No Chrome found. Set CHROME_PATH, or install one (docs/cloud-sessions.md).');
 };

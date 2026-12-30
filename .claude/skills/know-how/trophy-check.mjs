@@ -18,6 +18,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { shortPlays } from './plays.mjs';
 import { setTheme } from './set-theme.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
@@ -104,6 +105,7 @@ const watchDone = async (ms, shot) => {
   return { moon, said: await page.evaluate(() => window.__said.slice()) };
 };
 
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);
@@ -133,6 +135,7 @@ room = await badges('trophy-room');
 ok('the Trophy room shows "Squishy Champion", won', /Squishy Champion/.test(room));
 
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);

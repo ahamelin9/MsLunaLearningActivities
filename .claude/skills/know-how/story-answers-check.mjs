@@ -6,19 +6,15 @@
 // button waits for a first try, like "Read me the story", so a wrong answer
 // goes first there.
 //
-//   node .claude/skills/know-how/story-answers-check.mjs [port=5199] [grades=0,1,2] [--shot=<out.png>] [--dark] [--fit]
+//   node .claude/skills/know-how/story-answers-check.mjs [port=5199] [grades=0,1,2] [--shot=<out.png>] [--dark]
 //
-// With --fit, it reaches every story's question instead (each grade's tier,
-// one story at a time) at the four iPad sizes, and fails one that scrolls or
-// runs past the stage (fit-check.mjs only measures a story's opening page).
-// About 20 minutes.
+// Whether every story's question fits is fit-check.mjs's (OPS-27).
 // With --shot, it only takes a picture of the first grade's question (before
 // any try) and stops: the before and after shots for a review sheet.
 // Needs Vite on the port. On the code before CUR-23 there is no button.
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
-import { measure } from './fit-measure.mjs';
 import { setTheme } from './set-theme.mjs';
 
 const args = process.argv.slice(2);
@@ -26,7 +22,6 @@ const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
 const grades = (args.find(a => a.startsWith('grades='))?.slice(7) ?? '0,1,2').split(',').map(Number);
 const shot = args.find(a => a.startsWith('--shot='))?.slice(7);
 const dark = args.includes('--dark');
-const fit = args.includes('--fit');
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const names = ['Kindergarten', '1st grade', '2nd grade'];
@@ -109,55 +104,7 @@ async function toQuestion() {
   return round;
 }
 
-if (fit) {
-  const SIZES = [[1180, 820], [820, 1180], [1024, 768], [744, 1133]];
-  const storyTile = async () => {
-    for (const t of await page.$$(at('game-tile'))) if ((await t.evaluate(e => e.textContent)).includes('Story Corner')) return t;
-  };
-  let visits = 0;
-  for (const [W, H] of SIZES) {
-    await page.setViewport({ width: W, height: H, deviceScaleFactor: 1, hasTouch: true });
-    for (const grade of grades) {
-      await open(grade);
-      await page.click(at('shell-back'));
-      await page.waitForSelector(at('hub'));
-      // the app's own content module, held so one story at a time can be dealt
-      const ids = await page.evaluate(async tier => {
-        const src = n => performance.getEntriesByType('resource').map(e => e.name).find(u => u.includes(n)) ?? n;
-        window.__content = await import(src('/src/apps/reading/engine/content.ts'));
-        window.__keep = [...window.__content.MINI_STORIES];
-        return window.__keep.filter(s => s.tier === tier).map(s => s.id);
-      }, grade + 1);
-      for (const id of ids) {
-        await page.evaluate(id => {
-          const list = window.__content.MINI_STORIES;
-          list.length = 0;
-          list.push(window.__keep.find(s => s.id === id));
-        }, id);
-        await (await storyTile()).click();
-        await page.waitForSelector(at('play'));
-        await page.click(at('play'));
-        await page.waitForSelector(at('stage'));
-        await wait(800);
-        await toQuestion();
-        visits++;
-        const got = await page.evaluate(measure);
-        ok(`${W}×${H} ${names[grade]} "${id}" at its question`, got.length === 0, got.join('; '));
-        await page.click(at('shell-back'));
-        await page.waitForSelector(at('hub'));
-        await wait(150);
-      }
-      await page.evaluate(() => {
-        const list = window.__content.MINI_STORIES;
-        list.length = 0;
-        list.push(...window.__keep);
-      });
-    }
-  }
-  console.log(`${visits} questions measured`);
-}
-
-for (const grade of fit ? [] : grades) {
+for (const grade of grades) {
   await open(grade);
   const round = await toQuestion();
   const shown = (await buttons()).map(b => b.text).filter(t => round.story.answers.some(a => a.text === t));

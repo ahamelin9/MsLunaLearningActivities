@@ -5,6 +5,10 @@ description: Ms. Luna's project backlog (epics, stories, bugs, priorities, phase
 
 # Working the backlog
 
+<!-- contents: npm run know -- --index -->
+[Picking what's next](#picking-whats-next) · [Doing a ticket](#doing-a-ticket) · [Git](#git) · [Two chats at once](#two-chats-at-once) · [The guard](#the-guard) · [Adding tickets](#adding-tickets) · [Guardrails every ticket inherits](#guardrails-every-ticket-inherits)
+<!-- /contents -->
+
 The backlog lives in `kanban/` at the repo root. It is the source of truth for
 what to do and in what order. Read it before answering any "what's next"
 question; don't rely on memory of it.

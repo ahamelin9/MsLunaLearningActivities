@@ -9,7 +9,7 @@
 //   node <copy>/speech-check.cjs
 //
 // Muted, and speechSynthesis is stubbed, so it never talks over anyone.
-// See SKILL.md in this folder for the reasoning and the pitfalls.
+// See proving.md in this folder for the reasoning and the pitfalls.
 
 const { createRequire } = require('node:module');
 const { join } = require('node:path');

@@ -24,6 +24,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { shortPlays } from './plays.mjs';
 import { lessonCard } from './library.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
@@ -65,6 +66,7 @@ const round = () => page.evaluate(() => document.querySelector('[data-shot="roun
 const intoLibrary = async () => { await page.click(at('shell-back')); await page.waitForSelector(at('hub')); await wait(600); };
 
 ok('no emoji on the home screen', (await emoji('body')) === '', await emoji('body'));
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await (await page.$$(at('grade-card')))[0].click();
@@ -221,6 +223,7 @@ await page.evaluate(key => {
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(600);
@@ -240,6 +243,7 @@ await page.evaluate(async key => {
   localStorage.setItem(key, JSON.stringify(saved));
 }, KEY);
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await page.click(at('open-shelf'));

@@ -5,9 +5,13 @@ description: Where Ms. Luna learnings go, and the end-of-session wrap-up so noth
 
 # Wrap-up: where learnings go
 
+<!-- contents: npm run know -- --index -->
+[Where each kind of learning goes](#where-each-kind-of-learning-goes) · [End-of-session checklist](#end-of-session-checklist)
+<!-- /contents -->
+
 Every learning has one home. Put it there once, link to it from elsewhere if
 needed, and never keep two copies that can drift apart. Before adding, look
-for an existing entry and update it instead.
+for an existing entry (`npm run know -- <words>`) and update it instead.
 
 ## Where each kind of learning goes
 
@@ -17,10 +21,10 @@ for an existing entry and update it instead.
 | Who Alex or the teacher is, or what they like | **Memory**, type `user` or `project` | The teacher's favourite flower is a red rose |
 | A link to something outside the repo | **Memory**, type `reference`, plus the skill that uses it | The style sample canvas URL |
 | Progress, a decision or a new idea for a ticket | **`kanban/`** through the `backlog` skill: the ticket's section in `kanban/epics/<EPIC>.md`, status and Now/Next in `kanban/README.md` | "Teacher (2026-10-09): no rainbow" on DES-2 |
-| A problem that took troubleshooting: symptom, cause, fix, check | **`know-how` skill** | Luna sounds like the browser voice |
+| A problem that took troubleshooting: symptom, cause, fix, check | **`know-how` skill**, the topic file it fits, then `npm run know -- --index` | Luna sounds like the browser voice |
 | A design decision, rule or standard | **`docs/design-system/`**: the decision in `decisions.md`, the rule in its topic doc (never a value; values live in `src/styles/tokens/`) | Moon gold is the only off-palette colour |
 | How Claude does design work (a recipe, a step) | **`luna-design` skill** | How to add a kit component |
-| A process we will repeat | **A skill**: a section in the closest one, or a new skill if none fits | This wrap-up |
+| A process we will repeat | **A skill**: a section in the closest one, or a new skill if none fits (a row in `CLAUDE.md`; `npm run know -- --check` names what's missing) | This wrap-up |
 | A reusable script | **Next to the skill that uses it**, never the scratchpad (it's deleted after the session) | `luna-design/prototype/gen.py` |
 | What changed today, for the teacher | **`app-updates` skill** (`/app-updates`) | The end-of-day note for Apple Notes |
 | Something the code or git history already says | **Nowhere**: don't save it | The file layout of `src/` |

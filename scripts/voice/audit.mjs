@@ -11,13 +11,15 @@
 
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const tmp = join(root, '.voice-tmp');
+// git ignores it, so a fresh copy of the repo has none (OPS-27)
+mkdirSync(tmp, { recursive: true });
 const esbuild = join(root, 'node_modules/.bin/esbuild');
 
 // Each speed runs in a process of its own (`--speed=slow --seed=…`), started by

@@ -24,6 +24,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { shortPlays } from './plays.mjs';
 
 const port = process.argv[2] ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -95,6 +96,7 @@ const step = async (act, ms) => {
 };
 
 // into Letter Cookies, at Kindergarten
+await shortPlays(page, 8);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('grade-card'));
 await page.click(at('grade-card'));

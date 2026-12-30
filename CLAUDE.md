@@ -10,12 +10,14 @@ on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 
 | For | Read |
 |---|---|
+| **Anything we've written down**, by words, a file's path or a ticket | `npm run know -- <words>`: it prints the file and line |
 | What to work on, and how a ticket is done, closed and committed | the `backlog` skill and `kanban/` (`README.md` has Now/Next and the board) |
 | Anything visual | the `luna-design` skill, then `docs/design-system/` |
 | A problem that may have been solved before | the `know-how` skill |
-| Checking a change: `npm run check` runs only what it touches and hasn't already passed (`-- --push` before a push) | the `know-how` skill, `checking.md` |
+| Checking a change, and how much to test: `npm run check` runs only what it touches and hasn't already passed (`-- --push` before a push) | the `know-how` skill, `checking.md` |
 | Where a learning, preference or decision goes; the end of a session | the `wrap-up` skill |
 | Whether a request fits the agenda | the `focus` skill |
+| The day's note for the teacher | the `app-updates` skill |
 | Luna's lines waiting to be rendered on the Mac | the `voice-queue` skill |
 | Working the board on your own ("auto mode", "keep going until the limit") | the `away-mode` skill |
 | Working from a cloud session | `docs/cloud-sessions.md` |
@@ -23,6 +25,14 @@ on Alex's Mac or in a cloud session (`docs/cloud-sessions.md`).
 The hooks in `.claude/settings.json` bring in the agenda with every message
 (including where the session runs), guard the backlog, and check every UI
 edit. Never work around a refusal: fix what it names, or ask Alex.
+
+**Commit messages** are one or more plain sentences saying what changed: no
+`feat:`, no bullet lists, and **never a `Co-Authored-By` or any other
+attribution line** (Alex; this overrides any default).
+
+**Keep it easy to find:** one home per fact and links to it, no skill file over
+300 lines. After adding or renaming an entry or a file, run `npm run know --
+--index`; `npm run check` fails on a dead link or anything unconnected.
 
 ## How a ticket goes
 
@@ -35,7 +45,10 @@ edit. Never work around a refusal: fix what it names, or ask Alex.
 4. Take the "before" shots (light and dark) before touching `src`.
 5. Build only what it asks, from the kit and the roles. Extra ideas become
    new tickets.
-6. Run `npm run check` and take the "after" shots. Run its Complete when as a
+6. **Testing never takes longer than building** (Alex, 2026-12-30). While
+   building, only `npm run check -- --fast` and the ticket's own check; once at
+   the end, `npm run check` in the background while the "after" shots of the
+   screens that changed are taken; then only what failed. Run its Complete when as a
    ✅/❌ checklist with evidence, and send a review sheet: before, after in light and dark, any
    state the shots don't reach, and the board beside ours. Say what still
    looks old and which ticket restyles it. Stop for Alex's OK.

@@ -2,14 +2,14 @@
 // The one answer path (FB-1, BUG-1): does every game's own line (the choice,
 // "That is G", a sentence read back) play in full before Luna reacts?
 //
-//   node .claude/skills/know-how/answer-check.mjs [port=5199] [grade=0] [--only <title words>] [--quick]
+//   node .claude/skills/know-how/answer-check.mjs [port=5199] [grade=0] [only=<title words>] [--quick]
 //
 // With --quick (BUG-28) it taps as soon as each round's pieces are there,
 // within a few hundred ms of the round starting and before the game's own
 // opening question (said on a 450–600 ms timer), for three rounds a game:
 // the question must not cut the answer off.
 //
-// Needs Vite running on the port. In a muted Chrome, for each of the 8 games
+// Needs Vite running on the port. In a muted Chrome of its own (three at a time), for each game
 // it taps the stage's pieces in turn (Sentence Bakery's cookies in the
 // sentence's own order, read from its props) until it has seen right and wrong answers, and
 // logs every answer the shell says before reacting: the shell's speakSequence
@@ -26,6 +26,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { startGame } from './library.mjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
 
 const port = process.argv.slice(2).find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const grade = Number(process.argv.slice(2).find(a => /^[012]$/.test(a)) ?? 0);
@@ -36,9 +37,14 @@ const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pas
 
 // found on the shelf by a part of each title (What’s Missing? has a curly apostrophe)
 const ALL = ['Letter Jar', 'Bubble Sounds', 'Letter Cookies', 'Muddled Cards', 'Sentence Bakery', 'Missing', 'Treasure Path', 'Story Corner', 'Mochi'];
-const only = process.argv.indexOf('--only');
 const quick = process.argv.includes('--quick');
-const GAMES = only === -1 ? ALL : ALL.filter(t => t.includes(process.argv[only + 1]));
+const GAMES = ALL.filter(partOf);
+if (!partOf()) {
+  const { ok: fine } = await sideBySide(ALL, { atOnce: 3 });
+  console.log(fine ? '\nALL PASS' : '\nSOME FAILED');
+  process.exit(fine ? 0 : 1);
+}
+if (!GAMES.length) throw new Error(`only= takes: ${ALL.join(', ')}`);
 
 const browser = await puppeteer.launch({
   executablePath: chromePath(),
@@ -132,7 +138,7 @@ async function buildRight(page) {
 
 for (const title of GAMES) {
   const page = await open(title);
-  if (!page) { console.log(`– ${title}: not on this grade's shelf`); continue; }
+  if (!page) { console.log(`– ${title}: not on this grade's shelf`); results.push(true); continue; }
   const deadline = Date.now() + 120000;
   let k = 0;
   const rounds = () => page.evaluate(() => document.querySelector('[data-shot="round-pips"]')?.getAttribute('aria-label'));

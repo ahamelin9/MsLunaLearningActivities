@@ -22,6 +22,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { shortPlays } from './plays.mjs';
 
 const port = process.argv.find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const at = n => `[data-shot="${n}"]`;
@@ -101,6 +102,7 @@ const found = name => new Function(`return [...document.querySelectorAll('button
 const inPlace = (place, name) => new Function(`return [...document.querySelectorAll('${place} button[aria-label^="${name}, "]')][0]`);
 
 // ── the library's Squishy Shelf card ───────────────────────────────────────
+await shortPlays(page, 4);
 await page.click(at('open-reading'));
 await page.waitForSelector(at('hub'));
 await wait(6000); // her greeting

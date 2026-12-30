@@ -5,6 +5,10 @@ description: Ms. Luna lines waiting for Luna's voice, and anything else only Ale
 
 # Voice queue
 
+<!-- contents: npm run know -- --index -->
+[In a session that changed what Luna says](#in-a-session-that-changed-what-luna-says) · [On Alex's Mac (the start of a session, or when he asks)](#on-alexs-mac-the-start-of-a-session-or-when-he-asks)
+<!-- /contents -->
+
 Luna's lines are pre-rendered clips, never spoken on the device
 (`npm run voice:render`, in `scripts/voice/`). Rendering needs the Kokoro
 model, about 325 MB, which `render.mjs` downloads from huggingface.co

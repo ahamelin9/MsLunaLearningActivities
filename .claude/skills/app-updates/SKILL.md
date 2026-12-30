@@ -5,6 +5,10 @@ description: End-of-day "App Updates" note for the teacher, a short plain-langua
 
 # App Updates note
 
+<!-- contents: npm run know -- --index -->
+[1. Get the facts](#1-get-the-facts) · [2. Write the note for the teacher](#2-write-the-note-for-the-teacher) · [3. Hand it over](#3-hand-it-over)
+<!-- /contents -->
+
 At the end of a day, Alex pastes a note into Apple Notes so the teacher can
 see what changed in the app and when. This skill writes that note. Think of it
 as the board, but only showing what got done that day.

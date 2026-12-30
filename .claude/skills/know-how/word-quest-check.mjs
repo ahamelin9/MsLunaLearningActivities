@@ -2,7 +2,7 @@
 // Word Quest in a browser (GAME-12a to 12d): plays trips as a child would, from a
 // fresh save at 3rd & 4th, and holds each to hers.
 //
-//   node .claude/skills/know-how/word-quest-check.mjs [port=5199] [fit]
+//   node .claude/skills/know-how/word-quest-check.mjs [port=5199] [fit] [only=trips|runs|worlds4|worlds7]
 //
 // Needs Vite on the port.
 // - The shelf and the start screen call it Word Quest, and nothing on screen
@@ -61,10 +61,25 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
 
 const args = process.argv.slice(2);
 const port = args.find(a => /^\d{4,}$/.test(a)) ?? '5199';
 const fitToo = args.includes('fit');
+// four parts side by side (OPS-27): trips in worlds 1 to 3; trips that run out,
+// My Explorers and Start over, from a save with world 3 open; worlds 4 to 6; 7 and 8
+if (!partOf()) {
+  const { ok: fine, tallies } = await sideBySide(['runs', 'trips', 'worlds4', 'worlds7', ...(fitToo ? ['fit'] : [])], { atOnce: 4 });
+  const newest = tallies.reduce((n, t) => n + t.newest, 0), tap = tallies.reduce((n, t) => n + t.taps, 0), asked = tallies.reduce((n, t) => n + t.asked, 0);
+  const steps = [
+    ['every part ran', fine && tallies.length >= 4, ''],
+    ['worlds 4 to 8: their newest kind often, as hers (4 in 10, and its share of the rest: about half; at least 12 of 40 here)', newest >= 12, `${newest} of 40`],
+    ['both kinds of question come up', tap > 0 && tap < asked, `${tap} "Tap it" of ${asked}`]
+  ];
+  console.log('\n=== over the parts');
+  for (const [name, pass, detail] of steps) console.log(`${pass ? '✅' : '❌'} ${name}${detail ? `  (${detail})` : ''}`);
+  process.exit(steps.every(s => s[1]) ? 0 : 1);
+}
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let failed = false;
@@ -405,6 +420,16 @@ const misfits = box =>
     return [...new Set(out)];
   }, box);
 
+/** Every question asked, for the tally; and worlds 4 to 8's own. */
+const all = [], far = [];
+const nextWorldButton = () => page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Go to the next world')).click());
+const tryAgain = () => page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Try again')).click());
+const newTrip = async () => {
+  await page.waitForSelector(at('quest-question'));
+  await wait(700);
+};
+
+if (partOf('trips')) {
 // ---- 1. a perfect trip in world 1
 await startTrip();
 await hookLuna();
@@ -422,13 +447,6 @@ ok('the end: Try again, Go to the next world, Pick a world', ['Try again', 'Go t
 ok('the end: 3 stars win a squishy, "A new squishy joined you!" (GAME-12d)', /A new squishy joined you!/.test(end1.squishy), end1.squishy || 'none');
 const s1 = await save();
 ok('the save: world 2 open, 3 stars on world 1', s1.open === 2 && s1.record?.stars?.[0] === 3, JSON.stringify(s1));
-
-const nextWorldButton = () => page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Go to the next world')).click());
-const tryAgain = () => page.$$eval('[data-shot="shell-reward"] button', bs => bs.find(b => b.textContent.includes('Try again')).click());
-const newTrip = async () => {
-  await page.waitForSelector(at('quest-question'));
-  await wait(700);
-};
 
 // ---- 2. world 2, every answer after a miss: a wrong kind greys out (as hers,
 // so in a world of two kinds the right one is all that's left), and a late
@@ -457,9 +475,21 @@ ok('the end: no unlock, Try again and Pick a world, and no next world',
   !end3.opened && end3.buttons.some(x => x.includes('Try again')) && end3.buttons.some(x => x.includes('Pick a world')) && !end3.buttons.some(x => x.includes('next world')),
   end3.buttons.join(' | '));
 
+all.push(...perfect, ...late, ...misses);
+}
+
+if (partOf('runs')) {
+// worlds 1 and 2 won already, at 3 stars and a squishy each, and world 3 open
+await page.evaluate(async () => {
+  const { storageService } = await import('/src/utils/storage.ts');
+  const { SQUISHY_KINDS, coloursOf } = await import('/src/apps/reading/engine/squishies.ts');
+  // not the Squish Ball, who's on the trail already: picking them changes no face
+  for (const { kind } of SQUISHY_KINDS.filter(k => k.name !== 'Squish Ball').slice(0, 2)) storageService.recordGameCompletion({ gameId: 'word-quest-check', starsEarned: 3, squishyId: `${kind}:${coloursOf(kind)[0]}` });
+});
+await openWorlds(3, 3, [3, 3, 0]);
+
 // ---- 4. a trip that runs out: right, then shown, …: 6 stops in 12
-await tryAgain();
-await newTrip();
+await startTrip();
 const short = await trip('a trip that runs out (world 3)', ['noun', 'verb', 'adjective'], i => (i % 2 === 0 ? 'right' : 'shown'));
 const end4 = await readEnd();
 ok('a trip that runs out: 6 stops in 12 questions, "made it 6 of 8 stops", no stars',
@@ -597,7 +627,7 @@ ok('My Explorers: no explorer marked until one is picked, and Start over at the 
 await page.$$eval('[data-shot="quest-explorers-panel"] [data-shot="shelf-kind"] button', bs => bs.find(b => /Not found yet/.test(b.getAttribute('aria-label'))).click());
 await wait(300);
 ok('a squishy still to find can\'t be picked', (await panel()).explorer === null);
-const pickedName = p1.found[0].split(',')[0];
+const pickedName = p1.found.find(f => !f.startsWith('Squish Ball')).split(',')[0];
 await page.$$eval('[data-shot="quest-explorers-panel"] [data-shot="shelf-kind"] button', (bs, name) => bs.find(b => b.getAttribute('aria-label').startsWith(name)).click(), pickedName);
 await wait(400);
 const p2 = await panel();
@@ -709,22 +739,26 @@ await shut();
 await startTrip();
 const mid = await explorersButtons();
 ok('mid-trip, no My Explorers, in the header or anywhere', mid.all === 0, JSON.stringify(mid));
+all.push(...short, ...ten, ...eleven);
+}
 
 // ---- 8. worlds 4 to 8 (GAME-12b, GAME-12c): adverbs, pronouns, prepositions, conjunctions and
 // interjections, each world asking only its kinds
 
 /** Opens worlds 1 to `n` on the device, world `pick` picked, and comes back to the start screen. */
-async function openWorlds(n, pick) {
+async function openWorlds(n, pick, stars) {
   await page.evaluate(
-    (n, pick) => {
+    async (n, pick, stars) => {
       const key = 'ms_luna_learning_progress_v1';
-      const p = JSON.parse(localStorage.getItem(key));
-      p.gameLevels['word-quest'] = n;
-      p.gameSetups['word-quest'] = { ...p.gameSetups['word-quest'], world: pick - 1 };
+      // a fresh device has saved nothing yet: the app's own empty progress, then
+      const p = JSON.parse(localStorage.getItem(key)) ?? (await import('/src/utils/storage.ts')).storageService.getProgress();
+      p.gameLevels = { ...p.gameLevels, 'word-quest': n };
+      p.gameSetups = { ...p.gameSetups, 'word-quest': { ...p.gameSetups?.['word-quest'], world: pick - 1, ...(stars && { stars }) } };
       localStorage.setItem(key, JSON.stringify(p));
     },
     n,
-    pick
+    pick,
+    stars ?? null
   );
   await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
   await page.click(at('open-reading'));
@@ -735,9 +769,8 @@ async function openWorlds(n, pick) {
 }
 
 const KINDS8 = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection'];
-const far = [];
 const WORLD_NAMES = ['Willow River', 'Seashell Shore', 'Mossy Rocks', 'Cloud Peaks', 'Moon Castle'];
-for (const n of [4, 5, 6, 7, 8]) {
+for (const n of [4, 5, 6, 7, 8].filter(n => partOf(n < 7 ? 'worlds4' : 'worlds7'))) {
   await openWorlds(n, n);
   const card = (await worlds())[n - 1];
   ok(`world ${n}, ${WORLD_NAMES[n - 4]}: open and picked`, card.open && card.picked && card.text.includes(WORLD_NAMES[n - 4]), card.text);
@@ -756,17 +789,18 @@ for (const n of [4, 5, 6, 7, 8]) {
       !end.opened && !end.buttons.some(x => /next world/.test(x)) && end.buttons.some(x => x.includes('Try again')) && end.buttons.some(x => x.includes('Pick a world')),
       end.opened || end.buttons.join(' | '));
 }
-const newest = far.filter((x, i) => x.kind === KINDS8[Math.floor(i / 8) + 3]).length;
-ok('worlds 4 to 8: their newest kind often, as hers (4 in 10, and its share of the rest: about half; at least 12 of 40 here)', newest >= 12, `${newest} of 40`);
-
-// many questions: the newest kind and both kinds of question
-const all = [...perfect, ...late, ...misses, ...short, ...ten, ...eleven, ...far];
-const taps = all.filter(x => x.mode === 'tap').length;
-ok('both kinds of question come up', taps > 0 && taps < all.length, `${taps} "Tap it" of ${all.length}`);
+all.push(...far);
+// over every part's questions: each world's newest kind, and both kinds of question
+const from = partOf('worlds7') ? 6 : 3;
+console.log(`TALLY ${JSON.stringify({
+  newest: far.filter((x, i) => x.kind === KINDS8[Math.floor(i / 8) + from]).length,
+  taps: all.filter(x => x.mode === 'tap').length,
+  asked: all.length
+})}`);
 ok('Word Trail is nowhere on the screens', !/Word Trail/.test(await screenText()));
 
 // ---- fit: each iPad size, a trip in world 8 (eight kinds, the most buttons and chips) and its end
-if (fitToo) {
+if (partOf('fit')) {
   for (const [w, h] of [[1180, 820], [1024, 768], [820, 1180], [744, 1133]]) {
     await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, hasTouch: true });
     await openWorlds(8, 8);

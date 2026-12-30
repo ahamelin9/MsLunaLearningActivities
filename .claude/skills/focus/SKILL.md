@@ -5,6 +5,10 @@ description: Keeps Ms. Luna work on the most important task. Use when a request 
 
 # Focus check
 
+<!-- contents: npm run know -- --index -->
+[When to say something](#when-to-say-something) · [Ranking a request against the agenda](#ranking-a-request-against-the-agenda) · [When Alex changes priorities](#when-alex-changes-priorities) · [/focus — on-demand review](#focus--on-demand-review)
+<!-- /contents -->
+
 The agenda lives in `kanban/README.md` (Now/Next and the board). A hook (`.claude/hooks/backlog-focus.mjs`)
 injects the current phase, Now/Next, the in-progress ticket and the open P0
 list with every message, so this check needs no extra reading in the common

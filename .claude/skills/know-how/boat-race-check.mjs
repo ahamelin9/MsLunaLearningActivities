@@ -3,7 +3,7 @@
 // whole races played as children would.
 //
 //   node .claude/skills/know-how/boat-race-check.mjs --rules        # no browser
-//   node .claude/skills/know-how/boat-race-check.mjs [port=5199] [fit|races] [solo]
+//   node .claude/skills/know-how/boat-race-check.mjs [port=5199] [fit] [only=start|boxes|whirls|long]
 //
 // --rules tests race.ts in Node, thousands of times where it rolls:
 //   - a saved setup is made safe (players 1 to 5, five different boats, at
@@ -66,6 +66,7 @@ import { build } from 'esbuild';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { measure } from './fit-measure.mjs';
+import { partOf, sideBySide } from './side-by-side.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -283,7 +284,22 @@ if (args.includes('--rules')) {
 
 // ---------------------------------------------------------------- in a browser
 const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
-const what = args.find(a => /^(fit|races)$/.test(a)) ?? 'all';
+const fitOnly = args.includes('fit');
+const PRIZES = ['push', 'boost', 'mega', 'double', 'shield'];
+// the races, side by side (OPS-27): the start screen and one alone, a river of
+// boxes and one of whirlpools, and five players on a long one
+if (!fitOnly && !partOf()) {
+  const { ok: fine, tallies } = await sideBySide(['boxes', 'start', 'whirls', 'long']);
+  const all = k => [...new Set(tallies.flatMap(t => t[k]))], sum = k => tallies.reduce((n, t) => n + t[k], 0);
+  console.log('\n=== over the races');
+  ok('every part ran', fine && tallies.length === 4);
+  ok('all four kinds came up', all('kinds').length === 4, all('kinds').join(', '));
+  // the boxes a child's boat stopped on, each prize picked in turn (the river decides how many)
+  ok('all five prizes opened and shown (each box’s picked in turn)', PRIZES.every(p => all('prizes').includes(p)), `${sum('boxes')} opened: ${all('prizes').join(', ') || 'none'}`);
+  console.log(`   special spaces met: ${all('specials').join(' · ') || 'none'}`);
+  console.log(`   pop-ups checked (GAME-14): ${sum('lunaPops')} on Luna's turns, ${sum('streakPops')} hot streaks`);
+  finish();
+}
 const SIZES = [[1180, 820], [1024, 768], [820, 1180], [744, 1133]];
 const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -486,7 +502,7 @@ const fitsHere = box =>
     return [...new Set(out)];
   }, box);
 
-if (what === 'all' || what === 'fit') {
+if (fitOnly) {
   console.log('— the fit, at each iPad size');
   let first = true;
   for (const [w, h] of SIZES) {
@@ -684,7 +700,6 @@ function landsOn(river, from, n, shield, prize) {
  * The mystery box's five prizes (GAME-10e), in the order the check picks them,
  * each with the roll that gives it and the spaces it sails.
  */
-const PRIZES = ['push', 'boost', 'mega', 'double', 'shield'];
 const PRIZE_ROLL = { push: 0.1, boost: 0.4, mega: 0.55, double: 0.7, shield: 0.95 };
 const BOX_SPACES = { push: 1, boost: 2, mega: 4, double: 0, shield: 0 };
 /** The next tap's box rolls this prize: Math.random gives its roll until the click is handled. */
@@ -1071,7 +1086,7 @@ async function race(setup, howItEnds, { held = null } = {}) {
   return { solo };
 }
 
-if (what === 'all' || what === 'races') {
+if (partOf('start')) {
   console.log('\n— the start screen');
   await openStart(true);
   const counts = await page.$$eval(at('race-player-count'), bs => bs.map(b => b.textContent.trim()));
@@ -1120,25 +1135,25 @@ if (what === 'all' || what === 'races') {
   await page.waitForSelector(at('race-card'));
   ok('Race again starts a new race with the same choices', (await page.$eval(at('race-whose'), e => e.textContent)).includes('Player 1'));
 }
-// `solo`: the start screen and the race alone only, for trying a fix (or watching the check fail)
-if ((what === 'all' || what === 'races') && !args.includes('solo')) {
+if (partOf('boxes')) {
+  await openStart(true);
   await race({ players: 2, length: 'medium', level: 'level2' }, 'flag', { held: 0.6 });
   await page.click(at('change-setup'));
   await page.waitForSelector(at('race-start'));
   const back = await page.evaluate(() => [...document.querySelectorAll('[data-shot="race-player-count"]')].findIndex(b => b.getAttribute('aria-pressed') === 'true') + 1);
   ok('Change players or questions goes back to the start screen, with the choices kept', back === 2);
+}
+if (partOf('whirls')) {
+  await openStart(true);
   // a river of whirlpools (GAME-10e): a Short river's spaces 5 to 8 in a row,
   // which held a boat moving 1 for good before a whirlpool went once it hit
   await race({ players: 1, length: 'short', level: 'level1' }, 'flag', { held: 0.9 });
-  await page.click(at('change-setup'));
-  await page.waitForSelector(at('race-start'));
-  await race({ players: 5, length: 'long', level: 'mix' }, 'end');
-  ok('over the races: all four kinds came up', tally.kinds.size === 4, [...tally.kinds].join(', '));
-  // the boxes a child's boat stopped on, each prize picked in turn (the river decides how many)
-  ok('over the races: all five prizes opened and shown (each box’s picked in turn)', PRIZES.every(p => tally.prizes.has(p)), `${tally.boxes} opened: ${[...tally.prizes].join(', ') || 'none'}`);
-  console.log(`   special spaces met: ${[...tally.specials].join(' · ') || 'none'}`);
-  console.log(`   pop-ups checked (GAME-14): ${tally.lunaPops ?? 0} on Luna's turns, ${tally.streakPops ?? 0} hot streaks`);
 }
+if (partOf('long')) {
+  await openStart(true);
+  await race({ players: 5, length: 'long', level: 'mix' }, 'end');
+}
+if (partOf()) console.log(`TALLY ${JSON.stringify({ kinds: [...tally.kinds], prizes: [...tally.prizes], specials: [...tally.specials], boxes: tally.boxes, lunaPops: tally.lunaPops ?? 0, streakPops: tally.streakPops ?? 0 })}`);
 
 await browser.close();
 finish();

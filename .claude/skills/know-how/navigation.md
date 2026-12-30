@@ -1,4 +1,6 @@
-# Getting between screens (know-how)
+# Know-how: getting between screens
+
+Related: [games.md](games.md), [writing-checks.md](writing-checks.md).
 
 - [How Back works, and adding a screen](#how-back-works-and-adding-a-screen)
 - [An address that may not open draws nothing](#an-address-that-may-not-open-draws-nothing)
