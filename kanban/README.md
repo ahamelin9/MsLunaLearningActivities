@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## How to read this
 
@@ -72,8 +72,27 @@ be pulled into Phase 1 for a break from styling.
 
 ### Now / Next
 
-- **Now:** DES-36, the older iPad's cut-short "Luna's Muddled Cards" (Next, below): Alex's pick first. The browser's back arrow (DES-45) and Mochi's Hide & Seek (GAME-22) are done and OKed by Alex (2026-12-29), and with everything built before them, Sentence Bakery included, are for the teacher to try on the live site, the back arrow with an iPad's swipe too; what she finds comes back as new tickets. Still to ask her: whether the bakery's Which is right? should feel more like baking; and which list 2nd grade's sight words follow past 220, since she asked for 100–250 and the Dolch list ends there (Fry's is the usual one; the words are a new ticket once she says).
-- **Next:** the teacher's picked games, made to play like hers (2026-12-08: she found the first builds "not even close", and wants hers in ours). Boat Race, Word Quest and Comma Train are done and pushed on Alex's OK (2026-12-11), with the 3rd & 4th grade's shelf (GAME-11), Unlock all (OPS-17), the squishy colours (DES-37) and Luna's clips served from R2 (OPS-18). Going forward, games lean toward Boat Race, which she and the kids loved (the GAME epic's "More like Boat Race"): Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e) wait for her answer after she tries it. The letter sounds and names are Luna's generated ones (VOX-11); Alex's recordings are kept, switched off (`scripts/voice/recorded/README.md`), and VOX-10 waits with them. Then DES-36 (the 1024 iPad's cut-short "Luna's Muddled Cards"; his pick first: hiding the round words there is recommended), DES-32c (laptops and the classroom's big screen; Blocked on Alex's pick of how, 2026-11-30: A, scale a wide window like a phone, is recommended), then DES-32b (phones turned sideways: Alex's call first, scale or scroll). Alex's call on when: CLS-1 to CLS-3 (class games on the whiteboard, after DES-32c; which grades is still to ask her). On the voice: the letter sounds first, all recorded again the way Jack Hartmann says them, as the teacher asked (Alex, 2026-12-29; planned, not started): VOX-12 (a guide and nine sounds), VOX-13 (she compares them in the Teacher's corner), VOX-14 (the rest). To ask her before VOX-12: which of his videos, and whether she'd record them. Then VOX-5 (the Luna/Kore blend for single words; his call first: lines too?), then VOX-2, VOX-4, then VOX-3. Still waiting on Alex: DES-28 (which Chromebooks the class has) and SAY-1 (his recordings). The Writing app (WRT) after Phase 7. OPS-11 stays parked.
+Claude is given the first 450 characters of each with every message: what's
+first goes first, and the reasons go on the tickets.
+
+- **Now:** DES-36, "Luna's Muddled Cards" cut short on the 1024 iPad: Alex's pick first.
+- **Next:** DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways). On the voice: VOX-12, VOX-13, VOX-14 (every letter sound recorded again, planned; Alex says when), then VOX-5, VOX-2, VOX-4, VOX-3. Alex's call on when: CLS-1 to CLS-3 (class games, after DES-32c). WRT after Phase 7. OPS-11 is parked.
+
+**Waiting on Alex:**
+- DES-36: how the name fits; hiding the round words there is recommended.
+- DES-32c: how a wide window fits (since 2026-11-30); A, scale it like a phone, is recommended.
+- DES-32b: scale or scroll.
+- VOX-5: lines too, or only single words?
+- DES-28: which Chromebooks the class has. SAY-1: his recordings.
+- BUG-43: which of its three fixes.
+
+**Waiting on the teacher:**
+- To try on the live site, everything up to 2026-12-29: Sentence Bakery (GAME-23), Mochi's Hide & Seek (GAME-22), the back arrow (DES-45) with an iPad's swipe too. What she finds comes back as new tickets.
+- Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e), after she tries it. New games lean toward Boat Race (the GAME epic's "More like Boat Race").
+- Should the bakery's Which is right? feel more like baking?
+- Which list 2nd grade's sight words follow past 220: she asked for 100–250, and the Dolch list ends there (Fry's is the usual one; the words are a new ticket once she says).
+- Before VOX-12: which of Jack Hartmann's videos, and whether she'd record the sounds. VOX-10 (Alex's recordings, switched off) waits with them.
+- CLS-1 to CLS-3: which grades.
 
 ## Epics
 
@@ -117,7 +136,7 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | BUG-41 | The milestone moon covers a button on a game's own done screen | Bug | P2 | S | Todo |
 | BUG-42 | An iPad that sleeps mid-round can come back to "the time ran out" | Bug | P2 | S | Todo |
 | BUG-43 | In Boat Race, Luna's pop-up covers a box's prize card on the river's bottom row | Bug | P2 | S | Todo |
-| BUG-39 | timer-check and record-check fail on main | Bug | P2 | S | Todo |
+| BUG-39 | record-check fails on main | Bug | P2 | S | Todo |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
@@ -136,4 +155,3 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | OPS-20 | ui:shots at 3rd & 4th gets past Word Quest's start screen | Bug | P2 | S | Todo |
 | OPS-22 | deck-check's "soonest back" fails now and then at random | Bug | P3 | S | Todo |
 | OPS-23 | reveal-check crashes now and then, tapping a revealed bubble | Bug | P3 | S | Todo |
-| OPS-29 | The last checks over 2 minutes, made quicker | Task | P3 | M | Todo |
