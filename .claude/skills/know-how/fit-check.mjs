@@ -142,8 +142,20 @@ const settled = async () => {
   await frame();
 };
 /** Measures what's on screen at every size, ending on the first again; whether it fit at them all. */
-const judge = async name => {
-  checked++;
+const judge = async (name, again = true) => {
+  try {
+    return await judgeOnce(name);
+  } catch (e) {
+    // a busy machine can redraw the frame under a reading: read it once more (BUG-39)
+    if (!again || !/detached Frame/.test(e.message)) throw e;
+    console.log(`↻ ${name}: the frame was redrawn while it was read; reading it again`);
+    await wait(1000);
+    // only if it's still the same screen: a page that started over would "fit"
+    if (!(await page.$(at('stage')))) throw e;
+    return judge(name, false);
+  }
+};
+const judgeOnce = async name => {
   let fits = true;
   for (const [i, size] of SIZES.entries()) {
     if (i) { await sizeTo(size); await page.evaluate(settled); }
@@ -154,6 +166,7 @@ const judge = async name => {
     console.log(`❌ ${size.join('×')} ${name}: ${got.join('; ')}`);
   }
   if (SIZES.length > 1) await sizeTo(SIZES[0]);
+  checked++;
   return fits;
 };
 

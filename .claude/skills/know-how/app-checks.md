@@ -133,6 +133,26 @@ Related: [library-checks.md](library-checks.md), [round-checks.md](round-checks.
   after 3 s (`MOON_WAIT_MS`), sometimes before the shot. After LVL-1 she was
   gone by then. Judge the moon with `moon-check.mjs`, not the shots.
 
+## Does every done screen fit, and does the moon cover nothing? (BUG-40, BUG-41)
+
+*2026-12-30 · BUG-40, BUG-41*
+
+- **Symptom:** a rare squishy pushed the buttons off the bottom, and the moon
+  sat on a button or a title. Both only came up by luck: 1 squishy in 8 is
+  rare, and the moon comes once a game.
+- **Fix:** `node .claude/skills/know-how/done-check.mjs 5199` (about a minute;
+  `only=<game id>` or `only=lesson`, `sizes=phone`, `SHOTS=<dir>`,
+  `THEME=dark`). It ends a one-round play of each game with a usual, a rare
+  and a super-rare squishy, keeps the moon there, and measures at 4 iPads and
+  3 phones: every button ends clear of the panel's foot, and the moon touches
+  no words and no button. After a game she visits beside Luna; a lesson's done
+  screen has room at the top right.
+- **A new game with its own ending:** give it a row in `RESULTS` in the check
+  and add its end file to the check's `on` in `scripts/check.mjs`.
+- **Pitfall, pages sharing a save:** the moon's once-a-game visit went to
+  whichever page finished first, and the others waited for her in vain. Each
+  page has its own browser context.
+
 ## Does a squishy speak on its first squeeze only? (BUG-30)
 
 *2026-11-11 · BUG-30*

@@ -12,6 +12,10 @@ import { shuffle } from './content';
 
 const STORAGE_KEY = 'ms_luna_seen_v1';
 
+/** About how many a play deals (CUR-15), and more one by one than a play has ever needed after that. */
+const A_PLAY = 20;
+export const SPARES = 10;
+
 /** Each deck's keys in the order they were dealt, oldest first. */
 type Seen = Record<string, string[]>;
 
@@ -77,9 +81,11 @@ export function deal<T>(deck: string, pool: T[], count: number, keyOf: (item: T)
   if (dealt.length < count) {
     const inPool = new Map(pool.map(item => [keyOf(item), item]));
     const order = before.filter(key => inPool.has(key));
-    // the last deal's worth waits at the back of the new cycle
-    const recent = order.slice(-count);
-    const older = shuffle(order.slice(0, Math.max(0, order.length - count)));
+    // the last play waits at the back of the new cycle, while there's room:
+    // all of it, with the spares it took after its first deal (OPS-22)
+    const held = Math.max(count, Math.min(A_PLAY + SPARES, order.length - count));
+    const recent = order.slice(-held);
+    const older = shuffle(order.slice(0, Math.max(0, order.length - held)));
     const again = [...older, ...shuffle(recent)].map(key => inPool.get(key) as T);
     dealt = spreadOut([...dealt, ...again], aboutOf, taken).slice(0, count);
     // only this pool starts over; what another tier's pool has seen stays seen

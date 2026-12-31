@@ -111,6 +111,11 @@ const LEG_PAUSE_MS = 1100;
  * present actually be something").
  */
 const BOX_SHOW_MS = 1600;
+/**
+ * A box that sails nowhere (a Double Move, a shield): its pop-up comes as the
+ * prize closes, so the turn waits this much longer for it to be read (BUG-43).
+ */
+const BOX_POP_MS = 1100;
 /** Luna's line after an answer: wait at least this long for it to start… */
 const LINE_STARTS_MS = 1500;
 /** …and never longer than this for it to end. */
@@ -349,7 +354,11 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
       const line = leg.kind === 'box' ? BOX[leg.prize] : SPACE[leg.kind];
       setLegLine(line.text);
       // and it pops up, so it can't be missed: a whirlpool's in red (GAME-14)
-      pop(leg.kind === 'box' ? POPPED_BOX[leg.prize] : POPPED[leg.kind], leg.kind === 'whirl' ? 'lost' : 'won', racers[k].player === undefined ? 'river' : 'ask');
+      const popLeg = () =>
+        pop(leg.kind === 'box' ? POPPED_BOX[leg.prize] : POPPED[leg.kind], leg.kind === 'whirl' ? 'lost' : 'won', racers[k].player === undefined ? 'river' : 'ask');
+      // a box's prize already says what was won, and on the river's bottom row
+      // it hangs where the pop-up goes, so the pop-up waits for it to close (BUG-43)
+      if (leg.kind !== 'box') popLeg();
       if (leg.kind === 'box' || leg.kind === 'star' || leg.kind === 'rocket') soundManager.playStarChime();
       let left = 2;
       const both = () => {
@@ -361,12 +370,16 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
       // there before the boat sails it, or it goes onto the boat's chip
       const box = leg.kind === 'box';
       if (box) setOpened({ at, prize: leg.prize });
-      const shut = () => box && setOpened(null);
+      const shut = () => {
+        if (!box) return;
+        setOpened(null);
+        popLeg();
+      };
       if (leg.kind === 'shielded' || at === leg.to) {
         if (box) {
           later(() => {
             shut();
-            both();
+            later(both, BOX_POP_MS);
           }, BOX_SHOW_MS);
         } else both();
         return;
@@ -660,7 +673,8 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
               </>
             )}
             {phase === 'luna' && (
-              <span className={styles.turnLine} data-shot="race-luna">
+              // out of sight while a box's prize shows: on the bottom row it hangs over this line (BUG-43)
+              <span className={styles.turnLine} data-state={opened ? 'waiting' : undefined} data-shot="race-luna">
                 {lunaRoll === null ? 'Luna’s turn…' : lunaRoll === 1 ? 'Luna’s boat moves 1 space.' : `Luna’s boat moves ${lunaRoll} spaces.`}
               </span>
             )}
@@ -670,7 +684,7 @@ const BoatRacePlay: React.FC<{ round: Round; api: GameApi }> = ({ round, api }) 
               </span>
             )}
             {/* the pop-up says it on the river, in the line's place: at 1024×768 there's no room for both */}
-            {legLine && !popUp && (
+            {legLine && !popUp && !opened && (
               <span className={styles.leg} data-shot="race-leg">
                 {legLine}
               </span>

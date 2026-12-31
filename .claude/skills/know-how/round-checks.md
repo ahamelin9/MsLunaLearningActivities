@@ -196,7 +196,8 @@ Related: [games.md](games.md), [library-checks.md](library-checks.md), [app-chec
 - **Pitfall, moving the clock:** a jump of `window.__skip` can bring Luna's
   own nudge too (while the pie still held for her, before CUR-18, a check of
   "it counts down" read 15 after a 6 s jump). Time the counting in real
-  seconds, and keep the jump for running out.
+  seconds, and run it out with `playOn` (`play-on.mjs`): since BUG-42 one long
+  jump reads as an iPad that slept, and isn't charged (`only=asleep`).
 - **Pitfall, the kit page in dark:** a colour probe appended to `body` reads
   the light roles; append it beside the specimen.
 - **Pitfall, a stale handle:** a lesson's choices render again after each
@@ -223,6 +224,9 @@ Related: [games.md](games.md), [library-checks.md](library-checks.md), [app-chec
 - **Pitfall, Muddled Cards:** a mismatch is only a miss when that pair was
   tried before, so it takes four tries for three misses; and flips need about
   0.9 s apart, or one lands while the last match is still settling.
+- **Pitfall, a bubble leaves first** (*2026-12-30, OPS-23*): one can pop or
+  float off between being found and being tapped ("detached", "not clickable"),
+  so `tapRevealed` looks again. 20 of 20 runs passed beside a `layout-audit`.
 - **Pitfall, headless Chrome is dark now:** since DES-16 the app follows the
   browser's light/dark setting, and headless Chrome follows the Mac's. A check
   that takes review pictures should set

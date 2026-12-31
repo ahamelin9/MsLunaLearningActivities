@@ -13,6 +13,8 @@ import { isReducedMotion } from '@/utils/motion';
 /** How often the pie moves: smoothly, or once a second under reduced motion. */
 const STEP_MS = 100;
 const STEP_REDUCED_MS = 1000;
+/** A step this late means the page was stopped (the iPad slept), not that the child was thinking. */
+const ASLEEP_MS = 3000;
 
 interface RoundTimerProps {
   /** the round's seconds (engine/timer.ts) */
@@ -37,8 +39,11 @@ export function RoundTimer({ seconds, running, onTimeUp }: RoundTimerProps) {
     const id = window.setInterval(
       () => {
         const now = Date.now();
-        // a hidden tab or a sleeping iPad doesn't count, as a play's time (PRG-6)
-        if (!document.hidden) leftRef.current -= now - last;
+        // a hidden tab or a sleeping iPad doesn't count, as a play's time
+        // (PRG-6); one that slept runs nothing, so it isn't seen hidden, only
+        // as one long gap (BUG-42)
+        const passed = now - last;
+        if (!document.hidden && passed < ASLEEP_MS) leftRef.current -= passed;
         last = now;
         setLeft(Math.max(0, leftRef.current));
         if (leftRef.current <= 0) {

@@ -139,7 +139,7 @@ const CHECKS = [
   { name: 'word-space-check', browser: true, cmd: kh('word-space-check.mjs', 'PORT'), on: [`${LESSONS}SentenceReader/`, `${LESSONS}StoryReader/`, `${LESSONS}shared/`] },
   { name: 'story-lesson-check', browser: true, cmd: kh('story-lesson-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`] },
   { name: 'story-speed-check', browser: true, cmd: kh('story-speed-check.mjs', 'PORT'), on: [`${LESSONS}StoryReader/`, `${UTILS}voiceClips.ts`] },
-  { name: 'sight-check', browser: true, cmd: kh('sight-check.mjs', 'PORT'), on: [`${LESSONS}SightWordReader/`, `${DATA}lessons/dolch.ts`] },
+  { name: 'sight-check', browser: true, cmd: kh('sight-check.mjs', 'PORT'), on: [`${LESSONS}SightWordReader/`, `${DATA}lessons/dolch.ts`, `${ENGINE}lessons.ts`] },
   { name: 'blend-gap-check', browser: true, cmd: kh('blend-gap-check.mjs', 'PORT'), on: [`${LESSONS}BlendAndRead/`, `${UTILS}phonics.ts`, `${UTILS}pronunciation.ts`] },
   // every lesson, story and passage at the four iPads, a grade at a time side by
   // side; only what hasn't fit before, as it's written and drawn now (OPS-27)
@@ -180,12 +180,14 @@ const CHECKS = [
   ...[['mochi-play-check', 4, 'only=start,deal,places,words,steps,here'], ['mochi-plays-check', 3, 'only=friends,plays,end,timer,still'], ['mochi-fit-check', 2, 'only=wide'], ['mochi-fit-upright', 3, 'only=upright,phone']].map(([name, cores, parts]) => (
     { name, browser: true, cores, cmd: kh('mochi-play-check.mjs', 'PORT', parts), on: [`${GAMES}HideAndSeek/`, `${DATA}hideAndSeek.ts`, `${DATA}grade34/kindsOfWords.ts`, SHELL, `${ENGINE}DoneScreen/`, `${UTILS}storage.ts`, `${GAMES}shared/seasons.ts`, ...(/fit/.test(name) ? [`${KIT}HowTo/`, `${KIT}Choice/`, `${KIT}StepTracker/`, 'src/styles/'] : [])] }
   )),
+  // every done screen: its buttons fit whatever squishy it brings, and the moon covers nothing (BUG-40, BUG-41)
+  { name: 'done-check', browser: true, cores: 4, cmd: kh('done-check.mjs', 'PORT'), on: [`${ENGINE}DoneScreen/`, `${ENGINE}ShelfRows/`, `${KIT}MilestoneMoon/`, ...['BoatRace/RaceEnd', 'WordQuest/QuestEnd', 'CommaTrain/TrainEnd', 'CommaTrain/ClassTrain', 'SentenceBakery/BakeryEnd', 'SentenceBakery/BakeryCase', 'HideAndSeek/MochiEnd', 'HideAndSeek/FriendClub'].map(f => `${GAMES}${f}`)] },
   { name: 'howto-mochi', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=mochi'), on: [`${GAMES}HideAndSeek/`, `${DATA}hideAndSeek.ts`, `${DATA}grade34/kindsOfWords.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, `${KIT}StepTracker/`, SHELL] },
   { name: 'howto-bakery-build', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=build'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'howto-bakery-fix', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=fix'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'howto-bakery-which', browser: true, cmd: kh('howto-check.mjs', 'PORT', 'only=which'), on: [`${GAMES}SentenceBakery/`, `${DATA}bakerySentences.ts`, `${GAMES}shared/howTo.ts`, `${KIT}HowTo/`, SHELL] },
   { name: 'powerup-key-check', browser: true, cmd: kh('powerup-key-check.mjs', 'PORT'), on: [`${GAMES}BoatRace/`, `${GAMES}WordQuest/`, `${GAMES}CommaTrain/`, `${KIT}KeyTable/`, SHELL, `${DATA}grade34/`] },
-  { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV', 'PORT'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
+  { name: 'record-check', browser: true, cmd: kh('record-check.mjs', 'WAV'), on: ['src/dev/RecordPage/', 'scripts/voice/takes-server.mjs'] },
 ];
 // Not run here: speech-check.cjs (a template to copy), the *-shot.mjs and
 // other helpers, the Python list checks (they read a drafted list), and the

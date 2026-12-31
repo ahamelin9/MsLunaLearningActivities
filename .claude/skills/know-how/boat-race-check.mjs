@@ -3,7 +3,7 @@
 // whole races played as children would.
 //
 //   node .claude/skills/know-how/boat-race-check.mjs --rules        # no browser
-//   node .claude/skills/know-how/boat-race-check.mjs [port=5199] [fit] [only=start|boxes|whirls|long]
+//   node .claude/skills/know-how/boat-race-check.mjs [port=5199] [fit] [only=start|boxes|whirls|long|low]
 //
 // --rules tests race.ts in Node, thousands of times where it rolls:
 //   - a saved setup is made safe (players 1 to 5, five different boats, at
@@ -66,6 +66,7 @@ import { build } from 'esbuild';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { measure } from './fit-measure.mjs';
+import { setTheme } from './set-theme.mjs';
 import { partOf, sideBySide } from './side-by-side.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -289,10 +290,10 @@ const PRIZES = ['push', 'boost', 'mega', 'double', 'shield'];
 // the races, side by side (OPS-27): the start screen and one alone, a river of
 // boxes and one of whirlpools, and five players on a long one
 if (!fitOnly && !partOf()) {
-  const { ok: fine, tallies } = await sideBySide(['boxes', 'start', 'whirls', 'long']);
+  const { ok: fine, tallies } = await sideBySide(['boxes', 'start', 'whirls', 'long', 'low'], { atOnce: 4 });
   const all = k => [...new Set(tallies.flatMap(t => t[k]))], sum = k => tallies.reduce((n, t) => n + t[k], 0);
   console.log('\n=== over the races');
-  ok('every part ran', fine && tallies.length === 4);
+  ok('every part ran', fine && tallies.length === 5);
   ok('all four kinds came up', all('kinds').length === 4, all('kinds').join(', '));
   // the boxes a child's boat stopped on, each prize picked in turn (the river decides how many)
   ok('all five prizes opened and shown (each box’s picked in turn)', PRIZES.every(p => all('prizes').includes(p)), `${sum('boxes')} opened: ${all('prizes').join(', ') || 'none'}`);
@@ -1152,6 +1153,61 @@ if (partOf('whirls')) {
 if (partOf('long')) {
   await openStart(true);
   await race({ players: 5, length: 'long', level: 'mix' }, 'end');
+}
+if (partOf('low')) {
+  console.log('\n— a mystery box on the river’s bottom row (BUG-43)');
+  // the race is served as it is, but with boxes on 11 and 12 and every boat just before them
+  let from = 10;
+  await page.setRequestInterception(true);
+  page.on('request', async req => {
+    if (!/BoatRace\/race\.ts/.test(req.url())) return req.continue();
+    const code = await (await fetch(req.url())).text();
+    const laid = code.replace(/base = \{\s*at: 0/, `base = { at: ${from}`).replace(/return river;/, "river[11] = river[12] = 'box'; river[13] = 'plain'; return river;");
+    if (laid === code) throw new Error('race.ts reads differently: this part can’t lay its river');
+    return req.respond({ status: 200, contentType: 'text/javascript', body: laid });
+  });
+  if (process.env.THEME) await setTheme(page, process.env.THEME);
+  if (process.env.SIZE) { const [width, height] = process.env.SIZE.split('x').map(Number); await page.setViewport({ width, height, hasTouch: true }); }
+  // what shows at once while the box opens: the prize, the pop-up and Luna's small line
+  const watchBox = async (name, moving) => {
+    const seen = { prize: 0, pop: 0, both: 0, over: new Set(), order: [] };
+    const end = Date.now() + 15000;
+    let last = Date.now();
+    const shotOf = new Set();
+    while (Date.now() < end) {
+      const now = await page.evaluate(() => {
+        const q = n => { const e = document.querySelector(`[data-shot="${n}"]`); return e && !['gone', 'waiting'].includes(e.dataset.state) ? e.getBoundingClientRect() : null; };
+        const hit = (a, b) => a && b && b.width > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const prize = q('race-prize'), pop = q('race-popped');
+        return { prize: !!prize, pop: !!pop, over: ['race-popped', 'race-leg', 'race-luna', 'race-whose', 'race-verdict'].filter(n => hit(prize, q(n))) };
+      });
+      const ms = Date.now() - last;
+      last = Date.now();
+      for (const n of ['prize', 'pop']) if (now[n]) { seen[n] += ms; if (seen.order.at(-1) !== n) seen.order.push(n); }
+      if (now.prize && now.pop) seen.both += ms;
+      now.over.forEach(n => seen.over.add(n));
+      for (const n of ['prize', 'pop']) if (process.env.SHOTS && now[n] && seen[n] > 700 && !shotOf.has(n)) { shotOf.add(n); await page.screenshot({ path: `${process.env.SHOTS}/${name}-${n}.png` }); last = Date.now(); }
+      if (seen.prize && !moving.includes(await stateNow())) break;
+      await wait(50);
+    }
+    ok(`${name}: the prize shows, then its pop-up, never one over the other`, seen.prize >= 1000 && seen.pop >= 1000 && !seen.both && !seen.over.size && seen.order.join() === 'prize,pop',
+      `prize ${seen.prize} ms, pop-up ${seen.pop} ms, both ${seen.both} ms${seen.over.size ? `, the prize over ${[...seen.over].join(', ')}` : ''}`);
+  };
+  for (const [start, prize] of [[10, 'push'], [11, 'shield']]) {
+    from = start;
+    await openStart(true);
+    await choose({ players: 1, length: 'short', level: 'level1' });
+    await startRace();
+    await until(async () => (await stateNow()) === 'ask');
+    await wait(500);
+    await answerRight();
+    await page.waitForSelector(at('race-move'));
+    await rollNextBox(prize);
+    await page.click(at('race-move'));
+    await watchBox(`Player 1’s box at ${start + 1}`, ['right', 'moving']);
+    await until(async () => (await stateNow()) === 'luna', 8000);
+    await watchBox(`Luna’s box at ${start + 1}`, ['luna']);
+  }
 }
 if (partOf()) console.log(`TALLY ${JSON.stringify({ kinds: [...tally.kinds], prizes: [...tally.prizes], specials: [...tally.specials], boxes: tally.boxes, lunaPops: tally.lunaPops ?? 0, streakPops: tally.streakPops ?? 0 })}`);
 

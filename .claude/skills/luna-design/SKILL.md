@@ -120,6 +120,11 @@ Follow `screens.md`:
    sheet as a private Artifact and give Alex the link (`docs/cloud-sessions.md`).
    Then update the area's row on the map.
 
+**A big redraw is reviewed on a page first** (a set of pictures, a character):
+a private Artifact with the old drawing, an arrow and ours, in the design
+system's colours. Only the ones Alex OKs go into the app, so nothing is
+half-replaced while he decides.
+
 **Compare with the board at the start and at the end** (Alex, 2026-10-12): plan
 from its picture in `prototype/shots/`, and show it beside ours in the review
 sheet. How, and shooting one afresh: [boards.md](boards.md).

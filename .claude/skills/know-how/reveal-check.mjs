@@ -126,8 +126,9 @@ const tapRevealed = page => async () => {
   for (let i = 0; i < 12; i++) {
     const el = await page.$(`${at('stage')} [data-state~="revealed"]`);
     if (!el) break;
-    // a bubble can pop between being found and being tapped: look again
-    try { await el.click(); } catch (e) { if (!/detached/.test(e.message)) throw e; continue; }
+    // a bubble can pop, or float off the top, between being found and being
+    // tapped: look again (OPS-23)
+    try { await el.click(); } catch (e) { if (!/detached|not clickable/.test(e.message)) throw e; await wait(200); continue; }
     await wait(1600);
   }
 };

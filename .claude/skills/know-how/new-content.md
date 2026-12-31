@@ -3,6 +3,21 @@
 Part of the `know-how` skill (index: `SKILL.md`).
 Related: [content.md](content.md), [checking.md](checking.md), [voice.md](voice.md).
 
+## How new content is written
+
+- **Simple, concrete and kind,** set in Ms. Luna's world, and true to everyday
+  sense: a kitten likes warm milk, not a puppy. Read each line as a grown-up
+  would, not only against the checks.
+- **American English,** in words and pictures (a football is 🏈). A picture
+  matches its word exactly, and two that look alike (jet and plane) are never on
+  one screen: add the pair to `LOOK_ALIKE` in `engine/distractors.ts`.
+- **A statement about a passage** says it in other words, never copied. A wrong
+  answer is the same kind of thing, but false; a blank lists every other word
+  that would be true too (`alsoFits`).
+- **Large sets, kept as data,** so more can be added without touching the game,
+  with the content checks covering each new item by themselves.
+- **One sample a grade first,** for Alex's OK, before a whole new kind of set.
+
 ## A new game fails checks it never touched ("no adapter", unrendered lines)
 
 *2026-12-02 · GAME-11, GAME-10a, GAME-12a, GAME-13a (the 3rd & 4th grade)*

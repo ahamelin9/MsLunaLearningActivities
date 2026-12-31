@@ -3,6 +3,8 @@
 // Luna is silent and quick, and what she's asked to say is logged. What's being
 // asked is read from the round itself.
 
+import { playOn } from './play-on.mjs';
+
 export const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'ms_luna_learning_progress_v1';
@@ -167,7 +169,7 @@ export async function mochiPage(browser, port, report, { grade = 'grade2', picks
     },
     /** The countdown's seconds left, or null. */
     pie: () => page.$eval(at('countdown-pie'), e => Number(e.getAttribute('aria-label').match(/\d+/)[0])).catch(() => null),
-    skip: ms => page.evaluate(ms => { window.__skip += ms; }, ms),
+    skip: ms => playOn(page, ms),
     /** The paw prints, by state. */
     paws: () => page.$$eval(`${at('mochi-paws')} [role="img"] > span`, e => e.map(x => x.dataset.state ?? '')),
     save: () => page.evaluate(k => JSON.parse(localStorage.getItem(k)).gameSetups?.['hide-and-seek'], KEY),

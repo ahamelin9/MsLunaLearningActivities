@@ -15,7 +15,9 @@
 //     in the cue ("?"), the prompt, or Luna's line on her perch, read at the
 //     round's start (her line from the round before is still up) and after
 //     each of two misses;
-//   - once found, the example sentence shows with the word marked.
+//   - once found, the example sentence shows with the word marked;
+//   - at every grade, Luna's opening line holds no word of any sight-word list
+//     (BUG-38; it fails on "Some words we just know by heart. Let's find them!").
 // Luna's lines are picked at random, so `--runs 20` plays it 20 times and
 // prints only what failed. It fails on the commit before CUR-3 (see, big,
 // can), and with `--runs 20` on the commit before BUG-27, when a line like
@@ -121,6 +123,29 @@ async function play(run) {
   await page.close();
 }
 
+/** Luna's opening line holds no word of any sight-word list, at every grade: any of them can be dealt first (BUG-38). */
+async function openings() {
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0' });
+  const lines = await page.evaluate(async () => {
+    const { lessonsFor } = await import('/src/apps/reading/engine/lessons.ts');
+    const { READING_CURRICULUM } = await import('/src/data/readingCurriculum.ts');
+    const { K_DOLCH, G1_DOLCH, G2_DOLCH } = await import('/src/data/lessons/dolch.ts');
+    const words = new Set([...K_DOLCH, ...G1_DOLCH, ...G2_DOLCH].flat().map(([word]) => word.toLowerCase()));
+    return ['kindergarten', 'grade1', 'grade2'].map(grade => {
+      const ids = READING_CURRICULUM[grade].flatMap(s => s.lessons).filter(l => l.questions[0].type === 'sight-word-reader').map(l => l.id);
+      const sight = lessonsFor(grade).filter(l => ids.includes(l.id));
+      const missions = [...new Set(sight.map(l => l.mission))];
+      // "let’s" shows "let" too
+      const shown = missions.flatMap(m => m.toLowerCase().replace(/’/g, "'").split(/[^a-z']+/).flatMap(w => [w, w.split("'")[0]]));
+      return { grade, lessons: sight.length, words: words.size, missions, held: [...new Set(shown.filter(w => words.has(w)))] };
+    });
+  });
+  for (const l of lines) ok(`${l.grade}: Luna's opening line holds none of the ${l.words} sight words`, l.lessons > 0 && l.words > 200 && !l.held.length, `${l.lessons} lessons, "${l.missions.join('" "')}"${l.held.length ? `, holds ${l.held.join(', ')}` : ''}`);
+  await page.close();
+}
+
+await openings();
 for (let run = 1; run <= runs; run++) {
   const before = results.length;
   await play(run);

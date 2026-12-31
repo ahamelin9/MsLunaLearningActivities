@@ -161,6 +161,14 @@
     bottom: auto;
   }
 
+  // after a game: beside Luna, across from her in her corner, at every size
+  // (BUG-41); a phone's and an upright iPad's too
+  &[data-place='beside'] {
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-2);
+  }
+
   &[data-state='leaving'] {
     animation: var(--motion-glide-out);
   }
@@ -177,6 +185,12 @@
 
   @include bp(narrow) {
     padding: 0;
+  }
+
+  // with the squishy shelf in it, it's the fullest: closer together, so the
+  // buttons stand clear of the panel's foot (BUG-40)
+  &[data-shelf] {
+    gap: var(--space-4);
   }
 }
 
@@ -238,9 +252,13 @@
   font-weight: 700;
 }
 
-// "Rare colour: blush!", as on the board: a tag that shimmers (PRG-5a)
-.rarity {
-  align-self: flex-start;
+// its name, and "Rare color: blush!" beside it, as on the board: a tag that
+// shimmers (PRG-5a)
+.reward-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
 }
 
 .reward-note {

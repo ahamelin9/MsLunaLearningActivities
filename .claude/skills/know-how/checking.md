@@ -57,7 +57,11 @@ the one home for which paths wake which check.
 - **One story added, one story checked** (OPS-27). `fit-check` keeps a mark for
   each round, story and passage that fit, in `node_modules/.cache/luna-fit/`,
   until how they're drawn changes. It opens each once and measures it at all
-  four iPads by resizing.
+  four iPads by resizing. A page that reloads under load ("detached Frame")
+  is measured once more, not failed (BUG-39).
+- **`record-check` starts its own Vite** (port 5260 up) with an empty takes
+  folder (`LUNA_TAKES_DIR`), so Alex's recordings are never touched; it
+  compares them before and after (BUG-39).
 - **Side by side, up to the cores** (OPS-26): types, lint and the no-browser
   checks first, then the browser checks, longest first, on one Vite on 5199.
   Never 5173, Alex's. If 5199 is taken it stops and says so.

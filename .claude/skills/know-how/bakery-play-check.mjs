@@ -57,6 +57,7 @@
 
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
+import { playOn } from './play-on.mjs';
 import { at, bakeryPage } from './bakery-page.mjs';
 
 const args = process.argv.slice(2);
@@ -431,7 +432,7 @@ const PARTS = {
       const g = await open(report, { grade: 'grade1', setup: SETUP, sentences: ['A hen lays eggs.'] });
       await g.start();
       const drain = async () => {
-        await g.page.evaluate(() => { window.__skip += 15000; });
+        await playOn(g.page, 15000);
         await wait(400);
         const low = await g.pie();
         await g.forgetPie();
@@ -601,7 +602,7 @@ const PARTS = {
       await g.start();
       const first = await g.pieMost();
       report(first === 30 || first === 29, `${grade}: 30 seconds a round`, first);
-      await g.page.evaluate(() => { window.__skip += 12000; });
+      await playOn(g.page, 12000);
       await wait(400);
       const later = await g.pie();
       report(later < 20, `${grade}: it counts down`, later);
@@ -610,7 +611,7 @@ const PARTS = {
       await g.forgetPie();
       await g.next();
       report((await g.pieMost()) >= 29, `${grade}: full again the next round`, await g.pieMost());
-      await g.page.evaluate(() => { window.__skip += 31000; });
+      await playOn(g.page, 31000);
       await wait(700);
       report((await g.pie()) === null, `${grade}: gone once it runs out, and the round goes on`, await g.pie());
       await g.build((await g.now()).order);

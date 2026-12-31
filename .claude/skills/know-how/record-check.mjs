@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // Does the recording page save a take where git ignores it? (VOX-7)
 //
-//   node .claude/skills/know-how/record-check.mjs <stand-in.wav> [port=5199]
+//   node .claude/skills/know-how/record-check.mjs <stand-in.wav>
 //
-// Needs Vite on the port (`npm run dev`: the save is a dev-server plugin,
-// scripts/voice/takes-server.mjs). The page's microphone is a stand-in that
-// plays the given WAV on a loop, so no one has to speak: headless Chrome on
-// the Mac hangs on any microphone request, even its own fake one (2026-11-22),
-// so `getUserMedia` is replaced with a stream of the clip. The real microphone
-// is Alex's to try.
-// It records one slot that has no take yet, and drops it again at the end,
-// so Alex's own takes are never touched. It checks:
-//   - the page shows the pilot's 8 sounds, 4 slots each;
+// It starts its own dev server, whose takes go to an empty temporary folder
+// (LUNA_TAKES_DIR, scripts/voice/takes-server.mjs): Alex's own takes are never
+// read, written or dropped, and a hash of them before and after proves it
+// (BUG-39). The page's microphone is a stand-in that plays the given WAV on a
+// loop, so no one has to speak: headless Chrome on the Mac hangs on any
+// microphone request, even its own fake one (2026-11-22), so `getUserMedia` is
+// replaced with a stream of the clip. The real microphone is Alex's to try.
+// It checks:
+//   - the page shows every group in its list (src/dev/RecordPage/sounds.ts),
+//     each with its bar, and every sound and letter name once, all its slots;
 //   - a take recorded and stopped is saved as a WAV that isn't silent, the
 //     page says so, and its Hear button plays it back from the dev server;
 //   - git ignores the takes folder;
@@ -19,17 +20,31 @@
 
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 
 const standIn = process.argv.slice(2).find(a => a.endsWith('.wav'));
-const port = process.argv.slice(2).find(a => /^\d+$/.test(a)) ?? '5199';
 if (!standIn) {
-  console.error('usage: node .claude/skills/know-how/record-check.mjs <stand-in.wav> [port]');
+  console.error('usage: node .claude/skills/know-how/record-check.mjs <stand-in.wav>');
   process.exit(1);
 }
-const TAKES = resolve('scripts/voice/takes');
+const ALEXS = resolve('scripts/voice/takes');
+const hashOfAlexs = () => {
+  const h = createHash('sha256');
+  const files = existsSync(ALEXS) ? readdirSync(ALEXS, { recursive: true, withFileTypes: true }).filter(f => f.isFile()) : [];
+  for (const path of files.map(f => join(f.parentPath, f.name)).sort()) h.update(path).update(readFileSync(path));
+  return h.digest('hex');
+};
+const alexsBefore = hashOfAlexs();
+const TAKES = mkdtempSync(join(tmpdir(), 'record-check-'));
+process.env.LUNA_TAKES_DIR = TAKES;
+const { createServer } = await import('vite');
+const server = await createServer({ server: { port: 5260, strictPort: false }, logLevel: 'error' });
+await server.listen();
+const port = server.httpServer.address().port;
 const results = [];
 const ok = (name, pass, detail = '') => {
   results.push(pass);
@@ -61,39 +76,34 @@ page.on('pageerror', e => errors.push(e.message));
 await page.goto(`http://localhost:${port}/?record`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('[data-shot="record-card"]');
 
-// VOX-8: every sound, in 7 groups with a progress bar each, one group shown
+// every group in the page's own list, with a progress bar each, one shown at a time
+const want = await page.evaluate(async () => {
+  const { GROUPS, RECORD_SOUNDS, slotsOf, takeName } = await import('/src/dev/RecordPage/sounds.ts');
+  return {
+    groups: GROUPS.map(g => g.label),
+    // every sound, by the group it says it's in: one whose group is gone is never shown
+    takes: RECORD_SOUNDS.flatMap(s => slotsOf(s).map(slot => takeName(s, slot))).sort(),
+    sounds: RECORD_SOUNDS.length
+  };
+});
 const groups = await page.$$('[data-shot="record-group"]');
 const bars = await page.$$('[data-shot="record-group"] [role="progressbar"]');
-const first = await page.$$('[data-shot="record-card"]');
-ok('7 groups, each with its progress bar; the first shows its 5 short vowels', groups.length === 7 && bars.length === 7 && first.length === 5, `${groups.length} groups, ${bars.length} bars, ${first.length} cards`);
+ok('every group is there, each with its progress bar', want.groups.length > 0 && groups.length === want.groups.length && bars.length === groups.length, `${groups.length} of ${want.groups.length} groups, ${bars.length} bars`);
 const counts = [];
+const shown = [];
 for (const g of groups) {
   await (await g.$('button')).click();
   await wait(100);
   counts.push((await page.$$('[data-shot="record-card"]')).length);
+  shown.push(...await page.$$eval('[data-shot="record-take"]', els => els.map(e => e.getAttribute('data-take'))));
 }
-ok("the groups hold all 59 sounds, the pilot's 8 last", counts.reduce((a, b) => a + b, 0) === 59 && counts.at(-1) === 8, counts.join(' + '));
-// back to the first group: the pilot's slots all hold Alex's takes
-await (await groups[0].$('button')).click();
-await wait(100);
-const cards = await page.$$('[data-shot="record-card"]');
-const slots = await page.$$('[data-shot="record-take"]');
-ok('… 4 slots a sound', slots.length === cards.length * 4, `${cards.length} cards, ${slots.length} slots`);
+ok('the groups hold every sound and letter name once, with all its slots', counts.reduce((a, b) => a + b, 0) === want.sounds && shown.sort().join() === want.takes.join(), `${counts.join(' + ')} of ${want.sounds} cards, ${shown.length} of ${want.takes.length} slots`);
 
-// a slot with no take yet, so none of Alex's is overwritten
-const before = new Set(await page.evaluate(() => fetch('/__takes').then(r => r.json())));
-let name = null;
-for (const s of slots.reverse()) {
-  const n = await s.evaluate(e => e.getAttribute('data-take'));
-  if (!before.has(n)) {
-    name = n;
-    await s.click();
-    break;
-  }
-}
-if (!name) {
-  ok('a free slot to test with', false, 'every slot has a take: nothing tested, nothing touched');
-} else {
+const before = await page.evaluate(() => fetch('/__takes').then(r => r.json()));
+ok('the takes folder here is empty, not Alex’s', before.length === 0, before.length);
+const name = await page.$eval('[data-shot="record-take"]', e => e.getAttribute('data-take'));
+if (before.length === 0) {
+  await (await page.$(`[data-take="${name}"]`)).click();
   await wait(2500);
   const live = await page.$(`[data-take="${name}"]`);
   ok('… it records: the button says Stop', (await live.evaluate(e => e.textContent)).includes('Stop'));
@@ -140,6 +150,9 @@ ok('the save refuses a name that isn’t a take, and a body that isn’t a WAV',
 
 ok('no page errors', errors.length === 0, errors.join(' | '));
 await browser.close();
+await server.close();
+rmSync(TAKES, { recursive: true, force: true });
+ok('Alex’s own takes are byte for byte as they were', hashOfAlexs() === alexsBefore);
 const passed = results.every(Boolean);
 console.log(passed ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(passed ? 0 : 1);

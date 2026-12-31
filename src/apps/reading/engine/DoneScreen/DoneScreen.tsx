@@ -78,7 +78,7 @@ const MOON_STAY_MAX_MS = 9000;
  * never takes a tap. Under reduced motion she appears and goes without
  * gliding.
  */
-function MoonVisit({ line, onGone }: { line: string; onGone: () => void }) {
+function MoonVisit({ line, onGone, beside }: { line: string; onGone: () => void; beside?: boolean }) {
   const [leaving, setLeaving] = useState(false);
   const gone = useRef(onGone);
   useEffect(() => {
@@ -115,8 +115,8 @@ function MoonVisit({ line, onGone }: { line: string; onGone: () => void }) {
   }, [line]);
 
   return (
-    <span className={styles.moon} data-shot="moon-visit" data-state={leaving ? 'leaving' : 'here'}>
-      <MilestoneMoon mood="cheer" size={160} />
+    <span className={styles.moon} data-shot="moon-visit" data-place={beside ? 'beside' : undefined} data-state={leaving ? 'leaving' : 'here'}>
+      <MilestoneMoon mood="cheer" size={beside ? 128 : 160} />
     </span>
   );
 }
@@ -220,10 +220,13 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
           <span className={styles.luna} data-shot="done-luna">
             <Luna mood="cheer" size={96} onClick={onLuna} label="Hear Ms. Luna again" talking={moon ? false : undefined} />
           </span>
+          {/* a game's right side is full (its shelf, or its list and more buttons),
+              so the moon visits beside Luna (BUG-41); a lesson's has room */}
+          {moon && !game.lesson && <MoonVisit line={moon} onGone={() => onMoonGone?.()} beside />}
         </div>
 
         {/* ---- the path, the reward, what next ---- */}
-        <div className={styles.next}>
+        <div className={styles.next} data-shelf={(!path && !review && owned) ? 'shown' : undefined}>
           {/* how long it took, beside "about N min" from before (PRG-6, the Done board) */}
           {review}
 
@@ -279,15 +282,19 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
               />
               <span className={styles.rewardWords}>
                 <span className={styles.rewardLabel}>{game.squishyLabel ?? 'New squishy for your shelf'}</span>
-                <strong className={styles.rewardName}>{squishy.name}</strong>
-                {squishy.rarity !== 'usual' && (
-                  <Chip variant={squishy.rarity} icon="sparkle" shimmer className={styles.rarity}>
-                    {squishy.rarity === 'rare' ? `Rare color: ${squishy.colour}` : `Super rare: ${squishy.look}`}!
-                  </Chip>
-                )}
+                {/* the tag beside the name, and a note of one line: a rare one is
+                    hardly taller, so the buttons stay on the screen (BUG-40) */}
+                <span className={styles.rewardTitle}>
+                  <strong className={styles.rewardName}>{squishy.name}</strong>
+                  {squishy.rarity !== 'usual' && (
+                    <Chip variant={squishy.rarity} icon="sparkle" shimmer>
+                      {squishy.rarity === 'rare' ? `Rare color: ${squishy.colour}` : `Super rare: ${squishy.look}`}!
+                    </Chip>
+                  )}
+                </span>
                 <span className={styles.rewardNote}>
-                  {squishy.rarity === 'rare' && `Only about 1 in ${Math.round(1 / ODDS.rare)} squishies comes in a rare color. `}
-                  {squishy.rarity === 'super-rare' && `Only about 1 in ${Math.round(1 / ODDS.superRare)} squishies comes in a super rare ${squishy.look}. `}
+                  {squishy.rarity === 'rare' && `Only about 1 in ${Math.round(1 / ODDS.rare)}! `}
+                  {squishy.rarity === 'super-rare' && `Only about 1 in ${Math.round(1 / ODDS.superRare)}! `}
                   Tap it to squish.
                 </span>
               </span>
@@ -357,7 +364,7 @@ export const DoneScreen: React.FC<DoneScreenProps> = ({
           screen has arrived; they never take a tap */}
       <Petals delayed />
 
-      {moon && <MoonVisit line={moon} onGone={() => onMoonGone?.()} />}
+      {moon && game.lesson && <MoonVisit line={moon} onGone={() => onMoonGone?.()} />}
     </div>
   );
 };

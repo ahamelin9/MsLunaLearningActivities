@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { GameApi, GameDef } from '../../engine/types';
 import { lettersFor, shuffle, tierFor, wordsUpTo, type LetterItem, type WordItem } from '../../engine/content';
-import { deal, dealWeekFirst } from '../../engine/deck';
+import { deal, dealtLast, dealWeekFirst, SPARES } from '../../engine/deck';
 import { isWeekWord } from '../../engine/weekWords';
 import { distinctByEmoji } from '../../engine/distractors';
 import { soundManager } from '@/utils/audio';
@@ -67,6 +67,9 @@ function buildRounds(tier: 1 | 2 | 3, count: number): Round[] {
     return sizes.map(n => letterRound(letters.slice(from, (from += n))));
   }
   const words = wordsUpTo(tier);
+  // the play before's words, its spares included, noted before this deal: a
+  // deck that starts over forgets them (OPS-22)
+  const before = new Set(dealtLast('memory-match-words', all + SPARES));
   // this week's words are dealt first (CUR-9), and each board takes what's left of them before the rest
   const dealt = dealWeekFirst('memory-match-words', words, all, w => w.word, w => isWeekWord(w.word));
   const used = new Set<WordItem>();
@@ -74,9 +77,9 @@ function buildRounds(tier: 1 | 2 | 3, count: number): Round[] {
     const left = dealt.filter(w => !used.has(w));
     let chosen = distinctByEmoji(left, pairCount, [], distinctByEmoji(left.filter(w => isWeekWord(w.word)), pairCount));
     // two words that look alike can't share a board: the deck gives a spare,
-    // so it isn't a word seen last time
+    // so it isn't a word seen last time (nor in the play before, as the deck starts over)
     for (let tries = 0; chosen.length < pairCount && tries < words.length; tries++) {
-      const spare = deal('memory-match-words', words, 1, w => w.word).filter(w => !used.has(w));
+      const spare = deal('memory-match-words', words.filter(w => !before.has(w.word)), 1, w => w.word).filter(w => !used.has(w));
       chosen = distinctByEmoji(spare, pairCount, [], chosen);
     }
     chosen.forEach(w => used.add(w));

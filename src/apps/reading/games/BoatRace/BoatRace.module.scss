@@ -122,6 +122,11 @@
 .turn-line {
   font: var(--text-display-s);
   color: var(--ink);
+
+  // keeps its place, so nothing moves as it comes back
+  &[data-state='waiting'] {
+    visibility: hidden;
+  }
 }
 
 // what a special space did: "A star! Zoom ahead 2 spaces!"

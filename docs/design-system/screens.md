@@ -26,6 +26,27 @@ Screens are where the kit, the roles and the content meet.
     new car, a whirlpool) pops up in a `PopUp`, never over a map or what the
     child still needs. A sound or Luna's voice alone is easy to miss (Alex,
     2026-12-13: the kids "sometimes dont know what is happening").
+11. **What looks tappable does something.** A badge, a chip or an icon in a
+    circle that looks like a button is a real control, or is drawn so it
+    doesn't look like one. A setting that changes nothing anyone can see or
+    hear comes out.
+12. **What a tap opens visibly belongs to it:** a shared fill, a pointer, or a
+    place right under it, not only a tint on what was tapped. A panel meant to
+    stand out is at least 1.3:1 on `--ground` in both modes; look at the light
+    shot for it.
+13. **A few buckets, not a long list.** When a list grows, group it into a few
+    named buckets with a progress bar each. Grown-up information is a table.
+14. **Varied, but the same familiar thing.** Pictures that vary change the
+    details of one kind (a chocolate chip cookie, its chips moved), not the
+    kind. Drawn scenery reads at once as what it is.
+15. **Luna doesn't read out the answer.** When the child's job is to read, she
+    says what to do, and a speaker reads the words on a tap. When the job is to
+    listen, she says the target and it's never shown (rule 4).
+16. **Show what a tap did where the child is already looking,** at once, and
+    slowly enough to follow. A miss says why and doesn't point at the answer,
+    until the reveal after repeated misses.
+17. **No two plays the same.** What a game deals goes through `engine/deck.ts`,
+    so playing again brings new things.
 
 ## Where screens live
 

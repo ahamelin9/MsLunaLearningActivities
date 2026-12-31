@@ -13,6 +13,7 @@
 //
 //   node .claude/skills/know-how/deck-check.mjs            # this tree
 //   node .claude/skills/know-how/deck-check.mjs <src-root> # another copy
+//   … only=memory-match runs=400   # a game's settings from 400 seeds (OPS-22)
 //
 // <src-root> holds a `src/` to judge, for example the last commit's:
 //   mkdir -p <scratch>/head && git archive HEAD src | tar -x -C <scratch>/head
@@ -25,7 +26,22 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const root = resolve(process.argv[2] ?? repo);
+const words = process.argv.slice(2);
+const root = resolve(words.find(a => !/^(runs|only)=/.test(a)) ?? repo);
+// each setting is dealt from a seed, so a failure repeats (OPS-22); runs=200
+// deals each game's settings from that many, and names the seeds that fail
+const RUNS = Number(words.find(a => a.startsWith('runs='))?.slice(5) ?? 1);
+const only = words.find(a => a.startsWith('only='))?.slice(5).split(',');
+const seedRandom = name => {
+  let s = [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  // mulberry32
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 const out = mkdtempSync(join(tmpdir(), 'deck-check-'));
 const deckFile = join(root, 'src/apps/reading/engine/deck.ts');
 await build({
@@ -114,7 +130,7 @@ const OWN_LENGTH = { 'word-quest': [12, 12], 'comma-train': [10, 10] };
  */
 const TWO_PLAYS = ['sentence-bakery', 'treasure-read', 'story-time', 'hide-and-seek'];
 
-for (const game of GAMES) {
+for (const game of GAMES.filter(g => !only || only.includes(g.id))) {
   const targets = TARGETS[game.id];
   if (!targets) {
     console.log(`❌ ${game.id}: no adapter in deck-check.mjs`);
@@ -123,7 +139,9 @@ for (const game of GAMES) {
   }
   // each game at its own grades (GAME-11: 3rd & 4th's never at K–2)
   for (const grade of game.grades) {
-    for (const difficulty of [1, 2, 3]) {
+    for (const difficulty of [1, 2, 3]) for (let run = 1, bad = 0; run <= RUNS; run++) {
+      const seed = `${game.id} ${grade} ${difficulty} ${run}`;
+      seedRandom(seed);
       // each setting from a fresh save; what another dial dealt would count
       // as seen and look like a short first cycle here
       forgetDecks();
@@ -162,9 +180,11 @@ for (const game of GAMES) {
       // two plays of its own: the next play is all new (CUR-17a–c)
       const roomy = !TWO_PLAYS.includes(game.id) || pool.size >= 2 * perPlay;
       const ok = repeated === 0 && soonest >= fair && whole && long && stones && roomy;
-      if (!ok) failed = true;
+      if (!ok) { failed = true; bad++; }
+      if (RUNS > 1 && run === RUNS) console.log(`${bad ? '❌' : '✅'} ${game.id}, ${grade}, dial ${difficulty}: ${bad} of ${RUNS} runs failed`);
+      if (RUNS > 1 && ok) continue;
       console.log(
-        `${ok ? '✅' : '❌'} ${game.id}, ${grade}, dial ${difficulty}: pool ${pool.size}, ${perPlay} a play, ` +
+        `${ok ? '✅' : '❌'} ${RUNS > 1 ? `run ${run}: ` : ''}${game.id}, ${grade}, dial ${difficulty}: pool ${pool.size}, ${perPlay} a play, ` +
           `${beforeRepeat} dealt before the first repeat, soonest back after ${soonest}${repeated ? `, ${repeated} plays repeated within` : ''}, ` +
           `${answers} answers${long ? '' : ` (want ${fewest} to ${most})`}${stones ? '' : ', a stone not asked twice about one passage'}` +
           `${roomy ? '' : ` (want a pool of two plays, ${2 * perPlay})`}`
@@ -179,7 +199,8 @@ for (const game of GAMES) {
 // by rounds: one that brings one back brings every one not yet dealt), and
 // none back sooner than the next round, whichever level dealt it
 const train = GAMES.find(g => g.id === 'comma-train');
-if (train) {
+if (train && !only) {
+  seedRandom('comma-train');
   for (const level of [1, 2, 3, 4]) {
     forgetDecks();
     const rounds = {};
@@ -224,7 +245,8 @@ if (train) {
 
 // ---- lessons (CUR-12) ----
 const LESSON_PLAYS = 20;
-for (const grade of GRADES) {
+seedRandom('lessons');
+for (const grade of only ? [] : GRADES) {
   for (const lesson of lessonsFor(grade)) {
     forgetDecks();
     const story = lesson.makeRounds({ count: 1 })[0]?.type === 'story-read';

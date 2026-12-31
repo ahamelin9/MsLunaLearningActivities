@@ -37,8 +37,8 @@ const LUNA_LINES: Record<string, string> = {
   'k-match-sounds': 'Ears on! I make a sound, and you find the letter that makes it.',
   'k-letter-hunter': 'I say a letter, you spot it. Watch out for look-alikes!',
   'k-blend-words': 'Tap each sound, then smoosh them together into a word!',
-  // none of the lesson's words (the, see, like, I, a) on her perch (CUR-3)
-  'k-sight-words': 'Some words we just know by heart. Let’s find them!',
+  // no word of any sight-word list on her perch, as any can come first (CUR-3, BUG-38)
+  'k-sight-words': 'Heart word time! Ears ready?',
   'k-rhyming': 'Rhyming words end with the same sound. Listen closely!',
   'g1-digraphs': 'Some letters team up to make one sound. Let’s sound them out!',
   'g1-magic-e': 'A silent E at the end makes the vowel say its name. Watch it work!',
@@ -47,9 +47,9 @@ const LUNA_LINES: Record<string, string> = {
   'g2-compounds': 'Two little words can join up to make one big word!',
   'g2-storybooks': 'Story time! Read it yourself, then answer my questions.',
   'g1-rhymes': 'Rhyming words end with the same sound. Listen closely!',
-  'g1-sight-words': 'Some words we just know by heart. Let’s find them!',
+  'g1-sight-words': 'Heart word time! Ears ready?',
   'g1-stories': 'Story time! Read it yourself, then answer my questions.',
-  'g2-sight-words': 'Some words we just know by heart. Let’s find them!',
+  'g2-sight-words': 'Heart word time! Ears ready?',
   'g2-r-vowels': 'When R comes after a vowel, it changes the sound. Let’s read!'
 };
 

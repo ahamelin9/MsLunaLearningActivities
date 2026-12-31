@@ -97,6 +97,14 @@ Related: [new-content.md](new-content.md), [round-checks.md](round-checks.md), [
   pool, which judged what came back, had nothing to judge and failed: it now
   pretends one sentence came back.
 
+- **Pitfall, a game that deals spares** (*2026-12-30, OPS-22*): Memory Match
+  takes 10 words more than its play, so "hold back the last 20" missed the
+  start of the play before, and a spare could come from it too. The deck holds
+  back a play and its spares (`A_PLAY + SPARES`), and the game picks spares it
+  didn't just deal. It showed in about 1 run of 200, which is why it looked
+  random: `deck-check.mjs` is seeded now, and `runs=200 only=memory-match`
+  tries many deals.
+
 ## A share that holds in a short play, not just on average (GAME-7)
 
 *2026-10-18 · GAME-7*
@@ -137,6 +145,10 @@ Related: [new-content.md](new-content.md), [round-checks.md](round-checks.md), [
 - **Check:** `sight-check.mjs` reads the whole play screen (perch included)
   at each round's start and after two misses; `--runs 20`, because the lines
   are random and one run can miss it. A stage-only read missed the perch.
+- **Her opening line, at every grade** (*2026-12-30, BUG-38*): any word of the
+  lists can be dealt first, so the line holds none of them ("Heart word time!
+  Ears ready?"). Everyday words are nearly all on the lists; `sight-check`
+  names the ones a new line holds.
 
 ## A game that reads its own answer aloud (GAME-4)
 

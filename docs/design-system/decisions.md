@@ -162,6 +162,8 @@ mentioned and what the prototype follows"). A future proposal is marked
 | 2026-12-29 | The browser's Back does what the screen's own back button does, with no window asking first; an open window closes first. In a game with how to play it goes a step at a time instead: from a round to how to play, to the start page, to the library. The Library button still goes straight there (DES-45) | Alex; Claude, the start page and the Library button staying as it is | "the browser back button should do basically the same thing as our back button"; "for the games with the instructions it should take them back to the instruction screen if they are playing a game" |
 | 2026-12-29 | A level that isn't the grade's own is still shown: the kit's quiet button, with whose it is on it ("3rd & 4th grade"), and it can be picked (GAME-22c) | Alex | "so teacher wont be confused like I was" |
 | 2026-12-26 | Luna says what to do and why something is wrong, and never reads out what the child is there to read. A sentence is read when its speaker is tapped, or once it's solved, at every grade (GAME-22; the other games are LVL-4) | Alex | "we are to far over the thin line of having our character just giving the answer by saying it" |
+| 2026-12-30 | After a game the milestone moon visits beside Luna, at 128; on a lesson's done screen she keeps the top right, at 160 (BUG-41). A rare squishy's tag sits beside its name, with a one-line note (BUG-40) | Alex | Approved on the review sheet |
+| 2026-12-30 | In Boat Race a mystery box's prize card shows alone, and the pop-up comes once it closes, for every boat (BUG-43) | Alex | Approved on the review sheet |
 
 ## Standards settled on 2026-10-10 (Alex approved)
 

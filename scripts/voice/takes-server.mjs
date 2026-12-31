@@ -13,7 +13,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const TAKES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'takes');
+// LUNA_TAKES_DIR: record-check saves to an empty folder of its own, so no
+// check can ever reach Alex's recordings (BUG-39)
+export const TAKES_DIR = process.env.LUNA_TAKES_DIR ?? join(dirname(fileURLToPath(import.meta.url)), 'takes');
 /** sound__B__take1.wav, sound__TH_alt__word.wav, name__B__take1.wav: nothing else can be written */
 const NAME = /^(sound|name)__[A-Za-z_]+__(take[123]|word)\.wav$/;
 /** a take is seconds long; a WAV past this is a mistake */

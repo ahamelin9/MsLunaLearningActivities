@@ -20,6 +20,10 @@ Related: [proving.md](proving.md), [checking.md](checking.md), [flaky-checks.md]
   2; since PRG-11 also a lesson left after a minute and finished after
   another: Today +1 on leaving, "took 2 min" and Today +2 in all),
   `streak-check.mjs`.
+- **A countdown needs small steps** (*2026-12-30, BUG-42*): the round's pie
+  doesn't charge a gap of 3 seconds or more, since that's an iPad that slept.
+  So one big jump no longer runs it out: use `playOn(page, ms)` from
+  `play-on.mjs`, which moves the clock a second at a time.
 - **Pitfall:** `localDay(new Date())` is unaffected by `__skip`, which only
   moves `Date.now`; a check that crosses midnight needs the subclass.
 

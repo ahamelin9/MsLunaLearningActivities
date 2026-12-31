@@ -36,7 +36,8 @@ Related: [round-checks.md](round-checks.md), [app-checks.md](app-checks.md), [co
   A game's done screen (PRG-9): `game-done-shot.mjs <outPrefix> [light|dark]
   [kind:colour …]` plays Letter Cookies from a save holding those squishies,
   shoots its done screen at all four sizes and fails if a button or the shelf
-  runs off screen.
+  runs off screen. Every game's and a lesson's, with a rare squishy and the
+  moon visiting: `done-check.mjs` ([app-checks.md](app-checks.md)).
 
 - **With every lesson open** (*2026-12-09, OPS-17*): the Teacher's corner's
   "Unlock all" makes each lesson that would be locked `open` (a plain card,

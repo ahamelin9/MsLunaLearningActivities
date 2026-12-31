@@ -50,6 +50,10 @@ Use the first rule that applies:
 A request ranks **above** the agenda only under rule 2, or when Alex says it
 does. Otherwise, mention where it ranks and still do it.
 
+**Building the app comes before tooling.** Work on hooks, skills and checks stays
+small, unless Alex asks for it. When it starts taking whole sittings, keep what's
+useful and log the rest as a P2 ticket.
+
 ## When Alex changes priorities
 
 If Alex says something like "do X first from now on", "make this P0" or "skip

@@ -20,6 +20,8 @@
 //     Corner's story itself is read untimed;
 //   - What's Missing shows no pie while the desk is looked at, and its full
 //     30 once it asks, counting down while Luna asks (CUR-18);
+//   - an iPad that slept for a minute mid-round, or a page simply held still,
+//     comes back with the countdown where it was (BUG-42);
 //   - no lesson at 1st or 2nd grade shows a pie (the teacher: "timer only
 //     on games, not lessons"; CUR-24).
 // It fails with the timer off (no pie at all).
@@ -27,6 +29,7 @@
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 import { lessonCard } from './library.mjs';
+import { playOn } from './play-on.mjs';
 import { partOf, sideBySide } from './side-by-side.mjs';
 
 const port = process.argv.find(a => /^\d+$/.test(a)) ?? '5199';
@@ -41,7 +44,7 @@ const ok = (name, pass, detail = '') => {
 
 // each part in a Chrome of its own, side by side (OPS-29)
 if (!partOf()) {
-  const { ok: allOk } = await sideBySide(['cookies', 'kindergarten', 'games', 'missing', 'lessons1', 'lessons2'], { atOnce: 4 });
+  const { ok: allOk } = await sideBySide(['cookies', 'kindergarten', 'games', 'missing', 'asleep', 'lessons1', 'lessons2'], { atOnce: 4 });
   console.log(allOk ? '\nALL PASS' : '\nSOME FAILED');
   process.exit(allOk ? 0 : 1);
 }
@@ -124,7 +127,6 @@ async function whileAsking(page, title) {
   }
 }
 const talking = page => page.$('[data-mood][data-state="talking"]').then(Boolean);
-const skip = (page, ms) => page.evaluate(n => (window.__skip += n), ms);
 const hide = (page, hidden) =>
   page.evaluate(h => {
     window.__hidden = h;
@@ -176,7 +178,7 @@ if (partOf('cookies')) {
   await hide(page, false);
   const hidden = await pie(page);
   ok('… not while the tab is hidden', hidden !== null && after - hidden <= 1, `${after} → ${hidden} in 3 s hidden`);
-  await skip(page, 35000);
+  await playOn(page, 35000);
   await wait(800);
   ok('running out takes the pie away', (await pie(page)) === null, await pie(page));
   const said = await bodyText(page);
@@ -189,7 +191,7 @@ if (partOf('cookies')) {
   for (let round = 0; round < 4 && !wrong; round++) {
     if (round > 0) {
       await until(async () => (await pie(page)) === 30, 8000);
-      await skip(page, 35000);
+      await playOn(page, 35000);
       await until(async () => (await pie(page)) === null, 4000);
     }
     await quiet(page);
@@ -218,6 +220,34 @@ if (partOf('cookies')) {
     }
   }
   ok('a wrong answer takes the pie away (the round is off its first try)', gone === true, gone);
+  await page.close();
+}
+
+// ---- an iPad that sleeps mid-round (BUG-42) ----
+if (partOf('asleep')) {
+  const page = await game(1, 'Letter Cookies');
+  await until(async () => (await pie(page)) !== null);
+  await quiet(page);
+  await playOn(page, 5000);
+  // a page that sleeps runs nothing: the whole minute goes by between two ticks
+  const asleep = hides =>
+    page.evaluate(hides => {
+      const turn = h => { window.__hidden = h; document.dispatchEvent(new Event('visibilitychange')); };
+      if (hides) turn(true);
+      window.__skip += 60000;
+      if (hides) turn(false);
+    }, hides);
+  for (const [name, hides] of [['an iPad asleep for a minute', true], ['a page held still for a minute, never hidden', false]]) {
+    const was = await pie(page);
+    await asleep(hides);
+    await wait(600);
+    const now = await pie(page);
+    ok(`${name} comes back with the countdown where it was (BUG-42)`, was !== null && now !== null && was - now <= 1, `${was} → ${now ?? 'run out'}`);
+  }
+  const was = await pie(page);
+  await wait(2500);
+  const now = await pie(page);
+  ok('… and goes on counting from there', was !== null && now !== null && was - now >= 2, `${was} → ${now}`);
   await page.close();
 }
 
@@ -270,7 +300,7 @@ const huntWord = el =>
     return null;
   });
 const lessThanFull = async page => {
-  await skip(page, 10000);
+  await playOn(page, 10000);
   await wait(400);
   return pie(page);
 };
@@ -301,7 +331,7 @@ if (partOf('games')) {
   await match();
   const fresh = await until(async () => (await pie(page)) >= 29, 4000);
   ok('… a pair found brings a fresh 30', down !== null && down <= 21 && fresh, `${down} → ${await pie(page)}`);
-  await skip(page, 35000);
+  await playOn(page, 35000);
   await wait(800);
   const gone = (await pie(page)) === null;
   await quiet(page);
