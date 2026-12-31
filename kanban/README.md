@@ -84,7 +84,7 @@ first goes first, and the reasons go on the tickets.
 - DES-32b: scale or scroll.
 - VOX-5: lines too, or only single words?
 - DES-28: which Chromebooks the class has. SAY-1: his recordings.
-- BUG-43: which of its three fixes.
+- BUG-42 (built): locking an iPad for a minute in the middle of a 1st or 2nd grade round, once it's live.
 
 **Waiting on the teacher:**
 - To try on the live site, everything up to 2026-12-29: Sentence Bakery (GAME-23), Mochi's Hide & Seek (GAME-22), the back arrow (DES-45) with an iPad's swipe too. What she finds comes back as new tickets.
@@ -131,12 +131,7 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | DES-36 | On the older iPad, "Luna's Muddled Cards" is cut short in its header | Story | P2 | S | Todo |
 | DES-39 | On a phone, Comma Train's start page loses its top and bottom | Story | P2 | S | Todo |
 | **BUG** | **Bugs** | | | | |
-| BUG-38 | Luna's sight-word opening line shows the first word | Bug | P1 | S | Todo |
-| BUG-40 | On the older iPad, a rare squishy pushes the done screen's buttons off the bottom | Bug | P2 | S | Todo |
-| BUG-41 | The milestone moon covers a button on a game's own done screen | Bug | P2 | S | Todo |
-| BUG-42 | An iPad that sleeps mid-round can come back to "the time ran out" | Bug | P2 | S | Todo |
-| BUG-43 | In Boat Race, Luna's pop-up covers a box's prize card on the river's bottom row | Bug | P2 | S | Todo |
-| BUG-39 | record-check fails on main | Bug | P2 | S | Todo |
+| BUG-42 | An iPad that sleeps mid-round can come back to "the time ran out" | Bug | P2 | S | Blocked |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
@@ -152,6 +147,3 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | WRT-1 | Writing app on the home screen | Story | P1 | M | Todo |
 | WRT-2 | Punctuation game: where does the mark go? | Story | P1 | L | Todo |
 | **OPS** | **Housekeeping** | Epic | **P2** | | || OPS-11 | A first cloud session (parked) | Task | P2 | M | Todo |
-| OPS-20 | ui:shots at 3rd & 4th gets past Word Quest's start screen | Bug | P2 | S | Todo |
-| OPS-22 | deck-check's "soonest back" fails now and then at random | Bug | P3 | S | Todo |
-| OPS-23 | reveal-check crashes now and then, tapping a revealed bubble | Bug | P3 | S | Todo |
