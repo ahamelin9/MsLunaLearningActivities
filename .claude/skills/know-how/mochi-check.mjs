@@ -8,8 +8,8 @@
 //
 // - each thing has at least 3 places, none twice, no two that could both be
 //   true of one picture; at least 16 things, 72 pictures, 4 with each place;
-// - 120 sentences or more for 1st & 2nd grade, 5 to 7 words; 120 for 3rd & 4th, 5 to
-//   8 words and 25 prepositions; 7 to 15 in 100 start with theirs; no
+// - 120 sentences or more for 1st & 2nd grade, 5 to 7 words; 120 for 3rd & 4th, 7 to
+//   10 words (GAME-25) and 25 prepositions; 7 to 15 in 100 start with theirs; no
 //   preposition in more than 1 in 8 of a set; none twice;
 // - a capital first and none after but a name's or "I"; a comma after a phrase
 //   that starts its sentence and nowhere else; a period last;
@@ -49,7 +49,7 @@ const NAMES = new Set('Sam Mia Mom Dad Grandma Grandpa Monday Tuesday Wednesday 
 const TWO_TAGS = new Set(['her', 'his']);
 /** The verbs that come after level 5's "to". */
 const VERBS = new Set('swim paint lock walk dance bake find'.split(' '));
-const SETS = { GRADE2_SENTENCES: { name: '1st & 2nd', least: 120, words: [5, 7], preps: 15 }, GRADE34_SENTENCES: { name: '3rd & 4th', least: 120, words: [5, 8], preps: 25 } };
+const SETS = { GRADE2_SENTENCES: { name: '1st & 2nd', least: 120, words: [5, 7], preps: 15 }, GRADE34_SENTENCES: { name: '3rd & 4th', least: 120, words: [7, 10], preps: 25 } };
 
 function spotBreaks({ THINGS, PLACES, CLASH }) {
   const breaks = [], count = Object.fromEntries(Object.keys(PLACES).map(p => [p, 0]));
@@ -155,6 +155,7 @@ const FAULTS = [
   ['a rare place', /"between" has/, d => { for (const k of ['plants', 'pillows']) delete d.THINGS[k]; }],
   ['too few sentences', /119 sentences/, d => { d.GRADE2_SENTENCES.pop(); }],
   ['too short', /4 words/, g2('Cats/n sleep/v [on/prep beds/n].')],
+  ['too short for 3rd & 4th', /3rd & 4th: .* 6 words, wants 7/, d => { d.GRADE34_SENTENCES[0] = D.q('The/art cat/n sleeps/v [under/prep the/art bed/n].', 'where'); }],
   ['no capital', /no capital first/, g2('the/art cat/n sleeps/v [under/prep the/art bed/n].')],
   ['no period', /no period/, g2('The/art cat/n sleeps/v [under/prep the/art bed/n]')],
   ['a capital inside', /a capital in/, g2('The/art Cat/n sleeps/v [under/prep the/art bed/n].')],

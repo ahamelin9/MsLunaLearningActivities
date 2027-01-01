@@ -47,7 +47,8 @@ export const ClubPlace: React.FC<{ friend: FriendInfo; count: number; fresh?: bo
  * (Alex, 2026-12-25): "Mochi's friends · 3 of 20" with the newest ones, the
  * button that opens it. Inside, all twenty: one met shows its picture and
  * name, one still to meet is a plain shape. `farm`, for the start page: the
- * button is a little farm, where the newest live (Alex, 2026-12-29).
+ * button is a little farm, where the newest live (Alex, 2026-12-29), and a
+ * line under it says how to get one (the teacher, GAME-24).
  */
 export const FriendClub: React.FC<{ farm?: boolean }> = ({ farm }) => {
   const club = useClub();
@@ -69,21 +70,26 @@ export const FriendClub: React.FC<{ farm?: boolean }> = ({ farm }) => {
   return (
     <>
       {farm ? (
-        <button type="button" className={styles.farm} {...opens}>
-          <Farm className={styles.field} />
-          <span className={styles.sign}>
-            Mochi’s friends
-            <span className={styles.howMany}>{howMany}</span>
-          </span>
-          <span className={styles.yard} aria-hidden="true">
-            {[...newest, ...toMeet].slice(0, ON_THE_FARM).map(f => (
-              <span key={f.id} className={styles.stands} data-state={dataState(!club[f.id] && 'waiting')} data-shot="farm-friend" data-friend={f.id}>
-                <Friend friend={f} gone={!club[f.id]} />
-              </span>
-            ))}
-          </span>
-          <span className={styles.seeAll}>See all</span>
-        </button>
+        <div className={styles.withHow}>
+          <button type="button" className={styles.farm} {...opens}>
+            <Farm className={styles.field} />
+            <span className={styles.sign}>
+              Mochi’s friends
+              <span className={styles.howMany}>{howMany}</span>
+            </span>
+            <span className={styles.yard} aria-hidden="true">
+              {[...newest, ...toMeet].slice(0, ON_THE_FARM).map(f => (
+                <span key={f.id} className={styles.stands} data-state={dataState(!club[f.id] && 'waiting')} data-shot="farm-friend" data-friend={f.id}>
+                  <Friend friend={f} gone={!club[f.id]} />
+                </span>
+              ))}
+            </span>
+            <span className={styles.seeAll}>See all</span>
+          </button>
+          <p className={styles.how} data-shot="farm-how">
+            Finish 10 questions to unlock a friend!
+          </p>
+        </div>
       ) : (
         <ChunkyButton size={64} className={styles.strip} {...opens}>
           {title}

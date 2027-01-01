@@ -17,6 +17,11 @@
   gap: var(--space-3);
   width: 100%;
 
+  // Build & fix's first steps have two lines over them, and the tracker (GAME-24)
+  @include bp(short) {
+    gap: var(--space-1);
+  }
+
   @include bp(narrow) {
     --cookie-font: var(--text-display-l);
     --cookie-side: var(--space-3);

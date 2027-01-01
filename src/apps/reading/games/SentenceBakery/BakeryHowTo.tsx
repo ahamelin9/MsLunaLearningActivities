@@ -65,27 +65,31 @@ function OrderStage({ way }: { way: 'build' | 'fix' }) {
 
 /** Not quite: the words that are right stay on the belt, and the others go back. */
 const MIXED = [0, 1, 3, 2];
-function AgainStage() {
+function AgainStage({ way }: { way: 'build' | 'fix' }) {
   // 0, 1: a full belt; 2: the ones that go back, red; 3: back on the counter; 4, 5: put right; 6: right
   const frame = useLoop(7, 900);
   const on = frame <= 2 ? MIXED : [0, 1, 2, 3].slice(0, frame === 3 ? 2 : frame === 4 ? 3 : 4);
   const right = frame === 6;
+  const words = way === 'fix' ? BARE : WORDS;
   return (
-    <div className={styles.shop} inert data-shot="howto-again" data-frame={frame} data-words={on.map(i => WORDS[i]).join(' ')} data-right={right || undefined}>
+    <div className={styles.shop} inert data-shot="howto-again" data-frame={frame} data-words={on.map(i => words[i]).join(' ')} data-right={right || undefined}>
+      {way === 'fix' && <Tracker step={(right ? 1 : 0) as FixStep} />}
       <Belt right={right}>
         {on.map((word, i) => (
-          <WordCookie key={word} id={WORDS[word]} state={right ? 'right' : frame === 2 && i >= 2 ? 'wrong' : undefined}>
-            {WORDS[word]}
+          <WordCookie key={word} id={words[word]} state={right ? 'right' : frame === 2 && i >= 2 ? 'wrong' : undefined}>
+            {words[word]}
           </WordCookie>
         ))}
-        <WordCookie id="end" mark state={right ? 'right' : undefined}>
-          .
-        </WordCookie>
+        {way === 'build' && (
+          <WordCookie id="end" mark state={right ? 'right' : undefined}>
+            .
+          </WordCookie>
+        )}
       </Belt>
       <Counter>
         {DEALT.map(i => (
-          <Place key={i} word={WORDS[i]}>
-            {!on.includes(i) && <WordCookie id={WORDS[i]}>{WORDS[i]}</WordCookie>}
+          <Place key={i} word={words[i]}>
+            {!on.includes(i) && <WordCookie id={words[i]}>{words[i]}</WordCookie>}
           </Place>
         ))}
       </Counter>
@@ -256,15 +260,19 @@ const BAKING: readonly HowToStep[] = [
   step('case', { text: 'Your treats go in the bakery case. Can you fill it up?' }, <CaseStage />)
 ];
 
+/** The words step's misses, in both ways that have it (the teacher, GAME-24). */
+const STAY = { text: 'Not quite right? The words that are right stay on the belt. Try the other ones again.' };
+
 /** The steps of each way to play. */
 export const BAKERY_HOW_TO: Record<Way, readonly HowToStep[]> = {
   build: [
-    step('order', { text: 'Listen to the sentence. Then tap the word cookies to put them in order.' }, <OrderStage way="build" />),
-    step('again', { text: 'Not quite right? The words that are right stay on the belt. Try the other ones again.' }, <AgainStage />),
+    step('order', { text: 'Listen to the sentence. Then tap the cookies that are words to put them in order.' }, <OrderStage way="build" />),
+    step('again', STAY, <AgainStage way="build" />),
     ...BAKING
   ],
   fix: [
-    step('order', { text: 'There are three steps. First, listen, and tap the word cookies to put them in order.' }, <OrderStage way="fix" />),
+    step('order', { text: 'There are three steps. First, listen. Then tap the cookies that are words to put them in order.' }, <OrderStage way="fix" />),
+    step('again', STAY, <AgainStage way="fix" />),
     step('capital', { text: 'Next, the cookies hop. Tap the word that starts the sentence to give it a capital letter.' }, <CapitalStage />),
     step('end', { text: 'Last, pick the end mark. A period is for telling, and a question mark is for asking.' }, <EndStage />),
     ...BAKING

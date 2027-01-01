@@ -35,9 +35,10 @@ through `scripts/cloud/chrome.sh`, which adds the `--no-sandbox` it needs there.
 **Alex, once, in the environment's settings on claude.ai/code:**
 - **Setup script:** none needed.
 - **Network access:** the default list covers the packages, the font and
-  GitHub. To render Luna's voice there too, also allow `huggingface.co` (her
-  voice model, about 325 MB). Without it, new lines wait in the voice queue for
-  the Mac.
+  GitHub. To render Luna's voice there too, also allow `huggingface.co` and
+  `us.aws.cdn.hf.co`, which it sends the voice model's file from (about 325
+  MB); both were allowed on 2027-01-01. Without them, new lines wait in the
+  voice queue for the Mac.
 
 ## What works differently in the cloud
 
@@ -49,7 +50,7 @@ through `scripts/cloud/chrome.sh`, which adds the `--no-sandbox` it needs there.
 | Screenshots | `npm run ui:shots` | the same, but its pixels never match the Mac's: take a `--diff`'s "before" and "after" in the same session |
 | The boards | the pictures in `prototype/shots/`, or the canvas in the desktop app's browser | the pictures in `prototype/shots/` only |
 | Review sheets | sent with SendUserFile, shown in the app | SendUserFile where the session has it; otherwise published as a private Artifact and the link given |
-| New voice lines | `npm run voice:render`, which also uploads them to R2 for the live site | `npm run voice:render -- --no-sync` if huggingface.co is reachable (Wrangler isn't signed in here, so `npm run voice:sync` waits in the `voice-queue` skill for the Mac, before the push); otherwise the lines are logged there, the ticket left `Blocked`, and rendered on the Mac next |
+| New voice lines | `npm run voice:render`, which also uploads them to R2 for the live site | `NODE_USE_ENV_PROXY=1 npm run voice:render -- --no-sync` (without the variable, Node doesn't go through the cloud's proxy and can't reach the model; it worked on 2027-01-01) if huggingface.co is reachable (Wrangler isn't signed in here, so `npm run voice:sync` waits in the `voice-queue` skill for the Mac, before the push); otherwise the lines are logged there, the ticket left `Blocked`, and rendered on the Mac next |
 | Trying the app | `npm run dev`, open http://localhost:5173 | not possible; look at the review sheets, and pull on the Mac to try it |
 | The `/board` pane | yes | no: `kanban/README.md` and the agenda line instead |
 

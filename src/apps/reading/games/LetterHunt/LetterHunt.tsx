@@ -250,9 +250,9 @@ export const letterHunt: GameDef<Round> = {
   area: 'Letters',
   // one simple sentence for each of its grades, on its Play Shelf tile (GAME-16)
   description: {
-    kindergarten: 'Students hear a capital letter’s name and find its 3 copies among 12 letters.',
-    grade1: 'Students hear a letter’s name and find its 4 copies, capital or lowercase, among 17 letters.',
-    grade2: 'Students hear a letter’s name and find its 5 copies, capital or lowercase, among 22 letters.'
+    kindergarten: 'Students hear a letter name and find the identical capital letters.',
+    grade1: 'Students hear a letter name and find the identical letters, either capital or lowercase.',
+    grade2: 'Students hear a letter name and find the identical letters, either capital or lowercase.'
   },
   grades: ['kindergarten', 'grade1', 'grade2'],
   skill: 'letters',
