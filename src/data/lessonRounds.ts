@@ -8,6 +8,7 @@
 import type {
   BlendAndReadQuestion,
   FindLetterQuestion,
+  HearSoundsQuestion,
   LessonQuestion,
   ReadAndMatchQuestion,
   RhymeMatchQuestion,
@@ -134,6 +135,50 @@ export function rhymeRounds(families: string[][], lesson: string, wrong = 2): Rh
         ]
       };
     });
+  });
+}
+
+/** A spelled tile as Luna's sound for it: "b-o-x" ends with /ks/, "s-o-ck" with /k/. */
+const HEARD_AS: Record<string, string> = { ...SAID_AS, x: 'ks' };
+/** Sounds a young ear mixes up, never offered against each other. */
+const SOUND_ALIKE = ['b p', 'd t', 'g k', 'f v', 'm n', 'e i', 's sh', 's ks', 'k ks', 'r w'].map(pair => pair.split(' '));
+const tooAlike = (a: string, b: string) => a === b || SOUND_ALIKE.some(pair => pair.includes(a) && pair.includes(b));
+
+const HEAR = {
+  blend: { prompt: 'What word do these sounds make?', hint: '' },
+  first: { prompt: 'Which one starts with this sound?', hint: 'Say each one slowly. What is the very first sound?' },
+  last: { prompt: 'Which one ends with this sound?', hint: 'Say each one slowly. What is the very last sound?' },
+  middle: { prompt: 'Which one has this sound in the middle?', hint: 'Say each one slowly. Listen to the sound in the middle.' }
+} as const;
+
+/**
+ * A word's sounds, by ear (CUR-32). Words are spelled with - between their
+ * sounds ("s-o-ck"); for a first sound the rest can stay whole ("m-onkey").
+ * `blend` says them all, and the picture of the word is the answer; the others
+ * say one, and a wrong picture never has it, or one like it, in that place.
+ */
+export function hearRounds(ask: HearSoundsQuestion['ask'], spellings: string[], lesson: string, wrong = 2): HearSoundsQuestion[] {
+  const all = spellings.map(spelled => {
+    const sounds = spelled.split('-').map(s => HEARD_AS[s] ?? s);
+    return { item: bankWord(spelled.replace(/-/g, '')), sounds, asked: ask === 'first' ? sounds[0] : ask === 'last' ? sounds[sounds.length - 1] : sounds[1] };
+  });
+  return all.map(({ item, sounds, asked }) => {
+    const others =
+      ask === 'blend'
+        ? wrongPictures(item, all.map(o => o.item), wordsUpTo(1), wrong)
+        : pickWrong(item, all.filter(o => !tooAlike(o.asked, asked)).map(o => o.item), wrong, { as: wordChoice });
+    const heard = ask === 'blend' ? sounds : [asked];
+    return {
+      id: 'q-' + lesson + '-' + item.word,
+      type: 'hear-sounds' as const,
+      ask,
+      prompt: HEAR[ask].prompt,
+      speechPrompt: HEAR[ask].prompt + ' ' + heard.map(s => '/' + s + '/').join(' '),
+      sounds: heard,
+      word: item.word,
+      hint: HEAR[ask].hint || clueFor(item.word),
+      options: [pictureChoice(item.word, true), ...others.map(w => pictureChoice(w.word, false))]
+    };
   });
 }
 
@@ -264,6 +309,7 @@ export function aboutOf(q: LessonQuestion): string {
     case 'blend-and-read':
     case 'read-and-match':
     case 'sight-word-reader':
+    case 'hear-sounds':
       return q.word;
     case 'rhyme-match':
       return q.targetWord;

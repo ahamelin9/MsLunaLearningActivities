@@ -209,6 +209,9 @@ const LESSON_CHOICES = {
     wrong: q.options.filter(o => !o.isRhyme).map(o => ({ text: o.word, picture: o.emoji })),
     onScreen: [{ text: q.targetWord, picture: q.targetEmoji }]
   }),
+  // a word is heard whole only when its sounds are put together; asked for one
+  // sound, the child hears no word (hear-check holds which pictures have it)
+  'hear-sounds': q => ({ target: picture(right(q.options)), wrong: wrongOf(q.options).map(picture), targetKnown: q.ask === 'blend' }),
   'sentence-comprehension': q => ({ target: picture(right(q.options)), wrong: wrongOf(q.options).map(picture) }),
   // each of a story's questions (CUR-22a), so an adapter may give a list
   'story-read': q =>

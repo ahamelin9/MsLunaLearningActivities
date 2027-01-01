@@ -500,7 +500,7 @@ for (const lesson of Object.values(curriculum.READING_CURRICULUM).flat().flatMap
     if (q.type === 'rhyme-match') {
       checkLessonWord(q.id, q.targetWord, q.targetEmoji);
       for (const o of q.options) checkLessonWord(q.id, o.word, o.emoji);
-    } else if (q.type === 'blend-and-read' || q.type === 'read-and-match') {
+    } else if (q.type === 'blend-and-read' || q.type === 'read-and-match' || q.type === 'hear-sounds') {
       for (const o of q.options) checkLessonWord(q.id, o.word, o.imageEmoji);
     }
   }

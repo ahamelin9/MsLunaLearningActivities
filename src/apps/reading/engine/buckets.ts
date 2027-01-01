@@ -68,6 +68,7 @@ export function lessonCovers(lesson: Lesson): string {
         break;
       case 'blend-and-read':
       case 'read-and-match':
+      case 'hear-sounds':
         words.push(q.word);
         break;
       case 'rhyme-match': {

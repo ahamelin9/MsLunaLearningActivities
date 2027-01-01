@@ -3,7 +3,7 @@
 // rhymes. Written for Alex to review all at once.
 
 import type { Lesson, LessonQuestion } from '../../types/reading';
-import { blendRounds, huntRounds, rhymeRounds, soundRounds } from '../lessonRounds';
+import { blendRounds, hearRounds, huntRounds, rhymeRounds, soundRounds } from '../lessonRounds';
 import { K_DOLCH, sightLesson } from './dolch';
 
 const SOUND_OUT = 'Sound out';
@@ -165,6 +165,34 @@ export const K_SHORT_E_U = lesson('k-bw-short-e-u', 'k-blend-words', 'Short E & 
   ['b-e-d', 'h-e-n', 'j-e-t', 'l-e-g', 'n-e-t', 'p-e-n', 't-e-n', 'w-e-b', 'b-e-ll', 'b-u-g', 'b-u-n', 'b-u-s', 'c-u-p', 'd-u-ck', 'h-u-g', 'm-u-g', 'n-u-t', 'p-u-p', 'r-u-n', 's-u-n', 't-u-b'],
   SOUND_OUT,
   { lesson: 'k-seu', tier: 1, wrong: 3 }
+));
+
+// By ear alone, before any letters (CUR-32; the teacher, 2027-01-01: "more
+// lessons related to the science of reading"). The middle lesson leaves out
+// words whose vowel is said differently from place to place (dog, bag, leg, man).
+const BY_EAR = 'k-hear-sounds';
+export const K_HEAR_BLEND = lesson('k-hs-blend', BY_EAR, 'Blend the Sounds', 'Hear a word’s sounds one at a time, and find its picture.', '🧩', hearRounds(
+  'blend',
+  ['c-a-t', 'h-a-t', 'b-a-t', 'p-i-g', 'd-o-g', 's-u-n', 'b-e-d', 'c-u-p', 'm-a-p', 'p-e-n', 'h-e-n', 'n-e-t', 'j-e-t', 'v-a-n', 'f-a-n', 'l-o-g', 'f-i-sh', 'd-u-ck', 's-o-ck', 'r-o-ck', 'l-e-g', 'b-u-s', 'j-a-m', 'w-e-b', 'n-u-t', 'm-u-g', 't-e-n', 'k-i-d'],
+  'k-hs1'
+));
+
+export const K_HEAR_FIRST = lesson('k-hs-first', BY_EAR, 'First Sounds', 'Hear a sound, and find the picture that starts with it.', '🥇', hearRounds(
+  'first',
+  ['c-at', 'c-up', 'b-at', 'b-ed', 'b-all', 'd-og', 'd-uck', 's-un', 's-ock', 'm-ap', 'm-ilk', 'm-onkey', 'p-ig', 'p-izza', 'h-at', 'h-and', 'f-ox', 'f-ish', 'j-et', 'j-am', 'n-et', 'n-ose', 'r-ock', 'r-ing', 'l-ock', 'l-emon', 't-ent', 't-iger', 'w-eb', 'w-olf', 'v-an', 'g-ift'],
+  'k-hs2'
+));
+
+export const K_HEAR_LAST = lesson('k-hs-last', BY_EAR, 'Last Sounds', 'Hear a sound, and find the picture that ends with it.', '🏁', hearRounds(
+  'last',
+  ['c-a-t', 'h-a-t', 'n-e-t', 'n-u-t', 'd-o-g', 'p-i-g', 'b-u-g', 'l-e-g', 's-u-n', 'h-e-n', 'v-a-n', 'f-a-n', 'c-u-p', 'm-a-p', 'l-i-p', 'b-e-d', 'k-i-d', 'j-a-m', 'r-a-m', 'w-e-b', 't-u-b', 'd-u-ck', 'r-o-ck', 's-o-ck', 'b-e-ll', 'd-o-ll', 'b-u-s', 'f-i-sh'],
+  'k-hs3'
+));
+
+export const K_HEAR_MIDDLE = lesson('k-hs-middle', BY_EAR, 'Middle Sounds', 'Hear a vowel sound, and find the picture that has it in the middle.', '🎯', hearRounds(
+  'middle',
+  ['c-a-t', 'h-a-t', 'b-a-t', 'r-a-t', 'm-a-p', 'c-a-p', 'b-e-d', 'n-e-t', 'j-e-t', 'w-e-b', 'h-e-n', 'p-i-g', 'l-i-p', 's-i-x', 'k-i-d', 'f-o-x', 'b-o-x', 'p-o-t', 's-o-ck', 'r-o-ck', 'l-o-ck', 'b-u-g', 'm-u-g', 's-u-n', 'c-u-p', 'b-u-s', 'd-u-ck', 'n-u-t'],
+  'k-hs4'
 ));
 
 // Dolch 1–50, 10 words a lesson (CUR-27a); none of a sight lesson's words

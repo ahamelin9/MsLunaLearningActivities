@@ -22,6 +22,7 @@ const SKILL_AREA: Record<QuestionType, SkillArea> = {
   'find-letter': 'letters',
   'blend-and-read': 'phonics',
   'rhyme-match': 'phonics',
+  'hear-sounds': 'phonics',
   'read-and-match': 'reading',
   'sight-word-reader': 'reading',
   'sentence-comprehension': 'reading',
@@ -36,6 +37,7 @@ const SKILL_AREA: Record<QuestionType, SkillArea> = {
 const LUNA_LINES: Record<string, string> = {
   'k-match-sounds': 'Ears on! I make a sound, and you find the letter that makes it.',
   'k-letter-hunter': 'I say a letter, you spot it. Watch out for look-alikes!',
+  'k-hear-sounds': 'This one is all ears! Listen closely, then find the picture.',
   'k-blend-words': 'Tap each sound, then smoosh them together into a word!',
   // no word of any sight-word list on her perch, as any can come first (CUR-3, BUG-38)
   'k-sight-words': 'Heart word time! Ears ready?',
@@ -56,6 +58,7 @@ const LUNA_LINES: Record<string, string> = {
 /** The reward a kind of lesson is known for: the squishy kind it brings first (SIGNATURE_KIND, PRG-5a). */
 const SIGNATURE_STICKER: Record<string, string> = {
   'k-match-sounds': 'headphones',
+  'k-hear-sounds': 'headphones',
   'k-rhyming': 'headphones',
   'g1-rhymes': 'headphones',
   'k-letter-hunter': 'magnifier'

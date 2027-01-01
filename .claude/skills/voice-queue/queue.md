@@ -8,4 +8,4 @@ hook counts the lines starting `- ` under both headings.
 
 ## Other things only the Mac can do
 
-- **2027-01-01** · GAME-24, GAME-25, GAME-27 · `npm run voice:sync`: the clips were rendered in a cloud session, which can't upload them to R2. Do it before their push to `main`, or the live site says those lines in the robot voice
+- **2027-01-01** · GAME-24, GAME-25, GAME-27, CUR-32 · `npm run voice:sync`: the clips were rendered in a cloud session, which can't upload them to R2. Do it before their push to `main`, or the live site says those lines in the robot voice

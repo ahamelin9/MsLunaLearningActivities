@@ -1,7 +1,7 @@
 import type { GradeInfo, GradeLevel, Lesson, ReadingSkill } from '../types/reading';
 import { phraseChoice, pictureChoice, pictureOf, rhymeChoice } from './lessonChoices';
 import {
-  K_HUNT_2, K_HUNT_3, K_MORE_ROUNDS, K_RHYME_2, K_SHORT_A, K_SHORT_E_U, K_SHORT_I_O, K_SIGHT_2, K_SIGHT_3, K_SIGHT_4,
+  K_HEAR_BLEND, K_HEAR_FIRST, K_HEAR_LAST, K_HEAR_MIDDLE, K_HUNT_2, K_HUNT_3, K_MORE_ROUNDS, K_RHYME_2, K_SHORT_A, K_SHORT_E_U, K_SHORT_I_O, K_SIGHT_2, K_SIGHT_3, K_SIGHT_4,
   K_SIGHT_5, K_SOUNDS_2, K_SOUNDS_3, K_SOUNDS_4, K_SOUNDS_5
 } from './lessons/kindergarten';
 import {
@@ -770,8 +770,9 @@ const FIRST_LESSONS: Record<GradeLevel, ReadingSkill[]> = {
   grade34: []
 };
 
-/** Skills that begin with the lessons added in CUR-4. */
+/** Skills that begin with lessons added later (CUR-4, CUR-32). */
 const LATER_SKILLS: Omit<ReadingSkill, 'lessons'>[] = [
+  { id: 'k-hear-sounds', name: 'Sounds in words', said: { text: 'Sounds in words!' }, icon: '🔊', description: 'Hears the sounds in a word: blends them, and finds the first, last and middle one, with no letters yet.' },
   { id: 'g1-rhymes', name: 'Rhymes', said: { text: 'Rhymes!' }, icon: '🎵', description: 'Hears which words end with the same sound.' },
   { id: 'g1-sight-words', name: 'Sight words', said: { text: 'Sight words!' }, icon: '⚡', description: 'Hears a common word and finds it written, without sounding it out.' },
   { id: 'g1-stories', name: 'Little stories', said: { text: 'Little stories!' }, icon: '📖', description: 'Reads a little story alone, then answers some questions about it.' },
@@ -806,7 +807,11 @@ function weave(others: Lesson[], sights: Lesson[]): Lesson[] {
  */
 export const READING_CURRICULUM: Record<GradeLevel, ReadingSkill[]> = {
   kindergarten: [
-    ...FIRST_LESSONS.kindergarten,
+    // sounds by ear come before putting letters together (CUR-32). Each skill
+    // opens its own lessons in turn, so an older save keeps its place in the rest
+    ...FIRST_LESSONS.kindergarten.slice(0, 2),
+    ...thenOn('kindergarten', [K_HEAR_BLEND, K_HEAR_FIRST, K_HEAR_LAST, K_HEAR_MIDDLE]),
+    ...FIRST_LESSONS.kindergarten.slice(2),
     ...thenOn('kindergarten', [
       K_SOUNDS_2, K_HUNT_2, K_SHORT_A, K_SIGHT_2, K_SOUNDS_3, K_SHORT_I_O, K_HUNT_3, K_SIGHT_3, K_RHYME_2,
       K_SOUNDS_4, K_SHORT_E_U, K_SIGHT_4, K_SOUNDS_5, K_SIGHT_5

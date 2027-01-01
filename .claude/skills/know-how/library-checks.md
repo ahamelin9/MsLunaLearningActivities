@@ -207,3 +207,18 @@ Related: [round-checks.md](round-checks.md), [app-checks.md](app-checks.md), [co
 - **Pitfall, a fresh line each visit:** the library picks her greeting as it
   mounts, so after a game a tap says that visit's line, not the one said
   from home. Tap her straight after the greeting to test "says it again".
+
+## Is there one right answer when a lesson is done by ear? (CUR-32)
+
+*2027-01-01 · CUR-32*
+
+- **Symptom:** you changed a "Sounds in words" lesson (`hearRounds` in
+  `src/data/lessonRounds.ts`) and need to know no wrong picture could be right.
+- **Fix:** `hear-check.mjs` (no browser) asks espeak how each picture's word
+  is said, so a spelling can't fool it, and refuses a wrong one that has the
+  sound asked for, or one a young ear mixes up with it (b and p, s and sh), in
+  that place. `hear-play-check.mjs 5199` plays a round of each lesson and
+  reads what Luna says; `shots=<folder>` saves the pictures.
+- **Good to know:** `distractor-check`'s first-letter rule holds only for
+  blending, where the whole word is heard. Asked for one sound, the child
+  hears no word, so its first letter gives nothing away.

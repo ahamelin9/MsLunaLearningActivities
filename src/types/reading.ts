@@ -17,6 +17,7 @@ export type QuestionType =
   | 'sight-word-reader'
   | 'sentence-comprehension'
   | 'rhyme-match'
+  | 'hear-sounds'
   | 'story-read';
 
 export interface BaseQuestion {
@@ -109,6 +110,24 @@ export interface RhymeMatchQuestion extends BaseQuestion {
   }[];
 }
 
+/**
+ * A word's sounds, by ear alone (CUR-32): said apart, to put together, or one
+ * of them, to find at the start, the end or the middle of a picture's name.
+ */
+export interface HearSoundsQuestion extends BaseQuestion {
+  type: 'hear-sounds';
+  ask: 'blend' | 'first' | 'last' | 'middle';
+  /** what's listened for, as Luna's sounds: all of the word's, or the one asked about */
+  sounds: string[];
+  word: string;
+  options: {
+    id: string;
+    word: string;
+    imageEmoji: string;
+    isCorrect: boolean;
+  }[];
+}
+
 export interface StorySentence {
   id: string;
   text: string;
@@ -139,6 +158,7 @@ export type LessonQuestion =
   | SightWordReaderQuestion
   | SentenceComprehensionQuestion
   | RhymeMatchQuestion
+  | HearSoundsQuestion
   | StoryReadQuestion;
 
 /**
