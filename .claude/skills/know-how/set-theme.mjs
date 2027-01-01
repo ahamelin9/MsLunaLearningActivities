@@ -3,26 +3,18 @@
 //   import { setTheme } from './set-theme.mjs';
 //   await setTheme(page, 'dark');   // before the page opens
 //
-// The app starts in day mode and no longer follows the device by itself, so
-// setting the browser's prefers-color-scheme alone leaves it light. This sets
-// that too (the Kit page and "Match the system" read it), and for dark the
-// saved choice, as the app reads it: whatever a script saves, its theme reads
-// as dark. For scripts only; theme-check.mjs tests the real thing.
-
-const KEY = 'ms_luna_learning_progress_v1';
+// The app itself is always in day mode (DES-46), so nothing in it can be asked
+// for dark: this writes `data-theme` on <html> as the page is read, before any
+// of the app runs. It keeps the night colours, still in the tokens, something
+// a shot can look at. For scripts only; theme-check.mjs tests the real thing.
 
 export async function setTheme(page, theme, features = []) {
   const value = theme === 'dark' ? 'dark' : 'light';
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value }, ...features]);
   if (value !== 'dark') return;
-  await page.evaluateOnNewDocument(key => {
-    const read = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (name) {
-      const raw = read.call(this, name);
-      if (name !== key) return raw;
-      let saved = {};
-      try { saved = JSON.parse(raw || '{}'); } catch { return raw; }
-      return JSON.stringify({ ...saved, settings: { ...saved.settings, theme: 'dark', dayFirst: true } });
-    };
-  }, KEY);
+  await page.evaluateOnNewDocument(() => {
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState === 'interactive') document.documentElement.setAttribute('data-theme', 'dark');
+    });
+  });
 }

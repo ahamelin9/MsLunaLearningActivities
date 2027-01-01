@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { ThemeChoice, UserProgress, UserSettings } from '@/types/user';
+import type { UserProgress, UserSettings } from '@/types/user';
 import type { GradeLevel } from '@/types/reading';
 import { storageService } from '@/utils/storage';
 import { GRADES } from '@/data/readingCurriculum';
@@ -22,14 +22,6 @@ const SPEEDS = [
   { label: 'Beginner', value: 0.75 },
   { label: 'Normal', value: 0.95 },
   { label: 'Quick', value: 1.15 }
-];
-
-// light and dark (DES-16): the home screen's day/night button picks Light or Dark too;
-// "Match the system", not "the iPad": it may be a Chromebook (Alex, 2026-10-18)
-const THEMES: { label: string; value: ThemeChoice }[] = [
-  { label: 'Match the system', value: 'match' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' }
 ];
 
 /** A picked word's picture, for its chip. */
@@ -373,7 +365,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, progress, 
             </span>
           </section>
 
-          {/* the screen: how it moves and its light or dark */}
+          {/* the screen: how it moves */}
           <section className={styles.group}>
             {/* DES-6: also on when the device's own Reduce Motion is */}
             <div className={styles.row}>
@@ -388,22 +380,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, progress, 
                 data-shot="less-motion"
               />
             </div>
-            <span className={styles.text}>
-              <span className={styles.name}>Day or night</span>
-              <span className={styles.desc}>“Match the system” follows the device’s own setting</span>
-            </span>
-            <span className={styles.choices} role="group" aria-label="Light and dark">
-              {THEMES.map(theme => (
-                <ChunkyButton
-                  key={theme.value}
-                  aria-pressed={settings.theme === theme.value}
-                  onClick={() => update({ theme: theme.value })}
-                  data-shot={`theme-${theme.value}`}
-                >
-                  {theme.label}
-                </ChunkyButton>
-              ))}
-            </span>
           </section>
         </PaperCard>
       </div>

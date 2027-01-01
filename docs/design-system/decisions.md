@@ -163,6 +163,8 @@ mentioned and what the prototype follows"). A future proposal is marked
 | 2026-12-29 | A level that isn't the grade's own is still shown: the kit's quiet button, with whose it is on it ("3rd & 4th grade"), and it can be picked (GAME-22c) | Alex | "so teacher wont be confused like I was" |
 | 2026-12-26 | Luna says what to do and why something is wrong, and never reads out what the child is there to read. A sentence is read when its speaker is tapped, or once it's solved, at every grade (GAME-22; the other games are LVL-4) | Alex | "we are to far over the thin line of having our character just giving the answer by saying it" |
 | 2026-12-30 | After a game the milestone moon visits beside Luna, at 128; on a lesson's done screen she keeps the top right, at 160 (BUG-41). A rare squishy's tag sits beside its name, with a one-line note (BUG-40) | Alex | Approved on the review sheet |
+| 2027-01-01 | No night mode: the app is always in day mode, and the home screen's moon button and Settings' "Day or night" are gone. The night colors stay in the tokens, unused (DES-46) | The teacher, through Alex | "no night mode" |
+| 2027-01-01 | Under the farm on Mochi's start page, a line says how to get a friend: "Finish 10 questions to unlock a friend!" (GAME-24) | The teacher, through Alex | It was only inside the friends' window, which a child has to open first |
 | 2026-12-30 | In Boat Race a mystery box's prize card shows alone, and the pop-up comes once it closes, for every boat (BUG-43) | Alex | Approved on the review sheet |
 
 ## Standards settled on 2026-10-10 (Alex approved)

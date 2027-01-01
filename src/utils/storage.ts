@@ -24,8 +24,6 @@ export const DEFAULT_SETTINGS: UserSettings = {
   speechEnabled: true,
   speechRate: 0.95,
   reducedMotion: false,
-  theme: 'light',
-  dayFirst: true,
   voiceId: DEFAULT_VOICE_ID,
   weekWords: [],
   unlockAll: false
@@ -96,20 +94,16 @@ class StorageService {
       if (!raw) return { ...DEFAULT_PROGRESS };
       const parsed = JSON.parse(raw);
       // an older save's accent setting is gone: the voice carries its accent (SET-3)
-      const { voiceLanguage: _accent, ...savedSettings } = parsed.settings || {};
-      void _accent;
+      // and so is its light or dark: the app is always in day mode (DES-46)
+      const { voiceLanguage: _accent, theme: _theme, dayFirst: _dayFirst, ...savedSettings } = parsed.settings || {};
+      void [_accent, _theme, _dayFirst];
       // and its points: stars carry the meaning (PRG-2)
       delete parsed.totalPoints;
       const loadedSettings = {
         ...DEFAULT_SETTINGS,
         ...savedSettings,
         // an older save has no week words yet (CUR-9)
-        weekWords: Array.isArray(savedSettings.weekWords) ? savedSettings.weekWords : [],
-        // an older save's "match" was the default, not a pick: it opens in day
-        // mode once, and "Match the system" picked after that stays (DES-42).
-        // index.html and gate.html read it the same way
-        theme: savedSettings.theme && (savedSettings.theme !== 'match' || savedSettings.dayFirst) ? savedSettings.theme : DEFAULT_SETTINGS.theme,
-        dayFirst: true
+        weekWords: Array.isArray(savedSettings.weekWords) ? savedSettings.weekWords : []
       };
       // what an older save has already earned, unlocked now (PRG-3)
       return withEarned({

@@ -6,7 +6,6 @@ import { storageService } from './utils/storage';
 import { soundManager } from './utils/audio';
 import { pronunciation } from './utils/pronunciation';
 import { useReducedMotion } from './utils/motion';
-import { useTheme } from './utils/theme';
 import { arrivedByBrowser, leaveTo, openScreen } from './navigation/history';
 import { useScreen } from './navigation/screens';
 import { StatusBar } from './components/os/StatusBar/StatusBar';
@@ -30,9 +29,6 @@ export function App() {
 
   // less motion: the Settings switch or the iPad's own setting (DES-6)
   useReducedMotion(progress.settings.reducedMotion);
-
-  // light or dark: the saved choice, or the iPad's own setting (DES-16)
-  const theme = useTheme(progress.settings.theme);
 
   // Ms. Luna's voice is a set of pre-rendered clips, so it can be loaded
   // immediately rather than waiting for a tap: decoding audio works on a
@@ -72,12 +68,6 @@ export function App() {
     setIsSettingsOpen(true);
   };
 
-  // the home screen's day/night button saves the same choice as Settings (DES-16)
-  const handleToggleTheme = () => {
-    soundManager.playPop();
-    storageService.updateSettings({ theme: theme === 'dark' ? 'light' : 'dark' });
-  };
-
   const handleGradeChange = (grade: GradeLevel) => {
     storageService.setGrade(grade);
   };
@@ -86,7 +76,7 @@ export function App() {
     <div className={styles.tabletOsRoot}>
       {/* the home screen's status bar, as on the round 2 Home board: the time and
           the gear (DES-9a); inside an app, the app's own header takes its place (DES-8) */}
-      {atHome && <StatusBar onOpenSettings={handleOpenSettings} theme={theme} onToggleTheme={handleToggleTheme} />}
+      {atHome && <StatusBar onOpenSettings={handleOpenSettings} />}
 
       {/* Main OS View: Either Home Screen or Active App Window */}
       <div className={styles.osViewport}>

@@ -174,15 +174,6 @@ ok('Less motion stops the moves (a 700ms move becomes 0), and off brings them ba
   !m0.attr && m0.celebrate > 0 && m1.attr && m1.celebrate === 0 && !m2.attr && m2.celebrate === m0.celebrate,
   `off ${m0.celebrate}ms → on ${m1.celebrate}ms → off ${m2.celebrate}ms`);
 
-// ── Day or night ───────────────────────────────────────────────────────────
-const look = () => page.evaluate(() => ({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor }));
-await inCorner(() => page.click(at('theme-dark')));
-const dark = await look();
-await inCorner(() => page.click(at('theme-light')));
-const light = await look();
-await inCorner(() => page.click(at('theme-match')));
-ok('Day or night: Dark and Light change the page', dark.theme === 'dark' && light.theme === 'light' && dark.bg !== light.bg, `dark ${dark.bg} · light ${light.bg}`);
-
 // ── Grade ──────────────────────────────────────────────────────────────────
 const skills = () => page.$$eval(at('skill-card'), els => els.map(e => e.textContent.replace(/\d+ of \d+/g, '').trim()).join(' | '));
 const kSkills = await skills();

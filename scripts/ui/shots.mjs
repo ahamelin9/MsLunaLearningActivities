@@ -10,7 +10,7 @@
 //                                                and components-{light,dark}.png (DES-7a)
 //   npm run ui:shots -- --reduced-motion      -> the same run with Reduce Motion on; fails if anything still moves (DES-6)
 //   npm run ui:shots -- --theme dark --label after-dark
-//                                             -> the same run with the iPad set to dark, which the app follows (DES-16).
+//                                             -> the same run with the night colours forced; the app itself is always day (DES-46).
 //   npm run ui:shots -- --grade grade34 --label g34
 //                                             -> the same run at another grade than Kindergarten (GAME-11: 3rd & 4th,
 //                                                which has no lessons, so no lesson, reward or shelf shots).

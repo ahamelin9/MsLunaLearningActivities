@@ -86,7 +86,7 @@ src/
   components/os/          home screen, header, Teacher's corner, trophies
   data/                   the content that isn't in engine/content.ts
   styles/                 tokens, base, motion
-  utils/                  voice, sounds, save, theme, full screen
+  utils/                  voice, sounds, save, full screen
   types/                  shared types; user.ts is the save
   dev/                    /?kit (every kit piece), /?record (the recording page)
   assets/                 nothing the app uses

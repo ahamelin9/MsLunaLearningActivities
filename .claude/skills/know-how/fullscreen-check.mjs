@@ -6,7 +6,7 @@
 // Needs Vite already running on the port (5199 is Claude's; 5173 is Alex's).
 // From a save at 1st grade (so a game's header has its countdown too):
 //   - at a laptop (1366×650) and the whiteboard (1920×970): the button is on
-//     the home screen (just before day/night), the library and a game (after
+//     the home screen (just before the apple), the library and a game (after
 //     the rounds bar, before Again); a tap fills the screen with the page
 //     (`document.fullscreenElement` is <html>) and turns its label and icon to
 //     "Leave full screen"; a second tap leaves, and so does
@@ -14,7 +14,7 @@
 //     following each time; full screen stays on from home to the library to
 //     a game;
 //   - on each of those headers no two controls overlap, each is at least
-//     48px and on screen, and what sits after the button (day/night and the
+//     48px and on screen, and what sits after the button (the
 //     apple, the stars, Again and the countdown) is where it is with the
 //     button taken out, so only what's before it gives way;
 //   - at the iPad mini (744×1133) the button is a square icon with no words;
@@ -24,7 +24,7 @@
 //     `webkitExitFullscreen()`;
 //   - at an iPhone (390×660) with full screen unsupported (`fullscreenEnabled`
 //     false before the page loads): no button on home, the library or a game,
-//     and the status bar has only day/night and the apple.
+//     and the status bar has only the apple.
 // It fails on a header with no button, a button that doesn't change with the
 // page (its label or icon left behind after a tap or Esc), one shown where
 // the browser can't, or one that moves or overlaps the header's other
@@ -180,7 +180,7 @@ async function checkToggle(page, where) {
     JSON.stringify({ full: left.full, label: left.label, iconBack: left.icon === start.icon }));
 }
 
-const beforeDayNight = { text: 'just before day/night', test: (o, i) => i >= 0 && o[i + 1] === 'day-night' };
+const beforeApple = { text: 'just before the apple', test: (o, i) => i >= 0 && o[i + 1] === 'open-settings' };
 const beforeStars = { text: 'just before the stars and the apple', test: (o, i) => i >= 0 && o[i + 1] === 'open-trophies' && o[i + 2] === 'open-settings' };
 const afterRounds = { text: 'just after the rounds bar, before Again', test: (o, i) => i > 0 && o[i - 1] === 'round-pips' && /Again/.test(o[i + 1] ?? '') };
 
@@ -189,7 +189,7 @@ try {
   for (const s of [size(1366), size(1920)]) {
     const tag = `${s.width}×${s.height}`;
     const page = await fresh(s);
-    await checkHeader(page, `${tag} home`, beforeDayNight);
+    await checkHeader(page, `${tag} home`, beforeApple);
     await checkToggle(page, `${tag} home`);
 
     // full screen stays on from screen to screen (the app never reloads)
@@ -266,8 +266,8 @@ try {
     });
     const tag = `${s.width}×${s.height} (${s.what}), full screen unsupported`;
     const home = await page.$$eval(`header[aria-label="Status bar"] button`, bs => bs.map(b => b.getAttribute('data-shot')));
-    ok(`${tag}: no button on home; the status bar has day/night and the apple only`,
-      !(await page.$(BUTTON)) && home.join(',') === 'day-night,open-settings', home.join(', '));
+    ok(`${tag}: no button on home; the status bar has the apple only`,
+      !(await page.$(BUTTON)) && home.join(',') === 'open-settings', home.join(', '));
     await toLibrary(page);
     ok(`${tag}: no button on the library`, !(await page.$(BUTTON)));
     await toGame(page);

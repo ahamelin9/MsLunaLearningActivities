@@ -80,7 +80,5 @@ the ones only run by hand.
   CSS modules" has the rule-by-rule comparison too.
 - Dark mode: force it on the Kit page, or in the shots with
   `npm run ui:shots -- --theme dark --label <name>-dark`, which sets the
-  browser's light/dark setting as an iPad set to dark would; the app follows
-  it (DES-16). Compare each label with `--diff` as usual. Does the app follow
-  the iPad, Settings and the home screen's sun/moon button?
-  `node .claude/skills/know-how/theme-check.mjs 5199`.
+  page's `data-theme` itself: the app is always in day mode (DES-46), which
+  `node .claude/skills/know-how/theme-check.mjs 5199` holds it to.

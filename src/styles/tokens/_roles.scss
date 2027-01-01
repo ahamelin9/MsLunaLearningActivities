@@ -7,8 +7,8 @@
 // paper grain) are in both blocks too, so they switch with the mode. No
 // `light-dark()`: older classroom iPads don't have it.
 //
-// `data-theme` on <html> follows the iPad, Settings or the home screen's
-// sun/moon button (DES-16; src/utils/theme.ts).
+// The app is always in day mode (the teacher, DES-46): index.html says so on
+// <html>. The dark values stay, for the Kit page and if night ever comes back.
 // A new role is step 3 of the ladder in fitting-in.md: Alex's OK, both values,
 // its text pairs, and a line in decisions.md.
 

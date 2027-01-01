@@ -33,8 +33,7 @@ interface HomeScreenProps {
  * sand and cocoa. A sky with the sun, dunes and pampas, the one app, ELA,
  * in the middle (room is left for ESL companion apps, WRT-1), and the home
  * indicator. The status bar sits over it (App). The night scene, the moon
- * and stars, shows in dark mode (DES-16): the scenery switches on
- * `data-theme` alone, so it follows whatever set the mode.
+ * and stars, is drawn for dark mode, which the app never uses (DES-46).
  */
 export const HomeScreen: React.FC<HomeScreenProps> = ({ apps, onLaunchApp }) => {
   const readingApp = apps.find(a => a.id === 'reading') || apps[0];

@@ -1,17 +1,10 @@
 import type { GradeLevel } from './reading';
 
-/** Light, dark, or whatever the iPad is set to (DES-16) */
-export type ThemeChoice = 'match' | 'light' | 'dark';
-
 export interface UserSettings {
   soundEnabled: boolean;
   speechEnabled: boolean;
   speechRate: number;
   reducedMotion: boolean;
-  /** light or dark: "match" follows the iPad (DES-16) */
-  theme: ThemeChoice;
-  /** saved since day became the start (DES-42): before it, "match" was only the default */
-  dayFirst: boolean;
   /** which Kokoro voice Ms. Luna speaks with; its accent comes with it (SET-3) */
   voiceId: string;
   /**

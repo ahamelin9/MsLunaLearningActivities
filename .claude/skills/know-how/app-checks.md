@@ -27,26 +27,22 @@ Related: [library-checks.md](library-checks.md), [round-checks.md](round-checks.
   home" step once while `kit-check.mjs` ran beside it, and passed alone. Run
   the timing-sensitive checks one at a time.
 
-## Does the app follow light and dark? (DES-16)
+## Can anything turn the app to night? (DES-46)
 
-*2026-10-18 · DES-16*
+*2027-01-01 · DES-46*
 
-- **Symptom:** you need to know the app opens dark on an iPad set to dark
-  (with no light flash first), turns light again when the iPad does without a
-  reload, that Settings and the home screen's sun/moon button override the
-  iPad and survive a reload, and that home shows the moon and stars at night.
+- **Symptom:** you need to know the app opens in day mode on an iPad set to
+  dark, whatever an older save had picked, with no dark flash, and that no
+  button or setting changes it.
 - **Fix:** with Vite on 5199, `node .claude/skills/know-how/theme-check.mjs 5199`.
-  It sets the browser's own setting with
-  `page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])`,
-  which is what `ui:shots --theme dark` does too, and reads `data-theme` on
-  `<html>` at `readyState` "interactive", before any module runs, to prove the
-  inline script in `index.html` set it.
+  It sets the browser to dark with `page.emulateMediaFeatures` and reads
+  `data-theme` on `<html>` at `readyState` "interactive", before any module
+  runs.
+- **Shots in dark:** the app has no dark to ask for, so `set-theme.mjs` writes
+  `data-theme` itself as the page is read.
 - **Pitfall, hidden by a parent:** the moon's own `display` stays `block`
   while its night layer is `display: none`, so "is it showing?" read from
   `getComputedStyle(el).display` says yes by day. Use `el.checkVisibility()`.
-- **Pitfall, two places set the mode:** `index.html`'s inline script (before
-  the first paint) and `src/utils/theme.ts` (after) both turn the saved choice
-  into a mode. Change one, change the other.
 
 ## Does every setting do something? (DES-30)
 
@@ -57,8 +53,8 @@ Related: [library-checks.md](library-checks.md), [round-checks.md](round-checks.
   and looks for its effect: pops (`OscillatorNode` starts) with Sound effects,
   clips (`AudioBufferSourceNode` starts) with Ms. Luna's voice, which speed of
   clip `voiceClips.get` fetches and how long it plays for Voice speed,
-  `data-reduced-motion` and a 700 ms move at 0 for Less motion, the page's
-  background for Day or night, the library's skills for Grade, and what
+  `data-reduced-motion` and a 700 ms move at 0 for Less motion, the library's
+  skills for Grade, and what
   Reset clears (stars, squishies, `ms_luna_seen_v1`) and keeps (the
   settings). A new setting gets a line here.
 - **Voice speed, as measured:** a line plays 1.31 s at Beginner, 0.88 s
@@ -81,9 +77,9 @@ Related: [library-checks.md](library-checks.md), [round-checks.md](round-checks.
   mini scrolls about 20px, allowed). Its `data-shot` names are still
   `settings` and `open-settings`, so every older check opens it as before.
 - **What fit it into 1024×768:** the panels stretch to one height (resetting
-  progress at the foot of My class), Less motion and Day or night share a
-  group, and Day or night's note is one line. A new row in On this device
-  needs that room found again: rerun this first.
+  progress at the foot of My class). Less motion shared a group with Day or
+  night until DES-46 took that out. A new row in On this device needs its
+  room found: rerun this first.
 
 ## Settings saves over and over when offline (BUG-10)
 
