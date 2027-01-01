@@ -21,7 +21,7 @@
 //   inside a phrase;
 // - level 5: 60 of each, every marked word in both jobs; one that isn't a
 //   preposition is last ("alone", "verb"), or "to" with a verb after it;
-// - level 6 (GAME-27): 40 stories or more of 3 sentences, 24 words at most, 4 or
+// - level 6 (GAME-27): 120 stories or more of 3 sentences, 24 words at most, 4 or
 //   5 prepositions and none twice, every one in brackets with a noun last and a
 //   line for what it tells; two questions each, whose answer isn't in them; one
 //   about where or when has the verb of its sentence, which no other sentence
@@ -147,7 +147,7 @@ function storyBreaks(d) {
   const breaks = [], stories = new Map(), tags = new Map(), answers = {}, questions = new Set();
   for (const s of [...d.GRADE2_SENTENCES, ...d.GRADE34_SENTENCES]) for (const w of s.words) tags.set(w.word.toLowerCase(), w.tag);
   for (const a of d.STORY_ASKS) stories.set(a.story.text, [...(stories.get(a.story.text) ?? []), a]);
-  if (stories.size < 40) breaks.push(`level 6: ${stories.size} stories, wants 40`);
+  if (stories.size < 120) breaks.push(`level 6: ${stories.size} stories, wants 120`);
   for (const [text, asks] of stories) {
     const no = why => breaks.push(`level 6: "${text}" ${why}`);
     const { sentences, phrases } = asks[0].story, words = sentences.flat(), low = words.map(w => w.word.toLowerCase());
@@ -160,6 +160,8 @@ function storyBreaks(d) {
     const spans = sentences.map(s => [from, (from += s.length)]);
     sentences.forEach((s, n) => {
       if (!/^[A-Z]/.test(s[0].word)) no('a sentence starts with no capital');
+      const verbs = s.filter(w => w.tag === 'v').map(w => w.word);
+      if (verbs.length !== 1) no(`has ${verbs.length} doing words in a sentence, wants 1 (${verbs})`);
       s.forEach((w, i) => {
         const at = spans[n][0] + i, phrase = phrases.find(p => at >= p.prep && at <= p.object);
         if (i && /[A-Z]/.test(w.word) && !NAMES.has(w.word)) no(`has a capital in "${w.word}"`);
@@ -255,11 +257,12 @@ const FAULTS = [
   ['level 5, never one', /never a preposition/, l5('The cat ran *fast*.', 'alone')],
   ['level 5, one job', /is always a preposition/, l5('The cat ran [toward the door].')],
   ['level 5, twice', /level 5: .* there twice/, d => { d.HERE_SENTENCES[0] = d.HERE_SENTENCES[2]; }],
-  ['level 6, too few', /39 stories/, d => { d.STORY_ASKS.splice(0, 2); }],
+  ['level 6, too few', /119 stories/, d => { d.STORY_ASKS.splice(0, 2); }],
   ['level 6, four sentences', /has 4 sentences/, l6('stove/n].', 'stove/n]. Mochi/n ate/v.')],
   ['level 6, too long', /is 2[5-9] words/, l6('warm/adj', 'very/adv big/adj old/adj warm/adj red/adj blue/adj')],
   ['level 6, a preposition twice', /has a preposition twice/, l6('across/prep', 'behind/prep')],
   ['level 6, one out of brackets', /out of brackets/, l6('slept/v', 'slept/v inside/adv')],
+  ['level 6, a thing tagged as a doing word', /has 2 doing words/, l6('barn/n', 'barn/v')],
   ['level 6, one question', /has 1 questions/, d => { d.STORY_ASKS.pop(); d.STORY_ASKS.push(...D.story('Mochi/n sat/v [on/prep:where beds/n].', ['where Mochi sat', 'on'])); }],
   ['level 6, the answer asked', /has its answer in it/, l6('', '', [['where Mochi hid behind it', 'behind'], ['when Mochi slept', 'after']])],
   ['level 6, where for when', /tells when/, l6('', '', [['where Mochi hid', 'until'], ['when Mochi slept', 'after']])],

@@ -209,6 +209,20 @@ const PARTS = {
     });
     report(bad.wrong.length === 0 && bad.deals > 400, `${bad.deals} plays dealt, every mix of the levels at every grade, at 10, 20 and 30: the levels even, nothing twice, two wrong places that aren't true too`, bad.wrong.slice(0, 6));
 
+    // level 6 alone, 20 at a time: six plays in a row with no story coming back,
+    // and then its other question (Alex, 2027-01-01: "enough stories where they
+    // won't be running into the same ones")
+    const row = await g.page.evaluate(async () => {
+      const R = await window.__mod('/src/apps/reading/games/HideAndSeek/rounds.ts');
+      const { forgetDecks } = await window.__mod('/src/apps/reading/engine/deck.ts');
+      forgetDecks();
+      const play = () => R.dealHunt('grade34', { levels: [6], size: 20 }).map(r => r.asked);
+      const first = Array.from({ length: 6 }, play).flat();
+      const again = play();
+      return { stories: new Set(first.map(a => a.story.text)).size, other: again.filter(a => first.some(f => f.story === a.story && f.ask.text !== a.ask.text)).length };
+    });
+    report(row.stories === 120 && row.other === 20, 'level 6: six plays of 20 with no story twice, and then each has its other question', row);
+
     // level 5 may come out (Alex): a save that has it picked still starts
     const without = await g.page.evaluate(async () => {
       const R = await window.__mod('/src/apps/reading/games/HideAndSeek/rounds.ts');
@@ -877,7 +891,7 @@ async function fits(report, sizes) {
           [...told.children].forEach((row, s) => row.replaceChildren(...kept[s]));
           return { bad, all: all.length };
         });
-        report(bad.bad.length === 0 && bad.all >= 40, `${where}: all ${bad.all} stories fit`, `${bad.bad.length}: ${bad.bad.slice(0, 2).join(' | ')}`);
+        report(bad.bad.length === 0 && bad.all >= 120, `${where}: all ${bad.all} stories fit`, `${bad.bad.length}: ${bad.bad.slice(0, 2).join(' | ')}`);
       }
       for (let i = 0; i < (level === 1 ? 10 : 3); i += 1) {
         const see = async state => off.push([`question ${i + 1} ${state}`, await out(g, at('stage'))]);

@@ -166,7 +166,7 @@ mentioned and what the prototype follows"). A future proposal is marked
 | 2027-01-01 | No night mode: the app is always in day mode, and the home screen's moon button and Settings' "Day or night" are gone. The night colors stay in the tokens, unused (DES-46) | The teacher, through Alex | "no night mode" |
 | 2027-01-01 | Under the farm on Mochi's start page, a line says how to get a friend: "Finish 10 questions to unlock a friend!" (GAME-24) | The teacher, through Alex | It was only inside the friends' window, which a child has to open first |
 | 2026-12-30 | In Boat Race a mystery box's prize card shows alone, and the pop-up comes once it closes, for every boat (BUG-43) | Alex | Approved on the review sheet |
-| 2027-01-01 | In a sentence whose words are tapped, the words are plain text, and a tile comes up only around one touched or picked, its neighbours sliding apart (the kit's `TapWords`, GAME-28). Words next to each other may be narrower than 64px there | Alex; the built look waits for his OK | "the border should only come around a word when hovering or selected maybe so easier to process the sentence? Plus a nice animation so when the spacing comes in it looks fluid instead of overlapping" |
+| 2027-01-01 | In a sentence whose words are tapped, the words are plain text, and a tile comes up only around one touched or picked, its neighbours sliding apart (the kit's `TapWords`, GAME-28). Words next to each other may be narrower than 64px there | Alex, who OKed the built look | "the border should only come around a word when hovering or selected maybe so easier to process the sentence? Plus a nice animation so when the spacing comes in it looks fluid instead of overlapping" |
 
 ## Standards settled on 2026-10-10 (Alex approved)
 
