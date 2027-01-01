@@ -3,7 +3,7 @@
 // here, so mochi-play-check.mjs and the voice's scripts can read it in Node.
 
 import type { GradeLevel } from '@/types/reading';
-import { ASKED_SPOTS, CLASH, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, PLACES, THINGS, type HereSentence, type PhraseSentence, type Place, type Spot } from '@/data/hideAndSeek';
+import { ASKED_SPOTS, CLASH, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, PLACES, STORY_ASKS, THINGS, type HereSentence, type PhraseSentence, type Place, type Spot, type StoryAsk } from '@/data/hideAndSeek';
 import { shuffle } from '../../engine/content';
 import { deal, dealWeekFirst } from '../../engine/deck';
 import { mentionsWeekWord } from '../../engine/weekWords';
@@ -13,9 +13,10 @@ export const HIDE_ID = 'hide-and-seek';
 /**
  * The levels, as hers: 1, see the picture and pick the sentence; 2, read the
  * sentence and pick the picture; 3, tap the preposition; 4, tap it, then its
- * object; 5, is this word a preposition here?
+ * object; 5, is this word a preposition here? 6 isn't hers but the teacher's
+ * own idea (GAME-27): a little story, and which preposition tells what's asked.
  */
-export type Level = 1 | 2 | 3 | 4 | 5;
+export type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Every level is on the start page at every grade (Alex, 2026-12-29: with only a
@@ -23,12 +24,12 @@ export type Level = 1 | 2 | 3 | 4 | 5;
  * go: "maybe lets include it but if anything we can take it out". To take it out,
  * drop the 5 here and below; then its file (IsItHere.tsx) and its sentences can go too.
  */
-export const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
+export const LEVELS: readonly Level[] = [1, 2, 3, 4, 5, 6];
 /** Each grade's own (Alex, 2026-12-25). The rest step back and say whose they are, and can still be picked. */
 export const GRADE_LEVELS: Partial<Record<GradeLevel, readonly Level[]>> = {
   grade1: [1, 2],
   grade2: [1, 2, 3],
-  grade34: [3, 4, 5]
+  grade34: [3, 4, 5, 6]
 };
 export const levelsFor = (grade: GradeLevel): readonly Level[] => GRADE_LEVELS[grade] ?? [1];
 
@@ -86,10 +87,12 @@ export type Round = { hunt: Hunt } & (
     }
   | { level: 3 | 4; sentence: PhraseSentence }
   | { level: 5; here: HereSentence }
+  | { level: 6; asked: StoryAsk }
 );
 export type PlaceRound = Extract<Round, { level: 1 | 2 }>;
 export type WordRound = Extract<Round, { level: 3 | 4 }>;
 export type HereRound = Extract<Round, { level: 5 }>;
+export type StoryRound = Extract<Round, { level: 6 }>;
 
 export const spotKey = ({ thing, place }: Spot) => `${thing}-${place}`;
 
@@ -127,12 +130,17 @@ export function dealHunt(grade: GradeLevel, { levels, size }: Setup): Round[] {
   const some = (yes: boolean, n: number) => deal(`${HIDE_ID}:here-${yes ? 'yes' : 'no'}`, HERE_SENTENCES.filter(s => !s.why === yes), n, s => s.text, s => s.words[s.marked]);
   const heres = shuffle([...some(true, are), ...some(false, here - are)]);
 
+  // a story comes once in a play, with the question it didn't have last time
+  const stories = deal(`${HIDE_ID}:stories`, [...new Set(STORY_ASKS.map(a => a.story))], many(6), s => s.text);
+  const asks = stories.map(story => deal(`${HIDE_ID}:story-asks`, STORY_ASKS.filter(a => a.story === story), 1, a => `${a.ask.text} ${story.text}`)[0]);
+
   return order.map((level): Round => {
     if (level <= 2) {
       const spot = spots.pop()!;
       return { level: level as 1 | 2, hunt, spot, places: shuffle([spot.place, ...wrongPlaces(spot)]) };
     }
     if (level === 5) return { level, hunt, here: heres.pop()! };
+    if (level === 6) return { level, hunt, asked: asks.shift()! };
     return { level: level as 3 | 4, hunt, sentence: sentences.shift()! };
   });
 }
@@ -155,7 +163,7 @@ export function foundOf(round: Round, first: boolean): Found {
     if (why) return { before: words.join(' '), prep: '', after: '', first };
     return { before: words.slice(0, marked).join(' ') + ' ', prep: words[marked], after: ` ${words.slice(marked + 1).join(' ')}`, first };
   }
-  const { words, prep } = (round as WordRound).sentence;
+  const { words, prep } = round.level === 6 ? (round as StoryRound).asked.sentence : (round as WordRound).sentence;
   return { before: prep ? `${run(words, 0, prep)} ` : '', prep: words[prep].word, after: `${words[prep].after} ${run(words, prep + 1, words.length)}`, first };
 }
 

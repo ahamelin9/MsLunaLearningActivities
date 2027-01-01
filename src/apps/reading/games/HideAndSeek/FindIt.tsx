@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { GameApi } from '../../engine/types';
 import { soundManager } from '@/utils/audio';
-import { Choice, StepTracker, type TrackerStep } from '@/components/kit';
+import { StepTracker, TapWords, type TrackerStep } from '@/components/kit';
 import { Frame, Hear, quoted, solve, useAsk, type Said } from './Frame';
 import { AFTER_IT, ASKS, BEFORE_IT, LEADS_UP, NOT_PREPOSITION, OBJECT_ASK, STEP_TWO, TELLS, type Line } from './lines';
 import type { WordRound } from './rounds';
@@ -21,7 +21,7 @@ function whyNot({ sentence: { words, prep, object } }: WordRound, step: 1 | 2, i
 }
 
 /**
- * Levels 3 and 4 (GAME-22d, GAME-22e): a sentence, each word a tile to tap.
+ * Levels 3 and 4 (GAME-22d, GAME-22e): a sentence, each word to tap.
  * Level 3 is done once its preposition is found; level 4 then asks for the
  * preposition's object, with the tracker over the question saying which step
  * this is, and step 2's misses its own. A word tapped wrong shakes, turns red
@@ -37,6 +37,7 @@ export const FindIt: React.FC<{ round: WordRound; api: GameApi }> = ({ round, ap
   const [glows, setGlows] = useState(false);
   const [solved, setSolved] = useState(false);
   const target = step === 1 ? prep : object;
+  const wasFound = (i: number) => (i === prep && step === 2) || (solved && i >= prep && i <= object);
 
   const tap = (i: number) => {
     if (api.locked || solved || wrong.includes(i)) return;
@@ -88,31 +89,22 @@ export const FindIt: React.FC<{ round: WordRound; api: GameApi }> = ({ round, ap
       steps={level === 4 && <StepTracker steps={TWO_STEPS} at={solved ? 2 : step - 1} data-shot="mochi-steps" />}
       hear={<Hear text={sentence.text} label="Hear the sentence" onHear={touch} words />}
     >
-      <div className={styles.words} data-shot="mochi-words">
-        {words.map(({ word, after }, i) => {
+      <TapWords
+        className={styles.words}
+        data-shot="mochi-words"
+        wordShot="mochi-word"
+        onTap={i => !wasFound(i) && tap(i)}
+        words={words.map(({ word, after }, i) => {
           const isPrep = i === prep && (step === 2 || solved);
           const isObject = i === object && solved && level === 4;
-          const inPhrase = solved && i > prep && i <= object;
-          const isFound = isPrep || inPhrase;
-          return (
-            <Choice
-              key={i}
-              kind="word"
-              mark
-              className={styles.word}
-              state={isFound ? 'found' : solved ? 'faded' : wrong.includes(i) ? 'wrong' : glows && i === target ? 'revealed' : 'idle'}
-              colour={isPrep ? 'blue' : isObject ? 'purple' : inPhrase ? 'soft' : undefined}
-              caption={isPrep ? 'preposition' : isObject ? 'object' : undefined}
-              aria-disabled={isFound || wrong.includes(i) || undefined}
-              data-shot="mochi-word"
-              onClick={() => !isFound && tap(i)}
-            >
-              {word}
-              {after}
-            </Choice>
-          );
+          return {
+            text: word + after,
+            state: wasFound(i) ? 'found' : solved ? 'faded' : wrong.includes(i) ? 'wrong' : glows && i === target ? 'revealed' : 'idle',
+            colour: isPrep ? 'blue' : isObject ? 'purple' : wasFound(i) ? 'soft' : undefined,
+            caption: isPrep ? 'preposition' : isObject ? 'object' : undefined
+          };
         })}
-      </div>
+      />
     </Frame>
   );
 };

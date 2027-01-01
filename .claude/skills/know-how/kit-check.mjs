@@ -66,6 +66,7 @@
 // Start Vite on 5199 first (or name another port), then from the repo root:
 //   node .claude/skills/know-how/kit-check.mjs [port=5199]
 // Exits 1 on any ❌.
+import { TAP_WORDS } from './tap-words.mjs';
 import puppeteer from 'puppeteer-core';
 import { chromePath } from '../../../scripts/chrome-path.cjs';
 
@@ -1084,6 +1085,27 @@ const trackers = await page.evaluate(() => {
 });
 ok('a StepTracker says which step it is, and marks the ones done, now and next', trackers.first.line === 'Step 1 of 3' && trackers.first.steps === 'now,next,next' && trackers.last.steps === 'done,done,now' && trackers.first.now === 1 && trackers.two.line === 'Step 2 of 2', JSON.stringify(trackers));
 ok('… and when they\'re all done', trackers.all.line === 'All 3 steps done!' && trackers.all.steps === 'done,done,done' && trackers.all.now === 0 && trackers.both.line === 'Both steps done!', JSON.stringify(trackers));
+
+// ── TapWords (GAME-28): plain words, a tile only round the ones touched or picked ──
+await page.evaluate(TAP_WORDS);
+const tapWords = await page.evaluate(async () => {
+  const row = document.querySelector('[data-shot="kit-tap-words"]');
+  const rest = window.__tapWords(row);
+  const settle = () => new Promise(go => setTimeout(go, 600));
+  for (const word of row.children) {
+    word.click();
+    await new Promise(go => setTimeout(go, 30));
+  }
+  await settle();
+  const all = window.__tapWords(row);
+  for (const word of row.children) word.click();
+  await settle();
+  const again = window.__tapWords(row);
+  const faded = [...document.querySelectorAll('button[data-plain][data-state~="faded"]')];
+  return { rest: rest.words.filter(w => w.up).length, all: all.words.filter(w => w.up).length, clash: all.clash, again: again.words.filter(w => w.up).length, home: again.words.every((w, i) => Math.abs(w.left - rest.words[i].left) < 1), faded: faded.length > 0 && faded.every(f => getComputedStyle(f).opacity === '1') };
+});
+ok('TapWords: plain at rest; with every word picked, all their tiles are up and none is over another', tapWords.rest === 0 && tapWords.all === 7 && tapWords.clash.length === 0, JSON.stringify(tapWords));
+ok('… let go, every word is back where it was; a solved sentence can still be read', tapWords.again === 0 && tapWords.home && tapWords.faded, JSON.stringify(tapWords));
 
 // ── Choice's picked state (GAME-10b): picked before a Check, never revealed's dashed ring ──
 const picked = await page.evaluate(() => {

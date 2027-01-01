@@ -18,6 +18,9 @@
  *         'purple' | 'soft'. A piece of the answer that's found stays where it
  *         was, in its part's colour with its name as the caption, and isn't
  *         tapped any more, so it has no ledge (GAME-22d)
+ *         plain: no tile at rest, only the word; it comes up with a state, or
+ *         with data-state "open" (GAME-28). Only for TapWords, which makes the
+ *         room for it
  *         plus any <button> attribute (onClick); className is layout only.
  *         The gap between Choices is the screen's: --target-gap or more.
  * States: idle · pressed (:active) · wrong (try-again tint and edge, the shared
@@ -56,7 +59,8 @@ interface ChoiceProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   caption?: ReactNode;
   mark?: boolean;
   colour?: 'blue' | 'purple' | 'soft';
-  /** Only the Kit page passes this: "pressed" holds the press. */
+  plain?: boolean;
+  /** The Kit page's "pressed" holds the press; TapWords' "open" brings a plain one's tile up. */
   'data-state'?: string;
 }
 
@@ -66,6 +70,7 @@ export function Choice({
   caption,
   mark,
   colour,
+  plain,
   type = 'button',
   disabled,
   className,
@@ -80,6 +85,7 @@ export function Choice({
       className={cx(styles.root, className)}
       data-kind={kind}
       data-colour={colour}
+      data-plain={plain || undefined}
       data-state={dataState(state !== 'idle' && state, held)}
       disabled={disabled || state === 'faded'}
     >
@@ -89,7 +95,7 @@ export function Choice({
         </span>
       )}
       <span className={styles.face}>{children}</span>
-      {caption && <span className={styles.caption}>{caption}</span>}
+      {caption && <span className={styles.caption} data-caption>{caption}</span>}
     </button>
   );
 }

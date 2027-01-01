@@ -15,9 +15,10 @@ import styles from './MochiStart.module.scss';
 const LEVEL_NOTES: Record<Level, string> = {
   1: 'Pick the sentence',
   2: 'Pick the picture',
-  3: 'Find the preposition',
+  3: 'Find prepositions',
   4: 'Find its object too',
-  5: 'Preposition or not?'
+  5: 'Is it one here?',
+  6: 'Read a little story'
 };
 
 /**

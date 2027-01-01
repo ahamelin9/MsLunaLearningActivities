@@ -50,19 +50,21 @@ export const Hear: React.FC<{ text: string; label: string; onHear?: () => void; 
 /**
  * What to do, said the first time a level comes up in a play and never over a
  * child who has tapped something already: the round calls the function this
- * gives on every tap. She says what to do, never what's to be read.
+ * gives on every tap. She says what to do, never what's to be read. `question`
+ * is a round's own, said every round (level 6).
  */
-export function useAsk({ hunt, level }: Round): () => void {
+export function useAsk({ hunt, level }: Round, question?: Line): () => void {
   const touched = useRef(false);
   const [isNew] = useState(() => !hunt.asked.has(level));
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew && !question) return;
     const id = window.setTimeout(() => {
       hunt.asked.add(level);
-      if (!touched.current) pronunciation.speakSequence([ASKS[level].ask, ASKS[level].how]);
+      if (touched.current) return;
+      pronunciation.speakSequence(question ? [...(isNew ? [ASKS[level].ask] : []), question] : [ASKS[level].ask, ASKS[level].how]);
     }, 500);
     return () => window.clearTimeout(id);
-  }, [hunt, isNew, level]);
+  }, [hunt, isNew, level, question]);
   return useCallback(() => {
     touched.current = true;
   }, []);

@@ -165,3 +165,92 @@
 .root:disabled {
   opacity: 0.4;
 }
+
+// ── plain (GAME-28): a word in a sentence ──────────────────────────────────
+// The tile is drawn behind the word, reaching past it on each side by
+// --tap-own (TapWords sets it), and grows out of the word as it comes up.
+.root[data-plain] {
+  min-width: 0;
+  // half the gap is inside each word, so a tap between two is the nearer one's
+  padding: var(--space-1) calc(var(--tap-gap, var(--space-4)) / 2);
+  border: none;
+  background: none;
+  transition:
+    left var(--dur-emphasis) var(--ease-standard),
+    transform var(--dur-tap) var(--ease-standard),
+    color var(--dur-quick) var(--ease-standard);
+
+  &,
+  &:active,
+  &:disabled {
+    box-shadow: none;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--tap-own, 0px) * -1);
+    border: var(--border-thick) var(--choice-border-style) var(--choice-border);
+    border-radius: var(--radius-card);
+    background: var(--choice-bg);
+    box-shadow: 0 var(--ledge-large) 0 var(--choice-edge);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      inset var(--dur-emphasis) var(--ease-standard),
+      opacity var(--dur-quick) var(--ease-standard),
+      background-color var(--dur-quick) var(--ease-standard),
+      border-color var(--dur-quick) var(--ease-standard),
+      box-shadow var(--dur-tap) var(--ease-standard);
+  }
+
+  // up, all of it is the word's: a short one sliding back stays under the pointer
+  &[data-state]:not([data-state~='faded'])::before {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:active::before {
+    box-shadow: 0 var(--border-hair) 0 var(--choice-edge);
+  }
+
+  &[data-state~='found']::before {
+    box-shadow: none;
+  }
+
+  // the rest of a solved sentence steps back, and can still be read
+  &[data-state~='faded'] {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  // the ring goes round the tile, not the word inside it
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      @include focus-ring;
+    }
+  }
+
+  .mark {
+    right: calc((var(--tap-own, 0px) + var(--space-2)) * -1);
+  }
+
+  // its name sits at the tile's foot, and the word moves up to make room
+  .face {
+    transition: translate var(--dur-emphasis) var(--ease-standard);
+  }
+
+  .caption {
+    position: absolute;
+    bottom: var(--space-2);
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .face:has(+ .caption) {
+    translate: 0 calc(var(--space-3) * -1);
+  }
+}

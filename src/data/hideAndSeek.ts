@@ -19,6 +19,12 @@
 // not in the next. `[up the stairs]` is a phrase, so its first word is one;
 // `*up*` isn't, and the second part says why.
 //
+// Level 6's are little stories with every phrase in brackets, its preposition
+// saying what the phrase tells, and two questions each: what's asked, then the
+// preposition that answers it:
+//
+//   ...story('Mochi/n hid/v [behind/prep:where the/art barn/n].', ['where Mochi hid', 'behind'])
+//
 // The rules, held by .claude/skills/know-how/mochi-check.mjs:
 // - at least 120 sentences for 1st and 2nd grade, 5 to 7 words, and 120 for 3rd & 4th,
 //   7 to 10 words (the teacher, GAME-25), with at least 25 prepositions; about
@@ -30,7 +36,11 @@
 // - no form of "be": its miss line would say it tells what happens;
 // - the same word always has the same tag;
 // - what each preposition tells has Luna's line for it (HideAndSeek/lines.ts);
-// - level 5 has 60 of each, and every word marked is there in both jobs.
+// - level 5 has 60 of each, and every word marked is there in both jobs;
+// - level 6 has 40 stories or more, of 3 sentences and up to 24 words, with 4
+//   or 5 prepositions, none twice; a question has the verb of the sentence it's
+//   about, which no other sentence there has, and never its own answer, and
+//   only one phrase there tells what it asks.
 //
 // Write them plain and true to everyday sense, our own words. No word that is
 // said two ways (dove, desert, read), since the voice may say the other one.
@@ -535,4 +545,103 @@ export const HERE_SENTENCES: readonly HereSentence[] = [
   h('She wants *to* bake a cake.', 'to'),
   h('The path goes [to the river].'),
   h('We need *to* find our tent.', 'to')
+];
+
+// ---------- level 6: a little story, and one of its prepositions ----------
+
+export interface StoryPhrase {
+  /** where its preposition and its object are in the story's words */
+  prep: number;
+  object: number;
+  tells: Tells;
+}
+
+export interface LittleStory {
+  text: string;
+  /** each sentence's words; a word's place counts through the whole story */
+  sentences: TaggedWord[][];
+  phrases: StoryPhrase[];
+}
+
+/** One question about a story; each story has two. */
+export interface StoryAsk {
+  story: LittleStory;
+  /** whole: "Which preposition tells where Mochi hid?" */
+  ask: { text: string };
+  /** the phrase that answers it, and the sentence that phrase is in */
+  phrase: StoryPhrase;
+  sentence: PhraseSentence;
+}
+
+const STORY_TOKEN = /^(\[?)([A-Za-z]+)\/([a-z]+)(?::([a-z]+))?(\]?)([.,]?)$/;
+
+/** What a story is asked. Each is a whole line with a clip of its own: inventory.ts renders them all, and the audit checks them. */
+const questionOf = (asked: string) => `Which preposition tells ${asked}?`;
+
+/** A little story's questions: every word tagged, its phrases in brackets, then what each asks and its answer. */
+export function story(tagged: string, ...asks: [asked: string, answer: string][]): StoryAsk[] {
+  const phrases: StoryPhrase[] = [];
+  const sentences: TaggedWord[][] = [[]];
+  tagged.split(' ').forEach((token, i) => {
+    const m = STORY_TOKEN.exec(token);
+    if (!m || !(m[3] in TAG_KINDS)) throw new Error(`Hide & Seek: can't read "${token}" in "${tagged}"`);
+    if (m[1]) phrases.push({ prep: i, object: -1, tells: m[4] as Tells });
+    if (m[5]) phrases[phrases.length - 1].object = i;
+    if (sentences[sentences.length - 1].at(-1)?.after === '.') sentences.push([]);
+    sentences[sentences.length - 1].push({ word: m[2], tag: m[3] as WordTag, after: m[6] });
+  });
+  const textOf = (words: TaggedWord[]) => words.map(w => w.word + w.after).join(' ');
+  const told: LittleStory = { text: textOf(sentences.flat()), sentences, phrases };
+  return asks.map(([asked, answer]) => {
+    const phrase = phrases.find(p => sentences.flat()[p.prep].word.toLowerCase() === answer);
+    if (!phrase) throw new Error(`Hide & Seek: no "${answer}" in "${told.text}"`);
+    let from = 0;
+    const words = sentences.find(s => phrase.prep < from + s.length || ((from += s.length), false))!;
+    const sentence = { text: textOf(words), words, prep: phrase.prep - from, object: phrase.object - from, tells: phrase.tells };
+    return { story: told, ask: { text: questionOf(asked) }, phrase, sentence };
+  });
+}
+
+/** Level 6, for 3rd & 4th (the teacher, GAME-27). */
+export const STORY_ASKS: readonly StoryAsk[] = [
+  ...story('Mochi/n ran/v [across/prep:where the/art yard/n]. Mochi/n hid/v [behind/prep:where the/art barn/n] [until/prep:when dinner/n]. [After/prep:when dinner/n], Mochi/n slept/v [beside/prep:where the/art warm/adj stove/n].', ['where Mochi hid', 'behind'], ['where Mochi slept', 'beside']),
+  ...story('[Before/prep:when breakfast/n], Mochi/n climbed/v [up/prep:where the/art old/adj ladder/n]. A/art brown/adj hen/n sat/v [on/prep:where the/art hay/n]. Mochi/n jumped/v [into/prep:where the/art soft/adj straw/n].', ['where Mochi climbed', 'up'], ['when Mochi climbed', 'before']),
+  ...story('Mia/n packed/v lunch/n [for/prep:who her/pos brother/n]. They/pro walked/v [along/prep:where the/art river/n]. [At/prep:when noon/n], they/pro ate/v [under/prep:where a/art tall/adj tree/n].', ['where they ate', 'under'], ['when they ate', 'at']),
+  ...story('The/art farmer/n dropped/v a/art key/n [near/prep:where the/art gate/n]. It/pro slid/v [beneath/prep:where a/art flat/adj stone/n]. [After/prep:when the/art storm/n], Mochi/n found/v it/pro [with/prep:who Clover/n].', ['where the key slid', 'beneath'], ['when Mochi found it', 'after']),
+  ...story('Snow/n fell/v [during/prep:when the/art night/n]. [By/prep:when noon/n], Flurry/n rolled/v [down/prep:where the/art hill/n]. Mochi/n slid/v [onto/prep:where the/art frozen/adj pond/n].', ['when the snow fell', 'during'], ['where Mochi slid', 'onto']),
+  ...story('Sam/n built/v a/art fort/n [in/prep:where the/art den/n]. Mochi/n crawled/v [through/prep:where the/art door/n]. They/pro played/v [inside/prep:where the/art fort/n] [until/prep:when bedtime/n].', ['where they played', 'inside'], ['when they played', 'until']),
+  ...story('[On/prep:when Saturday/n], we/pro drove/v [to/prep:where the/art beach/n]. Gulls/n flew/v [over/prep:where the/art waves/n]. Dad/n napped/v [between/prep:where two/num umbrellas/n].', ['where Dad napped', 'between'], ['where the gulls flew', 'over']),
+  ...story('A/art frog/n sat/v [on/prep:where a/art wet/adj log/n]. It/pro jumped/v [into/prep:where the/art pond/n] [before/prep:when sunset/n]. The/art frog/n swam/v [toward/prep:where its/pos friends/n].', ['when the frog jumped', 'before'], ['where the frog swam', 'toward']),
+  ...story('Grandma/n baked/v a/art pie/n [for/prep:who Grandpa/n]. She/pro set/v it/pro [by/prep:where the/art window/n]. [During/prep:when lunch/n], a/art crow/n flew/v [toward/prep:where the/art pie/n].', ['where Grandma set the pie', 'by'], ['when the crow flew', 'during']),
+  ...story('A/art letter/n came/v [from/prep:who Grandpa/n]. Mia/n opened/v it/pro [at/prep:where the/art table/n]. [After/prep:when school/n], she/pro put/v it/pro [inside/prep:where her/pos desk/n].', ['where Mia opened the letter', 'at'], ['where Mia put the letter', 'inside']),
+  ...story('The/art cows/n stood/v [beneath/prep:where a/art big/adj oak/n]. Rain/n fell/v [on/prep:where the/art field/n]. [Until/prep:when noon/n], the/art farmer/n worked/v [inside/prep:where the/art barn/n].', ['where the cows stood', 'beneath'], ['when the farmer worked', 'until']),
+  ...story('Mochi/n leaped/v [over/prep:where a/art puddle/n]. A/art duck/n swam/v [around/prep:where the/art pond/n]. [At/prep:when sunset/n], the/art duck/n rested/v [among/prep:where the/art reeds/n].', ['where the duck swam', 'around'], ['where the duck rested', 'among']),
+  ...story('[On/prep:when Friday/n], the/art bus/n stopped/v [outside/prep:where the/art museum/n]. Our/pos teacher/n walked/v [through/prep:where the/art tall/adj doors/n]. The/art class/n sketched/v a/art whale/n [before/prep:when lunch/n].', ['where the bus stopped', 'outside'], ['when the class sketched a whale', 'before']),
+  ...story('A/art squirrel/n raced/v [up/prep:where the/art trunk/n]. It/pro hid/v an/art acorn/n [in/prep:where a/art tiny/adj hole/n]. [During/prep:when the/art winter/n], the/art squirrel/n slept/v [near/prep:where its/pos acorns/n].', ['where the squirrel raced', 'up'], ['where the squirrel slept', 'near']),
+  ...story('Sam/n leaned/v his/pos bike/n [against/prep:where the/art wall/n]. He/pro ran/v [down/prep:where the/art steps/n]. [By/prep:when noon/n], he/pro reached/v the/art creek/n [with/prep:who Mia/n].', ['where Sam leaned his bike', 'against'], ['who came along', 'with']),
+  ...story('The/art moon/n rose/v [above/prep:where the/art hills/n]. An/art owl/n flew/v [from/prep:where its/pos nest/n]. It/pro hunted/v [across/prep:where the/art field/n] [until/prep:when sunrise/n].', ['where the owl hunted', 'across'], ['where the owl flew', 'from']),
+  ...story('Mom/n hung/v a/art lantern/n [above/prep:where the/art porch/n]. Moths/n danced/v [around/prep:where the/art light/n]. [After/prep:when bedtime/n], Mochi/n watched/v [from/prep:where the/art window/n].', ['where the moths danced', 'around'], ['where Mom hung the lantern', 'above']),
+  ...story('Juniper/n dropped/v a/art mitten/n [on/prep:where the/art trail/n]. Mochi/n looked/v [under/prep:where each/det bush/n]. [Before/prep:when supper/n], Mochi/n gave/v the/art mitten/n [to/prep:who Juniper/n].', ['where Mochi looked', 'under'], ['who got the mitten', 'to']),
+  ...story('The/art train/n rolled/v [into/prep:where the/art station/n]. [At/prep:when noon/n], a/art conductor/n stepped/v [onto/prep:where the/art platform/n]. Mia/n waved/v [from/prep:where the/art window/n].', ['where the train rolled', 'into'], ['where Mia waved', 'from']),
+  ...story('A/art spider/n spun/v a/art web/n [between/prep:where the/art posts/n]. Dew/n landed/v [on/prep:where the/art web/n] [before/prep:when dawn/n]. A/art fly/n buzzed/v [past/prep:where the/art porch/n].', ['where the spider spun a web', 'between'], ['where the fly buzzed', 'past']),
+  ...story('[In/prep:when the/art morning/n], Dad/n planted/v seeds/n [along/prep:where the/art fence/n]. He/pro poured/v water/n [over/prep:where the/art soil/n]. Mochi/n dug/v [near/prep:where the/art seeds/n].', ['where Dad planted seeds', 'along'], ['when Dad planted seeds', 'in']),
+  ...story('The/art kids/n paddled/v [toward/prep:where the/art island/n]. A/art turtle/n rested/v [on/prep:where a/art rock/n]. [During/prep:when the/art trip/n], a/art heron/n flew/v [above/prep:where the/art canoe/n].', ['where the kids paddled', 'toward'], ['where the heron flew', 'above']),
+  ...story('Mochi/n found/v a/art box/n [in/prep:where the/art attic/n]. A/art mouse/n peeked/v [from/prep:where the/art box/n]. It/pro ran/v [beneath/prep:where the/art stairs/n] [at/prep:when midnight/n].', ['where Mochi found a box', 'in'], ['when the mouse ran', 'at']),
+  ...story('Mia/n practiced/v the/art piano/n [until/prep:when supper/n]. Mochi/n sat/v [beside/prep:where Mia/n]. [After/prep:when the/art song/n], Mochi/n hopped/v [onto/prep:where the/art keys/n].', ['when Mia practiced the piano', 'until'], ['where Mochi hopped', 'onto']),
+  ...story('The/art puppy/n chased/v a/art ball/n [down/prep:where the/art hall/n]. The/art ball/n rolled/v [behind/prep:where the/art couch/n]. [By/prep:when bedtime/n], the/art puppy/n slept/v [against/prep:where the/art pillow/n].', ['where the ball rolled', 'behind'], ['where the puppy slept', 'against']),
+  ...story('A/art ship/n sailed/v [beyond/prep:where the/art harbor/n]. Clouds/n came/v [from/prep:where the/art north/n]. [Before/prep:when the/art storm/n], the/art crew/n hurried/v [below/prep:where the/art deck/n].', ['where the ship sailed', 'beyond'], ['where the crew hurried', 'below']),
+  ...story('The/art hikers/n camped/v [near/prep:where a/art waterfall/n]. They/pro cooked/v beans/n [over/prep:where the/art fire/n]. [During/prep:when the/art night/n], a/art bear/n walked/v [past/prep:where the/art tents/n].', ['where the hikers camped', 'near'], ['where the bear walked', 'past']),
+  ...story('Mochi/n followed/v a/art butterfly/n [through/prep:where the/art garden/n]. It/pro landed/v [among/prep:where the/art daisies/n]. [By/prep:when sunset/n], Mochi/n slept/v [under/prep:where the/art roses/n].', ['where the butterfly landed', 'among'], ['when Mochi slept', 'by']),
+  ...story('The/art baker/n worked/v [in/prep:where the/art kitchen/n] [before/prep:when sunrise/n]. He/pro made/v muffins/n [for/prep:who the/art children/n]. They/pro ran/v [to/prep:where the/art bakery/n].', ['when the baker worked', 'before'], ['who got the muffins', 'for']),
+  ...story('Sam/n flew/v a/art kite/n [over/prep:where the/art beach/n]. It/pro crashed/v [into/prep:where a/art tree/n]. Dad/n climbed/v [up/prep:where the/art ladder/n] [after/prep:when lunch/n].', ['where the kite crashed', 'into'], ['when Dad climbed the ladder', 'after']),
+  ...story('Waffles/n swam/v [across/prep:where the/art lake/n]. Mochi/n waited/v [on/prep:where the/art dock/n] [until/prep:when noon/n]. They/pro shared/v a/art snack/n [beside/prep:where the/art boats/n].', ['where Waffles swam', 'across'], ['where they shared a snack', 'beside']),
+  ...story('A/art rabbit/n dug/v a/art tunnel/n [under/prep:where the/art fence/n]. It/pro crept/v [between/prep:where the/art carrots/n]. [At/prep:when dawn/n], the/art farmer/n stood/v [outside/prep:where the/art garden/n].', ['where the rabbit crept', 'between'], ['where the farmer stood', 'outside']),
+  ...story('The/art parade/n marched/v [down/prep:where the/art street/n]. [During/prep:when the/art parade/n], Mia/n stood/v [on/prep:where a/art bench/n]. A/art clown/n gave/v a/art balloon/n [to/prep:who Mia/n].', ['where the parade marched', 'down'], ['who got the balloon', 'to']),
+  ...story('Clouds/n drifted/v [toward/prep:where the/art mountains/n]. Hail/n fell/v [in/prep:where the/art valley/n] [after/prep:when lunch/n]. The/art goats/n hurried/v [inside/prep:where the/art shed/n].', ['when the hail fell', 'after'], ['where the goats hurried', 'inside']),
+  ...story('Grandpa/n told/v a/art story/n [about/prep:what a/art dragon/n]. The/art dragon/n lived/v [beyond/prep:where the/art sea/n]. [Until/prep:when midnight/n], the/art dragon/n danced/v [around/prep:where its/pos treasure/n].', ['where the dragon lived', 'beyond'], ['when the dragon danced', 'until']),
+  ...story('Marigold/n rode/v a/art scooter/n [to/prep:where the/art library/n]. Marigold/n left/v it/pro [by/prep:where the/art door/n]. [Before/prep:when noon/n], Marigold/n met/v Clover/n [at/prep:where the/art fountain/n].', ['where Marigold left the scooter', 'by'], ['where Marigold met Clover', 'at']),
+  ...story('The/art climbers/n camped/v [below/prep:where the/art cliff/n]. Ice/n hung/v [from/prep:where the/art rocks/n]. They/pro slept/v [in/prep:where their/pos tents/n] [until/prep:when sunrise/n].', ['where the climbers camped', 'below'], ['where the climbers slept', 'in']),
+  ...story('Sprout/n made/v a/art picture/n [with/prep:what a/art sponge/n]. Glue/n dripped/v [onto/prep:where the/art floor/n]. [After/prep:when class/n], Sprout/n hung/v it/pro [on/prep:where the/art wall/n].', ['where the glue dripped', 'onto'], ['where Sprout hung the picture', 'on']),
+  ...story('A/art seal/n slept/v [among/prep:where the/art rocks/n]. Waves/n splashed/v [against/prep:where the/art shore/n]. [In/prep:when the/art evening/n], the/art seal/n slid/v [into/prep:where the/art sea/n].', ['where the waves splashed', 'against'], ['when the seal slid', 'in']),
+  ...story('Mia/n told/v a/art secret/n [to/prep:who Mochi/n]. They/pro tiptoed/v [past/prep:where the/art baby/n]. [On/prep:when Sunday/n], they/pro sat/v [near/prep:where the/art fireplace/n].', ['where they tiptoed', 'past'], ['when they sat', 'on'])
 ];

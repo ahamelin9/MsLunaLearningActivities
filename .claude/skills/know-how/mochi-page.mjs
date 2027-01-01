@@ -4,6 +4,7 @@
 // asked is read from the round itself.
 
 import { playOn } from './play-on.mjs';
+import { TAP_WORDS } from './tap-words.mjs';
 
 export const at = n => `[data-shot="${n}"]`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -82,6 +83,10 @@ export async function mochiPage(browser, port, report, { grade = 'grade2', picks
         const kept = list.filter(s => only.includes(s.text));
         if (kept.length) list.splice(0, list.length, ...kept);
       }
+      // all of them, for the check that every story fits
+      window.__stories = [...new Set(data.STORY_ASKS.map(a => a.story))];
+      const asks = data.STORY_ASKS.filter(a => only?.includes(a.story.text));
+      if (asks.length) data.STORY_ASKS.splice(0, data.STORY_ASKS.length, ...asks);
       const spots = data.ASKED_SPOTS.filter(s => only?.includes(data.sentenceOf(s)));
       if (spots.length) data.ASKED_SPOTS.splice(0, data.ASKED_SPOTS.length, ...spots);
       // the round being asked, from the component that drew it
@@ -100,11 +105,18 @@ export async function mochiPage(browser, port, report, { grade = 'grade2', picks
         const base = { level: r.level, step, solved: el.dataset.state === 'solved', done: r.hunt.done.length, friends: [...r.hunt.friends] };
         if (r.level <= 2) return { ...base, text: data.sentenceOf(r.spot), key: `${r.spot.thing}-${r.spot.place}`, places: r.places, texts: r.places.map(place => data.sentenceOf({ thing: r.spot.thing, place })), right: r.places.indexOf(r.spot.place), all: r.places.length };
         if (r.level === 5) return { ...base, text: r.here.text, why: r.here.why, right: r.here.why ? 1 : 0, all: 2 };
+        // level 6 reads only the sentence that answers, once it's solved
+        if (r.level === 6) {
+          const { story, ask, phrase, sentence } = r.asked;
+          const words = story.sentences.flat();
+          return { ...base, text: sentence.text, key: story.text, texts: [story.text, ...story.sentences.map(s => s.map(w => w.word + w.after).join(' '))], ask: ask.text, words, prep: phrase.prep, object: phrase.object, right: phrase.prep, all: words.length };
+        }
         const { text, words, prep, object, tells } = r.sentence;
         return { ...base, text, words, prep, object, tells, right: step === 2 ? object : prep, all: words.length };
       };
       window.__tiles = () => [...document.querySelectorAll('[data-shot="mochi-way"], [data-shot="mochi-word"]')];
     }, only);
+    await page.evaluate(TAP_WORDS);
     await page.click(at('open-reading'));
     await page.waitForSelector(at('mochi-start'), { timeout: 10000 });
   });

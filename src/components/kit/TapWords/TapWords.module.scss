@@ -1,0 +1,26 @@
+// TapWords (GAME-28): component tokens first. The words' tiles are Choice's
+// plain look; here is only where the words stand and how they make room.
+
+@use 'styles/mixins' as *;
+
+.root {
+  --tap-gap: var(--space-4);
+  --tap-reach: var(--space-3);
+  --tap-clear: var(--space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap) 0;
+  // always room for two tiles on a full line, before any has to reach less
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: calc((var(--tap-reach) + var(--tap-clear) / 2) * 2);
+  // the tiles sit under the words, above what's behind the sentence
+  isolation: isolate;
+}
+
+.word {
+  flex: none;
+  left: var(--tap-shift, 0);
+}

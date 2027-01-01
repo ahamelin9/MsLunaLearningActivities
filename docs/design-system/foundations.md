@@ -27,13 +27,17 @@ Everything except colour ([colour.md](colour.md)). The values live in
 **Touch**
 - Answer targets are at least 64×64px with at least 12px between them. Chrome
   is at least 48px. Nothing a child must hit sits within 16px of the screen
-  edge.
+  edge. The one exception is a sentence whose words are tapped (`TapWords`,
+  GAME-28): each word is 64px tall but only as wide as itself, and its tile
+  comes up under the finger, so a child sees which word it's on.
 
 **Motion**
 - Motion is for feedback, celebration and drawing the eye.
-- Words a child is reading never move. Two exceptions: Bubble Sounds, because
-  the movement is the game, and Sentence Bakery's capital step, where every
-  cookie hops in turn to say "tap one" (GAME-23d).
+- Words a child is reading never move. Three exceptions: Bubble Sounds, because
+  the movement is the game; Sentence Bakery's capital step, where every
+  cookie hops in turn to say "tap one" (GAME-23d); and a sentence whose words
+  are tapped, where a word's neighbours slide a little to make room for its
+  tile (GAME-28).
 - Ambient loops are slow (4s or more) and pause during play.
 - A celebration may run up to 2.2s if it never blocks the next tap.
 - Luna's mouth (and the moon's) moves only while a clip plays.

@@ -42,6 +42,14 @@ const level = (n, grade, words) => async () => {
   const shot = shooter(g, `l${n}`);
   await g.start();
   await shot('1-asked', 900);
+  // a word of a sentence under the pointer has a tile (GAME-28)
+  if (n === 3 || n === 4 || n === 6) {
+    const word = (await g.page.$$(at('mochi-word')))[2];
+    const box = await word.boundingBox();
+    await g.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await shot('1b-touched');
+    await g.page.mouse.move(2, 2);
+  }
   await g.miss();
   await shot('2-miss');
   if (n === 3 || n === 4) {
@@ -82,6 +90,7 @@ const PARTS = {
   l3: level(3, 'grade2'),
   l4: level(4, 'grade34'),
   l5: level(5, 'grade34'),
+  l6: level(6, 'grade34'),
   // 30 questions, so a friend comes out of each of the three places
   async friend() {
     const g = await open({ grade: 'grade1', picks: { levels: [1, 2], size: 30 }, club: MET });
@@ -126,7 +135,7 @@ const PARTS = {
     await g.close();
   },
   async howto() {
-    const all = await open({ grade: 'grade34', picks: { levels: [3, 4, 5], size: 20 } });
+    const all = await open({ grade: 'grade34', picks: { levels: [3, 4, 5, 6], size: 20 } });
     const some = await open({ grade: 'grade1', picks: { levels: [1, 2], size: 20 } });
     await Promise.all([[all, 'howto-34'], [some, 'howto-1']].map(async ([g, part]) => {
       await g.tap('mochi-go');

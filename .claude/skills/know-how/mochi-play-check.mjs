@@ -5,7 +5,7 @@
 //
 // Needs Vite on the port. Its parts run side by side, each page with a fresh
 // save. `npm run check` runs it in two (scripts/check.mjs):
-// - start: every grade has all five levels, its own first one and 20 picked;
+// - start: every grade has all six levels, its own first one and 20 picked;
 //   another grade's say whose they are; one or more can be picked, and none can't start; every pick is
 //   said, and kept for that grade alone after a reload; Start opens how to
 //   play, with the picked levels' steps only;
@@ -14,7 +14,7 @@
 //   of which one is right and none is true of the picture too, level 5 half and
 //   half; without level 5 the rest deal as before; sentences with this week's
 //   words come first;
-// - places (levels 1 and 2), words (3), steps (4), here (5): what to do is said
+// - places (levels 1 and 2), words (3), steps (4), here (5), story (6): what to do is said
 //   the first round a level comes up and not again; the sentences to read are
 //   never said before their speaker is tapped or the round is solved; a miss is
 //   marked with a cross, says why, on screen and by Luna, and can't be picked
@@ -24,6 +24,12 @@
 //   steps: the tracker says which step it is; step 2's misses start again at
 //   none; each step's third miss shows that step's answer;
 //   here: a miss doesn't say the answer;
+//   story: its question is said every round, the story never; another of its
+//   prepositions has its own reason, and the sentence that answers is read;
+// - tiles (GAME-28), levels 3, 4 and 6: at rest no word has a tile; a mouse, a
+//   finger and the keyboard each bring one up, and only one; its neighbours
+//   slide there, and no word changes line; no tile is over another word; a tap
+//   on a word's first or last letter is that word's; Reduce Motion doesn't slide;
 // - friends: the rules (none twice before all are met, a seasonal one only in
 //   its season); someone waits after every tenth question and not before, taps
 //   out, is in the club at once and after a reload; a play left part-way keeps
@@ -43,7 +49,7 @@
 // - wide, upright (the iPad sizes) and phone: the start page, the club, how to play,
 //   each level as it opens, after a miss and solved, a friend out and the end
 //   page all stay inside their place; every sentence fits at levels 3 and 4,
-//   and the longest at 1, 2 and 5.
+//   every story at 6, and the longest at 1, 2 and 5.
 // What Luna is asked to say is logged and ends at once (mochi-page.mjs), so it's
 // silent and quick. What's right is read from the game's own round.
 
@@ -56,7 +62,7 @@ const port = args.find(a => /^\d+$/.test(a)) ?? '5199';
 const only = args.find(a => a.startsWith('only='))?.slice(5);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /** The levels Alex picked for each grade (2026-12-25). */
-const LEVELS = { grade1: [1, 2], grade2: [1, 2, 3], grade34: [3, 4, 5] };
+const LEVELS = { grade1: [1, 2], grade2: [1, 2, 3], grade34: [3, 4, 5, 6] };
 const SIZES = [[1180, 820], [1024, 768], [820, 1180], [768, 1024], [744, 1133], [390, 844, true]];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -77,14 +83,14 @@ const each = (report, jobs) =>
 async function round(g, report, name, { misses = 1, first = false } = {}) {
   const r = await g.now();
   // level 2's other places are only pictures: a miss may say where Mochi is in one
-  const toRead = r.level === 1 ? r.texts : [r.text];
+  const toRead = r.level === 1 || r.level === 6 ? r.texts : [r.text];
   const saidBefore = async what => {
     const says = await g.says();
     const read = says.filter(s => toRead.some(t => s.includes(t)));
     report(read.length === 0, `${name}: ${what}, no sentence has been read out`, read);
     return says;
   };
-  if (first) report(await g.heard({ 1: 'Where is Mochi hiding?', 2: 'Which picture is it?', 3: 'Tap the preposition.', 4: 'First, tap the preposition.', 5: 'Is this word a preposition here?' }[r.level], 3000), `${name}: what to do is said as it opens`);
+  if (first) report(await g.heard({ 1: 'Where is Mochi hiding?', 2: 'Which picture is it?', 3: 'Tap the preposition.', 4: 'First, tap the preposition.', 5: 'Is this word a preposition here?', 6: 'Read the little story.' }[r.level], 3000), `${name}: what to do is said as it opens`);
   await saidBefore('as it opens');
   const reveals = await g.page.evaluate(async () => (await window.__mod('/src/apps/reading/engine/luna.ts')).GENERAL.reveal.map(l => l.text));
   for (let n = 1; n <= misses; n += 1) {
@@ -117,14 +123,14 @@ async function solved(g, report, name, r) {
 const PARTS = {
   async start(report) {
     const levels = g => g.page.$$eval(at('mochi-level'), e => e.map(b => ({ level: Number(b.dataset.level), on: b.getAttribute('aria-pressed') === 'true', whose: b.textContent.match(/^Level \d(.+ grade)$/)?.[1], back: b.dataset.variant === 'quiet' })));
-    const all = [1, 2, 3, 4, 5];
-    const WHOSE = { 1: '1st & 2nd grade', 2: '1st & 2nd grade', 3: '2nd to 4th grade', 4: '3rd & 4th grade', 5: '3rd & 4th grade' };
+    const all = [1, 2, 3, 4, 5, 6];
+    const WHOSE = { 1: '1st & 2nd grade', 2: '1st & 2nd grade', 3: '2nd to 4th grade', 4: '3rd & 4th grade', 5: '3rd & 4th grade', 6: '3rd & 4th grade' };
     const size = g => g.page.$eval(`${at('mochi-size')}[aria-pressed="true"]`, e => Number(e.textContent.slice(0, 2)));
     const tap = (g, shot, i) => g.page.evaluate((s, i) => document.querySelectorAll(s)[i].click(), at(shot), i);
     await each(report, Object.fromEntries(Object.entries(LEVELS).map(([grade, want]) => [grade, async () => {
       const g = await open(report, { grade });
       const shown = await levels(g);
-      report(same(shown.map(l => l.level), all), `${grade}: all five levels are there`, shown);
+      report(same(shown.map(l => l.level), all), `${grade}: all six levels are there`, shown);
       report(shown.every(l => (want.includes(l.level) ? !l.back && !l.whose : l.back && l.whose === WHOSE[l.level])), `${grade}: the others stand back and say whose they are; ${want.join(', ')} don't`, shown);
       report(same(shown.filter(l => l.on).map(l => l.level), [want[0]]) && (await size(g)) === 20, `${grade}: its first level and 20 are picked`, shown);
       // one example, and no list of the answers (Alex, 2026-12-29)
@@ -138,7 +144,7 @@ const PARTS = {
       for (const level of all) {
         await g.forget();
         await tap(g, 'mochi-level', level - 1);
-        report(await g.heard(`Level ${['one', 'two', 'three', 'four', 'five'][level - 1]}.`), `${grade}: level ${level} is said when it's picked`);
+        report(await g.heard(`Level ${['one', 'two', 'three', 'four', 'five', 'six'][level - 1]}.`), `${grade}: level ${level} is said when it's picked`);
       }
       for (const [i, says] of [[0, 'Ten questions'], [1, 'Twenty questions'], [2, 'Thirty questions']]) {
         await tap(g, 'mochi-size', i);
@@ -150,6 +156,7 @@ const PARTS = {
 
       // how to play: the picked levels' steps only
       await tap(g, 'mochi-level', 4);
+      await tap(g, 'mochi-level', 5);
       await g.tap('mochi-go');
       await g.page.waitForSelector(at('howto-begin'));
       await g.tap('howto-begin');
@@ -180,7 +187,7 @@ const PARTS = {
         if (rounds.length !== size) wrong.push(`${name}: ${rounds.length} rounds`);
         const count = levels.map(l => rounds.filter(r => r.level === l).length);
         if (Math.max(...count) - Math.min(...count) > 1) wrong.push(`${name}: levels ${count}`);
-        const keys = rounds.map(r => (r.spot ? `${r.spot.thing}-${r.spot.place}` : (r.sentence ?? r.here).text));
+        const keys = rounds.map(r => (r.spot ? `${r.spot.thing}-${r.spot.place}` : (r.sentence ?? r.here ?? r.asked.story).text));
         if (new Set(keys).size !== size) wrong.push(`${name}: something comes twice`);
         for (const r of rounds) {
           if (r.level <= 2) {
@@ -208,12 +215,12 @@ const PARTS = {
       const S = await window.__mod('/src/apps/reading/games/HideAndSeek/save.ts');
       const had = R.GRADE_LEVELS.grade34;
       R.GRADE_LEVELS.grade34 = [3, 4];
-      R.LEVELS.pop();
+      R.LEVELS.splice(4, 1);
       const picked = S.setupOf({ levels: [4, 5], size: 10 }, 'grade34');
       const alone = S.setupOf({ levels: [5], size: 10 }, 'grade34');
       const dealt = R.dealHunt('grade34', picked).map(r => r.level);
       R.GRADE_LEVELS.grade34 = had;
-      R.LEVELS.push(5);
+      R.LEVELS.splice(4, 0, 5);
       return { picked: picked.levels, alone: alone.levels, dealt: [...new Set(dealt)] };
     });
     report(same(without, { picked: [4], alone: [3], dealt: [4] }), 'with level 5 taken out, a save that had it picked still starts, on the rest', without);
@@ -226,12 +233,12 @@ const PARTS = {
       for (const grade of Object.keys(R.GRADE_LEVELS)) for (const level of R.LEVELS) {
         storageService.resetProgress();
         const seen = [];
-        for (let play = 0; play < (level <= 2 ? 4 : 5); play += 1) for (const r of R.dealHunt(grade, { levels: [level], size: 20 })) seen.push(r.spot ? R.spotKey(r.spot) : (r.sentence ?? r.here).text);
+        for (let play = 0; play < (level <= 2 || level === 6 ? 4 : 5); play += 1) for (const r of R.dealHunt(grade, { levels: [level], size: 20 })) seen.push(r.spot ? R.spotKey(r.spot) : r.asked ? r.asked.ask.text + r.asked.story.text : (r.sentence ?? r.here).text);
         if (new Set(seen).size < seen.length) out.push(`${grade}, level ${level}: ${seen.length - new Set(seen).size} came again`);
       }
       return out;
     });
-    report(again.length === 0, 'nothing comes again for five plays of 20 at levels 3 to 5, and four at 1 and 2', again);
+    report(again.length === 0, 'nothing comes again for five plays of 20 at levels 3 to 5, and four at 1, 2 and 6', again);
 
     // this week's words (CUR-9): the sentences with one come first, at levels 3 and 4
     const week = await g.page.evaluate(async () => {
@@ -276,6 +283,92 @@ const PARTS = {
     }])));
   },
 
+  async tiles(report) {
+    const read = g => g.page.evaluate(() => window.__tapWords(document.querySelector('[data-shot="mochi-round"]')));
+    const one = async (level, width, height) => {
+      const name = `level ${level} at ${width}×${height}`;
+      const g = await open(report, { grade: 'grade34', width, height, picks: { levels: [level], size: 10 }, stopClock: true });
+      await g.start();
+      await g.page.mouse.move(2, 2);
+      await wait(600);
+      const rest = await read(g);
+      const texts = rest.words.map(w => w.text);
+      report(rest.words.length > 5 && rest.words.every(w => !w.up), `${name}: at rest no word has a tile`, rest.words.filter(w => w.up).map(w => w.text));
+      report(rest.words.every(w => w.mine), `${name}: a tap on a word's first or last letter is its own`, rest.words.filter(w => !w.mine).map(w => w.text));
+      const bad = [];
+      for (let i = 0; i < texts.length; i += 1) {
+        const { letters } = (await read(g)).words[i];
+        await g.page.mouse.move((letters.left + letters.right) / 2, (letters.top + letters.bottom) / 2);
+        await wait(470);
+        const now = await read(g);
+        if (now.words.filter(w => w.up).map(w => w.text).join() !== texts[i] || !now.words[i].up) bad.push(`${texts[i]}: up are ${now.words.filter(w => w.up).map(w => w.text)}`);
+        if (now.words.some((w, j) => w.line !== rest.words[j].line)) bad.push(`${texts[i]}: a word changed line`);
+        if (now.words.some(w => !w.mine)) bad.push(`${texts[i]}: a tap goes to another word`);
+        bad.push(...now.clash);
+      }
+      report(bad.length === 0, `${name}: the mouse brings up each word's own tile, clear of the others, and none changes line`, bad.slice(0, 5));
+      // the second word's tile: its neighbours slide there, they don't jump
+      await g.page.mouse.move(2, 2);
+      await wait(600);
+      const slide = await g.page.evaluate(async () => {
+        const words = [...document.querySelectorAll('[data-shot="mochi-word"]')];
+        const r = words[1].getBoundingClientRect();
+        const seen = [];
+        const left = () => words[0].getBoundingClientRect().left;
+        const from = left();
+        words[1].dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch', clientX: r.left + 5, clientY: r.top + 5 }));
+        const t0 = performance.now();
+        while (performance.now() - t0 < 600) {
+          await new Promise(requestAnimationFrame);
+          seen.push(left());
+        }
+        return { from, to: left(), between: new Set(seen.map(x => Math.round(x * 4)).filter(x => x < Math.round(from * 4) && x > Math.round(left() * 4))).size };
+      });
+      report(slide.to < slide.from - 5 && slide.between >= 3, `${name}: its neighbours slide apart`, slide);
+      // found and wrong ones keep their tiles, clear of each other
+      for (let n = 0; n < 3; n += 1) await g.miss();
+      await wait(500);
+      report((await read(g)).clash.length === 0, `${name}: three misses stand clear of each other`, (await read(g)).clash);
+      await g.solve();
+      await wait(600);
+      const solved = await read(g);
+      report(solved.clash.length === 0 && solved.words.every((w, i) => w.line === rest.words[i].line), `${name}: solved, its phrase too, and no word has changed line`, solved.clash);
+      await g.close();
+    };
+    await each(report, Object.fromEntries([3, 4, 6].flatMap(l => [[1024, 768], [744, 1133]].map(([w, h]) => [`level ${l} at ${w}×${h}`, () => one(l, w, h)]))));
+    const g = await open(report, { grade: 'grade34', picks: { levels: [3], size: 10 }, stopClock: true });
+    await g.start();
+    await wait(400);
+    const ups = async () => (await read(g)).words.flatMap((w, i) => (w.up ? [i] : []));
+    // a finger: up while it's down
+    const { letters } = (await read(g)).words[2];
+    const cdp = await g.page.createCDPSession();
+    const right = (await g.now()).right;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: letters.left + 4, y: letters.top + 8 }] });
+    await wait(400);
+    report(same(await ups(), [2]), 'a finger on a word brings its tile up', await ups());
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await wait(400);
+    report(same(await ups(), []), '… and it goes when the finger does', await ups());
+    await g.page.focus(at('mochi-hear'));
+    await g.page.keyboard.press('Tab');
+    await wait(400);
+    report(same(await ups(), [0]), 'so does the keyboard', { up: await ups(), right });
+    await g.page.evaluate(() => document.documentElement.toggleAttribute('data-reduced-motion', true));
+    const still = await g.page.evaluate(async () => {
+      const w = document.querySelectorAll('[data-shot="mochi-word"]');
+      document.activeElement.blur();
+      await new Promise(go => setTimeout(go, 300));
+      const from = w[0].getBoundingClientRect().left;
+      w[1].dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      await new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go)));
+      const soon = w[0].getBoundingClientRect().left;
+      await new Promise(go => setTimeout(go, 500));
+      return { from, soon, end: w[0].getBoundingClientRect().left };
+    });
+    report(Math.abs(still.soon - still.end) < 0.5 && still.end < still.from, 'under Reduce Motion the room is there at once', still);
+    await g.close();
+  },
   async words(report) {
     // one sentence for each kind of word, found by the check, and every word but the preposition tapped
     const g0 = await open(report);
@@ -372,6 +465,44 @@ const PARTS = {
       await g.next();
     }
     report(seen.has('is') && seen.size > 1, 'level 5: some are and some aren\'t', [...seen]);
+    await g.close();
+  },
+
+  async story(report) {
+    const g = await open(report, { grade: 'grade34', picks: { levels: [6], size: 10 } });
+    await g.start();
+    let other = 0;
+    for (let i = 0; i < 4; i += 1) {
+      const name = `level 6, "${(await g.now()).ask}"`;
+      report(await g.heard((await g.now()).ask, 3000), `${name}: the question is said`, await g.says());
+      if (i) report(!(await g.says()).includes('Read the little story.'), `${name}: … without what to do again`);
+      // from the third miss on Luna points at the answer instead of saying why
+      const misses = i === 3 ? 3 : 1;
+      const r = await round(g, report, name, { misses, first: i === 0 });
+      // another of its prepositions, told apart from a word that isn't one
+      const wrongPrep = r.words.findIndex((w, j) => w.tag === 'prep' && j !== r.prep);
+      if (misses === 1 && !(await g.tiles())[wrongPrep].state.includes('wrong')) {
+        await g.forget();
+        await g.tapTile(wrongPrep);
+        report(await g.heard('tells about another part of the story', 3000), `${name}: another preposition has its own reason`, await g.says());
+        await g.settled();
+        other += 1;
+      }
+      await g.forget();
+      await g.solve();
+      await solved(g, report, name, r);
+      const says = await g.says();
+      report(!says.some(s => s.includes(r.texts[0])), `${name}: … and not the whole story`, says);
+      const found = (await g.tiles()).map((t, j) => (t.state === 'found' ? j : -1)).filter(j => j >= 0);
+      report(same(found, r.words.map((_, j) => j).filter(j => j >= r.prep && j <= r.object)), `${name}: its phrase is marked, and no other`, found);
+      await g.forget();
+      await g.next();
+    }
+    report(other > 0, 'level 6: another preposition was tapped', other);
+    await g.forget();
+    const r = await g.now();
+    await g.tap('mochi-hear');
+    report(await g.heard(r.texts[0]), 'level 6: its speaker reads the whole story', await g.says());
     await g.close();
   },
 
@@ -505,7 +636,7 @@ const PARTS = {
     await each(report, {
       ten: () => play('grade2', [1, 2, 3], 10),
       twenty: () => play('grade1', [1, 2], 20),
-      thirty: () => play('grade34', [3, 4, 5], 30)
+      thirty: () => play('grade34', [3, 4, 5, 6], 30)
     });
   },
 
@@ -574,7 +705,7 @@ const PARTS = {
   },
 
   async still(report) {
-    const g = await open(report, { grade: 'grade34', picks: { levels: [3, 4, 5], size: 10 }, reduced: true, stopClock: true });
+    const g = await open(report, { grade: 'grade34', picks: { levels: [3, 4, 5, 6], size: 10 }, reduced: true, stopClock: true });
     const moving = () => g.page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName));
     report((await moving()).length === 0, 'Reduce Motion: the start page is still', await moving());
     await g.start();
@@ -618,6 +749,9 @@ async function fits(report, sizes) {
       // words cut off inside their own button or tile
       const cut = all.filter(([e, b]) => {
         if (!e.matches('button, p') || !e.textContent.trim()) return false;
+        // a word in a sentence is as wide as its tile, which reaches past it (GAME-28)
+        const own = e.matches('[data-plain]') ? parseFloat(e.style.getPropertyValue('--tap-own')) || 0 : 0;
+        b = { left: b.left - own, right: b.right + own, top: b.top, bottom: b.bottom };
         const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         while (words.nextNode()) {
           const range = document.createRange();
@@ -630,7 +764,8 @@ async function fits(report, sizes) {
       const round = document.querySelector('[data-shot="mochi-round"]');
       const parts = round ? [...round.children].map(e => [name(e), e.getBoundingClientRect()]).filter(([, r]) => r.height) : [];
       const over = parts.slice(1).flatMap(([n, r], i) => (r.top < parts[i][1].bottom - 1 ? [`${n} over ${parts[i][0]}`] : []));
-      return [...new Set([...past, ...cut, ...over])].slice(0, 5);
+      const clash = window.__tapWords(el).clash;
+      return [...new Set([...past, ...cut, ...over, ...clash])].slice(0, 5);
     }, box);
   const [longest, phrases] = await (async () => {
     const g = await open(report);
@@ -639,7 +774,7 @@ async function fits(report, sizes) {
       const long = list => [...list].sort((a, b) => b.length - a.length);
       const spots = long(D.ASKED_SPOTS.map(D.sentenceOf)).slice(0, 12);
       return [
-        { 1: spots, 2: spots, 3: long(D.GRADE2_SENTENCES.map(s => s.text)).slice(0, 12), 4: long(D.GRADE34_SENTENCES.map(s => s.text)).slice(0, 12), 5: long(D.HERE_SENTENCES.map(s => s.text)).slice(0, 12) },
+        { 1: spots, 2: spots, 3: long(D.GRADE2_SENTENCES.map(s => s.text)).slice(0, 12), 4: long(D.GRADE34_SENTENCES.map(s => s.text)).slice(0, 12), 5: long(D.HERE_SENTENCES.map(s => s.text)).slice(0, 12), 6: long([...new Set(D.STORY_ASKS.map(a => a.story.text))]).slice(0, 12) },
         Object.fromEntries([['grade2', D.GRADE2_SENTENCES], ['grade34', D.GRADE34_SENTENCES]].map(([k, l]) => [k, l.map(s => s.words.map(w => w.word + w.after))]))
       ];
     });
@@ -676,7 +811,7 @@ async function fits(report, sizes) {
         await wait(100);
       }
       await g.close();
-      const o = await open(report, { grade: 'grade34', width, height, phone, picks: { levels: [3, 4, 5], size: 10 } });
+      const o = await open(report, { grade: 'grade34', width, height, phone, picks: { levels: [3, 4, 5, 6], size: 10 } });
       await o.tap('mochi-go');
       await o.page.waitForSelector(at('howto-begin'));
       await o.tap('howto-begin');
@@ -721,6 +856,29 @@ async function fits(report, sizes) {
         }, phrases[grade]);
         report(bad.length === 0, `${where}: all ${phrases[grade].length} sentences fit`, `${bad.length}: ${bad.slice(0, 3).join(' | ')}`);
       }
+      // every story, on the tiles of this one
+      if (level === 6) {
+        const bad = await g.page.evaluate(() => {
+          const told = document.querySelector('[data-shot="mochi-story"]');
+          const box = told.parentElement.getBoundingClientRect();
+          const spare = window.__tiles()[0].cloneNode(true);
+          const kept = [...told.children].map(row => [...row.childNodes]);
+          const all = window.__stories;
+          const bad = [];
+          for (const { text, sentences } of all) {
+            [...told.children].forEach((row, s) => row.replaceChildren(...sentences[s].map(w => {
+              const t = spare.cloneNode(true);
+              t.querySelector('span').textContent = w.word + w.after;
+              return t;
+            })));
+            const r = [...told.querySelectorAll('button')].map(c => c.getBoundingClientRect());
+            if (r.some(c => c.right > box.right + 1 || c.left < box.left - 1 || c.bottom > box.bottom + 1 || c.top < box.top - 1)) bad.push(text);
+          }
+          [...told.children].forEach((row, s) => row.replaceChildren(...kept[s]));
+          return { bad, all: all.length };
+        });
+        report(bad.bad.length === 0 && bad.all >= 40, `${where}: all ${bad.all} stories fit`, `${bad.bad.length}: ${bad.bad.slice(0, 2).join(' | ')}`);
+      }
       for (let i = 0; i < (level === 1 ? 10 : 3); i += 1) {
         const see = async state => off.push([`question ${i + 1} ${state}`, await out(g, at('stage'))]);
         await see('as it opens');
@@ -747,7 +905,7 @@ async function fits(report, sizes) {
     const bad = off.filter(([, b]) => b.length);
     report(bad.length === 0 && off.length > 0, `${where}: everything stays inside its place`, bad.slice(0, 5));
   };
-  await each(report, Object.fromEntries(sizes.flatMap(s => ['pages', 'level 1', 'level 2', 'level 3', 'level 4', 'level 5'].map(what => [`${what} at ${s[0]}×${s[1]}`, () => size(s, what)]))));
+  await each(report, Object.fromEntries(sizes.flatMap(s => ['pages', 'level 1', 'level 2', 'level 3', 'level 4', 'level 5', 'level 6'].map(what => [`${what} at ${s[0]}×${s[1]}`, () => size(s, what)]))));
 }
 
 /** A 3rd & 4th sentence with two words between its preposition and its object, so step 2 has three misses to make. */

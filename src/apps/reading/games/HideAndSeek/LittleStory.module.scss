@@ -1,0 +1,16 @@
+// Level 6 (GAME-27): a little story, each sentence on a line of its own. The
+// words are the kit's TapWords; a sentence too long for an upright screen goes
+// on under itself. Roles and the space scale only.
+
+@use 'styles/mixins' as *;
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+
+  @include bp(short) {
+    gap: var(--space-4);
+  }
+}

@@ -24,7 +24,8 @@ export const LEVEL_SAID: Record<Level, Line> = {
   2: { text: 'Level two. Read the sentence, and find the picture that goes with it.' },
   3: { text: 'Level three. Find the preposition in a sentence.' },
   4: { text: 'Level four. Find the preposition, and then find its object.' },
-  5: { text: 'Level five. Is the word a preposition in this sentence, or not?' }
+  5: { text: 'Level five. Is the word a preposition in this sentence, or not?' },
+  6: { text: 'Level six. Read a little story, and find the preposition that answers a question.' }
 };
 export const NO_LEVEL: Line = { text: 'Pick a level to play. You can pick more than one!' };
 export const SIZE_SAID: Record<number, Line> = {
@@ -39,7 +40,9 @@ export const ASKS: Record<Level, { ask: Line; how: Line }> = {
   2: { ask: { text: 'Which picture is it?' }, how: { text: 'Read the sentence. Tap the picture that goes with it.' } },
   3: { ask: { text: 'Tap the preposition.' }, how: { text: 'It goes with a noun or a pronoun. It often tells where or when.' } },
   4: { ask: { text: 'First, tap the preposition.' }, how: { text: 'It goes with a noun or a pronoun. It often tells where or when.' } },
-  5: { ask: { text: 'Is this word a preposition here?' }, how: { text: 'Look at the word in the box, and what comes right after it.' } }
+  5: { ask: { text: 'Is this word a preposition here?' }, how: { text: 'Look at the word in the box, and what comes right after it.' } },
+  // the large line on screen is each round's own question (STORY_ASKS)
+  6: { ask: { text: 'Read the little story.' }, how: { text: 'Find that part of the story first. Then tap its preposition.' } }
 };
 /** Level 4's step 2 */
 export const OBJECT_ASK: { ask: Line; how: Line } = {
@@ -165,6 +168,11 @@ export const NOT_HERE: Record<NotHere, Line> = {
   verb: { text: 'It belongs with the verb, so it is not a preposition here.' },
   to: { text: 'A verb comes after it, so it is not a preposition here.' }
 };
+
+// ---------- level 6 ----------
+
+/** A miss: one of the story's other prepositions. Any other word has its kind's line (NOT_PREPOSITION) */
+export const OTHER_PART: Line = { text: 'That word is a preposition, but it tells about another part of the story.' };
 
 // ---------- Mochi's friends (GAME-22g) ----------
 

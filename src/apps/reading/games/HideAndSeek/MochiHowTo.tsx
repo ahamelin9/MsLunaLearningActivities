@@ -1,6 +1,6 @@
 import React from 'react';
-import { DEMO_THING, q, type Place } from '@/data/hideAndSeek';
-import { Choice, StepTracker, type HowToStep } from '@/components/kit';
+import { DEMO_THING, q, story, type Place } from '@/data/hideAndSeek';
+import { Choice, StepTracker, TapWords, type HowToStep } from '@/components/kit';
 import { useLoop } from '../shared/howTo';
 import { TWO_STEPS } from './FindIt';
 import { ClubPlace } from './FriendClub';
@@ -92,26 +92,19 @@ function WordsStage({ level }: { level: 3 | 4 }) {
   return (
     <div className={styles.find} inert data-shot={`howto-level-${level}`} data-frame={frame}>
       {level === 4 && <StepTracker steps={TWO_STEPS} at={foundObject ? 2 : foundPrep ? 1 : 0} data-shot="howto-steps" />}
-      <div className={styles.words}>
-        {words.map(({ word, after }, i) => {
+      <TapWords
+        words={words.map(({ word, after }, i) => {
           const isPrep = i === prep && foundPrep;
           const isObject = i === object && foundObject;
           const inPhrase = done && i > prep && i <= object;
-          return (
-            <Choice
-              key={i}
-              kind="word"
-              mark
-              state={isPrep || inPhrase ? 'found' : level === 3 && i === 2 && frame >= 1 ? 'wrong' : 'idle'}
-              colour={isPrep ? 'blue' : isObject ? 'purple' : inPhrase ? 'soft' : undefined}
-              caption={isPrep ? 'preposition' : isObject ? 'object' : undefined}
-            >
-              {word}
-              {after}
-            </Choice>
-          );
+          return {
+            text: word + after,
+            state: isPrep || inPhrase ? 'found' : level === 3 && i === 2 && frame >= 1 ? 'wrong' : 'idle',
+            colour: isPrep ? 'blue' : isObject ? 'purple' : inPhrase ? 'soft' : undefined,
+            caption: isPrep ? 'preposition' : isObject ? 'object' : undefined
+          };
         })}
-      </div>
+      />
     </div>
   );
 }
@@ -132,6 +125,36 @@ function HereStage() {
           </Choice>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Level 6: a preposition from another part of the story first, then the one that answers. */
+export const [DEMO_STORY] = story('A/art goat/n ran/v [up/prep:where the/art path/n]. The/art goat/n slept/v [behind/prep:where the/art gate/n].', ['where the goat slept', 'behind']);
+function StoryStage() {
+  // 0, 1: the story; 2, 3: "up" tapped, and it's wrong; 4, 5: the right one
+  const frame = useLoop(6, 1100);
+  const { story: told, ask, phrase } = DEMO_STORY;
+  const found = frame >= 4;
+  return (
+    <div className={styles.find} inert data-shot="howto-level-6" data-frame={frame}>
+      <p className={styles.sentence}>{ask.text}</p>
+      {told.sentences.map((part, s) => (
+        <TapWords
+          key={s}
+          size="phrase"
+          words={part.map(({ word, after }, at) => {
+            const i = at + (s ? told.sentences[0].length : 0);
+            const isPrep = found && i === phrase.prep;
+            const inPhrase = found && i > phrase.prep && i <= phrase.object;
+            return {
+              text: word + after,
+              state: isPrep || inPhrase ? 'found' : i === told.phrases[0].prep && frame >= 2 ? 'wrong' : 'idle',
+              colour: isPrep ? 'blue' : inPhrase ? 'soft' : undefined
+            };
+          })}
+        />
+      ))}
     </div>
   );
 }
@@ -175,7 +198,8 @@ const LEVEL_STEPS: Record<Level, HowToStep> = {
   2: step('level-2', { text: 'Read the sentence. Then tap the picture that goes with it.' }, <PlaceStage level={2} />),
   3: step('level-3', { text: 'Tap the preposition. A wrong word tells you what it does, and you can try again.' }, <WordsStage level={3} />),
   4: step('level-4', { text: 'This one has two steps. First tap the preposition, and then tap its object.' }, <WordsStage level={4} />),
-  5: step('level-5', { text: 'Is the word in the box a preposition here? If nothing comes after it, it is not.' }, <HereStage />)
+  5: step('level-5', { text: 'Is the word in the box a preposition here? If nothing comes after it, it is not.' }, <HereStage />),
+  6: step('level-6', { text: 'Read the little story. Then tap the preposition that answers the question.' }, <StoryStage />)
 };
 
 /** Every step there is, for the checks and the voice. */

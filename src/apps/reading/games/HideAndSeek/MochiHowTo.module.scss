@@ -67,13 +67,6 @@
   border-radius: var(--radius-tile);
 }
 
-.words {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-4) var(--space-3);
-}
-
 .answers {
   display: flex;
   flex-wrap: wrap;

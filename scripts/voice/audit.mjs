@@ -65,7 +65,7 @@ export { SHELF_LINES, SQUISHY_KINDS } from '../src/apps/reading/engine/squishies
 export { SENTENCES as WORD_QUEST_SENTENCES } from '../src/data/grade34/kindsOfWords';
 export { BAKERY_SENTENCES } from '../src/data/bakerySentences';
 export * as BAKERY_LINES from '../src/apps/reading/games/SentenceBakery/lines';
-export { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, sentenceOf } from '../src/data/hideAndSeek';
+export { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, STORY_ASKS, sentenceOf } from '../src/data/hideAndSeek';
 export * as HIDE_LINES from '../src/apps/reading/games/HideAndSeek/lines';
 TS`]);
 if (!onlySpeed) bundle(ENTRY, '_audit-entry.mjs');
@@ -212,7 +212,7 @@ for (const s of Object.values(mod.BAKERY_SENTENCES).flatMap(lengths => Object.va
 // Mochi's Hide & Seek (GAME-22): every sentence whole, as its speaker and a
 // solved round read it, and every line, those made from the places and the
 // friends' names too
-for (const text of [...mod.ASKED_SPOTS.map(mod.sentenceOf), ...[...mod.GRADE2_SENTENCES, ...mod.GRADE34_SENTENCES, ...mod.HERE_SENTENCES].map(s => s.text)])
+for (const text of [...mod.ASKED_SPOTS.map(mod.sentenceOf), ...[...mod.GRADE2_SENTENCES, ...mod.GRADE34_SENTENCES, ...mod.HERE_SENTENCES].map(s => s.text), ...new Set(mod.STORY_ASKS.flatMap(a => [a.ask.text, a.story.text, a.sentence.text]))])
   push(text, o => pronunciation.speakSentence(text, o));
 const everyLine = v => (typeof v?.text === 'string' ? [v.text] : v && typeof v === 'object' ? Object.values(v).flatMap(everyLine) : []);
 for (const text of new Set(everyLine({ ...mod.HIDE_LINES }))) push(text, o => pronunciation.speakText(text, o));

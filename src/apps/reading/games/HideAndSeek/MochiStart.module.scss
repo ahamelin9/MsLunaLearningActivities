@@ -92,7 +92,7 @@
   color: var(--ink-soft);
 }
 
-// all five in a row; upright, three and then two
+// all six in a row; upright, three and three
 .levels {
   display: flex;
   justify-content: center;
@@ -106,7 +106,7 @@
 
 // a button, and what it means under it
 .option {
-  flex: 0 0 calc((100% - var(--space-3) * 4) / 5);
+  flex: 0 0 calc((100% - var(--space-3) * 5) / 6);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -116,6 +116,12 @@
   @include bp(narrow) {
     flex-basis: calc((100% - var(--space-3) * 2) / 3);
   }
+}
+
+// six share the row's width: a button as wide as its share, "3rd & 4th grade" in it
+.option > button,
+.option > button[data-icon] {
+  padding-inline: var(--space-1);
 }
 
 .note {

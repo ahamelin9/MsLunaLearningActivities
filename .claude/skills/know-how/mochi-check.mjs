@@ -20,7 +20,13 @@
 // - every kind of word has its miss line, in step 1, and step 2 if it's ever
 //   inside a phrase;
 // - level 5: 60 of each, every marked word in both jobs; one that isn't a
-//   preposition is last ("alone", "verb"), or "to" with a verb after it.
+//   preposition is last ("alone", "verb"), or "to" with a verb after it;
+// - level 6 (GAME-27): 40 stories or more of 3 sentences, 24 words at most, 4 or
+//   5 prepositions and none twice, every one in brackets with a noun last and a
+//   line for what it tells; two questions each, whose answer isn't in them; one
+//   about where or when has the verb of its sentence, which no other sentence
+//   there has, and only one phrase in that sentence tells it; one about who, only
+//   one in the whole story; no preposition answers more than 1 in 8.
 // A self-test plants one fault per rule first, so a rule that stops working
 // fails too.
 
@@ -45,7 +51,7 @@ const PREPOSITIONS = new Set('aboard about above across after against along alon
 const BE = new Set('am is are was were be been being'.split(' '));
 /** Said two ways: the voice may pick the other. */
 const TWO_WAYS = new Set('bow bowed bows close content desert dove lead live lives minute object read record refuse row sow tear tears use wound'.split(' '));
-const NAMES = new Set('Sam Mia Mom Dad Grandma Grandpa Monday Tuesday Wednesday Thursday Friday Saturday Sunday I'.split(' '));
+const NAMES = new Set('Mochi Waffles Clover Sprout Juniper Marigold Flurry Sam Mia Mom Dad Grandma Grandpa Monday Tuesday Wednesday Thursday Friday Saturday Sunday I'.split(' '));
 const TWO_TAGS = new Set(['her', 'his']);
 /** The verbs that come after level 5's "to". */
 const VERBS = new Set('swim paint lock walk dance bake find'.split(' '));
@@ -137,14 +143,79 @@ function hereBreaks(list) {
   for (const w of jobs.no) if (!jobs.yes.has(w)) breaks.push(`level 5: "${w}" is never one`);
   return breaks;
 }
-const allBreaks = d => [...spotBreaks(d), ...setBreaks(d), ...hereBreaks(d.HERE_SENTENCES)];
+function storyBreaks(d) {
+  const breaks = [], stories = new Map(), tags = new Map(), answers = {}, questions = new Set();
+  for (const s of [...d.GRADE2_SENTENCES, ...d.GRADE34_SENTENCES]) for (const w of s.words) tags.set(w.word.toLowerCase(), w.tag);
+  for (const a of d.STORY_ASKS) stories.set(a.story.text, [...(stories.get(a.story.text) ?? []), a]);
+  if (stories.size < 40) breaks.push(`level 6: ${stories.size} stories, wants 40`);
+  for (const [text, asks] of stories) {
+    const no = why => breaks.push(`level 6: "${text}" ${why}`);
+    const { sentences, phrases } = asks[0].story, words = sentences.flat(), low = words.map(w => w.word.toLowerCase());
+    if (sentences.length !== 3) no(`has ${sentences.length} sentences, wants 3`);
+    if (words.length > 24) no(`is ${words.length} words, wants 24 or fewer`);
+    if (phrases.length < 4 || phrases.length > 5) no(`has ${phrases.length} prepositions, wants 4 or 5`);
+    if (new Set(phrases.map(p => low[p.prep])).size < phrases.length) no('has a preposition twice, so two would be right');
+    if (asks.length !== 2) no(`has ${asks.length} questions, wants 2`);
+    let from = 0;
+    const spans = sentences.map(s => [from, (from += s.length)]);
+    sentences.forEach((s, n) => {
+      if (!/^[A-Z]/.test(s[0].word)) no('a sentence starts with no capital');
+      s.forEach((w, i) => {
+        const at = spans[n][0] + i, phrase = phrases.find(p => at >= p.prep && at <= p.object);
+        if (i && /[A-Z]/.test(w.word) && !NAMES.has(w.word)) no(`has a capital in "${w.word}"`);
+        const comma = phrase?.prep === spans[n][0] && at === phrase.object;
+        if (w.after !== (i === s.length - 1 ? '.' : comma ? ',' : '')) no(`has "${w.after}" after "${w.word}"`);
+        if (at !== phrase?.prep && (PREPOSITIONS.has(low[at]) || w.tag === 'prep')) no(`has "${w.word}", a preposition out of brackets`);
+        if (BE.has(low[at])) no(`has "${w.word}", which tells nothing that happens`);
+        if (TWO_WAYS.has(low[at])) no(`has "${w.word}", said two ways`);
+        if (tags.has(low[at]) && tags.get(low[at]) !== w.tag && !TWO_TAGS.has(low[at])) no(`tags "${w.word}" ${w.tag}, another ${tags.get(low[at])}`);
+        tags.set(low[at], w.tag);
+        if (w.tag !== 'prep' && !d.NOT_PREPOSITION[w.tag]) no(`has no miss line for a word tagged ${w.tag}`);
+      });
+    });
+    for (const p of phrases) {
+      const named = words.slice(p.prep, p.object + 1).filter(w => w.tag === 'n' || w.tag === 'pro');
+      if (!PREPOSITIONS.has(low[p.prep]) || named.length !== 1 || !['n', 'pro'].includes(words[p.object]?.tag)) no(`"${low[p.prep]}" and its phrase want one noun, last`);
+    }
+    for (const { ask, phrase, sentence } of asks) {
+      const q = ask.text.toLowerCase().replace(/[?]/g, '').split(' '), answer = low[phrase.prep];
+      const [, wh] = /^Which preposition tells (where|when|who) .+[a-z]\?$/.exec(ask.text) ?? [];
+      if (wh !== phrase.tells) no(`asks "${ask.text}", and "${answer}" tells ${phrase.tells}`);
+      if (q.includes(answer)) no(`asks "${ask.text}", which has its answer in it`);
+      if (!d.TELLS[phrase.tells]?.[answer]) no(`has no line for "${answer}" telling ${phrase.tells}`);
+      if (questions.has(text + ask.text)) no('asks the same thing twice');
+      questions.add(text + ask.text);
+      answers[answer] = (answers[answer] ?? 0) + 1;
+      const n = spans.findIndex(([a, b]) => phrase.prep >= a && phrase.prep < b), [a, b] = spans[n];
+      if (sentence.text !== sentences[n].map(w => w.word + w.after).join(' ')) no('is read another sentence than its answer\'s');
+      const same = phrases.filter(p => p.tells === phrase.tells);
+      if (wh === 'who') {
+        if (same.length !== 1) no(`asks "${ask.text}", and ${same.length} phrases tell who`);
+        continue;
+      }
+      const verb = sentences[n].find(w => w.tag === 'v')?.word;
+      if (!q.includes(verb)) no(`asks "${ask.text}", without its sentence's "${verb}"`);
+      if (low.filter(w => w === verb).length !== 1) no(`has "${verb}" twice, so "${ask.text}" has two answers`);
+      if (same.filter(p => p.prep >= a && p.prep < b).length !== 1) no(`has two phrases telling ${wh} where "${ask.text}" asks`);
+    }
+  }
+  for (const [p, n] of Object.entries(answers)) if (n > d.STORY_ASKS.length / 8) breaks.push(`level 6: "${p}" answers ${n} of ${d.STORY_ASKS.length}, too many`);
+  return breaks;
+}
+const allBreaks = d => [...spotBreaks(d), ...setBreaks(d), ...hereBreaks(d.HERE_SENTENCES), ...storyBreaks(d)];
 
 // ---- The self-test: each fault, planted alone, must be caught
 const plant = change => {
-  const copy = Object.fromEntries(['THINGS', 'PLACES', 'CLASH', 'GRADE2_SENTENCES', 'GRADE34_SENTENCES', 'HERE_SENTENCES', 'TELLS', 'NOT_PREPOSITION', 'LEADS_UP'].map(k => [k, structuredClone(D[k])]));
+  const copy = Object.fromEntries(['THINGS', 'PLACES', 'CLASH', 'GRADE2_SENTENCES', 'GRADE34_SENTENCES', 'HERE_SENTENCES', 'STORY_ASKS', 'TELLS', 'NOT_PREPOSITION', 'LEADS_UP'].map(k => [k, structuredClone(D[k])]));
   change(copy); return allBreaks(copy);
 };
 const g2 = (tagged, tells = 'where') => d => { d.GRADE2_SENTENCES[0] = D.q(tagged, tells); };
+// the ticket's own example, with one thing changed in it
+const l6 = (from, to, asks = [['where Mochi hid', 'behind'], ['when Mochi slept', 'after']]) => d => {
+  const good = 'Mochi/n ran/v [across/prep:where the/art yard/n]. Mochi/n hid/v [behind/prep:where the/art barn/n] [until/prep:when dinner/n]. [After/prep:when dinner/n], Mochi/n slept/v [beside/prep:where the/art warm/adj stove/n].';
+  if (from && !good.includes(from)) throw new Error(`nothing to change: ${from}`);
+  d.STORY_ASKS.splice(0, 2, ...D.story(good.replace(from, to), ...asks));
+};
 const l5 = (...a) => d => { d.HERE_SENTENCES[0] = D.h(...a); };
 const FAULTS = [
   ['two places only', /wants 3 for two/, d => { d.THINGS.box.places = ['in', 'behind']; }],
@@ -184,6 +255,18 @@ const FAULTS = [
   ['level 5, never one', /never a preposition/, l5('The cat ran *fast*.', 'alone')],
   ['level 5, one job', /is always a preposition/, l5('The cat ran [toward the door].')],
   ['level 5, twice', /level 5: .* there twice/, d => { d.HERE_SENTENCES[0] = d.HERE_SENTENCES[2]; }],
+  ['level 6, too few', /39 stories/, d => { d.STORY_ASKS.splice(0, 2); }],
+  ['level 6, four sentences', /has 4 sentences/, l6('stove/n].', 'stove/n]. Mochi/n ate/v.')],
+  ['level 6, too long', /is 2[5-9] words/, l6('warm/adj', 'very/adv big/adj old/adj warm/adj red/adj blue/adj')],
+  ['level 6, a preposition twice', /has a preposition twice/, l6('across/prep', 'behind/prep')],
+  ['level 6, one out of brackets', /out of brackets/, l6('slept/v', 'slept/v inside/adv')],
+  ['level 6, one question', /has 1 questions/, d => { d.STORY_ASKS.pop(); d.STORY_ASKS.push(...D.story('Mochi/n sat/v [on/prep:where beds/n].', ['where Mochi sat', 'on'])); }],
+  ['level 6, the answer asked', /has its answer in it/, l6('', '', [['where Mochi hid behind it', 'behind'], ['when Mochi slept', 'after']])],
+  ['level 6, where for when', /tells when/, l6('', '', [['where Mochi hid', 'until'], ['when Mochi slept', 'after']])],
+  ['level 6, no verb asked', /without its sentence's/, l6('', '', [['where Mochi went', 'behind'], ['when Mochi slept', 'after']])],
+  ['level 6, a verb twice', /has "hid" twice/, l6('ran/v', 'hid/v')],
+  ['level 6, two wheres', /has two phrases telling where/, l6('[until/prep:when dinner/n]', '[near/prep:where trees/n]')],
+  ['level 6, no line', /has no line for/, l6('behind/prep:where', 'despite/prep:where', [['where Mochi hid', 'despite'], ['when Mochi slept', 'after']])],
   ['level 5, too long', /wants 9 or fewer/, l5('The very big and very old cat ran [up the stairs].')]
 ];
 const missed = FAULTS.filter(([, want, change]) => !plant(change).some(b => want.test(b))).map(([name]) => name);
@@ -192,6 +275,6 @@ console.log(missed.length ? `FAIL self-test: not caught: ${missed.join('; ')}` :
 const breaks = allBreaks(D);
 for (const b of breaks) console.log(`FAIL ${b}`);
 const preps = key => new Set(D[key].map(s => s.words[s.prep].word.toLowerCase())).size;
-console.log(`${D.SPOTS.length} pictures of ${Object.keys(D.THINGS).length} things; ${D.GRADE2_SENTENCES.length} sentences for 1st & 2nd grade (${preps('GRADE2_SENTENCES')} prepositions), ${D.GRADE34_SENTENCES.length} for 3rd & 4th (${preps('GRADE34_SENTENCES')}), ${D.HERE_SENTENCES.length} for level 5`);
+console.log(`${D.SPOTS.length} pictures of ${Object.keys(D.THINGS).length} things; ${D.GRADE2_SENTENCES.length} sentences for 1st & 2nd grade (${preps('GRADE2_SENTENCES')} prepositions), ${D.GRADE34_SENTENCES.length} for 3rd & 4th (${preps('GRADE34_SENTENCES')}), ${D.HERE_SENTENCES.length} for level 5, ${D.STORY_ASKS.length} questions about ${new Set(D.STORY_ASKS.map(a => a.story.text)).size} stories for level 6`);
 console.log(missed.length || breaks.length ? `${breaks.length} broken` : 'ALL PASS');
 process.exit(missed.length || breaks.length ? 1 : 0);

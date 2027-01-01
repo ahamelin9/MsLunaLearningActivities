@@ -2,6 +2,7 @@ import type { GameDef } from '../../engine/types';
 import { FindIt } from './FindIt';
 import { IsItHere } from './IsItHere';
 import { MISSION } from './lines';
+import { LittleStory } from './LittleStory';
 import { MochiReview, MochiSummary } from './MochiEnd';
 import { howToFor } from './MochiHowTo';
 import { MochiStart } from './MochiStart';
@@ -11,7 +12,7 @@ import { WhereIsMochi } from './WhereIsMochi';
 
 /**
  * Mochi's Hide & Seek (GAME-22): prepositions, with a kitten who changes shape
- * to fit every hiding place. Five levels, a few for each grade, one or more of
+ * to fit every hiding place. Six levels, a few for each grade, one or more of
  * them in a play; every ten questions a friend comes out. The teacher's pick,
  * built from Alex's pictures and answers.
  */
@@ -26,7 +27,7 @@ export const hideAndSeek: GameDef<Round> = {
   description: {
     grade1: 'Students read short sentences with prepositions, like under and behind, and match them to pictures.',
     grade2: 'Students match sentences to pictures, and find the preposition in a sentence.',
-    grade34: 'Students find the preposition in a sentence, then its object, and tell when a word isn’t a preposition.'
+    grade34: 'Students find the preposition in a sentence, then its object, tell when a word isn’t a preposition, and answer questions about a little story with many of them.'
   },
   grades: ['grade1', 'grade2', 'grade34'],
   skill: 'reading',
@@ -36,7 +37,7 @@ export const hideAndSeek: GameDef<Round> = {
   roundSeconds: 20,
   shape: 'mochi',
   sticker: 'magnifier',
-  timer: () => 'read',
+  timer: round => (round.level === 6 ? 'passage' : 'read'),
   // level 4's two steps each get a fresh countdown
   timerPerStep: true,
   howTo: setup => howToFor(setupOf(setup, gradeNow())),
@@ -48,6 +49,7 @@ export const hideAndSeek: GameDef<Round> = {
   Play: ({ round, api }) => {
     if (round.level <= 2) return <WhereIsMochi round={round as Extract<Round, { level: 1 | 2 }>} api={api} />;
     if (round.level === 5) return <IsItHere round={round as Extract<Round, { level: 5 }>} api={api} />;
+    if (round.level === 6) return <LittleStory round={round as Extract<Round, { level: 6 }>} api={api} />;
     return <FindIt round={round as Extract<Round, { level: 3 | 4 }>} api={api} />;
   }
 };

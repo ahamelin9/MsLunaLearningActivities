@@ -49,7 +49,7 @@ import { parseList, whyOf } from '../../src/apps/reading/games/CommaTrain/commaR
 import * as COMMA_TRAIN_LINES from '../../src/apps/reading/games/CommaTrain/lines';
 import { BAKERY_SENTENCES } from '../../src/data/bakerySentences';
 import * as BAKERY_LINES from '../../src/apps/reading/games/SentenceBakery/lines';
-import { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, sentenceOf } from '../../src/data/hideAndSeek';
+import { ASKED_SPOTS, GRADE2_SENTENCES, GRADE34_SENTENCES, HERE_SENTENCES, STORY_ASKS, sentenceOf } from '../../src/data/hideAndSeek';
 import * as HIDE_LINES from '../../src/apps/reading/games/HideAndSeek/lines';
 
 export { RATE_BUCKETS, RATE_BUCKET_NAMES, keyOf, speedFor };
@@ -454,6 +454,8 @@ export function buildInventory(): Clip[] {
   // words are never said alone
   for (const spot of ASKED_SPOTS) prose.add(sentenceOf(spot));
   for (const s of [...GRADE2_SENTENCES, ...GRADE34_SENTENCES, ...HERE_SENTENCES]) prose.add(s.text);
+  // level 6: the question, the story, and the sentence that answers it
+  for (const a of STORY_ASKS) for (const line of [a.ask.text, a.story.text, a.sentence.text]) prose.add(line);
   harvest({ ...HIDE_LINES });
 
   // every literal at a speak*() call site, read straight from the source
