@@ -44,7 +44,7 @@ picked five.
   Her level for grades 3–4 is the guide.
   - **Decided (2026-12-01; Alex left the call to Claude, from a sample and a quick look at the standards):**
     - Most 4th graders learning English read below grade level, so passages sit at the low end of the grades 2–3 band (Flesch-Kincaid about 2.5 to 4.5). Sentences average 11 words or fewer, with none over 14. A topic word such as "nectar" is explained in the passage itself.
-    - The grammar games' own sentences stay short (4 to 9 words), so the kind of word, or the comma, is the hard part, not the reading.
+    - The grammar games' own sentences stay short (4 to 9 words), so the kind of word, or the comma, is the hard part, not the reading. Mochi's are 7 to 10 since the teacher asked for longer ones (2027-01-01, GAME-25).
     - Nouns, verbs and adjectives, and commas between single words in a list, start in 1st grade (L.1.1, L.1.2c), so GAME-12a and GAME-13a are review at this grade. Third grade proper comes with GAME-12b's adverbs and pronouns (L.3.1a) and GAME-13b's longer items.
     - Every list in this grade's text uses the comma before "and", until the teacher says which one she teaches. Comma Train leaves it to her with its own toggle (GAME-13a); once she picks, the toggle may go (Alex, 2026-12-08).
     - Each game's content check enforces its sentence lengths.
@@ -81,6 +81,29 @@ Story · P2 · M · needs: GAME-13d · **Blocked:** waits for the teacher's answ
   - **Take turns:** 2 to 5 players, each with their own engine on the track, taking sentences in turn, as Boat Race's start screen picks players.
   - Which one, or both, is Alex's and the teacher's call; split the ticket if both, or if it turns out L.
 - **Complete when:** written with its How once the teacher picks; until then, the pick is made and the How is written, with a checkable Complete when, for Alex's OK.
+
+### GAME-28 · Mochi's sentences read as sentences
+Story · P1 · S · needs: —
+- **Why:** Alex (2027-01-01), on the sentences whose words are tapped: "looks a bit hard to read I think maybe the border should only come around a word when hovering or selected maybe so easier to process the sentence? Plus a nice animation so when the spacing comes in it looks fluid instead of overlapping".
+- **How:** at levels 3, 4 and 6, and in their how-to steps, the words stand as plain text, spaced as in a book. The tile comes up around a word under the pointer or the finger, or reached by keyboard, and stays around one that's been picked (wrong, found or glowing). As it comes up, the words beside it slide apart to make room, and slide back when it goes. No word changes line when one opens, and every word stays a 64px tall target. Under Reduce Motion it all happens at once. A kit component, since three screens use it. Foundations' "words a child is reading never move" gets this as its third exception.
+- **Complete when:** at rest no word has a border, and a mouse, a finger and the keyboard each bring one up; an open tile never overlaps a word or another tile, at every sentence, size and state; the words slide, not jump, and none changes line; a tap on any part of a word is that word's; `mochi-play-check` and `kit-check` hold that; before and after shots; build and lint pass; Alex OKs it.
+
+### GAME-27 · A little story with many prepositions, in Mochi's Hide & Seek
+Story · P1 · M · needs: GAME-28
+- **Why:** the teacher, through Alex (2027-01-01): for 3rd & 4th, "have sentences with multiple prepositions and then asking a question about a specific preposition inside of the multi sentence story".
+- **How (proposed):** a new level 6, for 3rd & 4th, beside the five there are.
+  - **A question:** a story of 3 short sentences about Mochi or a friend, with 4 or 5 prepositions in it, and one question about one of them. "Mochi ran across the yard. Mochi hid behind the barn until dinner. Then Mochi slept beside the warm stove." Asked: "Which preposition tells where Mochi hid?" The child taps "behind".
+  - **Only one right answer:** the question names what happened and where or when, so the story's other prepositions are the tricky wrong answers.
+  - **A miss says why,** as at the other levels: another preposition gets "That one tells where Mochi ran", a word of another kind gets its level 3 line. The third miss makes the right one glow.
+  - **Luna** says the question, never the story, until its speaker is tapped or it's solved.
+  - **How many:** 40 stories with 2 questions each to start with, so 80 questions. A check holds each to one right answer.
+- **Complete when:** Alex has OKed the example; level 6 is on the start page at 3rd & 4th and deals with the others; every question has exactly one right answer, held by `mochi-check`; `mochi-play-check` plays it at every size, misses and the third miss included; how to play has its step; lines rendered and `voice:audit` passes; build and lint pass; Alex OKs it.
+
+### GAME-26 · Popcorn words, Kindergarten to 2nd grade
+Story · P1 · M · needs: — · **Blocked:** Alex is playing hers first
+- **Why:** the teacher (2027-01-01): "I want popcorn words added too". Alex: "lets do K-2nd exactly like hers", and he'll bring what it needs once he has played it.
+- **How (to write from what he brings):** as Mochi and the bakery went: his notes and pictures of her game, the gaps asked about, then the plan for his OK. It plays like hers; the name, drawings and words are ours. To settle: how its words sit beside today's sight-word lessons (Dolch 1–50, 1–100 and 101–220).
+- **Complete when:** the How is written from his notes, with a checkable Complete when, and he has OKed it; split if it turns out L.
 
 ## Mochi's Hide & Seek: what its tickets share
 

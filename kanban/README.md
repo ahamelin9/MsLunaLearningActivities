@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-01
 
 ## How to read this
 
@@ -75,10 +75,12 @@ be pulled into Phase 1 for a break from styling.
 Claude is given the first 450 characters of each with every message: what's
 first goes first, and the reasons go on the tickets.
 
-- **Now:** DES-36, "Luna's Muddled Cards" cut short on the 1024 iPad: Alex's pick first.
-- **Next:** DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways). On the voice: VOX-12, VOX-13, VOX-14 (every letter sound recorded again, planned; Alex says when), then VOX-5, VOX-2, VOX-4, VOX-3. Alex's call on when: CLS-1 to CLS-3 (class games, after DES-32c). WRT after Phase 7. OPS-11 is parked.
+- **Now:** the teacher's notes of 2027-01-01: GAME-28 and GAME-27 (Mochi), then CUR-32 to CUR-36 (new lessons).
+- **Next:** DES-36 (Alex's pick first), DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways). On the voice: VOX-12, VOX-13, VOX-14 (every letter sound recorded again, planned; Alex says when), then VOX-5, VOX-2, VOX-4, VOX-3. Alex's call on when: CLS-1 to CLS-3 (class games, after DES-32c). WRT after Phase 7. OPS-11 is parked.
 
 **Waiting on Alex:**
+- GAME-26: what he finds playing the popcorn words game.
+- On the Mac: `npm run voice:sync`, then the branch of 2027-01-01 can go to `main`.
 - DES-36: how the name fits; hiding the round words there is recommended.
 - DES-32c: how a wide window fits (since 2026-11-30); A, scale it like a phone, is recommended.
 - DES-32b: scale or scroll.
@@ -87,7 +89,7 @@ first goes first, and the reasons go on the tickets.
 - BUG-42 (built): locking an iPad for a minute in the middle of a 1st or 2nd grade round, once it's live.
 
 **Waiting on the teacher:**
-- To try on the live site, everything up to 2026-12-29: Sentence Bakery (GAME-23), Mochi's Hide & Seek (GAME-22), the back arrow (DES-45) with an iPad's swipe too. What she finds comes back as new tickets.
+- To try on the live site: the back arrow (DES-45), with an iPad's swipe too. She has tried Mochi and the bakery (her notes of 2027-01-01).
 - Comma Train's trip (GAME-13d) and a race or turns in it (GAME-13e), after she tries it. New games lean toward Boat Race (the GAME epic's "More like Boat Race").
 - Should the bakery's Which is right? feel more like baking?
 - Which list 2nd grade's sight words follow past 220: she asked for 100–250, and the Dolch list ends there (Fry's is the usual one; the words are a new ticket once she says).
@@ -104,6 +106,7 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 - [DES — Design system & layout](epics/DES.md) · Phase 1
 - [BUG — Bugs](epics/BUG.md) · P0/P1 in Phase 2, P2 anytime
 - [GAME — 3rd & 4th grade: the teacher's picks](epics/GAME.md) · not in the roadmap yet: from her picks and answers, 2026-11-30, Alex's call on when
+- [CUR — Curriculum: more lessons](epics/CUR.md) · Phase 6, from the teacher's notes of 2027-01-01
 - [CLS — Class games: the group on one big screen](epics/CLS.md) · not in the roadmap yet: after DES-32c, Alex's call on when
 - [LVL — Difficulty](epics/LVL.md) · Phase 4
 - [WRT — Writing & grammar app](epics/WRT.md) · Phase 8
@@ -133,8 +136,17 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | **BUG** | **Bugs** | | | | |
 | BUG-42 | An iPad that sleeps mid-round can come back to "the time ran out" | Bug | P2 | S | Blocked |
 | **GAME** | **3rd & 4th grade: the teacher's picks** | Epic | **P1** | | |
+| GAME-28 | Mochi's sentences read as sentences | Story | P1 | S | In progress |
+| GAME-27 | A little story with many prepositions, in Mochi's Hide & Seek | Story | P1 | M | Todo |
+| GAME-26 | Popcorn words, Kindergarten to 2nd grade | Story | P1 | M | Blocked |
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
+| **CUR** | **Curriculum: more lessons** | Epic | **P1** | | |
+| CUR-32 | Kindergarten: hearing the sounds in a word | Story | P1 | M | Todo |
+| CUR-33 | 1st grade: change one sound, make a new word | Story | P1 | M | Todo |
+| CUR-34 | 1st grade: the endings -s, -ed and -ing | Story | P1 | M | Todo |
+| CUR-35 | 2nd grade: syllables | Story | P1 | M | Todo |
+| CUR-36 | 2nd grade: word parts, un-, re- and -ful | Story | P1 | M | Todo |
 | **CLS** | **Class games: the group on one big screen** | Epic | **P1** | | |
 | CLS-1 | A class mode on the big screen | Story | P1 | M | Todo |
 | CLS-2 | Spin and claim: a prize game for the group | Story | P1 | M | Todo |
