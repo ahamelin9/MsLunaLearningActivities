@@ -244,3 +244,16 @@ beside it, not on `document.body`.
   the sleeps.
 - **Check:** the same check passes on an awake Mac. If it fails there too,
   in the same place, it's a real bug.
+
+## table-check says the last rows of the table are missing
+
+*2027-01-01 · GAME-27*
+
+- **Symptom:** `npm run check` fails `table-check` with "… has no row in
+  CHECKS", naming the last checks in the table, whose rows are there. Run by
+  itself it passes.
+- **Cause:** a script that calls `process.exit()` right after a long
+  `console.log` can lose the end of it when another program reads it through
+  a pipe and the machine is busy.
+- **Fix:** wait for the write before leaving:
+  `await new Promise(done => process.stdout.write(text, done))`.

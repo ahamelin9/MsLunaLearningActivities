@@ -222,10 +222,12 @@ function own(check, file) {
 }
 
 if (flag('--list')) {
-  for (const c of CHECKS) {
+  const rows = CHECKS.map(c => {
     const on = c.on.map(p => (p instanceof RegExp ? String(p) : p)).join(' ');
-    console.log(`${c.name}${c.browser ? ' (browser)' : ''}\n  wakes on: ${on}\n  by hand:  ${handCommand(c)}`);
-  }
+    return `${c.name}${c.browser ? ' (browser)' : ''}\n  wakes on: ${on}\n  by hand:  ${handCommand(c)}\n`;
+  });
+  // written out before the exit: cut off on a busy machine, table-check said the last rows were missing
+  await new Promise(done => process.stdout.write(rows.join(''), done));
   process.exit(0);
 }
 
