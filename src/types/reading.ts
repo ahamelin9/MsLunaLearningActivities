@@ -18,6 +18,7 @@ export type QuestionType =
   | 'sentence-comprehension'
   | 'rhyme-match'
   | 'hear-sounds'
+  | 'change-sound'
   | 'story-read';
 
 export interface BaseQuestion {
@@ -128,6 +129,24 @@ export interface HearSoundsQuestion extends BaseQuestion {
   }[];
 }
 
+/**
+ * One sound of a word changes, and it's a new word (CUR-33): cat, hat. The word
+ * it starts from is on screen in its letters; the new one is only heard.
+ */
+export interface ChangeSoundQuestion extends BaseQuestion {
+  type: 'change-sound';
+  from: string;
+  word: string;
+  /** the letters it starts from, one tile a sound, and which of them changes */
+  tiles: { text: string; spokenSound: string }[];
+  at: number;
+  options: {
+    id: string;
+    letter: string;
+    isCorrect: boolean;
+  }[];
+}
+
 export interface StorySentence {
   id: string;
   text: string;
@@ -159,6 +178,7 @@ export type LessonQuestion =
   | SentenceComprehensionQuestion
   | RhymeMatchQuestion
   | HearSoundsQuestion
+  | ChangeSoundQuestion
   | StoryReadQuestion;
 
 /**

@@ -23,6 +23,7 @@ const SKILL_AREA: Record<QuestionType, SkillArea> = {
   'blend-and-read': 'phonics',
   'rhyme-match': 'phonics',
   'hear-sounds': 'phonics',
+  'change-sound': 'phonics',
   'read-and-match': 'reading',
   'sight-word-reader': 'reading',
   'sentence-comprehension': 'reading',
@@ -55,6 +56,9 @@ const LUNA_LINES: Record<string, string> = {
   'g2-r-vowels': 'When R comes after a vowel, it changes the sound. Let’s read!'
 };
 
+/** Word play's lessons that change a letter; its rhymes keep the skill's line (CUR-33). */
+const CHANGE_LINE = 'One letter changes, and it’s a whole new word! Ready to try?';
+
 /** The reward a kind of lesson is known for: the squishy kind it brings first (SIGNATURE_KIND, PRG-5a). */
 const SIGNATURE_STICKER: Record<string, string> = {
   'k-match-sounds': 'headphones',
@@ -77,7 +81,7 @@ export function lessonGame(lesson: Lesson, skill: ReadingSkill): GameDef<LessonQ
     // a lesson is for its own grade alone (GAME-11)
     grades: [lesson.grade],
     skill: SKILL_AREA[lesson.questions[0]?.type] ?? 'reading',
-    mission: LUNA_LINES[skill.id] ?? lesson.description,
+    mission: (lesson.questions[0]?.type === 'change-sound' ? CHANGE_LINE : LUNA_LINES[skill.id]) ?? lesson.description,
     // 20 a play (CUR-12), asking a lesson's questions again when it holds
     // fewer; a story lesson deals 5, each round a whole story
     roundsPerPlay: lesson.perPlay ?? ROUNDS_PER_PLAY,

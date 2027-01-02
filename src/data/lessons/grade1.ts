@@ -3,7 +3,7 @@
 // and little stories. Written for Alex to review all at once.
 
 import type { Lesson, LessonQuestion } from '../../types/reading';
-import { blendRounds, readRounds, rhymeRounds, sentenceRounds, storyRounds } from '../lessonRounds';
+import { blendRounds, changeRounds, readRounds, rhymeRounds, sentenceRounds, storyRounds } from '../lessonRounds';
 import { G1_DOLCH, ORDINALS, sightLesson } from './dolch';
 
 const BLEND = 'Blend the sounds:';
@@ -56,6 +56,27 @@ export const G1_SH_CH = lesson('g1-ph-sh-ch', 'g1-digraphs', 'SH & CH Words', 'S
   ['sh-i-p', 'sh-e-ll', 'sh-ee-p', 'sh-ar-k', 'sh-ir-t', 'sh-or-t-s', 'f-i-sh', 'ch-i-ck', 'ch-ee-se', 'ch-ai-n', 'b-ea-ch', 'p-ea-ch', 'ch-e-ss', 'ch-e-ck', 'l-u-n-ch', 'br-u-sh', 'tr-a-sh', 'c-a-sh', 'sh-r-i-m-p', 'cr-a-sh'],
   BLEND,
   { lesson: 'g1-sc', tier: 2 }
+));
+
+// One sound changes, and it's a new word (CUR-33): the step from hearing a
+// word's sounds to spelling it. Every word has its picture.
+const CHANGE_IT = 'g1-rhymes'; // the skill "Word play", with Rhyme Time
+export const G1_CHANGE_FIRST = lesson('g1-cs-first', CHANGE_IT, 'New First Letter', 'Change the first letter of a word to make a new one: cat, hat.', '🎩', changeRounds(
+  'first',
+  ['c-a-t h', 'h-a-t b', 'b-a-t r', 'r-a-t c', 'p-i-g d', 'b-u-g m', 'm-u-g h', 's-u-n b', 'b-u-n r', 'f-o-x b', 'c-u-p p', 'c-a-p m', 'p-e-n h', 'h-e-n t', 'n-e-t j', 'v-a-n f', 'f-a-n c', 'c-a-n m', 'm-a-n p', 's-o-ck r', 'r-o-ck l', 'j-a-m r', 't-a-g b', 'h-o-t p', 'm-a-d s', 'r-i-ng k'],
+  'g1-cs1'
+));
+
+export const G1_CHANGE_LAST = lesson('g1-cs-last', CHANGE_IT, 'New Last Letter', 'Change the last letter of a word to make a new one: cat, cap.', '🧢', changeRounds(
+  'last',
+  ['c-a-t p', 'c-a-t n', 'c-a-p t', 'c-a-p b', 'c-a-n t', 'c-a-n p', 'c-a-b n', 'b-a-t g', 'b-a-g t', 'r-a-t m', 'r-a-m t', 'p-i-g n', 'p-i-n g', 'b-u-g n', 'b-u-g s', 'b-u-n g', 'b-u-n s', 'b-u-s g', 'b-u-s n', 'm-a-p n', 'm-a-p d', 'm-a-n p', 'm-a-n d', 'm-a-d p', 'm-a-d n', 'c-a-t b'],
+  'g1-cs2'
+));
+
+export const G1_CHANGE_MIDDLE = lesson('g1-cs-middle', CHANGE_IT, 'New Middle Letter', 'Change the vowel in the middle of a word to make a new one: cap, cup.', '🥤', changeRounds(
+  'middle',
+  ['h-a-t o', 'h-o-t a', 'd-o-g i', 'd-i-g o', 'b-u-g a', 'b-a-g u', 'c-u-p a', 'c-a-p u', 'p-e-n a', 'p-e-n i', 'p-a-n e', 'p-a-n i', 'p-i-n e', 'p-i-n a', 'n-e-t u', 'n-u-t e', 'l-o-g e', 'l-e-g o', 's-i-ck o', 'ch-i-ck e', 'ch-e-ck i', 'tr-u-ck a', 'tr-a-ck u'],
+  'g1-cs3'
 ));
 
 export const G1_TH_WH = lesson('g1-ph-th-wh-ck', 'g1-digraphs', 'TH, WH, CK & NG', 'Sound out words with more letter teams.', '🦆', blendRounds(

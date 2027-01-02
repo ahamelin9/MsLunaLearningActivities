@@ -8,6 +8,7 @@
 import type {
   BlendAndReadQuestion,
   FindLetterQuestion,
+  ChangeSoundQuestion,
   HearSoundsQuestion,
   LessonQuestion,
   ReadAndMatchQuestion,
@@ -141,7 +142,7 @@ export function rhymeRounds(families: string[][], lesson: string, wrong = 2): Rh
 /** A spelled tile as Luna's sound for it: "b-o-x" ends with /ks/, "s-o-ck" with /k/. */
 const HEARD_AS: Record<string, string> = { ...SAID_AS, x: 'ks' };
 /** Sounds a young ear mixes up, never offered against each other. */
-const SOUND_ALIKE = ['b p', 'd t', 'g k', 'f v', 'm n', 'e i', 's sh', 's ks', 'k ks', 'r w'].map(pair => pair.split(' '));
+const SOUND_ALIKE = ['b p', 'd t', 'g k', 'f v', 'm n', 'e i', 's sh', 's ks', 'k ks', 'g ks', 'r w'].map(pair => pair.split(' '));
 const tooAlike = (a: string, b: string) => a === b || SOUND_ALIKE.some(pair => pair.includes(a) && pair.includes(b));
 
 const HEAR = {
@@ -178,6 +179,52 @@ export function hearRounds(ask: HearSoundsQuestion['ask'], spellings: string[], 
       word: item.word,
       hint: HEAR[ask].hint || clueFor(item.word),
       options: [pictureChoice(item.word, true), ...others.map(w => pictureChoice(w.word, false))]
+    };
+  });
+}
+
+/** Which sound of the word changes: what the child is told, shown and hinted. */
+const CHANGE = {
+  first: { which: 'first letter', hint: 'Say the new word slowly. What sound does it start with?' },
+  last: { which: 'last letter', hint: 'Say the new word slowly. What sound does it end with?' },
+  middle: { which: 'middle letter', hint: 'Say the new word slowly. Listen to the sound in the middle.' }
+} as const;
+/** The wrong letters for each place: ones a short word can have there, with one clear sound. */
+const CHANGE_TO = { first: 'bcdfghjlmnprstvwyz', last: 'bdgmnpstx', middle: 'aeiou' };
+/** Letters that would spell a word we don't want, by the rest of the word. */
+const NOT_WITH: Record<string, string> = { _ig: 'n', _ag: 'f', _ap: 'fj', _ock: 'c', _am: 'd', _ad: 'c', _ick: 'dp', pi_: 's', bu_: 'mt', ca_: 'd', ra_: 'p', s_ck: 'u', c_p: 'o', h_t: 'i' };
+
+/**
+ * "This says cat. Change the first letter to make hat!" (CUR-33). Each row is
+ * the word it starts from, spelled with - between its sounds, and the letter
+ * that goes in: "c-a-t h". Both words are in the bank, so both have a picture.
+ */
+export function changeRounds(ask: keyof typeof CHANGE, rows: string[], lesson: string): ChangeSoundQuestion[] {
+  return rows.map(row => {
+    const [spelled, letter] = row.split(' ');
+    const chunks = spelled.split('-');
+    const at = ask === 'first' ? 0 : ask === 'last' ? chunks.length - 1 : 1;
+    const withAt = (chunk: string) => chunks.map((c, i) => (i === at ? chunk : c)).join('');
+    const from = bankWord(chunks.join('')).word;
+    const word = bankWord(withAt(letter)).word;
+    const sound = (l: string) => HEARD_AS[l] ?? l;
+    const pool = [...CHANGE_TO[ask]].filter(
+      l => l !== chunks[at] && sound(l) !== sound(chunks[at]) && !tooAlike(sound(l), sound(letter)) && !NOT_WITH[withAt('_')]?.includes(l)
+    );
+    return {
+      id: 'q-' + lesson + '-' + from + '-' + word,
+      type: 'change-sound' as const,
+      prompt: `Change the ${CHANGE[ask].which} to make a new word!`,
+      speechPrompt: `This says ${from}. Change the ${CHANGE[ask].which} to make ${word}!`,
+      from,
+      word,
+      tiles: chunks.map(chunk => ({ text: chunk, spokenSound: TILE_SOUND[chunk] ?? chunk })),
+      at,
+      hint: CHANGE[ask].hint,
+      options: [
+        { id: 'opt-' + letter, letter, isCorrect: true },
+        ...pickWrong(letter, pool, 2, { as: textChoice, letterBy: 'sound' }).map(l => ({ id: 'opt-' + l, letter: l, isCorrect: false }))
+      ]
     };
   });
 }
@@ -310,6 +357,7 @@ export function aboutOf(q: LessonQuestion): string {
     case 'read-and-match':
     case 'sight-word-reader':
     case 'hear-sounds':
+    case 'change-sound':
       return q.word;
     case 'rhyme-match':
       return q.targetWord;

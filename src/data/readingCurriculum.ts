@@ -5,7 +5,7 @@ import {
   K_SIGHT_5, K_SOUNDS_2, K_SOUNDS_3, K_SOUNDS_4, K_SOUNDS_5
 } from './lessons/kindergarten';
 import {
-  G1_L_BLENDS, G1_MAGIC_A, G1_MAGIC_I_O, G1_MORE_ROUNDS, G1_R_BLENDS, G1_RHYMES, G1_S_BLENDS, G1_SENTENCES_2, G1_SENTENCES_3,
+  G1_CHANGE_FIRST, G1_CHANGE_LAST, G1_CHANGE_MIDDLE, G1_L_BLENDS, G1_MAGIC_A, G1_MAGIC_I_O, G1_MORE_ROUNDS, G1_R_BLENDS, G1_RHYMES, G1_S_BLENDS, G1_SENTENCES_2, G1_SENTENCES_3,
   G1_SH_CH, G1_SIGHT_1, G1_SIGHT_2, G1_SIGHT_3, G1_SIGHT_MORE, G1_STORIES_1, G1_STORIES_2, G1_TH_WH
 } from './lessons/grade1';
 import {
@@ -773,7 +773,8 @@ const FIRST_LESSONS: Record<GradeLevel, ReadingSkill[]> = {
 /** Skills that begin with lessons added later (CUR-4, CUR-32). */
 const LATER_SKILLS: Omit<ReadingSkill, 'lessons'>[] = [
   { id: 'k-hear-sounds', name: 'Sounds in words', said: { text: 'Sounds in words!' }, icon: '🔊', description: 'Hears the sounds in a word: blends them, and finds the first, last and middle one, with no letters yet.' },
-  { id: 'g1-rhymes', name: 'Rhymes', said: { text: 'Rhymes!' }, icon: '🎵', description: 'Hears which words end with the same sound.' },
+  // its id is from when it was only Rhymes: six skills fill the library's row, and cat to hat is a rhyme (CUR-33)
+  { id: 'g1-rhymes', name: 'Word play', said: { text: 'Word play!' }, icon: '🎵', description: 'Changes one letter of a short word to spell a new one (cat, hat), and hears which words rhyme.' },
   { id: 'g1-sight-words', name: 'Sight words', said: { text: 'Sight words!' }, icon: '⚡', description: 'Hears a common word and finds it written, without sounding it out.' },
   { id: 'g1-stories', name: 'Little stories', said: { text: 'Little stories!' }, icon: '📖', description: 'Reads a little story alone, then answers some questions about it.' },
   { id: 'g2-sight-words', name: 'Sight words', said: { text: 'Sight words!' }, icon: '⚡', description: 'Hears a common word and finds it written, without sounding it out.' },
@@ -822,7 +823,7 @@ export const READING_CURRICULUM: Record<GradeLevel, ReadingSkill[]> = {
     ...thenOn('grade1', [
       // a sight lesson after each other lesson, Dolch 1–100 in order (CUR-27b)
       ...weave(
-        [G1_SH_CH, G1_TH_WH, G1_L_BLENDS, G1_STORIES_1, G1_R_BLENDS, G1_S_BLENDS, G1_SENTENCES_2, G1_MAGIC_A, G1_RHYMES, G1_MAGIC_I_O, G1_SENTENCES_3, G1_STORIES_2],
+        [G1_CHANGE_FIRST, G1_SH_CH, G1_CHANGE_LAST, G1_TH_WH, G1_CHANGE_MIDDLE, G1_L_BLENDS, G1_STORIES_1, G1_R_BLENDS, G1_S_BLENDS, G1_SENTENCES_2, G1_MAGIC_A, G1_RHYMES, G1_MAGIC_I_O, G1_SENTENCES_3, G1_STORIES_2],
         [G1_SIGHT_1, G1_SIGHT_2, G1_SIGHT_3, ...G1_SIGHT_MORE]
       )
     ])

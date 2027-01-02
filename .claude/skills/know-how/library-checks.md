@@ -219,6 +219,11 @@ Related: [round-checks.md](round-checks.md), [app-checks.md](app-checks.md), [co
   sound asked for, or one a young ear mixes up with it (b and p, s and sh), in
   that place. `hear-play-check.mjs 5199` plays a round of each lesson and
   reads what Luna says; `shots=<folder>` saves the pictures.
+- **1st grade's "Change a letter"** (`changeRounds`, CUR-33) is held by the
+  same `hear-check`: the two words differ by one sound, in the place asked
+  about, and no wrong letter says it. `change-play-check.mjs 5199` plays them.
+- **A play check times out while Luna's voice renders:** each new clip in
+  `public/` makes Vite reload the page. Run it before the render, or after.
 - **Good to know:** `distractor-check`'s first-letter rule holds only for
   blending, where the whole word is heard. Asked for one sound, the child
   hears no word, so its first letter gives nothing away.

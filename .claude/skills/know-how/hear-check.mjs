@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Sounds in words check (CUR-32): holds the Kindergarten lessons done by ear
-// (`hearRounds` in src/data/lessonRounds.ts) to one right answer each, by how
+// Sounds in words check (CUR-32, CUR-33): holds the Kindergarten lessons done by
+// ear (`hearRounds` in src/data/lessonRounds.ts) and 1st grade's "Change a
+// letter" (`changeRounds`) to one right answer each, by how
 // every picture's word is really said, not how it's spelled. The sounds come
 // from espeak, which Luna's own voice reads through. No browser. Exits 1 if
 // anything breaks a rule.
@@ -15,7 +16,11 @@
 // - one sound: the right picture has it where it's asked about (first, last or
 //   middle), and no wrong picture has it there, nor one a young ear mixes up
 //   with it (b and p, s and sh); a middle sound only in words of three sounds;
-// - what the child reads never has the word in it.
+// - what the child reads never has the word in it;
+// - a changed letter: the two words are the same but for one sound, in the
+//   place asked about, and the letter going in makes it; no wrong letter says
+//   that sound, or one like it, or is the letter already there; the word it
+//   starts from is the one on the tiles; no picture twice in a question.
 // A self-test plants one bad question per rule first, so a rule that stops
 // working fails too.
 
@@ -76,6 +81,28 @@ async function breaksOf(q) {
   return breaks;
 }
 
+async function changeBreaks(q) {
+  const breaks = [], no = why => breaks.push(`${q.id}: ${why}`);
+  const right = q.options.filter(o => o.isCorrect), wrong = q.options.filter(o => !o.isCorrect);
+  if (right.length !== 1 || wrong.length !== 2) no(`${right.length} right and ${wrong.length} wrong letters, wants 1 and 2`);
+  const old = q.tiles.map(t => t.text), letters = l => old.map((t, i) => (i === q.at ? l : t)).join('');
+  if (old.join('') !== q.from) no(`its tiles spell "${old.join('')}", not "${q.from}"`);
+  if (letters(right[0].letter) !== q.word) no(`its letter makes "${letters(right[0].letter)}", not "${q.word}"`);
+  const a = await saidAs(q.from), b = await saidAs(q.word);
+  const place = /first/.test(q.prompt) ? 0 : /last/.test(q.prompt) ? a.length - 1 : 1;
+  const differ = a.length === b.length ? a.map((s, i) => (s === b[i] ? -1 : i)).filter(i => i >= 0) : [];
+  // "truck": its first tile is two sounds
+  if (differ.length !== 1 || (differ[0] !== place && !(old[0].length > 1 && differ[0] === 2 && place === 1))) no(`"${q.from}" is ${a.join(' ')} and "${q.word}" ${b.join(' ')}: wants one sound changed, in the place asked`);
+  if (new RegExp(`\\b${q.word}\\b`, 'i').test(q.prompt)) no(`its question has "${q.word}" in it`);
+  const words = (q.speechPrompt.toLowerCase().match(/[a-z]+/g) ?? []);
+  if (!words.includes(q.from) || !words.includes(q.word)) no(`Luna never says both words`);
+  for (const o of wrong) {
+    if (o.letter === old[q.at]) no(`offers "${o.letter}", which is already there`);
+    for (const s of IPA[o.letter] ?? [o.letter]) if (alike(s, b[differ[0]])) no(`the wrong "${o.letter}" says ${s}, like "${q.word}"`);
+  }
+  return breaks;
+}
+
 // ---- each rule must catch its fault ----
 const pic = (word, isCorrect = false) => ({ id: word, word, imageEmoji: '', isCorrect });
 const ask = (a, word, sounds, ...wrong) => ({ id: `${a} ${word}`, ask: a, word, sounds, prompt: 'Which one?', options: [pic(word, true), ...wrong.map(w => pic(w))] });
@@ -91,11 +118,23 @@ const planted = [
   [/wrong "mug"/, ask('middle', 'sun', ['u'], 'mug', 'cat')],
   [/its middle/, ask('middle', 'sun', ['u'], 'lemon', 'cat')]
 ];
+const change = (from, at, letter, word, wrong, prompt = 'Change the first letter') => ({ id: `${from} ${word}`, from, word, at, prompt, speechPrompt: `This says ${from}. Make ${word}!`, tiles: from.split('').map(text => ({ text })), options: [{ letter, isCorrect: true }, ...wrong.map(l => ({ letter: l, isCorrect: false }))] });
+const plantedChanges = [
+  [/wants 1 and 2/, change('cat', 0, 'h', 'hat', ['b'])],
+  [/not "hat"/, change('cat', 0, 'b', 'hat', ['m', 's'])],
+  [/one sound changed/, change('cat', 0, 'h', 'hat', ['m', 's'], 'Change the last letter')],
+  [/one sound changed/, change('cow', 0, 'l', 'low', ['m', 's'])],
+  [/in it/, change('cat', 0, 'h', 'hat', ['m', 's'], 'Change the first letter to make hat')],
+  [/already there/, change('cat', 0, 'h', 'hat', ['c', 's'])],
+  [/the wrong "p"/, change('cat', 0, 'b', 'bat', ['p', 's'])]
+];
 const missed = [];
 for (const [want, q] of planted) if (!(await breaksOf(q)).some(b => want.test(b))) missed.push(String(want));
+for (const [want, q] of plantedChanges) if (!(await changeBreaks(q)).some(b => want.test(b))) missed.push('changed: ' + want);
+missed.push(...(await changeBreaks(change('cat', 0, 'h', 'hat', ['m', 's']))).map(b => 'a fair one: ' + b));
 for (const q of [ask('blend', 'duck', ['d', 'u', 'ck'], 'dog', 'sun'), ask('middle', 'fox', ['o'], 'cat', 'sun'), ask('last', 'fish', ['sh'], 'cat', 'sun')])
   missed.push(...(await breaksOf(q)).map(b => 'a fair one: ' + b));
-console.log(missed.length ? `❌ self-test: ${missed.join(' | ')}` : `✅ self-test: ${planted.length} planted faults caught`);
+console.log(missed.length ? `❌ self-test: ${missed.join(' | ')}` : `✅ self-test: ${planted.length + plantedChanges.length} planted faults caught`);
 
 // ---- the lessons ----
 const breaks = [], counts = [];
@@ -105,6 +144,14 @@ for (const l of lessons) {
   if (l.questions.length < 20) breaks.push(`${l.id}: ${l.questions.length} questions, wants 20`);
   if (new Set(l.questions.map(q => q.id)).size !== l.questions.length) breaks.push(`${l.id}: a question twice`);
   for (const q of l.questions) breaks.push(...(await breaksOf(q)));
+  counts.push(`${l.title} ${l.questions.length}`);
+}
+const changes = Object.values(READING_CURRICULUM).flat().flatMap(s => s.lessons).filter(l => l.questions.some(q => q.type === 'change-sound'));
+if (changes.length !== 3) breaks.push(`${changes.length} lessons that change a letter, wants 3`);
+for (const l of changes) {
+  if (l.questions.length < 20) breaks.push(`${l.id}: ${l.questions.length} questions, wants 20`);
+  if (new Set(l.questions.map(q => q.id)).size !== l.questions.length) breaks.push(`${l.id}: a question twice`);
+  for (const q of l.questions) breaks.push(...(await changeBreaks(q)));
   counts.push(`${l.title} ${l.questions.length}`);
 }
 for (const b of breaks) console.log('❌ ' + b);

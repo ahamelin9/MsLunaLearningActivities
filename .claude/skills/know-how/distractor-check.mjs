@@ -212,6 +212,8 @@ const LESSON_CHOICES = {
   // a word is heard whole only when its sounds are put together; asked for one
   // sound, the child hears no word (hear-check holds which pictures have it)
   'hear-sounds': q => ({ target: picture(right(q.options)), wrong: wrongOf(q.options).map(picture), targetKnown: q.ask === 'blend' }),
+  // the new word is heard, and a letter is picked for its sound (CUR-33)
+  'change-sound': q => letterSet(right(q.options).letter, wrongOf(q.options).map(o => o.letter), 'sound'),
   'sentence-comprehension': q => ({ target: picture(right(q.options)), wrong: wrongOf(q.options).map(picture) }),
   // each of a story's questions (CUR-22a), so an adapter may give a list
   'story-read': q =>

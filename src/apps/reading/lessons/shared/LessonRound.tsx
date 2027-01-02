@@ -8,6 +8,7 @@ import { ReadAndMatch } from '../ReadAndMatch/ReadAndMatch';
 import { SightWordReader } from '../SightWordReader/SightWordReader';
 import { RhymeMatch } from '../RhymeMatch/RhymeMatch';
 import { HearSounds } from '../HearSounds/HearSounds';
+import { ChangeSound } from '../ChangeSound/ChangeSound';
 import { SentenceReader } from '../SentenceReader/SentenceReader';
 import { StoryReader } from '../StoryReader/StoryReader';
 
@@ -28,6 +29,8 @@ export const LessonRound: React.FC<{ round: LessonQuestion; api: GameApi }> = ({
       return <RhymeMatch question={round} api={api} />;
     case 'hear-sounds':
       return <HearSounds question={round} api={api} />;
+    case 'change-sound':
+      return <ChangeSound question={round} api={api} />;
     case 'sentence-comprehension':
       return <SentenceReader question={round} api={api} />;
     case 'story-read':
