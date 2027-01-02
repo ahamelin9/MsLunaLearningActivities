@@ -10,19 +10,13 @@ Kindergarten first, since the rest builds on hearing sounds:
 | Grade | Skill | Ticket |
 |---|---|---|
 | Kindergarten | Hearing the sounds in a word: blend them, and its first, last and middle sound | CUR-32, done |
-| 1st | One sound changes, and it's a new word (cat, hat) | CUR-33 |
+| 1st | One sound changes, and it's a new word (cat, hat) | CUR-33, done |
 | 1st | The endings -s, -ed and -ing | CUR-34 |
 | 2nd | Syllables | CUR-35 |
 | 2nd | Word parts: un-, re- and -ful | CUR-36 |
 
 Each skill's lessons keep the lessons' own rules: 20 questions or more each
 (CUR-13), heard and never shown before it's solved, pictures from the bank.
-
-### CUR-33 · 1st grade: change one sound, make a new word
-Story · P1 · M · needs: —
-- **Why:** the plan above. Swapping a sound is the step from hearing sounds to spelling words.
-- **How:** a word in letter tiles, and Luna asks for a new one: "This says cat. Change one letter to make hat." The child taps the letter that goes in. The first letter changes in the first lesson, the last in the second, the vowel in the third. The new word is said, and its letters shown only once it's solved.
-- **Complete when:** three lessons, each with at least 20 questions; each new word is a real word one sound away, and no wrong letter makes the word asked for, held by a check; the new word isn't on screen before it's solved; `voice:audit` passes; build and lint pass; Alex OKs it.
 
 ### CUR-34 · 1st grade: the endings -s, -ed and -ing
 Story · P1 · M · needs: —

@@ -10,7 +10,7 @@ tickets.
 - **`epics/<EPIC>.md`**: one file per epic, with its goal and every ticket's full section (Why / How / Complete when). A ticket never moves files when its status changes.
 - **`CHANGELOG.md`**: finished and dropped tickets. Once a ticket is deleted, its changelog line is its only record.
 
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 
 ## How to read this
 
@@ -75,13 +75,13 @@ be pulled into Phase 1 for a break from styling.
 Claude is given the first 450 characters of each with every message: what's
 first goes first, and the reasons go on the tickets.
 
-- **Now:** the teacher's notes of 2027-01-01: CUR-33 to CUR-36 (new lessons for 1st and 2nd grade).
-- **Next:** DES-36 (Alex's pick first), DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways). On the voice: VOX-12, VOX-13, VOX-14 (every letter sound recorded again, planned; Alex says when), then VOX-5, VOX-2, VOX-4, VOX-3. Alex's call on when: CLS-1 to CLS-3 (class games, after DES-32c). WRT after Phase 7. OPS-11 is parked.
+- **Now:** the letter sounds, VOX-12 to VOX-14: Jack Hartmann said yes, so plan them again from his reply. Then CUR-34 to CUR-36 (new lessons for 1st and 2nd grade).
+- **Next:** DES-36 (Alex's pick first), DES-32c (laptops and the classroom's big screen), then DES-32b (phones turned sideways). On the voice, after the letter sounds: VOX-5, VOX-2, VOX-4, VOX-3. Alex's call on when: CLS-1 to CLS-3 (class games, after DES-32c). WRT after Phase 7. OPS-11 is parked.
 
 **Waiting on Alex:**
 - GAME-26: what he finds playing the popcorn words game.
 - On the Mac: `npm run voice:sync`, then the branch of 2027-01-01 can go to `main`.
-- The letter sounds (VOX-12 to VOX-14): Jack Hartmann's answer. Alex wrote to him by 2027-01-01. Nothing of his goes in the app before a written yes.
+- The letter sounds (VOX-12 to VOX-14): Jack Hartmann said yes (2027-01-02). What his reply allows, and his files if he sends any, then the plan is written again.
 - DES-36: how the name fits; hiding the round words there is recommended.
 - DES-32c: how a wide window fits (since 2026-11-30); A, scale it like a phone, is recommended.
 - DES-32b: scale or scroll.
@@ -141,7 +141,6 @@ In board order. A new epic gets its file in `epics/` first, then a link here
 | GAME-13d | Comma Train's trip: a track, surprise stops and Full steam | Story | P2 | M | Blocked |
 | GAME-13e | Comma Train: race Luna's train, or take turns | Story | P2 | M | Blocked |
 | **CUR** | **Curriculum: more lessons** | Epic | **P1** | | |
-| CUR-33 | 1st grade: change one sound, make a new word | Story | P1 | M | Todo |
 | CUR-34 | 1st grade: the endings -s, -ed and -ing | Story | P1 | M | Todo |
 | CUR-35 | 2nd grade: syllables | Story | P1 | M | Todo |
 | CUR-36 | 2nd grade: word parts, un-, re- and -ful | Story | P1 | M | Todo |

@@ -24,9 +24,12 @@ sound like him. His own audio is never downloaded, cut into clips, put in the
 app or given to a voice tool, since YouTube's terms and his copyright need
 written permission for that. Asking him for it is the last resort (Alex);
 his contact page is <https://www.jackhartmann.com/pages/contact-us>.
-**Asked (by 2027-01-01):** Alex has written to him, and waits for his answer.
-A yes, in writing, changes VOX-12 and VOX-14: his sounds may not need a person
-here to record them. CUR-32's lessons say letter sounds on their own more than
+**He said yes (Alex, 2027-01-02).** This changes VOX-12 and VOX-14, so they're
+planned again before anything is built: his sounds may not need a person here
+to record them. First, from his reply: what exactly he said yes to (his own
+audio in the app, cut into clips, and public, as this repo is), any credit he
+wants, and whether he sends files. YouTube's own terms still rule out
+downloading from there without his or YouTube's permission. CUR-32's lessons say letter sounds on their own more than
 any other, so they gain the most from better ones.
 
 ### VOX-12 · Nine sounds recorded the way Jack Hartmann says them: a pilot
